@@ -42,10 +42,11 @@ functions:
       - { key: SENDGRID_FROM, scope: RUN_TIME, type: GENERAL, value: hello@youseed.be }
       - { key: SENDGRID_REPLY_TO, scope: RUN_TIME, type: GENERAL, value: hello@youseed.be }
       - { key: COMPANY_LEGAL, scope: RUN_TIME, type: GENERAL }
-      - { key: PROSPECT_DAILY_CAP, scope: RUN_TIME, type: GENERAL, value: '40' }
-      - { key: PROSPECT_FROM, scope: RUN_TIME, type: GENERAL }
-      - { key: PROSPECT_FROM_NAME, scope: RUN_TIME, type: GENERAL, value: 'Youssef — YouSeed' }
-      - { key: PROSPECT_REPLY_TO, scope: RUN_TIME, type: GENERAL }
+      # Warm-up: 10 → 20 → 40 over 2–3 weeks
+      - { key: PROSPECT_DAILY_CAP, scope: RUN_TIME, type: GENERAL, value: '10' }
+      - { key: PROSPECT_FROM, scope: RUN_TIME, type: GENERAL, value: youssef.seddiki@youseed.be }
+      - { key: PROSPECT_FROM_NAME, scope: RUN_TIME, type: GENERAL, value: 'Youssef Seddiki — YouSeed' }
+      - { key: PROSPECT_REPLY_TO, scope: RUN_TIME, type: GENERAL, value: youssef.seddiki@youseed.be }
       - { key: SENDGRID_EVENTS_TOKEN, scope: RUN_TIME, type: SECRET }
       - { key: STRIPE_SECRET_KEY, scope: RUN_TIME, type: SECRET }
       - { key: STRIPE_WEBHOOK_SECRET, scope: RUN_TIME, type: SECRET }

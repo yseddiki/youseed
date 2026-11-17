@@ -63,9 +63,10 @@ npm run build    # tsc + vite, doit passer sans erreur
 
 1. **Domaine** `youseed.be` (vérifier la disponibilité et déposer la marque à l’OBPI/BOIP).
 2. **MongoDB** : cluster DigitalOcean, utilisateur dédié, base `youseed`, autoriser l’app dans *trusted sources*.
-3. **SendGrid** : authentifier `youseed.be` (SPF, DKIM, DMARC), expéditeur `hello@youseed.be`. Pour la
-   prospection, acheter un **second domaine** (ex. `go-youseed.be`), l’authentifier aussi, et le chauffer
-   2 à 3 semaines (10 → 40 e-mails/jour) avant de monter le plafond. Activer l’Event Webhook vers
+3. **SendGrid** : authentifier `youseed.be` (SPF, DKIM, DMARC). Expéditeurs : `hello@youseed.be` (e-mails du
+   service) et `youssef.seddiki@youseed.be` (prospection, signée par Youssef). Chauffer le domaine 2 à 3
+   semaines (`PROSPECT_DAILY_CAP` 10 → 20 → 40) ; si les plaintes montent, passer la prospection sur un
+   sous-domaine (`youssef@contact.youseed.be`). Activer l’Event Webhook vers
    `https://youseed.be/api/site/api/sendgrid/events?token=SENDGRID_EVENTS_TOKEN` (bounce, dropped, spam report, unsubscribe).
 4. **Stripe** : compte belge, Bancontact + cartes activés ; webhook `https://youseed.be/api/shop/webhook`
    (événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`).

@@ -45,7 +45,7 @@ les partenaires et le bouche-à-oreille. Les **clients professionnels** sont pro
   (ciblage, signal concret) plutôt que le volume.
 - Objets courts (moins de 40 caractères), un seul lien, aucun mot « gratuit »/« garanti » dans l’objet.
 - Une relance seulement : une bonne part des réponses arrive après le premier e-mail.
-- Domaine d’envoi séparé pour la prospection, SPF/DKIM/DMARC configurés, taux de rebond sous 2 % (webhook SendGrid).
+- Prospection envoyée par `youssef.seddiki@youseed.be` (choix de Youssef), SPF/DKIM/DMARC configurés, montée en charge progressive, taux de rebond sous 2 % (webhook SendGrid). Plan B si les plaintes montent : sous-domaine dédié.
 
 ## Les chiffres à suivre (onglet Aperçu de /admin)
 
