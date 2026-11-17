@@ -18,6 +18,8 @@ FR/NL/EN, fonctions DigitalOcean (Node 22, CommonJS), MongoDB managé, SendGrid,
 | Pro recharge son solde (Stripe Checkout, facture) → webhook crédite → demandes en attente relancées | `partners.js` + `shop/webhook` | Non |
 | Faux contact signalé sous 7 jours → recrédité (quota 20 %/mois) | `partners.js` `dispute` | Seulement au-delà du quota |
 | Prospection : l’agent trouve des entreprises là où il manque des pros, l’API envoie 2 e-mails max | `docs/agents/prospection.md` + `prospects.js` | Non |
+| Prospection des clients pros : syndics et entreprises (flottes, bâtiments) invités à décrire un chantier | `docs/agents/prospection-clients.md` + `prospects.js` | Non |
+| Adresses invalides et plaintes spam → liste d’opposition automatique (webhook SendGrid) | `prospects.js` `sendgridEvents` | Non |
 | Veille des marchés publics → transmis aux pros | `docs/agents/marches-publics.md` | Non |
 | Relance quotidienne des demandes + envoi des e-mails dus | `.github/workflows/daily.yml` | Non |
 
@@ -61,14 +63,18 @@ npm run build    # tsc + vite, doit passer sans erreur
 
 1. **Domaine** `youseed.be` (vérifier la disponibilité et déposer la marque à l’OBPI/BOIP).
 2. **MongoDB** : cluster DigitalOcean, utilisateur dédié, base `youseed`, autoriser l’app dans *trusted sources*.
-3. **SendGrid** : authentifier le domaine (SPF, DKIM, DMARC), expéditeur `hello@youseed.be`.
+3. **SendGrid** : authentifier `youseed.be` (SPF, DKIM, DMARC), expéditeur `hello@youseed.be`. Pour la
+   prospection, acheter un **second domaine** (ex. `go-youseed.be`), l’authentifier aussi, et le chauffer
+   2 à 3 semaines (10 → 40 e-mails/jour) avant de monter le plafond. Activer l’Event Webhook vers
+   `https://youseed.be/api/site/api/sendgrid/events?token=SENDGRID_EVENTS_TOKEN` (bounce, dropped, spam report, unsubscribe).
 4. **Stripe** : compte belge, Bancontact + cartes activés ; webhook `https://youseed.be/api/shop/webhook`
    (événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`).
 5. **DigitalOcean** : App → Settings → App Spec → coller `.do/app.yaml` ; saisir les variables (`.env.example`)
    sur le composant `api`, scope Run Time.
 6. **/admin** : se connecter avec `ADMIN_KEY`, créer deux clés agents (`github-action`, `agent-prospection`).
 7. **GitHub** → Settings → Secrets → Actions : `YOUSEED_URL` = `https://youseed.be`, `YOUSEED_AGENT_KEY`.
-8. **Tâches planifiées Claude** : coller `docs/agents/prospection.md` et `docs/agents/marches-publics.md`.
+8. **Tâches planifiées Claude** : `docs/agents/prospection.md` (pros), `docs/agents/prospection-clients.md`
+   (syndics, entreprises) et `docs/agents/marches-publics.md`.
 9. Compléter les `[crochets]` des pages légales et `COMPANY_LEGAL`.
 
 `deploy_on_push` redéploie le contenu, pas la structure : si `.do/app.yaml` change (composant, variable), réappliquer

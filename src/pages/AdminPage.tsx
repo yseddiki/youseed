@@ -324,13 +324,19 @@ function Partners(props: PanelProps) {
 }
 
 function Prospects(props: PanelProps) {
-  type Pr = { id: string; company: string; email: string; website: string; city: string; sector: string; region: string; status: string; step: number; lastSentAt: string | null; nextSendAt: string | null }
+  type Pr = { id: string; company: string; email: string; website: string; city: string; sector: string; region: string; audience: 'pro' | 'client'; segment: string; status: string; step: number; lastSentAt: string | null; nextSendAt: string | null }
   const [status, setStatus] = useState('')
-  const { data, error, post } = useAdmin<{ prospects: Pr[] }>(props, '/admin/prospects', { status })
+  const [audience, setAudience] = useState('')
+  const { data, error, post } = useAdmin<{ prospects: Pr[] }>(props, '/admin/prospects', { status, audience })
   const [result, setResult] = useState('')
   return (
     <div className={styles.stack}>
       <div className={styles.toolbar}>
+        <select className="input" value={audience} onChange={(e) => setAudience(e.target.value)} aria-label="Cible">
+          <option value="">Pros et clients</option>
+          <option value="pro">Pros à recruter</option>
+          <option value="client">Clients (syndics, entreprises)</option>
+        </select>
         <select className="input" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Statut">
           <option value="">Tous</option>
           <option value="queued">À contacter</option>
@@ -339,6 +345,7 @@ function Prospects(props: PanelProps) {
           <option value="converted">Devenus pros</option>
           <option value="replied">Ont répondu</option>
           <option value="unsubscribed">Désinscrits</option>
+          <option value="bounced">Adresse invalide</option>
           <option value="error">Erreur d’envoi</option>
         </select>
         <button
@@ -372,7 +379,7 @@ function Prospects(props: PanelProps) {
                 <span className="muted">{p.email}</span>
               </td>
               <td>
-                {sectorName(p.sector)}
+                {p.audience === 'client' ? `Client (${p.segment})` : 'Pro'}, {sectorName(p.sector)}
                 <br />
                 <span className="muted">
                   {regionName(p.region)} {p.city}

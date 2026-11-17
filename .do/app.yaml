@@ -43,6 +43,10 @@ functions:
       - { key: SENDGRID_REPLY_TO, scope: RUN_TIME, type: GENERAL, value: hello@youseed.be }
       - { key: COMPANY_LEGAL, scope: RUN_TIME, type: GENERAL }
       - { key: PROSPECT_DAILY_CAP, scope: RUN_TIME, type: GENERAL, value: '40' }
+      - { key: PROSPECT_FROM, scope: RUN_TIME, type: GENERAL }
+      - { key: PROSPECT_FROM_NAME, scope: RUN_TIME, type: GENERAL, value: 'Youssef — YouSeed' }
+      - { key: PROSPECT_REPLY_TO, scope: RUN_TIME, type: GENERAL }
+      - { key: SENDGRID_EVENTS_TOKEN, scope: RUN_TIME, type: SECRET }
       - { key: STRIPE_SECRET_KEY, scope: RUN_TIME, type: SECRET }
       - { key: STRIPE_WEBHOOK_SECRET, scope: RUN_TIME, type: SECRET }
       - { key: STRIPE_AUTOMATIC_TAX, scope: RUN_TIME, type: GENERAL, value: 'false' }

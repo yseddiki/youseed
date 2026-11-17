@@ -1,4 +1,4 @@
-const { SECTORS, REGIONS } = require('./catalog')
+const { SECTORS, REGIONS, CLIENT_SEGMENTS } = require('./catalog')
 const { ClientError, respond, str, clip, email, oneOf, randomToken, domainOf } = require('./shared')
 const mail = require('./mail')
 
@@ -52,6 +52,9 @@ async function ingestOne(db, item) {
   const domain = domainOf(address)
   const sector = oneOf(item.sector, Object.keys(SECTORS))
   const region = oneOf(item.region, Object.keys(REGIONS))
+  // 'pro' = a business we recruit as a supplier; 'client' = a syndic or company we invite to post requests.
+  const audience = item.audience === 'client' ? 'client' : 'pro'
+  const segment = audience === 'client' ? oneOf(item.segment, CLIENT_SEGMENTS) : ''
   if (await isSuppressed(db, address)) return { email: address, result: 'rejected:suppressed' }
   if (await db.collection('partners').findOne({ $or: [{ email: address }, { domain }] })) return { email: address, result: 'rejected:already_partner' }
 
@@ -67,6 +70,8 @@ async function ingestOne(db, item) {
         city: clip(item.city, 80),
         sector,
         region,
+        audience,
+        segment,
         locale: REGIONS[region].lang,
         source: clip(item.source, 200) || 'agent',
         status: 'queued',
@@ -120,7 +125,8 @@ async function sendDue(db) {
       continue
     }
     try {
-      await mail.prospectOutreach(p, { step: p.step, demand: await demand(p.sector, p.region) })
+      if (p.audience === 'client') await mail.clientOutreach(p, { step: p.step })
+      else await mail.prospectOutreach(p, { step: p.step, demand: await demand(p.sector, p.region) })
       const now = new Date()
       await prospects.updateOne(
         { _id: p._id },
@@ -153,6 +159,46 @@ async function unsubscribe(db, input) {
   return respond(200, { ok: true })
 }
 
+/** SendGrid posts a JSON array; depending on the runtime it arrives raw or spread on the event. */
+function readEvents(input) {
+  for (const raw of [input.__ow_body, input.http && input.http.body]) {
+    if (typeof raw !== 'string' || !raw) continue
+    for (const text of [raw, Buffer.from(raw, 'base64').toString('utf8')]) {
+      try {
+        const parsed = JSON.parse(text)
+        if (Array.isArray(parsed)) return parsed
+      } catch {
+        // try the next encoding
+      }
+    }
+  }
+  if (Array.isArray(input.events)) return input.events
+  return Object.values(input).filter((v) => v && typeof v === 'object' && typeof v.event === 'string')
+}
+
+/**
+ * POST /sendgrid/events?token=… — SendGrid Event Webhook. Hard bounces, drops,
+ * spam reports and unsubscribes are suppressed for good (keeps bounces < 2 %).
+ */
+async function sendgridEvents(db, input) {
+  const expected = process.env.SENDGRID_EVENTS_TOKEN
+  if (!expected || input.token !== expected) throw new ClientError(401, 'unauthorized')
+  const events = readEvents(input)
+  let suppressed = 0
+  for (const e of events.slice(0, 1000)) {
+    if (!['bounce', 'dropped', 'spamreport', 'unsubscribe', 'group_unsubscribe'].includes(e.event) || typeof e.email !== 'string') continue
+    const address = e.email.toLowerCase()
+    await db.collection('suppressions').updateOne(
+      { email: address },
+      { $setOnInsert: { email: address, domain: domainOf(address), wholeDomain: e.event === 'spamreport', reason: e.event, at: new Date() } },
+      { upsert: true },
+    )
+    await db.collection('prospects').updateMany({ email: address }, { $set: { status: e.event === 'bounce' || e.event === 'dropped' ? 'bounced' : 'unsubscribed', nextSendAt: null } })
+    suppressed += 1
+  }
+  return respond(200, { ok: true, suppressed })
+}
+
 /** POST /admin/prospects/replied { email } — stops the sequence (agent saw a reply). */
 async function markReplied(db, input) {
   const address = email(input.email)
@@ -174,6 +220,8 @@ async function suppress(db, input) {
 
 async function list(db, input) {
   const filter = input.status ? { status: input.status } : {}
+  if (input.audience === 'client') filter.audience = 'client'
+  else if (input.audience === 'pro') filter.audience = { $ne: 'client' }
   const prospects = await db.collection('prospects').find(filter).sort({ createdAt: -1 }).limit(500).toArray()
   return respond(200, {
     ok: true,
@@ -185,6 +233,8 @@ async function list(db, input) {
       city: p.city,
       sector: p.sector,
       region: p.region,
+      audience: p.audience || 'pro',
+      segment: p.segment || '',
       status: p.status,
       step: p.step,
       lastSentAt: p.lastSentAt,
@@ -205,15 +255,17 @@ async function insights(db) {
     db.collection('requests').aggregate([{ $match: { createdAt: { $gte: since }, spam: { $ne: true } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),
     db.collection('requests').aggregate([{ $match: { status: { $in: ['waiting', 'partial'] }, spam: { $ne: true }, createdAt: { $gte: since } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),
     db.collection('partners').aggregate([{ $match: { status: 'active', paused: { $ne: true } } }, { $unwind: '$sectors' }, { $unwind: '$regions' }, { $group: { _id: { s: '$sectors', r: '$regions' }, n: { $sum: 1 } } }]).toArray(),
-    db.collection('prospects').aggregate([{ $match: { status: { $in: ['queued', 'contacted'] } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),
+    db.collection('prospects').aggregate([{ $match: { status: { $in: ['queued', 'contacted'] }, audience: { $ne: 'client' } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),
   ])
   const get = (rows, s, r) => (rows.find((x) => x._id.s === s && x._id.r === r) || { n: 0 }).n
   const cells = []
   for (const s of Object.keys(SECTORS)) {
     for (const r of Object.keys(REGIONS)) {
       const cell = { sector: s, region: r, requests30d: get(demand, s, r), waiting: get(waiting, s, r), activePartners: get(partners, s, r), prospectsInPipe: get(pipe, s, r) }
-      // Target: at least 5 active pros per cell; waiting requests weigh most.
+      // Supply gap: at least 5 active pros per cell; waiting requests weigh most.
       cell.gap = cell.waiting * 5 + cell.requests30d * 2 + Math.max(0, 5 - cell.activePartners) * 3 - cell.prospectsInPipe
+      // Demand gap: pros are ready but few requests come in — prospect clients there.
+      cell.demandGap = cell.activePartners * 3 - cell.requests30d * 2
       cells.push(cell)
     }
   }
@@ -221,4 +273,4 @@ async function insights(db) {
   return respond(200, { ok: true, cells })
 }
 
-module.exports = { ingest, sendDue, unsubscribe, markReplied, suppress, list, insights, isGeneric }
+module.exports = { ingest, sendDue, unsubscribe, sendgridEvents, markReplied, suppress, list, insights, isGeneric }

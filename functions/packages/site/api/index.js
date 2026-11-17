@@ -11,6 +11,7 @@ const PUBLIC_ROUTES = {
   'POST /pros/login': (db, input, headers) => partners.login(db, input, headers),
   'POST /pros/session': (db, input, headers) => partners.session(db, input, headers),
   'POST /unsubscribe': (db, input) => prospects.unsubscribe(db, input),
+  'POST /sendgrid/events': (db, input) => prospects.sendgridEvents(db, input),
 }
 
 // Signed-in pro (session token from the e-mail link).

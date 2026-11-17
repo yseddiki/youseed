@@ -4,14 +4,14 @@ const { siteUrl } = require('./shared')
 
 // ── Transport ───────────────────────────────────────────────────────────────
 
-async function send({ to, subject, text, html, replyTo, headers, category }) {
+async function send({ to, subject, text, html, replyTo, headers, category, fromEmail, fromName }) {
   const apiKey = process.env.SENDGRID_API_KEY
   const from = process.env.SENDGRID_FROM
   if (!apiKey || !from) throw new Error('SendGrid environment variables are not configured.')
   sgMail.setApiKey(apiKey)
   await sgMail.send({
     to,
-    from: { email: from, name: 'YouSeed' },
+    from: { email: fromEmail || from, name: fromName || 'YouSeed' },
     replyTo: replyTo || process.env.SENDGRID_REPLY_TO || from,
     subject,
     text,
@@ -267,6 +267,7 @@ function partnerLowBalance(partner) {
 function prospectOutreach(prospect, { step, demand }) {
   const locale = prospect.locale
   const sector = SECTORS[prospect.sector] ? SECTORS[prospect.sector].trade[locale] : prospect.sector
+  const short = SECTORS[prospect.sector] ? SECTORS[prospect.sector].short[locale] : prospect.sector
   const region = regionName(prospect.region, locale)
   const unsubscribe = siteUrl(`/desinscription?t=${encodeURIComponent(prospect.unsubToken)}`)
   // RFC 8058 one-click: mail clients POST straight to the API, no page involved.
@@ -274,7 +275,7 @@ function prospectOutreach(prospect, { step, demand }) {
   const signup = siteUrl(`/pros?s=${encodeURIComponent(prospect.sector)}&r=${encodeURIComponent(prospect.region)}&ref=${encodeURIComponent(prospect.unsubToken.slice(0, 12))}`)
   const T = {
     fr: {
-      subject: step === 0 ? `Des clients cherchent un pro en ${sector} — ${region}` : `Relance : demandes en ${sector} à ${region}`,
+      subject: step === 0 ? `Demandes ${short} à ${region}` : `Relance : ${short} à ${region}`,
       title: step === 0 ? `Des demandes en ${sector} près de chez vous` : 'Je me permets de relancer',
       hello: `Bonjour l’équipe ${prospect.company},`,
       body0: `YouSeed reçoit des demandes de particuliers, d’entreprises et de communes qui cherchent un professionnel en ${sector}. ${demand > 0 ? `Ce mois-ci, ${demand} demande${demand > 1 ? 's' : ''} sont arrivées pour la région ${region}.` : `Nous ouvrons la région ${region} et cherchons quelques pros de confiance.`}`,
@@ -285,7 +286,7 @@ function prospectOutreach(prospect, { step, demand }) {
       unsub: `Vous recevez ce message parce que l’adresse ${prospect.email} est publiée sur le site de votre entreprise. Ne plus recevoir nos e-mails : ${unsubscribe}`,
     },
     nl: {
-      subject: step === 0 ? `Klanten zoeken een vakman in ${sector} — ${region}` : `Opvolging: aanvragen voor ${sector} in ${region}`,
+      subject: step === 0 ? `Aanvragen ${short} in ${region}` : `Opvolging: ${short} in ${region}`,
       title: step === 0 ? `Aanvragen voor ${sector} in uw buurt` : 'Even een herinnering',
       hello: `Beste team van ${prospect.company},`,
       body0: `YouSeed ontvangt aanvragen van particulieren, bedrijven en gemeenten die een vakman zoeken voor ${sector}. ${demand > 0 ? `Deze maand kwamen er ${demand} aanvra${demand > 1 ? 'gen' : 'ag'} binnen voor ${region}.` : `We openen de regio ${region} en zoeken enkele betrouwbare vakmensen.`}`,
@@ -296,7 +297,7 @@ function prospectOutreach(prospect, { step, demand }) {
       unsub: `U ontvangt dit bericht omdat het adres ${prospect.email} op de website van uw bedrijf staat. Geen e-mails meer ontvangen: ${unsubscribe}`,
     },
     en: {
-      subject: step === 0 ? `Clients are looking for a ${sector} pro — ${region}` : `Follow-up: ${sector} requests in ${region}`,
+      subject: step === 0 ? `${short} requests in ${region}` : `Follow-up: ${short} in ${region}`,
       title: step === 0 ? `Requests for ${sector} near you` : 'A quick follow-up',
       hello: `Hello ${prospect.company} team,`,
       body0: `YouSeed receives requests from individuals, companies and municipalities looking for a ${sector} professional. ${demand > 0 ? `This month, ${demand} request${demand > 1 ? 's' : ''} came in for ${region}.` : `We’re opening ${region} and looking for a few trusted pros.`}`,
@@ -310,12 +311,23 @@ function prospectOutreach(prospect, { step, demand }) {
   const blocks = step === 0 ? [T.hello, T.body0, T.body1] : [T.hello, T.bodyF]
   blocks.push({ button: [T.cta, signup] }, T.sign)
   const { html, text } = compose({ title: T.title, blocks, footer: `${legalLine()}\n${T.unsub}` })
+  return sendProspection(prospect, T.subject, html, text, oneClick)
+}
+
+/**
+ * Prospection goes out from a person (Youssef), ideally on a separate sending
+ * domain so a bad day never hurts the transactional mail of youseed.be.
+ */
+function sendProspection(prospect, subject, html, text, oneClick) {
   return send({
     to: prospect.email,
-    subject: T.subject,
+    subject,
     html,
     text,
-    category: 'prospection',
+    category: `prospection-${prospect.audience || 'pro'}`,
+    fromEmail: process.env.PROSPECT_FROM || undefined,
+    fromName: process.env.PROSPECT_FROM_NAME || 'Youssef — YouSeed',
+    replyTo: process.env.PROSPECT_REPLY_TO || process.env.PROSPECT_FROM || undefined,
     headers: {
       'List-Unsubscribe': `<${oneClick}>`,
       'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
@@ -323,4 +335,65 @@ function prospectOutreach(prospect, { step, demand }) {
   })
 }
 
-module.exports = { send, compose, requesterUpdate, partnerLead, partnerLink, partnerLowBalance, prospectOutreach, sectorName, regionName, euros }
+/**
+ * Demand-side prospection: property managers (syndics) and companies, invited
+ * to post a request. Same safeguards as pro prospection (generic address only,
+ * identity, one-click unsubscribe, two e-mails max).
+ */
+function clientOutreach(prospect, { step }) {
+  const locale = prospect.locale
+  const region = regionName(prospect.region, locale)
+  const short = SECTORS[prospect.sector] ? SECTORS[prospect.sector].short[locale] : prospect.sector
+  const token = encodeURIComponent(prospect.unsubToken)
+  const unsubscribe = siteUrl(`/desinscription?t=${token}`)
+  const oneClick = siteUrl(`/api/site/api/unsubscribe?t=${token}`)
+  const ask = siteUrl(`/demande?s=${encodeURIComponent(prospect.sector)}&type=entreprise&ref=${token.slice(0, 12)}`)
+  const syndic = prospect.segment === 'syndic'
+  const T = {
+    fr: {
+      subject: step === 0 ? (syndic ? `Devis ${short} pour vos copropriétés` : `Devis ${short} — ${prospect.company}`) : `Relance : devis ${short}`,
+      title: syndic ? 'Trois devis pour vos immeubles, sans chercher' : 'Trois devis sérieux, sans chercher',
+      hello: `Bonjour l’équipe ${prospect.company},`,
+      body0: syndic
+        ? `Toiture, bornes de recharge, pompe à chaleur : quand une assemblée générale demande des devis, trouver trois entreprises disponibles prend des semaines. YouSeed le fait pour vous : vous décrivez le chantier une fois, trois professionnels de la région de ${region} vous recontactent, en général sous 24 heures.`
+        : `Vos voitures de société passent à l’électrique, votre bâtiment doit consommer moins ? YouSeed transmet votre projet à trois professionnels de la région de ${region}, qui vous recontactent en général sous 24 heures.`,
+      body1: 'C’est gratuit pour vous, sans engagement : ce sont les professionnels qui paient le service.',
+      bodyF: syndic ? 'Je me permets de revenir vers vous : le prochain chantier de l’une de vos copropriétés peut être décrit en deux minutes, et trois devis suivent.' : 'Je me permets de revenir vers vous : décrire votre projet prend deux minutes, et trois devis suivent.',
+      cta: 'Décrire un chantier',
+      sign: 'Youssef — fondateur de YouSeed',
+      unsub: `Vous recevez ce message parce que l’adresse ${prospect.email} est publiée sur le site de votre entreprise. Ne plus recevoir nos e-mails : ${unsubscribe}`,
+    },
+    nl: {
+      subject: step === 0 ? (syndic ? `Offertes ${short} voor uw VME’s` : `Offertes ${short} — ${prospect.company}`) : `Opvolging: offertes ${short}`,
+      title: syndic ? 'Drie offertes voor uw gebouwen, zonder zoeken' : 'Drie degelijke offertes, zonder zoeken',
+      hello: `Beste team van ${prospect.company},`,
+      body0: syndic
+        ? `Dak, laadpalen, warmtepomp: als een algemene vergadering offertes vraagt, duurt het weken om drie beschikbare bedrijven te vinden. YouSeed doet het voor u: u beschrijft de werf één keer, drie vakmensen uit de regio ${region} nemen contact op, meestal binnen 24 uur.`
+        : `Uw bedrijfswagens worden elektrisch, uw gebouw moet zuiniger? YouSeed bezorgt uw project aan drie vakmensen uit de regio ${region}, die meestal binnen 24 uur contact opnemen.`,
+      body1: 'Gratis en vrijblijvend voor u: de vakmensen betalen de dienst.',
+      bodyF: syndic ? 'Ik kom even terug: de volgende werf van een van uw gebouwen beschrijft u in twee minuten, en drie offertes volgen.' : 'Ik kom even terug: uw project beschrijven duurt twee minuten, en drie offertes volgen.',
+      cta: 'Een werf beschrijven',
+      sign: 'Youssef — oprichter van YouSeed',
+      unsub: `U ontvangt dit bericht omdat het adres ${prospect.email} op de website van uw bedrijf staat. Geen e-mails meer ontvangen: ${unsubscribe}`,
+    },
+    en: {
+      subject: step === 0 ? (syndic ? `${short} quotes for your buildings` : `${short} quotes — ${prospect.company}`) : `Follow-up: ${short} quotes`,
+      title: syndic ? 'Three quotes for your buildings, no searching' : 'Three solid quotes, no searching',
+      hello: `Hello ${prospect.company} team,`,
+      body0: syndic
+        ? `Roofing, EV chargers, heat pumps: when a general meeting asks for quotes, finding three available companies takes weeks. YouSeed does it for you: describe the job once and three professionals from the ${region} area get back to you, usually within 24 hours.`
+        : `Company cars going electric, a building that must use less energy? YouSeed sends your project to three professionals in the ${region} area, who usually get back to you within 24 hours.`,
+      body1: 'Free for you, no commitment: the professionals pay for the service.',
+      bodyF: syndic ? 'Following up: the next job in one of your buildings takes two minutes to describe, and three quotes follow.' : 'Following up: describing your project takes two minutes, and three quotes follow.',
+      cta: 'Describe a job',
+      sign: 'Youssef — founder of YouSeed',
+      unsub: `You’re receiving this because ${prospect.email} is published on your company website. Stop receiving our emails: ${unsubscribe}`,
+    },
+  }[locale]
+  const blocks = step === 0 ? [T.hello, T.body0, T.body1] : [T.hello, T.bodyF]
+  blocks.push({ button: [T.cta, ask] }, T.sign)
+  const { html, text } = compose({ title: T.title, blocks, footer: `${legalLine()}\n${T.unsub}` })
+  return sendProspection(prospect, T.subject, html, text, oneClick)
+}
+
+module.exports = { send, compose, requesterUpdate, partnerLead, partnerLink, partnerLowBalance, prospectOutreach, clientOutreach, sectorName, regionName, euros }

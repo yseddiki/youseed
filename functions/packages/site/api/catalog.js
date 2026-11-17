@@ -8,18 +8,22 @@ const SECTORS = {
     name: { fr: 'Pompe à chaleur & rénovation énergétique', nl: 'Warmtepomp & energierenovatie', en: 'Heat pumps & energy retrofits' },
     /** Lower-case form used inside sentences of prospection e-mails. */
     trade: { fr: 'pompes à chaleur et rénovation énergétique', nl: 'warmtepompen en energierenovatie', en: 'heat pumps and energy retrofits' },
+    /** Short form for e-mail subjects (keep subjects under ~40 characters). */
+    short: { fr: 'pompe à chaleur', nl: 'warmtepomp', en: 'Heat pump' },
   },
   'bornes-de-recharge': {
     leadPriceCents: 2500,
     services: ['maison', 'entreprise', 'copropriete', 'public'],
     name: { fr: 'Bornes de recharge', nl: 'Laadpalen', en: 'EV charging points' },
     trade: { fr: 'bornes de recharge', nl: 'laadpalen', en: 'EV charging points' },
+    short: { fr: 'bornes de recharge', nl: 'laadpalen', en: 'EV charger' },
   },
   toiture: {
     leadPriceCents: 4000,
     services: ['renovation', 'reparation', 'isolation', 'toit-plat', 'zinguerie'],
     name: { fr: 'Toiture & isolation du toit', nl: 'Dakwerken & dakisolatie', en: 'Roofing & roof insulation' },
     trade: { fr: 'toiture', nl: 'dakwerken', en: 'roofing' },
+    short: { fr: 'toiture', nl: 'dakwerken', en: 'Roofing' },
   },
 }
 
@@ -37,6 +41,9 @@ const REGIONS = {
   'oost-vlaanderen': { lang: 'nl', name: { fr: 'Flandre orientale', nl: 'Oost-Vlaanderen', en: 'East Flanders' } },
   'west-vlaanderen': { lang: 'nl', name: { fr: 'Flandre occidentale', nl: 'West-Vlaanderen', en: 'West Flanders' } },
 }
+
+/** Demand-side prospection targets. */
+const CLIENT_SEGMENTS = ['syndic', 'entreprise']
 
 const REQUESTER_TYPES = ['particulier', 'entreprise', 'public', 'association']
 const TIMINGS = ['urgent', 'month', 'quarter', 'later']
@@ -58,6 +65,7 @@ module.exports = {
   SECTORS,
   REGIONS,
   REQUESTER_TYPES,
+  CLIENT_SEGMENTS,
   TIMINGS,
   PACKS,
   WELCOME_LEADS,

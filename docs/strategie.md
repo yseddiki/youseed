@@ -29,6 +29,24 @@ manque, rapidité, marchés publics inclus.
 **Exclu volontairement** : la cybersécurité (décision de Youssef) et l’immobilier.
 Pour ouvrir un secteur : l’ajouter dans `src/data/sectors.ts` **et** `functions/packages/site/api/catalog.js`.
 
+## Comment on trouve les clients
+
+Les particuliers ne sont jamais démarchés : ils arrivent par Google (pages secteur, plus tard pages par commune),
+les partenaires et le bouche-à-oreille. Les **clients professionnels** sont prospectés par une routine IA :
+
+- **Syndics de copropriété** : la Belgique manque de syndics professionnels, ceux qui restent gèrent beaucoup
+  d’immeubles et doivent produire plusieurs devis pour chaque assemblée générale. Un syndic = des chantiers
+  récurrents (toiture, bornes).
+- **Entreprises avec flotte ou bâtiment** : électrification obligée des voitures de société, donc des bornes.
+
+## Règles d’envoi (tirées des références du secteur)
+
+- Le taux de réponse moyen d’un e-mail de prospection B2B tourne autour de 3,4 % en 2026 : on vise la qualité
+  (ciblage, signal concret) plutôt que le volume.
+- Objets courts (moins de 40 caractères), un seul lien, aucun mot « gratuit »/« garanti » dans l’objet.
+- Une relance seulement : une bonne part des réponses arrive après le premier e-mail.
+- Domaine d’envoi séparé pour la prospection, SPF/DKIM/DMARC configurés, taux de rebond sous 2 % (webhook SendGrid).
+
 ## Les chiffres à suivre (onglet Aperçu de /admin)
 
 - Demandes / semaine et part servie à 3 pros (objectif > 80 %).

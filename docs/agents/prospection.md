@@ -68,5 +68,8 @@ risque : le plafond est global).
 
 ## 6. Rapport
 
+Si l’API est injoignable (site pas encore en ligne), arrête-toi et écris seulement : « API injoignable, rien n’a
+été ajouté. »
+
 Termine par un rapport court : cellules travaillées, prospects ajoutés / doublons / refusés (avec raisons), réponses
 traitées, e-mails envoyés aujourd’hui. En cas d’erreur API, réessaie une fois puis signale-la sans bloquer le reste.
