@@ -19,13 +19,14 @@ remboursement des faux contacts (dans un quota), relances.
 |---|---|---|---|
 | Pompe à chaleur & rénovation énergétique | 8 000 – 18 000 € (PAC air-eau) | 35 € | TVA à 6 % sur les PAC pour toutes les habitations privées depuis le 1/1/2026 (jusqu’en 2030), pénurie d’installateurs qualifiés |
 | Bornes de recharge | 1 500 – 40 000 € | 25 € | Depuis 2026, seules les voitures de société zéro émission sont entièrement déductibles : chaque entreprise et chaque employé ont besoin de bornes |
-| Cybersécurité & NIS2 | 3 000 – 60 000 € | 60 € | La loi NIS2 rend les dirigeants personnellement responsables ; beaucoup de PME doivent se mettre en règle et cherchent un prestataire |
+| Toiture & isolation du toit | 15 000 – 35 000 € (rénovation complète) | 40 € | Couvreur : 3e métier le plus en pénurie en Wallonie (liste Forem 2026) ; la construction est le secteur le plus touché, avec 38 métiers en pénurie |
 
 Concurrence : Bobex, TrustUp, Solvari, etc. sont déjà présents sur la PAC et les bornes, avec la même promesse
-de 3 devis. NIS2 est beaucoup moins occupé. Notre différence : prospection automatique de l’offre là où elle
+de 3 devis, et ils couvrent aussi la toiture. Notre différence : prospection automatique de l’offre là où elle
 manque, rapidité, marchés publics inclus.
 
 **Feuille de route** (petits tickets, à ouvrir ensuite) : flocage & textile, traiteur, événementiel/DJ.
+**Exclu volontairement** : la cybersécurité (décision de Youssef) et l’immobilier.
 Pour ouvrir un secteur : l’ajouter dans `src/data/sectors.ts` **et** `functions/packages/site/api/catalog.js`.
 
 ## Les chiffres à suivre (onglet Aperçu de /admin)

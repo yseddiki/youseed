@@ -4,7 +4,7 @@
 const SECTORS = {
   'pompe-a-chaleur': {
     leadPriceCents: 3500,
-    services: ['pac-air-eau', 'pac-air-air', 'geothermie', 'solaire', 'isolation'],
+    services: ['pac-air-eau', 'pac-air-air', 'geothermie', 'solaire'],
     name: { fr: 'Pompe à chaleur & rénovation énergétique', nl: 'Warmtepomp & energierenovatie', en: 'Heat pumps & energy retrofits' },
     /** Lower-case form used inside sentences of prospection e-mails. */
     trade: { fr: 'pompes à chaleur et rénovation énergétique', nl: 'warmtepompen en energierenovatie', en: 'heat pumps and energy retrofits' },
@@ -15,11 +15,11 @@ const SECTORS = {
     name: { fr: 'Bornes de recharge', nl: 'Laadpalen', en: 'EV charging points' },
     trade: { fr: 'bornes de recharge', nl: 'laadpalen', en: 'EV charging points' },
   },
-  cybersecurite: {
-    leadPriceCents: 6000,
-    services: ['audit-nis2', 'conformite', 'infra', 'formation', 'incident'],
-    name: { fr: 'Cybersécurité & conformité NIS2', nl: 'Cyberbeveiliging & NIS2-conformiteit', en: 'Cybersecurity & NIS2 compliance' },
-    trade: { fr: 'cybersécurité et conformité NIS2', nl: 'cyberbeveiliging en NIS2', en: 'cybersecurity and NIS2 compliance' },
+  toiture: {
+    leadPriceCents: 4000,
+    services: ['renovation', 'reparation', 'isolation', 'toit-plat', 'zinguerie'],
+    name: { fr: 'Toiture & isolation du toit', nl: 'Dakwerken & dakisolatie', en: 'Roofing & roof insulation' },
+    trade: { fr: 'toiture', nl: 'dakwerken', en: 'roofing' },
   },
 }
 

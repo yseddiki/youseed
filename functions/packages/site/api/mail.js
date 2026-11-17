@@ -274,7 +274,7 @@ function prospectOutreach(prospect, { step, demand }) {
   const signup = siteUrl(`/pros?s=${encodeURIComponent(prospect.sector)}&r=${encodeURIComponent(prospect.region)}&ref=${encodeURIComponent(prospect.unsubToken.slice(0, 12))}`)
   const T = {
     fr: {
-      subject: step === 0 ? `Des clients cherchent un pro en ${sector} — ${region}` : `Relance : des clients ${sector} à ${region}`,
+      subject: step === 0 ? `Des clients cherchent un pro en ${sector} — ${region}` : `Relance : demandes en ${sector} à ${region}`,
       title: step === 0 ? `Des demandes en ${sector} près de chez vous` : 'Je me permets de relancer',
       hello: `Bonjour l’équipe ${prospect.company},`,
       body0: `YouSeed reçoit des demandes de particuliers, d’entreprises et de communes qui cherchent un professionnel en ${sector}. ${demand > 0 ? `Ce mois-ci, ${demand} demande${demand > 1 ? 's' : ''} sont arrivées pour la région ${region}.` : `Nous ouvrons la région ${region} et cherchons quelques pros de confiance.`}`,
@@ -285,7 +285,7 @@ function prospectOutreach(prospect, { step, demand }) {
       unsub: `Vous recevez ce message parce que l’adresse ${prospect.email} est publiée sur le site de votre entreprise. Ne plus recevoir nos e-mails : ${unsubscribe}`,
     },
     nl: {
-      subject: step === 0 ? `Klanten zoeken een vakman in ${sector} — ${region}` : `Opvolging: klanten ${sector} in ${region}`,
+      subject: step === 0 ? `Klanten zoeken een vakman in ${sector} — ${region}` : `Opvolging: aanvragen voor ${sector} in ${region}`,
       title: step === 0 ? `Aanvragen voor ${sector} in uw buurt` : 'Even een herinnering',
       hello: `Beste team van ${prospect.company},`,
       body0: `YouSeed ontvangt aanvragen van particulieren, bedrijven en gemeenten die een vakman zoeken voor ${sector}. ${demand > 0 ? `Deze maand kwamen er ${demand} aanvra${demand > 1 ? 'gen' : 'ag'} binnen voor ${region}.` : `We openen de regio ${region} en zoeken enkele betrouwbare vakmensen.`}`,
@@ -296,7 +296,7 @@ function prospectOutreach(prospect, { step, demand }) {
       unsub: `U ontvangt dit bericht omdat het adres ${prospect.email} op de website van uw bedrijf staat. Geen e-mails meer ontvangen: ${unsubscribe}`,
     },
     en: {
-      subject: step === 0 ? `Clients are looking for a ${sector} pro — ${region}` : `Follow-up: ${sector} clients in ${region}`,
+      subject: step === 0 ? `Clients are looking for a ${sector} pro — ${region}` : `Follow-up: ${sector} requests in ${region}`,
       title: step === 0 ? `Requests for ${sector} near you` : 'A quick follow-up',
       hello: `Hello ${prospect.company} team,`,
       body0: `YouSeed receives requests from individuals, companies and municipalities looking for a ${sector} professional. ${demand > 0 ? `This month, ${demand} request${demand > 1 ? 's' : ''} came in for ${region}.` : `We’re opening ${region} and looking for a few trusted pros.`}`,

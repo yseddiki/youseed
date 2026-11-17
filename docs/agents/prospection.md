@@ -38,10 +38,10 @@ Pour chaque cellule, cherche sur le web des entreprises **actives** de ce métie
 
 - pompe-a-chaleur : installateurs de pompes à chaleur, chauffagistes certifiés, installateurs photovoltaïques ;
 - bornes-de-recharge : électriciens agréés qui posent des bornes, installateurs de recharge pour flottes ;
-- cybersecurite : sociétés de cybersécurité, consultants NIS2, MSP qui font de la sécurité pour PME.
+- toiture : couvreurs, entreprises de toiture, spécialistes toit plat (EPDM) et zinguerie.
 
 Sources utiles : leur propre site, les listes publiques de professionnels certifiés (RESCert, Quest, Wallonie Énergie,
-Vlaanderen Energie), les annuaires de fédérations, Google. Ouvre le site de chaque entreprise et prends l’adresse
+Vlaanderen Energie, Confédération Construction, Bouwunie), les annuaires de fédérations, Google. Ouvre le site de chaque entreprise et prends l’adresse
 de contact publiée sur ce site.
 
 Règles strictes :

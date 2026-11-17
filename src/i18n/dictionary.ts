@@ -4,7 +4,7 @@ const fr = {
   meta: {
     title: 'YouSeed — Une demande, trois pros sérieux près de chez toi',
     description:
-      'Pompe à chaleur, borne de recharge, cybersécurité NIS2 : décris ton besoin, YouSeed le transmet à trois professionnels de ta région. Gratuit, sans engagement.',
+      'Pompe à chaleur, borne de recharge, toiture : décris ton besoin, YouSeed le transmet à trois professionnels de ta région. Gratuit, sans engagement.',
   },
   nav: {
     skip: 'Aller au contenu',
@@ -31,7 +31,7 @@ const fr = {
     cta: 'Semer ma demande',
     note: 'Gratuit pour toi. Sans engagement.',
     rootsLabel: 'Une demande reliée à trois professionnels',
-    rootsPros: ['Installateur certifié, Namur', 'Électricien agréé, Wavre', 'Expert NIS2, Liège'],
+    rootsPros: ['Installateur certifié, Namur', 'Électricien agréé, Wavre', 'Couvreur, Liège'],
     rootsSeed: 'Ta demande',
   },
   how: {
@@ -219,7 +219,7 @@ const nl: Dictionary = {
   meta: {
     title: 'YouSeed — Eén aanvraag, drie betrouwbare vakmensen in je buurt',
     description:
-      'Warmtepomp, laadpaal, NIS2-cyberbeveiliging: beschrijf je project, YouSeed bezorgt het aan drie vakmensen in je regio. Gratis en vrijblijvend.',
+      'Warmtepomp, laadpaal, dakwerken: beschrijf je project, YouSeed bezorgt het aan drie vakmensen in je regio. Gratis en vrijblijvend.',
   },
   nav: {
     skip: 'Naar de inhoud',
@@ -246,7 +246,7 @@ const nl: Dictionary = {
     cta: 'Mijn aanvraag zaaien',
     note: 'Gratis voor jou. Vrijblijvend.',
     rootsLabel: 'Eén aanvraag verbonden met drie vakmensen',
-    rootsPros: ['Gecertificeerd installateur, Gent', 'Erkend elektricien, Leuven', 'NIS2-expert, Antwerpen'],
+    rootsPros: ['Gecertificeerd installateur, Gent', 'Erkend elektricien, Leuven', 'Dakdekker, Antwerpen'],
     rootsSeed: 'Je aanvraag',
   },
   how: {
@@ -432,7 +432,7 @@ const en: Dictionary = {
   meta: {
     title: 'YouSeed — One request, three trusted pros near you',
     description:
-      'Heat pumps, EV chargers, NIS2 cybersecurity: describe your project and YouSeed sends it to three professionals in your area. Free, no commitment.',
+      'Heat pumps, EV chargers, roofing: describe your project and YouSeed sends it to three professionals in your area. Free, no commitment.',
   },
   nav: {
     skip: 'Skip to content',
@@ -459,7 +459,7 @@ const en: Dictionary = {
     cta: 'Plant my request',
     note: 'Free for you. No commitment.',
     rootsLabel: 'One request connected to three professionals',
-    rootsPros: ['Certified installer, Namur', 'Licensed electrician, Wavre', 'NIS2 expert, Liège'],
+    rootsPros: ['Certified installer, Namur', 'Licensed electrician, Wavre', 'Roofer, Liège'],
     rootsSeed: 'Your request',
   },
   how: {

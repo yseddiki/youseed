@@ -4,7 +4,7 @@
 
 Plateforme belge de mise en relation : un demandeur décrit son besoin, YouSeed le transmet à **trois pros maximum**
 de son secteur et de sa province ; le pro paie le contact depuis un solde prépayé. Lancement sur trois marchés à
-gros tickets : **pompes à chaleur**, **bornes de recharge**, **cybersécurité NIS2** (voir `docs/strategie.md`).
+gros tickets : **pompes à chaleur**, **bornes de recharge**, **toiture** (voir `docs/strategie.md`).
 
 Même architecture que XVI Calisthenics (branche `redesign`) : Vite + React + TypeScript, CSS Modules, i18n maison
 FR/NL/EN, fonctions DigitalOcean (Node 22, CommonJS), MongoDB managé, SendGrid, Stripe, agents planifiés Claude.
