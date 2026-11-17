@@ -1,0 +1,36 @@
+packages:
+  - name: site
+    environment:
+      MONGODB_URI: "${MONGODB_URI}"
+      MONGODB_DB: "${MONGODB_DB}"
+      SITE_URL: "${SITE_URL}"
+      ADMIN_KEY: "${ADMIN_KEY}"
+      SENDGRID_API_KEY: "${SENDGRID_API_KEY}"
+      SENDGRID_FROM: "${SENDGRID_FROM}"
+      SENDGRID_REPLY_TO: "${SENDGRID_REPLY_TO}"
+      COMPANY_LEGAL: "${COMPANY_LEGAL}"
+      PROSPECT_DAILY_CAP: "${PROSPECT_DAILY_CAP}"
+      STRIPE_SECRET_KEY: "${STRIPE_SECRET_KEY}"
+      STRIPE_AUTOMATIC_TAX: "${STRIPE_AUTOMATIC_TAX}"
+    functions:
+      - name: api
+        runtime: 'nodejs:22'
+        web: true
+        limits:
+          # Matching sends up to 3 lead e-mails + 1 requester e-mail inline.
+          timeout: 30000
+
+  - name: shop
+    environment:
+      MONGODB_URI: "${MONGODB_URI}"
+      MONGODB_DB: "${MONGODB_DB}"
+      SITE_URL: "${SITE_URL}"
+      ADMIN_KEY: "${ADMIN_KEY}"
+      STRIPE_SECRET_KEY: "${STRIPE_SECRET_KEY}"
+      STRIPE_WEBHOOK_SECRET: "${STRIPE_WEBHOOK_SECRET}"
+    functions:
+      - name: webhook
+        runtime: 'nodejs:22'
+        web: raw
+        limits:
+          timeout: 15000

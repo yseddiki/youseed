@@ -1,0 +1,282 @@
+import { useState, type FormEvent } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { REGIONS, REQUESTER_TYPES, SECTORS, TIMINGS, findSector, type RequesterType, type Timing } from '../data/sectors'
+import { apiPost, errorText } from '../lib/api'
+import { useI18n } from '../i18n/useI18n'
+import styles from './FormPage.module.css'
+
+interface Form {
+  sector: string
+  services: string[]
+  description: string
+  region: string
+  postalCode: string
+  timing: Timing | ''
+  budget: string
+  requesterType: RequesterType
+  name: string
+  organisation: string
+  email: string
+  phone: string
+  consent: boolean
+}
+
+const TOTAL = 3
+
+export function RequestPage() {
+  const { t, tr, locale } = useI18n()
+  const [params] = useSearchParams()
+  const [step, setStep] = useState(1)
+  const [status, setStatus] = useState<'idle' | 'sending' | 'error'>('idle')
+  const [error, setError] = useState('')
+  const [matched, setMatched] = useState<number | null>(null)
+  const [form, setForm] = useState<Form>(() => {
+    const type = params.get('type')
+    return {
+      sector: findSector(params.get('s') ?? undefined)?.slug ?? SECTORS[0].slug,
+      services: [],
+      description: params.get('q') ?? '',
+      region: '',
+      postalCode: '',
+      timing: '',
+      budget: '',
+      requesterType: REQUESTER_TYPES.includes(type as RequesterType) ? (type as RequesterType) : 'particulier',
+      name: '',
+      organisation: '',
+      email: '',
+      phone: '',
+      consent: false,
+    }
+  })
+  const sector = findSector(form.sector) ?? SECTORS[0]
+
+  function set<K extends keyof Form>(key: K, value: Form[K]) {
+    setForm((f) => ({ ...f, [key]: value }))
+  }
+
+  function toggleService(key: string) {
+    setForm((f) => ({ ...f, services: f.services.includes(key) ? f.services.filter((s) => s !== key) : [...f.services, key] }))
+  }
+
+  function next(event: FormEvent) {
+    event.preventDefault()
+    setError('')
+    if (step === 1 && form.description.trim().length < 15) return setError(t.errors.description_short)
+    if (step < TOTAL) return setStep(step + 1)
+    void submit(event.currentTarget as HTMLFormElement)
+  }
+
+  async function submit(element: HTMLFormElement) {
+    const honeypot = (element.elements.namedItem('website') as HTMLInputElement | null)?.value ?? ''
+    setStatus('sending')
+    try {
+      const res = await apiPost<{ matched: number }>('/requests', { ...form, locale, website: honeypot })
+      setMatched(res.matched)
+      setStatus('idle')
+    } catch (err) {
+      setStatus('error')
+      setError(errorText(err, t.errors, t.common.genericError))
+    }
+  }
+
+  if (matched !== null) {
+    return (
+      <div className={`wrap ${styles.page}`}>
+        <div className={`${styles.card} ${styles.narrow}`}>
+          <div className={styles.done} role="status">
+            <h2>{t.request.doneTitle}</h2>
+            <p className="lead">{matched > 0 ? t.request.doneMatched(matched) : t.request.doneWaiting}</p>
+            <Link to="/" className="btn btn-ghost">
+              {t.request.another}
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className={`wrap ${styles.page}`}>
+      <div className={styles.layout}>
+        <aside className={styles.aside}>
+          <h1>{t.request.title}</h1>
+          <p className="lead">{t.hero.lead}</p>
+          <ol className={styles.list}>
+            {t.how.steps.map((s) => (
+              <li key={s.title}>
+                <strong>{s.title}</strong>
+                {s.body}
+              </li>
+            ))}
+          </ol>
+        </aside>
+
+        <form className={styles.card} onSubmit={next} noValidate={false}>
+          <div>
+            <div className={styles.progress} aria-hidden="true">
+              {Array.from({ length: TOTAL }, (_, i) => (
+                <span key={i} className={styles.progressDot} data-on={i < step} />
+              ))}
+            </div>
+          </div>
+          <div>
+            <p className={styles.stepLabel}>{t.request.stepOf(step, TOTAL)}</p>
+            <h2 className={styles.stepTitle}>{t.request.steps[step - 1]}</h2>
+          </div>
+
+          {step === 1 && (
+            <>
+              <fieldset>
+                <legend className="legend">{t.request.sector}</legend>
+                <div className="chips">
+                  {SECTORS.map((s) => (
+                    <label key={s.slug} className="chip">
+                      <input type="radio" name="sector" checked={form.sector === s.slug} onChange={() => setForm((f) => ({ ...f, sector: s.slug, services: [] }))} />
+                      {tr(s.short)}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend className="legend">
+                  {t.request.services} <span className="hint">({t.common.optional})</span>
+                </legend>
+                <div className="chips">
+                  {sector.services.map((s) => (
+                    <label key={s.key} className="chip">
+                      <input type="checkbox" checked={form.services.includes(s.key)} onChange={() => toggleService(s.key)} />
+                      {tr(s.label)}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <label className="field">
+                <span>{t.request.description}</span>
+                <textarea
+                  className="input"
+                  required
+                  minLength={15}
+                  maxLength={3000}
+                  value={form.description}
+                  placeholder={tr(sector.example)}
+                  onChange={(e) => set('description', e.target.value)}
+                />
+                <small>{t.request.descriptionHint}</small>
+              </label>
+            </>
+          )}
+
+          {step === 2 && (
+            <>
+              <div className={styles.row}>
+                <label className="field">
+                  <span>{t.request.region}</span>
+                  <select className="input" required value={form.region} onChange={(e) => set('region', e.target.value)}>
+                    <option value="" disabled>
+                      {t.request.regionPlaceholder}
+                    </option>
+                    {REGIONS.map((r) => (
+                      <option key={r.slug} value={r.slug}>
+                        {tr(r.name)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  <span>
+                    {t.request.postalCode} <small>({t.common.optional})</small>
+                  </span>
+                  <input className="input" inputMode="numeric" pattern="\d{4}" maxLength={4} autoComplete="postal-code" value={form.postalCode} onChange={(e) => set('postalCode', e.target.value.replace(/\D/g, ''))} />
+                </label>
+              </div>
+              <fieldset>
+                <legend className="legend">{t.request.timing}</legend>
+                <div className="chips">
+                  {TIMINGS.map((key) => (
+                    <label key={key} className="chip">
+                      <input type="radio" name="timing" required checked={form.timing === key} onChange={() => set('timing', key)} />
+                      {t.request.timings[key]}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <label className="field">
+                <span>
+                  {t.request.budget} <small>({t.common.optional})</small>
+                </span>
+                <input className="input" maxLength={60} value={form.budget} placeholder={t.request.budgetPlaceholder} onChange={(e) => set('budget', e.target.value)} />
+              </label>
+            </>
+          )}
+
+          {step === 3 && (
+            <>
+              <fieldset>
+                <legend className="legend">{t.request.requesterType}</legend>
+                <div className="chips">
+                  {REQUESTER_TYPES.map((key) => (
+                    <label key={key} className="chip">
+                      <input type="radio" name="requesterType" checked={form.requesterType === key} onChange={() => set('requesterType', key)} />
+                      {t.request.requesterTypes[key]}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <div className={styles.row}>
+                <label className="field">
+                  <span>{t.request.name}</span>
+                  <input className="input" required maxLength={120} autoComplete="name" value={form.name} onChange={(e) => set('name', e.target.value)} />
+                </label>
+                {form.requesterType !== 'particulier' && (
+                  <label className="field">
+                    <span>{t.request.organisation}</span>
+                    <input className="input" maxLength={160} autoComplete="organization" value={form.organisation} onChange={(e) => set('organisation', e.target.value)} />
+                  </label>
+                )}
+              </div>
+              <div className={styles.row}>
+                <label className="field">
+                  <span>{t.request.email}</span>
+                  <input className="input" type="email" required maxLength={254} autoComplete="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
+                </label>
+                <label className="field">
+                  <span>{t.request.phone}</span>
+                  <input className="input" type="tel" required maxLength={25} autoComplete="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} />
+                </label>
+              </div>
+              <label className="check">
+                <input type="checkbox" required checked={form.consent} onChange={(e) => set('consent', e.target.checked)} />
+                <span>{t.request.consent}</span>
+              </label>
+              <div className="honeypot" aria-hidden="true">
+                <label>
+                  Website
+                  <input name="website" tabIndex={-1} autoComplete="off" />
+                </label>
+              </div>
+            </>
+          )}
+
+          {error && (
+            <p className="notice notice-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <div className={styles.actions}>
+            {step > 1 ? (
+              <button type="button" className="btn btn-ghost" onClick={() => setStep(step - 1)}>
+                {t.common.back}
+              </button>
+            ) : (
+              <span />
+            )}
+            <button type="submit" className={step === TOTAL ? 'btn btn-pollen' : 'btn btn-ink'} disabled={status === 'sending'}>
+              {status === 'sending' ? t.common.sending : step === TOTAL ? t.request.submit : t.common.next}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  )
+}

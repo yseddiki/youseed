@@ -1,0 +1,84 @@
+# YouSeed — Brand book
+
+> **On sème ta demande, on fait pousser les bonnes connexions.**
+
+## 1. Positionnement
+
+| | |
+|---|---|
+| **Ce qu’on fait** | On reçoit une demande (un particulier, une entreprise, une commune, un club) et on la met en relation avec les meilleurs professionnels du secteur, près de chez lui. Gratuit pour le demandeur, payé au contact par le pro. |
+| **Pour qui** | Côté demande : quiconque a un besoin concret et pas le temps de chercher. Côté offre : les PME et indépendants belges qui veulent des clients sans faire de prospection. |
+| **Promesse** | Une demande, trois pros sérieux, en moins de 24 h. |
+| **Différence** | On ne liste pas des milliers d’annuaires : on choisit les marchés où la demande dépasse l’offre, et on y va à fond. |
+| **Origine du nom** | *You* + *seed* — un clin d’œil à Youssef, le fondateur. *Seed* = la graine, semer : chaque demande est une graine qui devient un contrat. |
+
+## 2. Personnalité
+
+- **Direct** : on dit ce qui va se passer, avec des chiffres (« 3 pros », « 24 h »).
+- **Chaleureux sans être mielleux** : tutoiement côté particuliers, vouvoiement côté pros et communes.
+- **Optimiste et concret** : la métaphore végétale reste légère — une image par page, jamais un jeu de mots par phrase.
+
+**On écrit** : « Décris ton besoin, on s’occupe du reste. » / « Recevez des demandes, pas des promesses. »
+**On n’écrit pas** : « Révolutionnez votre business ! », « Solution innovante 360° », « Graine de succès 🌱🌱🌱 ».
+
+## 3. Logo
+
+Le symbole est un **Y qui germe** : deux feuilles (indigo à gauche, vert feuille à droite), une tige encre, une graine pollen à la base.
+La feuille gauche, c’est le demandeur ; la feuille droite, le pro ; la tige, YouSeed qui les relie ; la graine, la demande.
+
+- Fichiers : `public/logo-mark.svg` (symbole), `public/favicon.svg` (symbole sur tuile air), composant `src/brand/Logo.tsx` (symbole + mot).
+- Mot-symbole : **youseed** en minuscules, Unbounded 700, couleur encre (ou blanc sur indigo). Jamais en deux couleurs.
+- Zone de protection : la largeur d’une feuille autour du symbole. Taille minimale : 20 px de haut.
+- Sur fond indigo : symbole en version claire (feuilles blanc et pollen, tige blanche), mot en blanc.
+- Interdits : déformer, ajouter une ombre, mettre le logo sur une photo chargée, changer l’ordre des couleurs des feuilles.
+
+## 4. Couleurs — palette « sachet de graines »
+
+| Nom | Hex | Rôle |
+|---|---|---|
+| Encre | `#170F3B` | Texte, tige, contours |
+| Indigo | `#4B2EE3` | Couleur principale, grands aplats, liens |
+| Indigo profond | `#2A1A8F` | Bandeaux pros, survol |
+| Pollen | `#FFCB3D` | **La graine** : boutons d’action principale (« Semer ma demande »), mises en relation |
+| Feuille | `#17A86B` | Succès, statut actif, côté pro du logo |
+| Éclosion | `#FF7AA8` | Touches rares : nouveau secteur, badge |
+| Air | `#F4F2FF` | Fond de page |
+| Papier | `#FFFFFF` | Cartes, formulaires |
+
+Règles : le pollen est réservé à l’action principale d’un écran (un seul bouton pollen visible à la fois). Texte encre sur pollen (contraste 11:1), blanc sur indigo (7,6:1). Jamais de texte blanc sur pollen ni sur feuille en petite taille.
+
+Chaque secteur a une couleur de « sachet » tirée de la palette (voir `src/data/sectors.ts`).
+
+## 5. Typographie
+
+| Rôle | Police | Graisse |
+|---|---|---|
+| Titres, chiffres, logo | **Unbounded** (Google Fonts) — ronde comme une graine, large | 600–800 |
+| Texte courant, interface | **Hanken Grotesk** (Google Fonts) | 400 / 500 / 700 |
+
+Échelle (ratio 1,25, base 17 px) : 13,6 / 17 / 21 / 26,5 / 33 / 41,6 / 46–74 px. Lignes de 60–75 caractères. Titres en casse de phrase — jamais tout en capitales, jamais un mot isolé coloré dans un titre.
+
+## 6. Formes et composants
+
+- **Graine** (rayon complet) : boutons et puces de secteur.
+- **Sachet** (22 px) : grandes surfaces, tuiles secteur, bandeaux.
+- **Champ** (14 px) : champs de formulaire.
+- Pas d’ombres grises génériques : la profondeur vient des aplats de couleur et d’un décalage net (`4px 4px 0 var(--ink)`) réservé aux sachets secteur.
+
+## 7. Illustration et motion
+
+- Un seul motif : **les racines** — des traits courbes qui partent d’une graine et rejoignent des étiquettes de pros. Utilisé dans le hero, les e-mails (en version statique) et les visuels réseaux.
+- Une seule animation au chargement : les racines poussent (tracé SVG), une fois. Désactivée si `prefers-reduced-motion`.
+- Photos : de vrais artisans au travail, lumière naturelle, jamais de banque d’images « poignée de main ».
+
+## 8. Voix par public
+
+| Public | Ton | Exemple |
+|---|---|---|
+| Particulier | Tutoiement, simple | « Dis-nous ce dont tu as besoin. On te trouve trois pros près de chez toi. » |
+| Pro | Vouvoiement, chiffré | « Vous ne payez que les demandes reçues : à partir de 25 € le contact, sans abonnement. » |
+| Commune / asso | Vouvoiement, rassurant | « Nous repérons les prestataires ; vous gardez la main sur votre procédure. » |
+
+## 9. E-mails
+
+Expéditeur « YouSeed », objet court et concret (« Nouvelle demande : pompe à chaleur air-eau — Namur »). Corps : un titre Unbounded, le détail utile, un seul bouton pollen. Pied : identité légale + lien de désinscription sur tout e-mail de prospection.

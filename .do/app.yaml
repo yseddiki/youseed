@@ -1,0 +1,61 @@
+name: youseed
+region: ams
+
+features:
+  - buildpack-stack=ubuntu-22
+
+alerts:
+  - rule: DEPLOYMENT_FAILED
+  - rule: DOMAIN_FAILED
+
+domains:
+  - domain: youseed.be
+    type: PRIMARY
+    zone: youseed.be
+
+static_sites:
+  - name: web
+    github:
+      repo: yseddiki/youseed
+      branch: main
+      deploy_on_push: true
+    source_dir: /
+    environment_slug: node-js
+    build_command: npm run build
+    output_dir: dist
+    catchall_document: index.html
+
+functions:
+  - name: api
+    github:
+      repo: yseddiki/youseed
+      branch: main
+      deploy_on_push: true
+    source_dir: functions
+    # Values are entered in the DigitalOcean dashboard, never committed.
+    envs:
+      - { key: MONGODB_URI, scope: RUN_TIME, type: SECRET }
+      - { key: MONGODB_DB, scope: RUN_TIME, type: GENERAL, value: youseed }
+      - { key: SITE_URL, scope: RUN_TIME, type: GENERAL, value: https://youseed.be }
+      - { key: ADMIN_KEY, scope: RUN_TIME, type: SECRET }
+      - { key: SENDGRID_API_KEY, scope: RUN_TIME, type: SECRET }
+      - { key: SENDGRID_FROM, scope: RUN_TIME, type: GENERAL, value: hello@youseed.be }
+      - { key: SENDGRID_REPLY_TO, scope: RUN_TIME, type: GENERAL, value: hello@youseed.be }
+      - { key: COMPANY_LEGAL, scope: RUN_TIME, type: GENERAL }
+      - { key: PROSPECT_DAILY_CAP, scope: RUN_TIME, type: GENERAL, value: '40' }
+      - { key: STRIPE_SECRET_KEY, scope: RUN_TIME, type: SECRET }
+      - { key: STRIPE_WEBHOOK_SECRET, scope: RUN_TIME, type: SECRET }
+      - { key: STRIPE_AUTOMATIC_TAX, scope: RUN_TIME, type: GENERAL, value: 'false' }
+
+ingress:
+  rules:
+    - match:
+        path:
+          prefix: /api
+      component:
+        name: api
+    - match:
+        path:
+          prefix: /
+      component:
+        name: web

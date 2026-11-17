@@ -1,0 +1,8 @@
+{
+  "name": "webhook",
+  "main": "index.js",
+  "dependencies": {
+    "mongodb": "^7.0.0",
+    "stripe": "^22.6.2"
+  }
+}

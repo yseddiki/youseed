@@ -1,0 +1,34 @@
+name: Daily automation
+
+# Runs without Claude and without anyone watching:
+# - offers waiting requests to pros who joined or topped up;
+# - sends the prospection e-mails that are due (capped server-side).
+# Secrets: YOUSEED_URL (https://youseed.be) and YOUSEED_AGENT_KEY (created in /admin → Clés agents).
+
+on:
+  schedule:
+    - cron: '17 6 * * 1-5' # 07:17 Brussels (winter), 08:17 (summer)
+    - cron: '43 12 * * *' # midday rematch, every day
+  workflow_dispatch:
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Rematch waiting requests
+        run: |
+          curl -fsS -X POST "$YOUSEED_URL/api/site/api/admin/requests/rematch" \
+            -H "Authorization: Bearer $YOUSEED_AGENT_KEY" -H "Content-Type: application/json" -d '{}'
+        env:
+          YOUSEED_URL: ${{ secrets.YOUSEED_URL }}
+          YOUSEED_AGENT_KEY: ${{ secrets.YOUSEED_AGENT_KEY }}
+
+      - name: Send due prospection e-mails
+        if: github.event.schedule != '43 12 * * *'
+        run: |
+          curl -fsS -X POST "$YOUSEED_URL/api/site/api/admin/prospects/send-due" \
+            -H "Authorization: Bearer $YOUSEED_AGENT_KEY" -H "Content-Type: application/json" -d '{}'
+        env:
+          YOUSEED_URL: ${{ secrets.YOUSEED_URL }}
+          YOUSEED_AGENT_KEY: ${{ secrets.YOUSEED_AGENT_KEY }}

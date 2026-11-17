@@ -1,0 +1,224 @@
+const { SECTORS, REGIONS } = require('./catalog')
+const { ClientError, respond, str, clip, email, oneOf, randomToken, domainOf } = require('./shared')
+const mail = require('./mail')
+
+/**
+ * B2B prospection rules (Belgium):
+ * - only generic company addresses (info@, contact@…) — writing to a named
+ *   person’s address needs their prior consent;
+ * - sender identity + one-click unsubscribe in every e-mail;
+ * - suppression list checked before every send, forever;
+ * - one first e-mail + one follow-up, never more;
+ * - daily cap to protect the sending domain’s reputation.
+ */
+const GENERIC_LOCAL = /^(info|contact|hello|hallo|bonjour|office|admin|administratie|administration|sales|vente|verkoop|team|mail|service|support|devis|offerte|offre|commercial|accueil|onthaal|welkom|secretariat|secretariaat|direction|planning|projets?|projecten|installation|installatie)([._-][a-z0-9-]+)?$/i
+const FOLLOW_UP_DAYS = 5
+
+function isGeneric(address) {
+  return GENERIC_LOCAL.test(address.split('@')[0])
+}
+
+function startOfToday() {
+  const ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels' }).format(new Date())
+  return new Date(`${ymd}T00:00:00+01:00`)
+}
+
+async function isSuppressed(db, address) {
+  const found = await db.collection('suppressions').findOne({ $or: [{ email: address }, { domain: domainOf(address), wholeDomain: true }] })
+  return Boolean(found)
+}
+
+/**
+ * POST /admin/prospects/ingest — the prospection agent adds companies it found
+ * on the web. Body: { company, email, website?, sector, region, city?, source? }
+ * or { items: [...] } (up to 100). Answers per item: added | duplicate | rejected:<why>.
+ */
+async function ingest(db, input) {
+  const items = Array.isArray(input.items) ? input.items.slice(0, 100) : [input]
+  const results = []
+  for (const item of items) {
+    try {
+      results.push(await ingestOne(db, item))
+    } catch (err) {
+      results.push({ email: item && item.email, result: `rejected:${err.code || 'error'}` })
+    }
+  }
+  return respond(200, { ok: true, results })
+}
+
+async function ingestOne(db, item) {
+  const address = email(item.email)
+  if (!isGeneric(address)) throw new ClientError(400, 'not_generic_address')
+  const domain = domainOf(address)
+  const sector = oneOf(item.sector, Object.keys(SECTORS))
+  const region = oneOf(item.region, Object.keys(REGIONS))
+  if (await isSuppressed(db, address)) return { email: address, result: 'rejected:suppressed' }
+  if (await db.collection('partners').findOne({ $or: [{ email: address }, { domain }] })) return { email: address, result: 'rejected:already_partner' }
+
+  const now = new Date()
+  const res = await db.collection('prospects').updateOne(
+    { domain },
+    {
+      $setOnInsert: {
+        company: str(item.company, 160, { required: true }),
+        email: address,
+        domain,
+        website: clip(item.website, 200),
+        city: clip(item.city, 80),
+        sector,
+        region,
+        locale: REGIONS[region].lang,
+        source: clip(item.source, 200) || 'agent',
+        status: 'queued',
+        step: 0,
+        nextSendAt: now,
+        lastSentAt: null,
+        unsubToken: randomToken(),
+        createdAt: now,
+      },
+    },
+    { upsert: true },
+  )
+  return { email: address, result: res.upsertedCount ? 'added' : 'duplicate' }
+}
+
+/**
+ * POST /admin/prospects/send-due — sends the e-mails that are due, within the
+ * daily cap. Called every weekday morning by the GitHub Action (or the agent).
+ */
+async function sendDue(db) {
+  const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short' }).format(new Date())
+  if (day === 'Sat' || day === 'Sun') return respond(200, { ok: true, sent: 0, skipped: 'weekend' })
+
+  const cap = Number(process.env.PROSPECT_DAILY_CAP || 40)
+  const prospects = db.collection('prospects')
+  const sentToday = await prospects.countDocuments({ lastSentAt: { $gte: startOfToday() } })
+  const budget = Math.max(0, cap - sentToday)
+  if (!budget) return respond(200, { ok: true, sent: 0, skipped: 'daily_cap' })
+
+  const due = await prospects
+    .find({ status: { $in: ['queued', 'contacted'] }, nextSendAt: { $lte: new Date() } })
+    .sort({ nextSendAt: 1 })
+    .limit(budget)
+    .toArray()
+
+  const since = new Date(Date.now() - 30 * 24 * 3600 * 1000)
+  const demandCache = new Map()
+  async function demand(sector, region) {
+    const key = `${sector}|${region}`
+    if (!demandCache.has(key)) {
+      demandCache.set(key, await db.collection('requests').countDocuments({ sector, region, spam: { $ne: true }, createdAt: { $gte: since } }))
+    }
+    return demandCache.get(key)
+  }
+
+  let sent = 0
+  const errors = []
+  for (const p of due) {
+    if (await isSuppressed(db, p.email)) {
+      await prospects.updateOne({ _id: p._id }, { $set: { status: 'unsubscribed' } })
+      continue
+    }
+    try {
+      await mail.prospectOutreach(p, { step: p.step, demand: await demand(p.sector, p.region) })
+      const now = new Date()
+      await prospects.updateOne(
+        { _id: p._id },
+        p.step === 0
+          ? { $set: { status: 'contacted', step: 1, lastSentAt: now, nextSendAt: new Date(now.getTime() + FOLLOW_UP_DAYS * 24 * 3600 * 1000) } }
+          : { $set: { status: 'done', step: 2, lastSentAt: now, nextSendAt: null } },
+      )
+      sent += 1
+    } catch (err) {
+      console.error('prospect e-mail failed', p.email, err && err.message)
+      errors.push(p.email)
+      await prospects.updateOne({ _id: p._id }, { $set: { status: 'error', lastError: String((err && err.message) || err).slice(0, 300) } })
+    }
+  }
+  return respond(200, { ok: true, sent, errors: errors.length })
+}
+
+/** POST /unsubscribe { t } — public, one click, never fails visibly. */
+async function unsubscribe(db, input) {
+  const token = str(input.t, 100)
+  const prospect = token ? await db.collection('prospects').findOne({ unsubToken: token }) : null
+  if (prospect) {
+    await db.collection('suppressions').updateOne(
+      { email: prospect.email },
+      { $setOnInsert: { email: prospect.email, domain: prospect.domain, wholeDomain: true, reason: 'unsubscribe', at: new Date() } },
+      { upsert: true },
+    )
+    await db.collection('prospects').updateOne({ _id: prospect._id }, { $set: { status: 'unsubscribed', nextSendAt: null } })
+  }
+  return respond(200, { ok: true })
+}
+
+/** POST /admin/prospects/replied { email } — stops the sequence (agent saw a reply). */
+async function markReplied(db, input) {
+  const address = email(input.email)
+  await db.collection('prospects').updateOne({ email: address }, { $set: { status: 'replied', nextSendAt: null, repliedAt: new Date() } })
+  return respond(200, { ok: true })
+}
+
+/** POST /admin/suppressions { email, wholeDomain? } — manual opt-out (e.g. asked by reply). */
+async function suppress(db, input) {
+  const address = email(input.email)
+  await db.collection('suppressions').updateOne(
+    { email: address },
+    { $setOnInsert: { email: address, domain: domainOf(address), wholeDomain: input.wholeDomain === true, reason: 'manual', at: new Date() } },
+    { upsert: true },
+  )
+  await db.collection('prospects').updateMany({ email: address }, { $set: { status: 'unsubscribed', nextSendAt: null } })
+  return respond(200, { ok: true })
+}
+
+async function list(db, input) {
+  const filter = input.status ? { status: input.status } : {}
+  const prospects = await db.collection('prospects').find(filter).sort({ createdAt: -1 }).limit(500).toArray()
+  return respond(200, {
+    ok: true,
+    prospects: prospects.map((p) => ({
+      id: String(p._id),
+      company: p.company,
+      email: p.email,
+      website: p.website,
+      city: p.city,
+      sector: p.sector,
+      region: p.region,
+      status: p.status,
+      step: p.step,
+      lastSentAt: p.lastSentAt,
+      nextSendAt: p.nextSendAt,
+      createdAt: p.createdAt,
+    })),
+  })
+}
+
+/**
+ * GET /admin/insights — where to prospect next. For every sector × region:
+ * demand of the last 30 days, requests still waiting for pros, active pros,
+ * prospects in the pipe. `gap` ranks the cells the agent should work on first.
+ */
+async function insights(db) {
+  const since = new Date(Date.now() - 30 * 24 * 3600 * 1000)
+  const [demand, waiting, partners, pipe] = await Promise.all([
+    db.collection('requests').aggregate([{ $match: { createdAt: { $gte: since }, spam: { $ne: true } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),
+    db.collection('requests').aggregate([{ $match: { status: { $in: ['waiting', 'partial'] }, spam: { $ne: true }, createdAt: { $gte: since } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),
+    db.collection('partners').aggregate([{ $match: { status: 'active', paused: { $ne: true } } }, { $unwind: '$sectors' }, { $unwind: '$regions' }, { $group: { _id: { s: '$sectors', r: '$regions' }, n: { $sum: 1 } } }]).toArray(),
+    db.collection('prospects').aggregate([{ $match: { status: { $in: ['queued', 'contacted'] } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),
+  ])
+  const get = (rows, s, r) => (rows.find((x) => x._id.s === s && x._id.r === r) || { n: 0 }).n
+  const cells = []
+  for (const s of Object.keys(SECTORS)) {
+    for (const r of Object.keys(REGIONS)) {
+      const cell = { sector: s, region: r, requests30d: get(demand, s, r), waiting: get(waiting, s, r), activePartners: get(partners, s, r), prospectsInPipe: get(pipe, s, r) }
+      // Target: at least 5 active pros per cell; waiting requests weigh most.
+      cell.gap = cell.waiting * 5 + cell.requests30d * 2 + Math.max(0, 5 - cell.activePartners) * 3 - cell.prospectsInPipe
+      cells.push(cell)
+    }
+  }
+  cells.sort((a, b) => b.gap - a.gap)
+  return respond(200, { ok: true, cells })
+}
+
+module.exports = { ingest, sendDue, unsubscribe, markReplied, suppress, list, insights, isGeneric }

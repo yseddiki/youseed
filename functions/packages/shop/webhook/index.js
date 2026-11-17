@@ -1,0 +1,97 @@
+const Stripe = require('stripe')
+const { MongoClient, ObjectId } = require('mongodb')
+
+// Deployed with `web: raw` so the body reaches us byte-for-byte: Stripe's
+// signature check fails on a re-serialized JSON body.
+
+let dbPromise = null
+function getDb() {
+  if (!dbPromise) {
+    const client = new MongoClient(process.env.MONGODB_URI, { maxPoolSize: 2, serverSelectionTimeoutMS: 5000 })
+    dbPromise = client
+      .connect()
+      .then(() => client.db(process.env.MONGODB_DB || 'youseed'))
+      .catch((err) => {
+        dbPromise = null
+        throw err
+      })
+  }
+  return dbPromise
+}
+
+function readRawBody(event) {
+  const http = event.http || {}
+  const body = typeof http.body === 'string' ? http.body : typeof event.__ow_body === 'string' ? event.__ow_body : ''
+  const isBase64 = http.isBase64Encoded === true || (http.body === undefined && event.__ow_body !== undefined)
+  return isBase64 ? Buffer.from(body, 'base64') : Buffer.from(body, 'utf8')
+}
+
+/** Credits the pro's wallet once per Checkout session (unique index on stripeSessionId). */
+async function creditWallet(session) {
+  const meta = session.metadata || {}
+  const creditCents = Number(meta.creditCents)
+  if (!ObjectId.isValid(meta.partnerId) || !Number.isInteger(creditCents) || creditCents <= 0) return false
+  const db = await getDb()
+  const partnerId = new ObjectId(meta.partnerId)
+  try {
+    await db.collection('ledger').insertOne({
+      partnerId,
+      kind: 'topup',
+      deltaCents: creditCents,
+      paidCents: session.amount_subtotal || 0,
+      pack: meta.pack,
+      stripeSessionId: session.id,
+      at: new Date(),
+    })
+  } catch (err) {
+    if (err && err.code === 11000) return false // already credited (Stripe retries)
+    throw err
+  }
+  await db.collection('partners').updateOne(
+    { _id: partnerId },
+    { $inc: { balanceCents: creditCents }, $set: { lowBalanceNotifiedAt: null, updatedAt: new Date() } },
+  )
+  return true
+}
+
+/** Lets waiting requests reach the pro who just topped up (best effort). */
+async function triggerRematch() {
+  const site = (process.env.SITE_URL || '').replace(/\/$/, '')
+  if (!site || !process.env.ADMIN_KEY) return
+  try {
+    await fetch(`${site}/api/site/api/admin/requests/rematch`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${process.env.ADMIN_KEY}`, 'Content-Type': 'application/json' },
+      body: '{}',
+    })
+  } catch (err) {
+    console.error('rematch trigger failed', err)
+  }
+}
+
+exports.main = async function main(event) {
+  const secret = process.env.STRIPE_WEBHOOK_SECRET
+  const apiKey = process.env.STRIPE_SECRET_KEY
+  if (!secret || !apiKey) return { statusCode: 503, body: 'not configured' }
+
+  const headers = (event.http && event.http.headers) || {}
+  const stripe = new Stripe(apiKey)
+  let stripeEvent
+  try {
+    stripeEvent = stripe.webhooks.constructEvent(readRawBody(event), headers['stripe-signature'], secret)
+  } catch (err) {
+    console.error('Stripe signature check failed', err && err.message)
+    return { statusCode: 400, body: 'bad signature' }
+  }
+
+  try {
+    if (stripeEvent.type === 'checkout.session.completed' || stripeEvent.type === 'checkout.session.async_payment_succeeded') {
+      const session = stripeEvent.data.object
+      if (session.payment_status === 'paid' && (await creditWallet(session))) await triggerRematch()
+    }
+    return { statusCode: 200, body: { received: true } }
+  } catch (err) {
+    console.error(err)
+    return { statusCode: 500, body: 'error' } // Stripe retries
+  }
+}

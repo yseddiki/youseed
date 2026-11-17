@@ -1,0 +1,48 @@
+/*
+ * YouSeed design tokens — source of truth: docs/brand/BRAND.md
+ * Palette « sachet de graines » : encre violette, indigo, pollen, feuille, éclosion, air.
+ */
+:root {
+  /* Couleurs de marque */
+  --ink: #170f3b; /* texte, tige du logo */
+  --indigo: #4b2ee3; /* couleur principale, feuille gauche */
+  --indigo-deep: #2a1a8f; /* fonds pleins, hover */
+  --pollen: #ffcb3d; /* la graine — actions principales */
+  --pollen-deep: #f0b400;
+  --leaf: #17a86b; /* feuille droite — succès, « en ligne » */
+  --bloom: #ff7aa8; /* touches rares — nouveautés */
+  --air: #f4f2ff; /* fond de page */
+  --paper: #ffffff;
+
+  /* Dérivés */
+  --ink-soft: #4a4370;
+  --ink-faint: #7b7699;
+  --line: rgba(23, 15, 59, 0.12);
+  --line-strong: rgba(23, 15, 59, 0.24);
+  --on-indigo-soft: rgba(255, 255, 255, 0.74);
+  --danger: #d63a4a;
+
+  /* Typographie */
+  --font-display: 'Unbounded', 'Arial Rounded MT Bold', system-ui, sans-serif;
+  --font-body: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Échelle (ratio 1,25 — quarte majeure sur base 17 px) */
+  --step--1: 0.85rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.33rem;
+  --step-2: 1.66rem;
+  --step-3: 2.07rem;
+  --step-4: clamp(2.2rem, 4.2vw, 2.6rem);
+  --step-5: clamp(2.6rem, 6.4vw, 4.6rem);
+
+  /* Formes — la hiérarchie se lit dans les rayons */
+  --radius-seed: 999px; /* boutons, puces : forme de graine */
+  --radius-packet: 22px; /* sachets / grandes surfaces */
+  --radius-field: 14px; /* champs de formulaire */
+
+  /* Mise en page */
+  --page-max: 1180px;
+  --page-pad: clamp(18px, 4vw, 32px);
+  --header-height: 72px;
+  --focus: 3px solid var(--indigo);
+}

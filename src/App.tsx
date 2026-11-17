@@ -1,0 +1,46 @@
+import { Route, Routes } from 'react-router-dom'
+import { Header } from './components/layout/Header'
+import { Footer } from './components/layout/Footer'
+import { ScrollToTop } from './components/layout/ScrollToTop'
+import { HomePage } from './pages/HomePage'
+import { RequestPage } from './pages/RequestPage'
+import { ProsPage } from './pages/ProsPage'
+import { SectorPage } from './pages/SectorPage'
+import { ProAreaPage } from './pages/ProAreaPage'
+import { UnsubscribePage } from './pages/UnsubscribePage'
+import { AdminPage } from './pages/AdminPage'
+import { LegalPage } from './pages/LegalPage'
+import { NotFoundPage } from './pages/NotFoundPage'
+import { useI18n } from './i18n/useI18n'
+
+function App() {
+  const { t } = useI18n()
+
+  return (
+    <>
+      <ScrollToTop />
+      <a href="#main" className="skip-link">
+        {t.nav.skip}
+      </a>
+      <Header />
+      <main id="main">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/demande" element={<RequestPage />} />
+          <Route path="/pros" element={<ProsPage />} />
+          <Route path="/secteurs/:slug" element={<SectorPage />} />
+          <Route path="/espace-pro" element={<ProAreaPage />} />
+          <Route path="/desinscription" element={<UnsubscribePage />} />
+          <Route path="/admin" element={<AdminPage />} />
+          <Route path="/mentions-legales" element={<LegalPage page="legal" />} />
+          <Route path="/confidentialite" element={<LegalPage page="privacy" />} />
+          <Route path="/conditions-pros" element={<LegalPage page="terms" />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
+      <Footer />
+    </>
+  )
+}
+
+export default App

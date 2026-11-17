@@ -1,0 +1,238 @@
+.hero {
+  padding: clamp(48px, 8vw, 96px) 0 clamp(56px, 8vw, 104px);
+  overflow: hidden;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* The headline is the product: big, round, set tight like a seed-packet title. */
+.title {
+  font-size: clamp(2.8rem, 7.4vw, 5.6rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: var(--indigo);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.sectors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sector {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border-radius: var(--radius-seed);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sector input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sector:has(input:focus-visible) {
+  outline: var(--focus);
+  outline-offset: 3px;
+}
+
+.sector:has(input:checked)[data-packet='leaf'] {
+  background: var(--leaf);
+  color: #fff;
+}
+
+.sector:has(input:checked)[data-packet='pollen'] {
+  background: var(--pollen);
+}
+
+.sector:has(input:checked)[data-packet='indigo'] {
+  background: var(--indigo);
+  color: #fff;
+}
+
+.describe {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding: 6px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-seed);
+}
+
+.describe:focus-within {
+  outline: 3px solid rgba(75, 46, 227, 0.25);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 0 14px;
+  font-size: 1.02rem;
+}
+
+.input:focus {
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--ink-faint);
+}
+
+.note {
+  color: var(--ink-faint);
+  font-size: var(--step--1);
+  padding-left: 18px;
+}
+
+/* ── Roots: the one orchestrated moment of the page ───────────────────── */
+
+.roots {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 400 / 360;
+}
+
+.svg {
+  width: 100%;
+  height: 100%;
+}
+
+.root {
+  fill: none;
+  stroke: var(--indigo);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  animation: grow 0.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.root:nth-child(2) {
+  stroke: var(--leaf);
+}
+
+.root:nth-child(3) {
+  stroke: var(--ink);
+}
+
+.seed {
+  fill: var(--pollen);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.seedLabel {
+  position: absolute;
+  left: 0;
+  top: 62%;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+
+.tag {
+  position: absolute;
+  left: 72%;
+  transform: translate(0, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: 260px;
+  padding: 9px 14px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-seed);
+  font-weight: 700;
+  font-size: 0.88rem;
+  line-height: 1.2;
+  opacity: 0;
+  animation: appear 0.35s ease-out forwards;
+}
+
+.dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--leaf);
+}
+
+@keyframes grow {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translate(-8px, -50%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .roots {
+    max-width: 440px;
+    width: 78%;
+  }
+}
+
+@media (max-width: 560px) {
+  .describe {
+    flex-direction: column;
+    border-radius: var(--radius-packet);
+    padding: 8px;
+  }
+
+  .input {
+    min-height: 48px;
+  }
+
+  .roots {
+    width: 64%;
+  }
+
+  .tag {
+    font-size: 0.78rem;
+    padding: 7px 11px;
+  }
+}

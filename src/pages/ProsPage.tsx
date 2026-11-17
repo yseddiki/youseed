@@ -1,0 +1,225 @@
+import { useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { PACKS, REGIONS, SECTORS, euros, findSector } from '../data/sectors'
+import { apiPost, errorText } from '../lib/api'
+import { useI18n } from '../i18n/useI18n'
+import form from './FormPage.module.css'
+import styles from './ProsPage.module.css'
+
+export function ProsPage() {
+  const { t, tr, locale } = useI18n()
+  const [params] = useSearchParams()
+  const [sectors, setSectors] = useState<string[]>(() => {
+    const s = findSector(params.get('s') ?? undefined)
+    return s ? [s.slug] : []
+  })
+  const [regions, setRegions] = useState<string[]>(() => {
+    const r = params.get('r')
+    return r && REGIONS.some((x) => x.slug === r) ? [r] : []
+  })
+  const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle')
+  const [error, setError] = useState('')
+
+  function toggle(list: string[], value: string, setter: (v: string[]) => void) {
+    setter(list.includes(value) ? list.filter((v) => v !== value) : [...list, value])
+  }
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+    if (!sectors.length || !regions.length) return setError(t.errors.invalid_choice)
+    const data = new FormData(event.currentTarget)
+    setStatus('sending')
+    try {
+      await apiPost('/pros/signup', {
+        company: data.get('company'),
+        contactName: data.get('contactName'),
+        vat: data.get('vat'),
+        email: data.get('email'),
+        phone: data.get('phone'),
+        site: data.get('site'),
+        city: data.get('city'),
+        sectors,
+        regions,
+        terms: data.get('terms') === 'on',
+        ref: params.get('ref') ?? '',
+        website_hp: data.get('website_hp'),
+        locale,
+      })
+      setStatus('done')
+    } catch (err) {
+      setStatus('idle')
+      setError(errorText(err, t.errors, t.common.genericError))
+    }
+  }
+
+  return (
+    <>
+      <section className={styles.intro}>
+        <div className="wrap">
+          <h1 className={styles.title}>{t.prosPage.title}</h1>
+          <p className="lead">{t.prosPage.lead}</p>
+          <a href="#signup" className="btn btn-pollen">
+            {t.prosPage.signupTitle}
+          </a>
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="pros-how">
+        <div className="wrap">
+          <h2 id="pros-how">{t.prosPage.howTitle}</h2>
+          <div className={styles.how}>
+            {t.prosPage.how.map((item) => (
+              <div key={item.title} className={styles.howItem}>
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="pros-price">
+        <div className={`wrap ${styles.pricing}`}>
+          <div>
+            <h2 id="pros-price">{t.prosPage.priceTitle}</h2>
+            <table className={styles.table}>
+              <tbody>
+                {SECTORS.map((s) => (
+                  <tr key={s.slug}>
+                    <th scope="row">{tr(s.name)}</th>
+                    <td>{euros(s.leadPriceCents, locale)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="muted">{t.prosPage.priceNote}</p>
+          </div>
+          <div>
+            <h2>{t.prosPage.packsTitle}</h2>
+            <div className={styles.packs}>
+              {PACKS.map((p) => (
+                <div key={p.id} className={styles.pack} data-highlight={'highlight' in p}>
+                  <h3>{t.prosPage.packs[p.id].name}</h3>
+                  <p className={styles.packNote}>{t.prosPage.packs[p.id].note}</p>
+                  <dl>
+                    <dt>{t.prosPage.pay}</dt>
+                    <dd>{euros(p.payCents, locale)}</dd>
+                    <dt>{t.prosPage.get}</dt>
+                    <dd className={styles.credit}>{euros(p.creditCents, locale)}</dd>
+                  </dl>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="signup" className={styles.section} aria-labelledby="signup-title">
+        <div className="wrap">
+          <div className={`${form.card} ${styles.signup}`}>
+            {status === 'done' ? (
+              <div className={form.done} role="status">
+                <h2>{t.prosPage.doneTitle}</h2>
+                <p className="lead">{t.prosPage.doneBody}</p>
+              </div>
+            ) : (
+              <form onSubmit={onSubmit} className={styles.form}>
+                <div>
+                  <h2 id="signup-title">{t.prosPage.signupTitle}</h2>
+                  <p className="muted">{t.prosPage.signupLead}</p>
+                </div>
+                <div className={form.row}>
+                  <label className="field">
+                    <span>{t.prosPage.company}</span>
+                    <input name="company" className="input" required maxLength={160} autoComplete="organization" />
+                  </label>
+                  <label className="field">
+                    <span>{t.prosPage.vat}</span>
+                    <input name="vat" className="input" required maxLength={20} placeholder={t.prosPage.vatPlaceholder} />
+                  </label>
+                </div>
+                <div className={form.row}>
+                  <label className="field">
+                    <span>{t.prosPage.contactName}</span>
+                    <input name="contactName" className="input" required maxLength={120} autoComplete="name" />
+                  </label>
+                  <label className="field">
+                    <span>{t.prosPage.city}</span>
+                    <input name="city" className="input" maxLength={80} autoComplete="address-level2" />
+                  </label>
+                </div>
+                <div className={form.row}>
+                  <label className="field">
+                    <span>{t.prosPage.email}</span>
+                    <input name="email" type="email" className="input" required maxLength={254} autoComplete="email" />
+                  </label>
+                  <label className="field">
+                    <span>{t.prosPage.phone}</span>
+                    <input name="phone" type="tel" className="input" required maxLength={25} autoComplete="tel" />
+                  </label>
+                </div>
+                <label className="field">
+                  <span>
+                    {t.prosPage.site} <small>({t.common.optional})</small>
+                  </span>
+                  <input name="site" className="input" maxLength={200} inputMode="url" />
+                </label>
+                <fieldset>
+                  <legend className="legend">{t.prosPage.sectors}</legend>
+                  <div className="chips">
+                    {SECTORS.map((s) => (
+                      <label key={s.slug} className="chip">
+                        <input type="checkbox" checked={sectors.includes(s.slug)} onChange={() => toggle(sectors, s.slug, setSectors)} />
+                        {tr(s.short)}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend className="legend">{t.prosPage.regions}</legend>
+                  <div className="chips">
+                    <label className="chip">
+                      <input
+                        type="checkbox"
+                        checked={regions.length === REGIONS.length}
+                        onChange={(e) => setRegions(e.target.checked ? REGIONS.map((r) => r.slug) : [])}
+                      />
+                      {t.prosPage.allRegions}
+                    </label>
+                    {REGIONS.map((r) => (
+                      <label key={r.slug} className="chip">
+                        <input type="checkbox" checked={regions.includes(r.slug)} onChange={() => toggle(regions, r.slug, setRegions)} />
+                        {tr(r.name)}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <label className="check">
+                  <input type="checkbox" name="terms" required />
+                  <span>{t.prosPage.terms}</span>
+                </label>
+                <div className="honeypot" aria-hidden="true">
+                  <label>
+                    Website
+                    <input name="website_hp" tabIndex={-1} autoComplete="off" />
+                  </label>
+                </div>
+                {error && (
+                  <p className="notice notice-error" role="alert">
+                    {error}
+                  </p>
+                )}
+                <div>
+                  <button type="submit" className="btn btn-pollen" disabled={status === 'sending'}>
+                    {status === 'sending' ? t.common.sending : t.prosPage.submit}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}

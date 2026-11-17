@@ -1,0 +1,322 @@
+const { ObjectId } = require('mongodb')
+const { SECTORS, REGIONS, PACKS, WELCOME_LEADS, DISPUTE_WINDOW_DAYS } = require('./catalog')
+const { ClientError, respond, str, email, listOf, mustConfirm, locale, hash, randomToken, bearer, clientIp, throttle, domainOf, siteUrl } = require('./shared')
+const { rematchOpen, refundContact } = require('./matching')
+const mail = require('./mail')
+
+const VAT_RE = /^(BE)?0?[01]\d{8}$/
+const PHONE_RE = /^[+\d][\d\s./-]{5,24}$/
+const LINK_TTL_MS = 30 * 60 * 1000
+const SESSION_TTL_MS = 30 * 24 * 3600 * 1000
+const SESSION_PREFIX = 'ysp_'
+
+/** Webmail domains are not company domains: never used to match prospects. */
+const FREEMAIL = new Set(['gmail.com', 'hotmail.com', 'outlook.com', 'live.com', 'yahoo.com', 'yahoo.fr', 'skynet.be', 'telenet.be', 'proximus.be', 'icloud.com', 'msn.com', 'hotmail.be', 'outlook.be'])
+
+function companyDomain(address, website) {
+  const fromMail = domainOf(address)
+  if (fromMail && !FREEMAIL.has(fromMail)) return fromMail
+  const match = String(website || '').match(/^(?:https?:\/\/)?(?:www\.)?([^/\s]+)/i)
+  return match ? match[1].toLowerCase() : ''
+}
+
+async function sendLink(db, partner, { welcome }) {
+  const token = randomToken()
+  await db.collection('pro_tokens').insertOne({
+    hash: hash(token),
+    kind: 'link',
+    partnerId: partner._id,
+    expiresAt: new Date(Date.now() + (welcome ? 7 * 24 * 3600 * 1000 : LINK_TTL_MS)),
+  })
+  await mail.partnerLink(partner, token, { welcome })
+}
+
+/** POST /pros/signup */
+async function signup(db, input, headers) {
+  if (typeof input.website_hp === 'string' && input.website_hp.trim()) return respond(200, { ok: true })
+  await throttle(db, `signup:${clientIp(headers)}`, 5)
+
+  const address = email(input.email)
+  const vat = str(input.vat, 20, { required: true }).replace(/[\s.]/g, '').toUpperCase()
+  if (!VAT_RE.test(vat)) throw new ClientError(400, 'invalid_vat')
+  const phone = str(input.phone, 25, { required: true })
+  if (!PHONE_RE.test(phone)) throw new ClientError(400, 'invalid_phone')
+  mustConfirm(input.terms)
+
+  const existing = await db.collection('partners').findOne({ email: address })
+  if (existing) {
+    if (existing.status !== 'banned') await sendLink(db, existing, { welcome: existing.status === 'pending' })
+    return respond(200, { ok: true })
+  }
+
+  const website = str(input.site, 200)
+  const now = new Date()
+  const partner = {
+    company: str(input.company, 160, { required: true }),
+    contactName: str(input.contactName, 120, { required: true }),
+    vat: vat.startsWith('BE') ? vat : `BE${vat.padStart(10, '0')}`,
+    email: address,
+    domain: companyDomain(address, website),
+    phone,
+    website,
+    city: str(input.city, 80),
+    sectors: listOf(input.sectors, Object.keys(SECTORS), { min: 1 }),
+    regions: listOf(input.regions, Object.keys(REGIONS), { min: 1 }),
+    locale: locale(input.locale),
+    status: 'pending',
+    paused: false,
+    freeLeads: 0,
+    balanceCents: 0,
+    leadsReceived: 0,
+    lastLeadAt: null,
+    termsAcceptedAt: now,
+    ref: str(input.ref, 20),
+    createdAt: now,
+    updatedAt: now,
+  }
+  const { insertedId } = await db.collection('partners').insertOne(partner)
+  partner._id = insertedId
+
+  if (partner.domain) {
+    await db.collection('prospects').updateOne({ domain: partner.domain }, { $set: { status: 'converted', convertedAt: now, partnerId: insertedId } })
+  }
+  await sendLink(db, partner, { welcome: true })
+  return respond(200, { ok: true })
+}
+
+/** POST /pros/login { email } — always answers ok, so addresses can't be probed. */
+async function login(db, input, headers) {
+  await throttle(db, `login:${clientIp(headers)}`, 8)
+  const address = email(input.email)
+  const partner = await db.collection('partners').findOne({ email: address, status: { $ne: 'banned' } })
+  if (partner) await sendLink(db, partner, { welcome: partner.status === 'pending' })
+  return respond(200, { ok: true })
+}
+
+/** POST /pros/session { token } — exchanges a one-time e-mail link for a 30-day session. */
+async function session(db, input, headers) {
+  await throttle(db, `session:${clientIp(headers)}`, 10)
+  const token = str(input.token, 100, { required: true })
+  const link = await db.collection('pro_tokens').findOneAndDelete({ hash: hash(token), kind: 'link', expiresAt: { $gt: new Date() } })
+  if (!link) throw new ClientError(400, 'link_expired')
+
+  const partners = db.collection('partners')
+  let partner = await partners.findOne({ _id: link.partnerId, status: { $ne: 'banned' } })
+  if (!partner) throw new ClientError(400, 'link_expired')
+
+  if (partner.status === 'pending') {
+    const now = new Date()
+    partner = await partners.findOneAndUpdate(
+      { _id: partner._id, status: 'pending' },
+      { $set: { status: 'active', activatedAt: now, updatedAt: now }, $inc: { freeLeads: WELCOME_LEADS } },
+      { returnDocument: 'after' },
+    ) || (await partners.findOne({ _id: link.partnerId }))
+    await db.collection('ledger').insertOne({ partnerId: partner._id, kind: 'welcome', deltaCents: 0, freeLeads: WELCOME_LEADS, at: now })
+    // Requests that were waiting for a pro like this one get served right away.
+    await rematchOpen(db, { sector: { $in: partner.sectors }, region: { $in: partner.regions } })
+  }
+
+  const sessionToken = randomToken(SESSION_PREFIX)
+  await db.collection('pro_tokens').insertOne({
+    hash: hash(sessionToken),
+    kind: 'session',
+    partnerId: partner._id,
+    expiresAt: new Date(Date.now() + SESSION_TTL_MS),
+  })
+  return respond(200, { ok: true, session: sessionToken })
+}
+
+async function requirePro(db, headers) {
+  const token = bearer(headers)
+  if (!token.startsWith(SESSION_PREFIX)) throw new ClientError(401, 'unauthorized')
+  const found = await db.collection('pro_tokens').findOne({ hash: hash(token), kind: 'session', expiresAt: { $gt: new Date() } })
+  if (!found) throw new ClientError(401, 'unauthorized')
+  const partner = await db.collection('partners').findOne({ _id: found.partnerId, status: 'active' })
+  if (!partner) throw new ClientError(401, 'unauthorized')
+  return partner
+}
+
+async function logout(db, _input, headers) {
+  await db.collection('pro_tokens').deleteOne({ hash: hash(bearer(headers)), kind: 'session' })
+  return respond(200, { ok: true })
+}
+
+function partnerShape(p) {
+  return {
+    id: String(p._id),
+    company: p.company,
+    contactName: p.contactName,
+    email: p.email,
+    phone: p.phone,
+    website: p.website,
+    city: p.city,
+    vat: p.vat,
+    sectors: p.sectors,
+    regions: p.regions,
+    status: p.status,
+    paused: Boolean(p.paused),
+    freeLeads: p.freeLeads || 0,
+    balanceCents: p.balanceCents || 0,
+    leadsReceived: p.leadsReceived || 0,
+    lastLeadAt: p.lastLeadAt,
+    createdAt: p.createdAt,
+  }
+}
+
+/** GET /pros/me — dashboard: wallet, contacts received, history. */
+async function me(db, _input, headers) {
+  const partner = await requirePro(db, headers)
+  const matches = await db
+    .collection('matches')
+    .aggregate([
+      { $match: { partnerId: partner._id } },
+      { $sort: { createdAt: -1 } },
+      { $limit: 100 },
+      { $lookup: { from: 'requests', localField: 'requestId', foreignField: '_id', as: 'r' } },
+      { $set: { r: { $first: '$r' } } },
+    ])
+    .toArray()
+  const ledger = await db.collection('ledger').find({ partnerId: partner._id }).sort({ at: -1 }).limit(50).toArray()
+  return respond(200, {
+    ok: true,
+    partner: partnerShape(partner),
+    leads: matches
+      .filter((m) => m.r)
+      .map((m) => ({
+        matchId: String(m._id),
+        at: m.createdAt,
+        priceCents: m.priceCents,
+        paidWith: m.paidWith,
+        status: m.status,
+        disputable: m.status === 'sent' && Date.now() - new Date(m.createdAt).getTime() < DISPUTE_WINDOW_DAYS * 24 * 3600 * 1000,
+        request: {
+          source: m.r.source,
+          sector: m.r.sector,
+          services: m.r.services,
+          title: m.r.title,
+          description: m.r.description,
+          region: m.r.region,
+          postalCode: m.r.postalCode,
+          timing: m.r.timing,
+          budget: m.r.budget,
+          requesterType: m.r.requesterType,
+          name: m.r.name,
+          organisation: m.r.organisation,
+          email: m.r.email,
+          phone: m.r.phone,
+          deadline: m.r.deadline || '',
+          sourceUrl: m.r.sourceUrl || '',
+        },
+      })),
+    ledger: ledger.map((l) => ({ kind: l.kind, deltaCents: l.deltaCents, freeLead: Boolean(l.freeLead), at: l.at })),
+  })
+}
+
+/** POST /pros/settings { paused?, sectors?, regions?, phone?, site? } */
+async function settings(db, input, headers) {
+  const partner = await requirePro(db, headers)
+  const set = { updatedAt: new Date() }
+  if (typeof input.paused === 'boolean') set.paused = input.paused
+  if (Array.isArray(input.sectors)) set.sectors = listOf(input.sectors, Object.keys(SECTORS), { min: 1 })
+  if (Array.isArray(input.regions)) set.regions = listOf(input.regions, Object.keys(REGIONS), { min: 1 })
+  if (typeof input.phone === 'string') {
+    const phone = str(input.phone, 25, { required: true })
+    if (!PHONE_RE.test(phone)) throw new ClientError(400, 'invalid_phone')
+    set.phone = phone
+  }
+  if (typeof input.site === 'string') set.website = str(input.site, 200)
+  const updated = await db.collection('partners').findOneAndUpdate({ _id: partner._id }, { $set: set }, { returnDocument: 'after' })
+  if (!updated.paused) await rematchOpen(db, { sector: { $in: updated.sectors }, region: { $in: updated.regions } })
+  return respond(200, { ok: true, partner: partnerShape(updated) })
+}
+
+/**
+ * POST /pros/dispute { matchId, reason } — fake details or off-topic request.
+ * Refunded automatically up to a fair-use quota (20 % of the month’s contacts,
+ * at least 2); beyond that the dispute waits for review in the admin.
+ */
+async function dispute(db, input, headers) {
+  const partner = await requirePro(db, headers)
+  if (typeof input.matchId !== 'string' || !ObjectId.isValid(input.matchId)) throw new ClientError(400, 'invalid_id')
+  const reason = ['fake_contact', 'unreachable', 'off_topic', 'duplicate'].includes(input.reason) ? input.reason : 'other'
+  const since = new Date(Date.now() - DISPUTE_WINDOW_DAYS * 24 * 3600 * 1000)
+  const match = await db.collection('matches').findOne({ _id: new ObjectId(input.matchId), partnerId: partner._id, status: 'sent', createdAt: { $gte: since } })
+  if (!match) throw new ClientError(400, 'not_disputable')
+
+  const monthStart = new Date(Date.now() - 30 * 24 * 3600 * 1000)
+  const [monthLeads, monthRefunds] = await Promise.all([
+    db.collection('matches').countDocuments({ partnerId: partner._id, createdAt: { $gte: monthStart } }),
+    db.collection('matches').countDocuments({ partnerId: partner._id, status: 'refunded', disputedAt: { $gte: monthStart } }),
+  ])
+  const quota = Math.max(2, Math.floor(monthLeads * 0.2))
+  const auto = monthRefunds < quota
+  const now = new Date()
+  const claimed = await db.collection('matches').findOneAndUpdate(
+    { _id: match._id, status: 'sent' },
+    { $set: { status: auto ? 'refunded' : 'disputed', disputeReason: reason, disputedAt: now } },
+  )
+  if (!claimed) throw new ClientError(400, 'not_disputable')
+  if (auto) await refundContact(db, partner._id, match, reason)
+  return respond(200, { ok: true, refunded: auto })
+}
+
+/** POST /pros/checkout { pack } — Stripe Checkout to top up the wallet. */
+async function checkout(db, input, headers) {
+  const partner = await requirePro(db, headers)
+  const pack = PACKS[input.pack]
+  if (!pack) throw new ClientError(400, 'invalid_choice')
+  if (!process.env.STRIPE_SECRET_KEY) throw new ClientError(503, 'payments_unavailable')
+  const Stripe = require('stripe')
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
+  const names = { fr: 'Recharge YouSeed', nl: 'YouSeed-saldo', en: 'YouSeed top-up' }
+  const session = await stripe.checkout.sessions.create({
+    mode: 'payment',
+    locale: partner.locale,
+    customer_email: partner.email,
+    line_items: [
+      {
+        quantity: 1,
+        price_data: {
+          currency: 'eur',
+          unit_amount: pack.payCents,
+          tax_behavior: 'exclusive',
+          product_data: { name: `${names[partner.locale]} — ${input.pack} (${pack.creditCents / 100} € de contacts)` },
+        },
+      },
+    ],
+    automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === 'true' },
+    tax_id_collection: { enabled: true },
+    invoice_creation: { enabled: true, invoice_data: { custom_fields: [{ name: 'TVA client', value: partner.vat }] } },
+    metadata: { partnerId: String(partner._id), pack: input.pack, creditCents: String(pack.creditCents) },
+    success_url: siteUrl('/espace-pro?paid=1'),
+    cancel_url: siteUrl('/espace-pro'),
+  })
+  return respond(200, { ok: true, url: session.url })
+}
+
+// ── Admin ───────────────────────────────────────────────────────────────────
+
+async function adminList(db) {
+  const partners = await db.collection('partners').find({}).sort({ createdAt: -1 }).limit(500).toArray()
+  return respond(200, { ok: true, partners: partners.map(partnerShape) })
+}
+
+/** POST /admin/partners/update { id, status?, creditCents?, freeLeads? } */
+async function adminUpdate(db, input) {
+  if (typeof input.id !== 'string' || !ObjectId.isValid(input.id)) throw new ClientError(400, 'invalid_id')
+  const _id = new ObjectId(input.id)
+  const set = { updatedAt: new Date() }
+  const inc = {}
+  if (['active', 'banned', 'pending'].includes(input.status)) set.status = input.status
+  const credit = Number(input.creditCents)
+  if (Number.isInteger(credit) && credit !== 0 && Math.abs(credit) <= 1_000_000) inc.balanceCents = credit
+  const free = Number(input.freeLeads)
+  if (Number.isInteger(free) && free !== 0 && Math.abs(free) <= 50) inc.freeLeads = free
+  await db.collection('partners').updateOne({ _id }, Object.keys(inc).length ? { $set: set, $inc: inc } : { $set: set })
+  if (Object.keys(inc).length) {
+    await db.collection('ledger').insertOne({ partnerId: _id, kind: 'adjustment', deltaCents: inc.balanceCents || 0, freeLeads: inc.freeLeads || 0, at: new Date() })
+  }
+  return respond(200, { ok: true })
+}
+
+module.exports = { signup, login, session, logout, me, settings, dispute, checkout, adminList, adminUpdate, requirePro, companyDomain }

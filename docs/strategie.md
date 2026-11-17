@@ -1,0 +1,45 @@
+# Stratégie YouSeed
+
+## Le modèle
+
+YouSeed est un **apporteur d’affaires automatisé**. Deux machines tournent en continu :
+
+1. **Demande** : des particuliers, entreprises et communes décrivent un besoin sur youseed.be (SEO des pages
+   secteur, publicité, bouche-à-oreille) ; l’agent de veille ajoute les marchés publics pertinents.
+2. **Offre** : l’agent de prospection repère les entreprises là où il manque des pros (`/admin/insights`),
+   l’API leur écrit (2 e-mails maximum), elles s’inscrivent seules.
+
+Chaque demande part chez **3 pros au maximum**, choisis à tour de rôle. Le pro paie le contact, débité de son solde
+prépayé (Stripe). Rien n’exige d’intervention humaine : activation par e-mail, paiement, mise en relation,
+remboursement des faux contacts (dans un quota), relances.
+
+## Pourquoi ces 3 secteurs d’abord
+
+| Secteur | Ticket client | Prix du contact | Pourquoi maintenant |
+|---|---|---|---|
+| Pompe à chaleur & rénovation énergétique | 8 000 – 18 000 € (PAC air-eau) | 35 € | TVA à 6 % sur les PAC pour toutes les habitations privées depuis le 1/1/2026 (jusqu’en 2030), pénurie d’installateurs qualifiés |
+| Bornes de recharge | 1 500 – 40 000 € | 25 € | Depuis 2026, seules les voitures de société zéro émission sont entièrement déductibles : chaque entreprise et chaque employé ont besoin de bornes |
+| Cybersécurité & NIS2 | 3 000 – 60 000 € | 60 € | La loi NIS2 rend les dirigeants personnellement responsables ; beaucoup de PME doivent se mettre en règle et cherchent un prestataire |
+
+Concurrence : Bobex, TrustUp, Solvari, etc. sont déjà présents sur la PAC et les bornes, avec la même promesse
+de 3 devis. NIS2 est beaucoup moins occupé. Notre différence : prospection automatique de l’offre là où elle
+manque, rapidité, marchés publics inclus.
+
+**Feuille de route** (petits tickets, à ouvrir ensuite) : flocage & textile, traiteur, événementiel/DJ.
+Pour ouvrir un secteur : l’ajouter dans `src/data/sectors.ts` **et** `functions/packages/site/api/catalog.js`.
+
+## Les chiffres à suivre (onglet Aperçu de /admin)
+
+- Demandes / semaine et part servie à 3 pros (objectif > 80 %).
+- Contacts vendus × prix moyen = chiffre d’affaires.
+- Taux de signalement des contacts (< 10 %, sinon revoir la qualification du formulaire).
+- Prospects contactés → inscrits (objectif 3–5 %).
+
+## Le juridique, en court
+
+- **Prospection B2B** : uniquement adresses génériques d’entreprise, identité de l’expéditeur, désinscription en un
+  clic, liste d’opposition permanente — appliqué dans le code (`prospects.js`). Pas de prospection de particuliers.
+- **Demandeurs** : consentement explicite à la transmission à 3 pros maximum (case du formulaire).
+- **Marchés publics** : on informe les pros ; l’acheteur garde sa procédure, on ne lui écrit pas.
+- À faire avant le lancement : société / numéro BCE, compléter `COMPANY_LEGAL` et les `[crochets]` des pages
+  légales, faire relire CGV et politique de confidentialité par un juriste.

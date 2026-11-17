@@ -1,0 +1,74 @@
+.packet {
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-packet);
+  background: var(--paper);
+  box-shadow: 6px 6px 0 var(--ink);
+  overflow: hidden;
+}
+
+.top {
+  min-height: 150px;
+  padding: 22px 22px 20px;
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 2px solid var(--ink);
+  /* Seed-packet stripe: a soft diagonal texture on the flat colour. */
+  background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.09) 0 10px, transparent 10px 20px);
+}
+
+.packet[data-packet='leaf'] .top {
+  background-color: var(--leaf);
+  color: #fff;
+}
+
+.packet[data-packet='pollen'] .top {
+  background-color: var(--pollen);
+  color: var(--ink);
+}
+
+.packet[data-packet='indigo'] .top {
+  background-color: var(--indigo);
+  color: #fff;
+}
+
+.name {
+  font-size: 1.45rem;
+  line-height: 1.12;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 22px 22px;
+  flex: 1;
+  color: var(--ink-soft);
+}
+
+.ticket {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: auto;
+  font-size: var(--step--1);
+}
+
+.ticket strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.more {
+  color: var(--ink);
+  font-weight: 700;
+}
