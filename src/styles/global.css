@@ -241,6 +241,11 @@ fieldset {
   min-width: 0;
 }
 
+/* Browsers indent legends by 2px: keep them flush with the field labels. */
+legend {
+  padding: 0;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;

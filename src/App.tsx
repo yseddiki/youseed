@@ -6,7 +6,11 @@ import { HomePage } from './pages/HomePage'
 import { RequestPage } from './pages/RequestPage'
 import { ProsPage } from './pages/ProsPage'
 import { SectorPage } from './pages/SectorPage'
+import { BusinessPage } from './pages/BusinessPage'
+import { AboutPage } from './pages/AboutPage'
+import { ContactPage } from './pages/ContactPage'
 import { ProAreaPage } from './pages/ProAreaPage'
+import { ClientPage } from './pages/ClientPage'
 import { UnsubscribePage } from './pages/UnsubscribePage'
 import { AdminPage } from './pages/AdminPage'
 import { LegalPage } from './pages/LegalPage'
@@ -29,7 +33,11 @@ function App() {
           <Route path="/demande" element={<RequestPage />} />
           <Route path="/pros" element={<ProsPage />} />
           <Route path="/secteurs/:slug" element={<SectorPage />} />
+          <Route path="/entreprises" element={<BusinessPage />} />
+          <Route path="/a-propos" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route path="/espace-pro" element={<ProAreaPage />} />
+          <Route path="/ma-demande" element={<ClientPage />} />
           <Route path="/desinscription" element={<UnsubscribePage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/mentions-legales" element={<LegalPage page="legal" />} />

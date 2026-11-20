@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /admin
+Disallow: /espace-pro
+Disallow: /ma-demande
+Disallow: /desinscription
+Disallow: /api/
+
+Sitemap: https://youseed.be/sitemap.xml

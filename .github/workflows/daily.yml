@@ -2,7 +2,8 @@ name: Daily automation
 
 # Runs without Claude and without anyone watching:
 # - offers waiting requests to pros who joined or topped up;
-# - sends the prospection e-mails that are due (capped server-side).
+# - sends the prospection e-mails that are due (capped server-side);
+# - reminds registered pros: account not activated, or requests waiting while the wallet is empty.
 # Secrets: YOUSEED_URL (https://youseed.be) and YOUSEED_AGENT_KEY (created in /admin → Clés agents).
 
 on:
@@ -28,6 +29,15 @@ jobs:
         if: github.event.schedule != '43 12 * * *'
         run: |
           curl -fsS -X POST "$YOUSEED_URL/api/site/api/admin/prospects/send-due" \
+            -H "Authorization: Bearer $YOUSEED_AGENT_KEY" -H "Content-Type: application/json" -d '{}'
+        env:
+          YOUSEED_URL: ${{ secrets.YOUSEED_URL }}
+          YOUSEED_AGENT_KEY: ${{ secrets.YOUSEED_AGENT_KEY }}
+
+      - name: Remind registered pros
+        if: github.event.schedule != '43 12 * * *'
+        run: |
+          curl -fsS -X POST "$YOUSEED_URL/api/site/api/admin/nurture/send-due" \
             -H "Authorization: Bearer $YOUSEED_AGENT_KEY" -H "Content-Type: application/json" -d '{}'
         env:
           YOUSEED_URL: ${{ secrets.YOUSEED_URL }}

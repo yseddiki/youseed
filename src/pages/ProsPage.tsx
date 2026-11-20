@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { PACKS, REGIONS, SECTORS, euros, findSector } from '../data/sectors'
+import { COMMISSION_DUE_DAYS, PACKS, REGIONS, SECTORS, commissionLabel, euros, findSector } from '../data/sectors'
 import { apiPost, errorText } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
+import { Faq } from '../components/common/Faq'
+import { faqJsonLd, useSeo } from '../lib/seo'
 import form from './FormPage.module.css'
 import styles from './ProsPage.module.css'
 
@@ -19,6 +21,10 @@ export function ProsPage() {
   })
   const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle')
   const [error, setError] = useState('')
+
+  const proFaq = t.prosPage.faq(commissionLabel(locale), COMMISSION_DUE_DAYS)
+
+  useSeo({ title: t.seo.pros.title, description: t.seo.pros.description, path: '/pros', jsonLd: [faqJsonLd(proFaq)] })
 
   function toggle(list: string[], value: string, setter: (v: string[]) => void) {
     setter(list.includes(value) ? list.filter((v) => v !== value) : [...list, value])
@@ -91,9 +97,14 @@ export function ProsPage() {
                     <td>{euros(s.leadPriceCents, locale)}</td>
                   </tr>
                 ))}
+                <tr>
+                  <th scope="row">{t.prosPage.commissionRow}</th>
+                  <td>{commissionLabel(locale)}</td>
+                </tr>
               </tbody>
             </table>
             <p className="muted">{t.prosPage.priceNote}</p>
+            <p className={`muted ${styles.commissionNote}`}>{t.prosPage.commissionNote(commissionLabel(locale), COMMISSION_DUE_DAYS)}</p>
           </div>
           <div>
             <h2>{t.prosPage.packsTitle}</h2>
@@ -112,6 +123,13 @@ export function ProsPage() {
               ))}
             </div>
           </div>
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="pros-faq">
+        <div className="wrap">
+          <h2 id="pros-faq">{t.prosPage.faqTitle}</h2>
+          <Faq items={proFaq} />
         </div>
       </section>
 
@@ -197,7 +215,7 @@ export function ProsPage() {
                 </fieldset>
                 <label className="check">
                   <input type="checkbox" name="terms" required />
-                  <span>{t.prosPage.terms}</span>
+                  <span>{t.prosPage.terms(commissionLabel(locale))}</span>
                 </label>
                 <div className="honeypot" aria-hidden="true">
                   <label>

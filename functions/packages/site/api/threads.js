@@ -1,0 +1,384 @@
+const { ObjectId } = require('mongodb')
+const { COMMISSION_BP, COMMISSION_DUE_DAYS } = require('./catalog')
+const { ClientError, respond, str, throttle, siteUrl, maskContacts } = require('./shared')
+const mail = require('./mail')
+
+/**
+ * Conversations between a pro and a client — the only channel between them.
+ *
+ * Neither side ever sees the other's phone number or e-mail address until the
+ * client accepts a quote here. That acceptance is what YouSeed's commission
+ * is charged on, so the rule protects the business model:
+ * - the lead e-mail and the pro area carry the project, never the contact;
+ * - phone numbers, e-mail addresses and links typed in a message are masked;
+ * - accepting a quote reveals both contacts and makes the commission due.
+ *
+ * It cannot be made watertight (people meet during a site visit); what is left
+ * is contractual — see the pro terms — and visible in /admin (`maskedCount`).
+ */
+
+const DAY = 24 * 3600 * 1000
+const MIN_QUOTE_CENTS = 50_00
+const MAX_QUOTE_CENTS = 1_000_000_00
+
+// ── Shapes ──────────────────────────────────────────────────────────────────
+
+function messageShape(m) {
+  return { id: String(m._id), from: m.from, kind: m.kind, text: m.text || '', amountCents: m.amountCents, masked: Boolean(m.masked), at: m.at }
+}
+
+function quoteShape(q) {
+  return q ? { amountCents: q.amountCents, description: q.description, status: q.status, at: q.at } : null
+}
+
+/** As the pro sees it: open (talk and quote), won, lost (another pro was chosen) or closed (refunded lead). */
+function proState(match, request) {
+  if (match.deal) return 'won'
+  if (match.status !== 'sent') return 'closed'
+  if (request.dealMatchId) return 'lost'
+  return 'open'
+}
+
+/** As the client sees it. */
+function clientState(match, request) {
+  if (match.deal) return 'accepted'
+  if (match.status !== 'sent' || request.dealMatchId) return 'closed'
+  return 'open'
+}
+
+function commissionShape(match) {
+  const deal = match.deal
+  return deal ? { cents: deal.commissionCents, status: deal.commissionStatus, dueAt: deal.commissionDueAt } : null
+}
+
+/** « Marie L. » — enough to say hello, not enough to look someone up. */
+function firstName(name) {
+  // People type anything in a name field: a number or an address never gets through.
+  const parts = maskContacts(String(name || '')).text.split(/\s+/).filter((part) => part && !/[\d@•]/.test(part))
+  if (!parts.length) return ''
+  return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.` : parts[0]
+}
+
+async function messagesOf(db, matchIds) {
+  if (!matchIds.length) return new Map()
+  const rows = await db.collection('messages').find({ matchId: { $in: matchIds } }).sort({ at: 1 }).limit(2000).toArray()
+  const byMatch = new Map()
+  for (const m of rows) {
+    const key = String(m.matchId)
+    if (!byMatch.has(key)) byMatch.set(key, [])
+    byMatch.get(key).push(messageShape(m))
+  }
+  return byMatch
+}
+
+/** Sum and oldest date of a pro's unpaid commissions, kept on the partner so matching can read it in one query. */
+async function refreshCommission(db, partnerId) {
+  const [due] = await db
+    .collection('matches')
+    .aggregate([{ $match: { partnerId, 'deal.commissionStatus': 'due' } }, { $group: { _id: null, cents: { $sum: '$deal.commissionCents' }, since: { $min: '$deal.acceptedAt' } } }])
+    .toArray()
+  await db.collection('partners').updateOne({ _id: partnerId }, { $set: { commissionDueCents: due ? due.cents : 0, commissionDueSince: due ? due.since : null } })
+}
+
+/** True when a commission has been unpaid for longer than the allowed delay: no new requests until it is settled. */
+function commissionBlocked(partner) {
+  return Boolean(partner.commissionDueSince && new Date(partner.commissionDueSince).getTime() <= Date.now() - COMMISSION_DUE_DAYS * DAY)
+}
+
+/** Mongo filter for « this pro is not blocked by an overdue commission » (used by matching). */
+function notBlockedFilter() {
+  return { $or: [{ commissionDueSince: null }, { commissionDueSince: { $gt: new Date(Date.now() - COMMISSION_DUE_DAYS * DAY) } }] }
+}
+
+// ── Writing ─────────────────────────────────────────────────────────────────
+
+function matchId(value) {
+  if (typeof value !== 'string' || !ObjectId.isValid(value)) throw new ClientError(400, 'invalid_id')
+  return new ObjectId(value)
+}
+
+async function addMessage(db, match, from, kind, text, extra = {}) {
+  const message = { matchId: match._id, requestId: match.requestId, partnerId: match.partnerId, from, kind, text, ...extra, at: new Date() }
+  message._id = (await db.collection('messages').insertOne(message)).insertedId
+  if (extra.masked) await db.collection('matches').updateOne({ _id: match._id }, { $inc: { maskedCount: 1 } })
+  return message
+}
+
+/** A failed notification never loses the message: it is on the page either way. */
+function notify(promise, what) {
+  return promise.catch((err) => console.error(`${what} e-mail failed`, err && err.message))
+}
+
+/** Text typed by one side: contacts are hidden until the deal exists. */
+function clean(input, max, revealed) {
+  const text = str(input, max, { required: true })
+  return revealed ? { text, masked: false } : maskContacts(text)
+}
+
+// ── Pro side (signed-in pro; `partner` comes from partners.requirePro) ───────
+
+async function loadForPro(db, partner, input) {
+  const match = await db.collection('matches').findOne({ _id: matchId(input.matchId), partnerId: partner._id })
+  if (!match) throw new ClientError(404, 'not_found')
+  const request = await db.collection('requests').findOne({ _id: match.requestId })
+  if (!request || request.source === 'tender') throw new ClientError(400, 'thread_closed')
+  return { match, request, state: proState(match, request) }
+}
+
+/** POST /pros/messages { matchId, text } */
+async function proMessage(db, partner, input) {
+  const { match, request, state } = await loadForPro(db, partner, input)
+  if (state !== 'open' && state !== 'won') throw new ClientError(400, 'thread_closed')
+  await throttle(db, `thread:${match._id}:pro`, 20)
+  const { text, masked } = clean(input.text, 2000, state === 'won')
+  const message = await addMessage(db, match, 'pro', 'text', text, { masked })
+  if (!match.firstReplyAt) await db.collection('matches').updateOne({ _id: match._id }, { $set: { firstReplyAt: message.at } })
+  await notify(mail.threadToClient(request, partner, { text }), 'thread')
+  return respond(200, { ok: true, message: messageShape(message) })
+}
+
+/** POST /pros/quote { matchId, amount (euros excl. VAT), description } — replaces a pending or declined quote. */
+async function proQuote(db, partner, input) {
+  const { match, request, state } = await loadForPro(db, partner, input)
+  if (state !== 'open') throw new ClientError(400, 'thread_closed')
+  await throttle(db, `quote:${match._id}`, 6)
+  const amountCents = Math.round(Number(input.amount) * 100)
+  if (!Number.isFinite(amountCents) || amountCents < MIN_QUOTE_CENTS || amountCents > MAX_QUOTE_CENTS) throw new ClientError(400, 'invalid_amount')
+  const { text, masked } = clean(input.description, 2000, false)
+  const now = new Date()
+  await db.collection('matches').updateOne({ _id: match._id }, { $set: { quote: { amountCents, description: text, status: 'pending', at: now }, firstReplyAt: match.firstReplyAt || now } })
+  await addMessage(db, match, 'pro', 'quote', text, { amountCents, masked })
+  await notify(mail.threadToClient(request, partner, { text, amountCents }), 'quote')
+  return respond(200, { ok: true })
+}
+
+/** What GET /pros/me adds to each lead. */
+async function proThreads(db, matches) {
+  const byMatch = await messagesOf(db, matches.filter((m) => m.r && m.r.source !== 'tender').map((m) => m._id))
+  return (match) => {
+    const request = match.r
+    if (request.source === 'tender') return { thread: null, contact: null, commission: null }
+    const state = proState(match, request)
+    return {
+      thread: { state, messages: byMatch.get(String(match._id)) || [], quote: quoteShape(match.quote) },
+      contact: state === 'won' ? { name: request.name, organisation: request.organisation || '', email: request.email, phone: request.phone } : null,
+      commission: commissionShape(match),
+    }
+  }
+}
+
+// ── Client side (the private link sent by e-mail) ───────────────────────────
+
+async function requestOf(db, input) {
+  const token = typeof input.t === 'string' ? input.t.trim() : ''
+  if (token.length < 20 || token.length > 100) throw new ClientError(400, 'invalid_link')
+  const request = await db.collection('requests').findOne({ clientToken: token })
+  if (!request) throw new ClientError(400, 'invalid_link')
+  return request
+}
+
+async function loadForClient(db, input) {
+  const request = await requestOf(db, input)
+  const match = await db.collection('matches').findOne({ _id: matchId(input.matchId), requestId: request._id })
+  if (!match) throw new ClientError(404, 'not_found')
+  const partner = await db.collection('partners').findOne({ _id: match.partnerId })
+  if (!partner) throw new ClientError(404, 'not_found')
+  return { request, match, partner, state: clientState(match, request) }
+}
+
+/** GET /client/request?t= — the client's page: the request and one conversation per pro. */
+async function clientView(db, input) {
+  const request = await requestOf(db, input)
+  const matches = await db
+    .collection('matches')
+    .aggregate([{ $match: { requestId: request._id } }, { $sort: { createdAt: 1 } }, { $lookup: { from: 'partners', localField: 'partnerId', foreignField: '_id', as: 'p' } }, { $set: { p: { $first: '$p' } } }])
+    .toArray()
+  const byMatch = await messagesOf(db, matches.map((m) => m._id))
+  return respond(200, {
+    ok: true,
+    request: { title: request.title, description: request.description, sector: request.sector, region: request.region, postalCode: request.postalCode, createdAt: request.createdAt, decided: Boolean(request.dealMatchId) },
+    pros: matches
+      .filter((m) => m.p)
+      .map((m) => {
+        const state = clientState(m, request)
+        return {
+          matchId: String(m._id),
+          company: m.p.company,
+          city: m.p.city || '',
+          thread: { state, messages: byMatch.get(String(m._id)) || [], quote: quoteShape(m.quote) },
+          contact: state === 'accepted' ? { company: m.p.company, contactName: m.p.contactName, phone: m.p.phone, email: m.p.email, website: m.p.website || '', vat: m.p.vat } : null,
+        }
+      }),
+  })
+}
+
+/** POST /client/messages { t, matchId, text } */
+async function clientMessage(db, input) {
+  const { request, match, partner, state } = await loadForClient(db, input)
+  if (state === 'closed') throw new ClientError(400, 'thread_closed')
+  await throttle(db, `thread:${match._id}:client`, 20)
+  const { text, masked } = clean(input.text, 2000, state === 'accepted')
+  const message = await addMessage(db, match, 'client', 'text', text, { masked })
+  await notify(mail.threadToPro(partner, request, { text }), 'thread')
+  return respond(200, { ok: true, message: messageShape(message) })
+}
+
+/**
+ * POST /client/quote { t, matchId, accept } — the client's decision on a quote.
+ * Accepting is final for the request: it reveals both contacts, makes the
+ * commission due and closes the other pros' conversations.
+ */
+async function clientQuote(db, input) {
+  const { request, match, partner, state } = await loadForClient(db, input)
+  if (state !== 'open') throw new ClientError(400, request.dealMatchId ? 'already_decided' : 'thread_closed')
+  if (!match.quote || match.quote.status !== 'pending') throw new ClientError(400, 'no_quote')
+  const matches = db.collection('matches')
+  const now = new Date()
+
+  if (input.accept !== true) {
+    const declined = await matches.findOneAndUpdate({ _id: match._id, 'quote.status': 'pending' }, { $set: { 'quote.status': 'declined' } })
+    if (!declined) throw new ClientError(400, 'no_quote')
+    await addMessage(db, match, 'system', 'declined', '')
+    await notify(mail.quoteDecisionToPro(partner, request, match, { accepted: false }), 'quote decision')
+    return respond(200, { ok: true })
+  }
+
+  // One deal per request: whoever sets `dealMatchId` first wins, whatever is clicked at the same time.
+  // `won` also takes the request out of matching: no other pro is charged for it afterwards.
+  const claimed = await db.collection('requests').findOneAndUpdate({ _id: request._id, dealMatchId: null }, { $set: { dealMatchId: match._id, dealAt: now, status: 'won', updatedAt: now } })
+  if (!claimed) throw new ClientError(400, 'already_decided')
+  const amountCents = match.quote.amountCents
+  const deal = {
+    amountCents,
+    commissionBp: COMMISSION_BP,
+    commissionCents: Math.round((amountCents * COMMISSION_BP) / 10000),
+    commissionStatus: 'due',
+    commissionDueAt: new Date(now.getTime() + COMMISSION_DUE_DAYS * DAY),
+    acceptedAt: now,
+  }
+  // The quote must still be the one the client saw (the pro may have replaced it a second ago).
+  const won = await matches.findOneAndUpdate({ _id: match._id, 'quote.status': 'pending', 'quote.amountCents': amountCents }, { $set: { 'quote.status': 'accepted', deal } }, { returnDocument: 'after' })
+  if (!won) {
+    await db.collection('requests').updateOne({ _id: request._id, dealMatchId: match._id }, { $set: { dealMatchId: null, dealAt: null, status: claimed.status } })
+    throw new ClientError(400, 'no_quote')
+  }
+  await db.collection('ledger').insertOne({ partnerId: partner._id, kind: 'commission', deltaCents: 0, dueCents: deal.commissionCents, matchId: match._id, at: now })
+  await refreshCommission(db, partner._id)
+  await addMessage(db, match, 'system', 'accepted', '')
+  const others = await matches.find({ requestId: request._id, _id: { $ne: match._id }, status: 'sent' }).toArray()
+  for (const other of others) await addMessage(db, other, 'system', 'closed', '')
+
+  await notify(mail.quoteDecisionToPro(partner, request, won, { accepted: true }), 'deal')
+  await notify(mail.dealToClient(request, partner, won), 'deal')
+  return respond(200, { ok: true })
+}
+
+// ── Commission ──────────────────────────────────────────────────────────────
+
+/** POST /pros/commission/checkout { matchId } — Stripe Checkout for the commission of one deal. */
+async function commissionCheckout(db, partner, input) {
+  const { match, request } = await loadForPro(db, partner, input)
+  if (!match.deal || match.deal.commissionStatus !== 'due') throw new ClientError(400, 'nothing_due')
+  if (!process.env.STRIPE_SECRET_KEY) throw new ClientError(503, 'payments_unavailable')
+  const Stripe = require('stripe')
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
+  const names = { fr: 'Commission YouSeed', nl: 'YouSeed-commissie', en: 'YouSeed commission' }
+  const session = await stripe.checkout.sessions.create({
+    mode: 'payment',
+    locale: partner.locale,
+    customer_email: partner.email,
+    line_items: [
+      {
+        quantity: 1,
+        price_data: {
+          currency: 'eur',
+          unit_amount: match.deal.commissionCents,
+          tax_behavior: 'exclusive',
+          product_data: { name: `${names[partner.locale] || names.fr} — ${String(request.title).slice(0, 80)}` },
+        },
+      },
+    ],
+    automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === 'true' },
+    tax_id_collection: { enabled: true },
+    invoice_creation: { enabled: true, invoice_data: { custom_fields: [{ name: 'TVA client', value: partner.vat }] } },
+    // Read by the Stripe webhook (functions/packages/shop/webhook), which marks the commission paid.
+    metadata: { kind: 'commission', partnerId: String(partner._id), matchId: String(match._id) },
+    success_url: siteUrl('/espace-pro?paid=1'),
+    cancel_url: siteUrl('/espace-pro'),
+  })
+  return respond(200, { ok: true, url: session.url })
+}
+
+// ── Admin ───────────────────────────────────────────────────────────────────
+
+/** GET /admin/deals — every conversation that has a quote, a deal, or an attempt to pass a contact. */
+async function adminDeals(db) {
+  const rows = await db
+    .collection('matches')
+    .aggregate([
+      { $match: { $or: [{ quote: { $exists: true } }, { deal: { $exists: true } }, { maskedCount: { $gt: 0 } }] } },
+      { $sort: { createdAt: -1 } },
+      { $limit: 300 },
+      { $lookup: { from: 'partners', localField: 'partnerId', foreignField: '_id', as: 'p' } },
+      { $lookup: { from: 'requests', localField: 'requestId', foreignField: '_id', as: 'r' } },
+      { $set: { p: { $first: '$p' }, r: { $first: '$r' } } },
+    ])
+    .toArray()
+  return respond(200, {
+    ok: true,
+    deals: rows.map((m) => ({
+      matchId: String(m._id),
+      company: (m.p && m.p.company) || '',
+      partnerEmail: (m.p && m.p.email) || '',
+      title: (m.r && m.r.title) || '',
+      clientEmail: (m.r && m.r.email) || '',
+      sector: m.r && m.r.sector,
+      region: m.r && m.r.region,
+      quote: quoteShape(m.quote),
+      deal: m.deal ? { amountCents: m.deal.amountCents, commissionCents: m.deal.commissionCents, commissionStatus: m.deal.commissionStatus, commissionDueAt: m.deal.commissionDueAt, acceptedAt: m.deal.acceptedAt } : null,
+      maskedCount: m.maskedCount || 0,
+      at: m.createdAt,
+    })),
+  })
+}
+
+/** GET /admin/thread?matchId= — admin only: read a conversation (moderation, disputes). */
+async function adminThread(db, input) {
+  const id = matchId(input.matchId)
+  const byMatch = await messagesOf(db, [id])
+  return respond(200, { ok: true, messages: byMatch.get(String(id)) || [] })
+}
+
+/**
+ * POST /admin/deals/update { matchId, action: 'waive' | 'paid' } — admin only.
+ * `waive`: the job did not go ahead, nothing is owed. `paid`: settled outside Stripe (bank transfer).
+ */
+async function adminDealUpdate(db, input) {
+  const id = matchId(input.matchId)
+  const status = { waive: 'waived', paid: 'paid' }[input.action]
+  if (!status) throw new ClientError(400, 'invalid_choice')
+  const now = new Date()
+  const match = await db.collection('matches').findOneAndUpdate({ _id: id, 'deal.commissionStatus': 'due' }, { $set: { 'deal.commissionStatus': status, 'deal.commissionSettledAt': now } })
+  if (!match) throw new ClientError(400, 'nothing_due')
+  await db.collection('ledger').insertOne({ partnerId: match.partnerId, kind: status === 'paid' ? 'commission_paid' : 'commission_waived', deltaCents: 0, paidCents: status === 'paid' ? match.deal.commissionCents : 0, manual: true, matchId: id, at: now })
+  await refreshCommission(db, match.partnerId)
+  return respond(200, { ok: true })
+}
+
+module.exports = {
+  maskContacts,
+  firstName,
+  proMessage,
+  proQuote,
+  proThreads,
+  clientView,
+  clientMessage,
+  clientQuote,
+  commissionCheckout,
+  commissionBlocked,
+  notBlockedFilter,
+  refreshCommission,
+  adminDeals,
+  adminThread,
+  adminDealUpdate,
+}

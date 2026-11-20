@@ -1,0 +1,119 @@
+import { useState, type FormEvent } from 'react'
+import styles from '../AdminPage.module.css'
+import { date, useAdmin, type PanelProps } from './lib'
+
+interface CrmSettings {
+  settings: { agentReplies: 'draft' | 'auto' }
+  sender: { service: string; personal: string; name: string; owner: string; prospectDailyCap: number; agentReplyDailyCap: number }
+}
+
+interface AgentKey {
+  id: string
+  label: string
+  prefix: string
+  createdAt: string
+  lastUsedAt: string | null
+}
+
+/** The sending account, how much freedom the reply agent has, and the agents' keys. */
+export function Settings(props: PanelProps) {
+  const crm = useAdmin<CrmSettings>(props, '/admin/crm/settings')
+  const keys = useAdmin<{ keys: AgentKey[] }>(props, '/admin/keys')
+  const [created, setCreated] = useState('')
+
+  async function create(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const label = String(new FormData(form).get('label') ?? '')
+    const res = await keys.post('/admin/keys/create', { label })
+    if (res && typeof res.key === 'string') {
+      setCreated(res.key)
+      form.reset()
+    }
+  }
+
+  const sender = crm.data?.sender
+  const mode = crm.data?.settings.agentReplies
+
+  return (
+    <div className={styles.stack}>
+      <h2>Compte d’envoi</h2>
+      {crm.error && <p className="notice notice-error">{crm.error}</p>}
+      {sender && (
+        <dl className={styles.facts}>
+          <dt>Expéditeur</dt>
+          <dd>
+            <strong>{sender.personal || '—'}</strong> — tous les e-mails du service et des agents partent de cette adresse, et les réponses y arrivent.
+          </dd>
+          <dt>Nom affiché</dt>
+          <dd>« YouSeed » pour les e-mails du service, « {sender.name} » pour la prospection et les réponses.</dd>
+          <dt>Messages internes</dt>
+          <dd>{sender.owner || '—'} (formulaire de contact, rapports des agents)</dd>
+          <dt>Plafonds</dt>
+          <dd>
+            {sender.prospectDailyCap} e-mails de prospection par jour, {sender.agentReplyDailyCap} réponses d’agent par jour.
+          </dd>
+        </dl>
+      )}
+      <p className="muted">Ces valeurs viennent des variables d’environnement (SENDGRID_FROM, PROSPECT_FROM, PROSPECT_DAILY_CAP…) : elles se changent dans DigitalOcean, pas ici.</p>
+
+      <h2>Réponses de l’agent</h2>
+      <p className="muted">L’agent de réponses lit ta boîte, classe les messages et prépare les réponses. Tu choisis s’il les envoie lui-même.</p>
+      {mode && (
+        <fieldset className={styles.stack}>
+          <legend className="visually-hidden">Mode de réponse de l’agent</legend>
+          <label className={styles.radio}>
+            <input type="radio" name="agentReplies" checked={mode === 'draft'} onChange={() => crm.post('/admin/crm/settings', { agentReplies: 'draft' })} />
+            <span>
+              <strong>Brouillons à valider</strong>
+              <small>Chaque réponse attend dans E-mails → À valider. Rien ne part sans ton clic.</small>
+            </span>
+          </label>
+          <label className={styles.radio}>
+            <input type="radio" name="agentReplies" checked={mode === 'auto'} onChange={() => window.confirm('Laisser l’agent envoyer ses réponses sans validation ?') && crm.post('/admin/crm/settings', { agentReplies: 'auto' })} />
+            <span>
+              <strong>Envoi automatique</strong>
+              <small>
+                L’agent répond seul, uniquement à quelqu’un qui nous a écrit dans les 30 derniers jours, une fois par 24 h au plus, dans la limite du plafond quotidien. Jamais à une adresse sur la liste d’opposition, jamais à un prospect qui n’a
+                pas répondu. Le reste reste en brouillon.
+              </small>
+            </span>
+          </label>
+        </fieldset>
+      )}
+
+      <h2>Clés agents</h2>
+      <p className="muted">Une clé par automatisation (GitHub Action, prospection, réponses, veille des marchés publics, rapport). Elle ne donne accès ni à l’argent, ni aux clés, ni à la validation des e-mails.</p>
+      <form className={styles.toolbar} onSubmit={create}>
+        <input name="label" className="input" placeholder="Nom (ex. agent-reponses)" required maxLength={60} aria-label="Nom de la clé" />
+        <button className="btn btn-ink btn-small">Créer une clé</button>
+      </form>
+      {created && (
+        <p className="notice notice-ok">
+          Copie-la maintenant, elle ne sera plus affichée : <code className={styles.code}>{created}</code>
+        </p>
+      )}
+      {keys.error && <p className="notice notice-error">{keys.error}</p>}
+      <table className={styles.table}>
+        <tbody>
+          {(keys.data?.keys ?? []).map((k) => (
+            <tr key={k.id}>
+              <td>
+                <strong>{k.label}</strong>
+              </td>
+              <td>
+                <code>{k.prefix}…</code>
+              </td>
+              <td>Utilisée : {date(k.lastUsedAt)}</td>
+              <td>
+                <button className="btn btn-ghost btn-small" onClick={() => window.confirm('Révoquer cette clé ?') && keys.post('/admin/keys/revoke', { id: k.id })}>
+                  Révoquer
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

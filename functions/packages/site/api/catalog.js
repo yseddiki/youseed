@@ -5,6 +5,8 @@ const SECTORS = {
   'pompe-a-chaleur': {
     leadPriceCents: 3500,
     services: ['pac-air-eau', 'pac-air-air', 'geothermie', 'solaire'],
+    /** Optional qualifying questions: canonical keys only, labels live in src/data/sectors.ts. */
+    questions: { batiment: ['maison-4f', 'maison-23f', 'appartement', 'pro'], surface: ['lt100', '100-150', '150-250', 'gt250'], chauffage: ['mazout', 'gaz', 'electrique', 'autre'], emetteurs: ['radiateurs', 'sol', 'mixte', 'inconnu'], statut: ['proprietaire', 'locataire', 'gestionnaire'] },
     name: { fr: 'Pompe à chaleur & rénovation énergétique', nl: 'Warmtepomp & energierenovatie', en: 'Heat pumps & energy retrofits' },
     /** Lower-case form used inside sentences of prospection e-mails. */
     trade: { fr: 'pompes à chaleur et rénovation énergétique', nl: 'warmtepompen en energierenovatie', en: 'heat pumps and energy retrofits' },
@@ -14,6 +16,8 @@ const SECTORS = {
   'bornes-de-recharge': {
     leadPriceCents: 2500,
     services: ['maison', 'entreprise', 'copropriete', 'public'],
+    /** Optional qualifying questions: canonical keys only, labels live in src/data/sectors.ts. */
+    questions: { nombre: ['1', '2-5', '6-20', 'gt20'], puissance: ['7kw', '11kw', '22kw', 'dc', 'inconnu'], emplacement: ['garage', 'allee', 'souterrain', 'exterieur'], raccordement: ['mono', 'tri230', 'tri400', 'inconnu'], statut: ['proprietaire', 'locataire', 'gestionnaire'] },
     name: { fr: 'Bornes de recharge', nl: 'Laadpalen', en: 'EV charging points' },
     trade: { fr: 'bornes de recharge', nl: 'laadpalen', en: 'EV charging points' },
     short: { fr: 'bornes de recharge', nl: 'laadpalen', en: 'EV charger' },
@@ -21,25 +25,59 @@ const SECTORS = {
   toiture: {
     leadPriceCents: 4000,
     services: ['renovation', 'reparation', 'isolation', 'toit-plat', 'zinguerie'],
+    /** Optional qualifying questions: canonical keys only, labels live in src/data/sectors.ts. */
+    questions: { forme: ['pente', 'plat', 'mixte'], surface: ['lt50', '50-100', '100-200', 'gt200', 'inconnu'], couverture: ['tuiles', 'ardoises', 'membrane', 'autre', 'inconnu'], isolation: ['oui', 'non', 'inconnu'], statut: ['proprietaire', 'locataire', 'gestionnaire'] },
     name: { fr: 'Toiture & isolation du toit', nl: 'Dakwerken & dakisolatie', en: 'Roofing & roof insulation' },
     trade: { fr: 'toiture', nl: 'dakwerken', en: 'roofing' },
     short: { fr: 'toiture', nl: 'dakwerken', en: 'Roofing' },
   },
 }
 
-/** `lang` = language used to write to businesses in that province. */
+/**
+ * Countries YouSeed is open in. Belgium first; opening another one means adding
+ * an entry here, its regions below, and the same in src/data/sectors.ts — see
+ * « Ouvrir un pays » in docs/strategie.md (the prospection rules differ per country).
+ */
+const COUNTRIES = {
+  be: {
+    name: { fr: 'Belgique', nl: 'België', en: 'Belgium' },
+    /**
+     * Company number as typed by a pro, spaces and dots removed, upper-cased.
+     * Belgian enterprise number: 10 digits starting with 0 or 1 (the leading 0
+     * is often dropped), the last two being 97 − (first eight mod 97).
+     */
+    validVat: (vat) => {
+      const match = /^(?:BE)?(\d{9,10})$/.exec(vat)
+      if (!match) return false
+      const digits = match[1].padStart(10, '0')
+      return /^[01]/.test(digits) && 97 - (Number(digits.slice(0, 8)) % 97) === Number(digits.slice(8))
+    },
+    normalizeVat: (vat) => `BE${vat.replace(/^BE/, '').padStart(10, '0')}`,
+    postal: /^\d{4}$/,
+  },
+}
+const DEFAULT_COUNTRY = 'be'
+
+/**
+ * `lang` = language used to write to businesses in that region.
+ * Slugs are unique across countries (prefix them when a second country opens).
+ */
 const REGIONS = {
-  bruxelles: { lang: 'fr', name: { fr: 'Bruxelles', nl: 'Brussel', en: 'Brussels' } },
-  'brabant-wallon': { lang: 'fr', name: { fr: 'Brabant wallon', nl: 'Waals-Brabant', en: 'Walloon Brabant' } },
-  hainaut: { lang: 'fr', name: { fr: 'Hainaut', nl: 'Henegouwen', en: 'Hainaut' } },
-  liege: { lang: 'fr', name: { fr: 'Liège', nl: 'Luik', en: 'Liège' } },
-  luxembourg: { lang: 'fr', name: { fr: 'Luxembourg', nl: 'Luxemburg', en: 'Luxembourg' } },
-  namur: { lang: 'fr', name: { fr: 'Namur', nl: 'Namen', en: 'Namur' } },
-  'vlaams-brabant': { lang: 'nl', name: { fr: 'Brabant flamand', nl: 'Vlaams-Brabant', en: 'Flemish Brabant' } },
-  antwerpen: { lang: 'nl', name: { fr: 'Anvers', nl: 'Antwerpen', en: 'Antwerp' } },
-  limburg: { lang: 'nl', name: { fr: 'Limbourg', nl: 'Limburg', en: 'Limburg' } },
-  'oost-vlaanderen': { lang: 'nl', name: { fr: 'Flandre orientale', nl: 'Oost-Vlaanderen', en: 'East Flanders' } },
-  'west-vlaanderen': { lang: 'nl', name: { fr: 'Flandre occidentale', nl: 'West-Vlaanderen', en: 'West Flanders' } },
+  bruxelles: { country: 'be', lang: 'fr', name: { fr: 'Bruxelles', nl: 'Brussel', en: 'Brussels' } },
+  'brabant-wallon': { country: 'be', lang: 'fr', name: { fr: 'Brabant wallon', nl: 'Waals-Brabant', en: 'Walloon Brabant' } },
+  hainaut: { country: 'be', lang: 'fr', name: { fr: 'Hainaut', nl: 'Henegouwen', en: 'Hainaut' } },
+  liege: { country: 'be', lang: 'fr', name: { fr: 'Liège', nl: 'Luik', en: 'Liège' } },
+  luxembourg: { country: 'be', lang: 'fr', name: { fr: 'Luxembourg', nl: 'Luxemburg', en: 'Luxembourg' } },
+  namur: { country: 'be', lang: 'fr', name: { fr: 'Namur', nl: 'Namen', en: 'Namur' } },
+  'vlaams-brabant': { country: 'be', lang: 'nl', name: { fr: 'Brabant flamand', nl: 'Vlaams-Brabant', en: 'Flemish Brabant' } },
+  antwerpen: { country: 'be', lang: 'nl', name: { fr: 'Anvers', nl: 'Antwerpen', en: 'Antwerp' } },
+  limburg: { country: 'be', lang: 'nl', name: { fr: 'Limbourg', nl: 'Limburg', en: 'Limburg' } },
+  'oost-vlaanderen': { country: 'be', lang: 'nl', name: { fr: 'Flandre orientale', nl: 'Oost-Vlaanderen', en: 'East Flanders' } },
+  'west-vlaanderen': { country: 'be', lang: 'nl', name: { fr: 'Flandre occidentale', nl: 'West-Vlaanderen', en: 'West Flanders' } },
+}
+
+function countryOf(region) {
+  return (REGIONS[region] && REGIONS[region].country) || DEFAULT_COUNTRY
 }
 
 /** Demand-side prospection targets. */
@@ -54,6 +92,14 @@ const PACKS = {
   arbre: { payCents: 100000, creditCents: 120000 },
 }
 
+/**
+ * Commission on a quote the client accepts through YouSeed, in basis points of
+ * its amount excl. VAT (500 = 5 %). Keep in sync with src/data/sectors.ts.
+ */
+const COMMISSION_BP = 500
+/** Days a pro has to pay a commission before new requests stop arriving. */
+const COMMISSION_DUE_DAYS = 14
+
 const WELCOME_LEADS = 2
 const MAX_PROS_PER_REQUEST = 3
 /** Requests older than this are no longer offered to newly joined pros. */
@@ -63,12 +109,17 @@ const DISPUTE_WINDOW_DAYS = 7
 
 module.exports = {
   SECTORS,
+  COUNTRIES,
+  DEFAULT_COUNTRY,
+  countryOf,
   REGIONS,
   REQUESTER_TYPES,
   CLIENT_SEGMENTS,
   TIMINGS,
   PACKS,
   WELCOME_LEADS,
+  COMMISSION_BP,
+  COMMISSION_DUE_DAYS,
   MAX_PROS_PER_REQUEST,
   REMATCH_WINDOW_DAYS,
   DISPUTE_WINDOW_DAYS,

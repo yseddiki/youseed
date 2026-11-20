@@ -1,24 +1,70 @@
 const sgMail = require('@sendgrid/mail')
-const { SECTORS, REGIONS } = require('./catalog')
+const { SECTORS, REGIONS, COMMISSION_BP } = require('./catalog')
 const { siteUrl } = require('./shared')
+const { getDb } = require('./db')
 
 // ── Transport ───────────────────────────────────────────────────────────────
+//
+// Every e-mail of the platform and of its agents leaves from one account
+// (SENDGRID_FROM, Youssef's @youseed.be address) and is written to the `emails`
+// collection: that journal is what the CRM shows on each contact's timeline.
 
-async function send({ to, subject, text, html, replyTo, headers, category, fromEmail, fromName }) {
+/** The journal must never block or break a send. */
+async function journal(run) {
+  try {
+    return await run(await getDb())
+  } catch (err) {
+    console.error('e-mail journal failed', err && err.message)
+    return null
+  }
+}
+
+/**
+ * `keepBody`: store the text in the journal (prospection, personal and service
+ * reminders). Never set it for sign-in e-mails: their body carries a login link.
+ * `logId`: an existing journal row (a draft being sent) to update instead of adding one.
+ */
+async function send({ to, subject, text, html, replyTo, headers, category, fromEmail, fromName, by, keepBody, logId }) {
   const apiKey = process.env.SENDGRID_API_KEY
   const from = process.env.SENDGRID_FROM
   if (!apiKey || !from) throw new Error('SendGrid environment variables are not configured.')
+  const sender = fromEmail || from
+  const id =
+    logId ||
+    (await journal(async (db) => {
+      const row = { to: String(to).toLowerCase(), from: sender, subject, category: category || 'service', body: keepBody ? text : '', by: by || 'system', status: 'sending', createdAt: new Date() }
+      return (await db.collection('emails').insertOne(row)).insertedId
+    }))
+  const mark = (set) => (id ? journal((db) => db.collection('emails').updateOne({ _id: id }, { $set: set })) : null)
+
   sgMail.setApiKey(apiKey)
-  await sgMail.send({
-    to,
-    from: { email: fromEmail || from, name: fromName || 'YouSeed' },
-    replyTo: replyTo || process.env.SENDGRID_REPLY_TO || from,
-    subject,
-    text,
-    html,
-    headers,
-    categories: category ? [category] : undefined,
-  })
+  try {
+    await sgMail.send({
+      to,
+      from: { email: sender, name: fromName || 'YouSeed' },
+      replyTo: replyTo || process.env.SENDGRID_REPLY_TO || from,
+      subject,
+      text,
+      html,
+      headers,
+      categories: category ? [category] : undefined,
+      // Comes back on every SendGrid event, so delivery status lands on the right journal row.
+      customArgs: id ? { emailId: String(id) } : undefined,
+    })
+  } catch (err) {
+    await mark({ status: 'failed', error: String((err && err.message) || err).slice(0, 300) })
+    throw err
+  }
+  await mark({ status: 'sent', from: sender, sentAt: new Date() })
+}
+
+/**
+ * A page of the site, opened in the language the e-mail was written in: the
+ * front end reads `?lang=` first, before the browser's own language.
+ */
+function pageUrl(path, locale) {
+  const url = siteUrl(path)
+  return ['fr', 'nl', 'en'].includes(locale) ? `${url}${url.includes('?') ? '&' : '?'}lang=${locale}` : url
 }
 
 // ── Branded layout ──────────────────────────────────────────────────────────
@@ -117,7 +163,8 @@ const L = {
   },
 }
 
-function requestRows(r, locale, { withContact }) {
+/** The project as a pro may see it before a deal: never the client's name, phone or e-mail. */
+function requestRows(r, locale) {
   const l = L[locale]
   const rows = [
     [l.sector, sectorName(r.sector, locale)],
@@ -128,93 +175,125 @@ function requestRows(r, locale, { withContact }) {
     [l.type, r.requesterType ? l.types[r.requesterType] : ''],
   ]
   if (r.source === 'tender') rows.push([l.deadline, r.deadline], [l.source, r.sourceUrl])
-  if (withContact && r.source !== 'tender') {
-    rows.push([l.name, r.name], [l.org, r.organisation], [l.email, r.email], [l.phone, r.phone])
-  }
   return rows
 }
 
-// Request received, pros already found (or not yet).
+/** « 5 % » — the commission rate as written in an e-mail. */
+function commissionRate(locale) {
+  const rate = new Intl.NumberFormat(locale === 'nl' ? 'nl-BE' : locale === 'en' ? 'en-GB' : 'fr-BE', { maximumFractionDigits: 2 }).format(COMMISSION_BP / 100)
+  return locale === 'en' ? `${rate}%` : `${rate} %`
+}
+
+/** The client's private page: the request, the pros' messages and their quotes. The link is the key. */
+function clientPage(request) {
+  return request.clientToken ? pageUrl(`/ma-demande?t=${encodeURIComponent(request.clientToken)}`, request.locale) : siteUrl('/')
+}
+
+function longDate(value, locale) {
+  return new Intl.DateTimeFormat(locale === 'nl' ? 'nl-BE' : locale === 'en' ? 'en-GB' : 'fr-BE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Brussels' }).format(new Date(value))
+}
+
+// Request received, pros already found (or not yet). The client never gets a
+// pro's phone or e-mail here: they talk on the private page.
 function requesterUpdate(request, partners, { first }) {
   const locale = request.locale
-  const list = partners.map((p) => `• ${p.company}${p.city ? ` (${p.city})` : ''}${p.phone ? ` — ${p.phone}` : ''}${p.website ? ` — ${p.website}` : ''}`).join('\n')
+  const list = partners.map((p) => `• ${p.company}${p.city ? ` (${p.city})` : ''}`).join('\n')
+  const many = partners.length > 1
   const T = {
     fr: {
-      subject: partners.length ? `${partners.length} pro${partners.length > 1 ? 's' : ''} pour ta demande — ${sectorName(request.sector, 'fr')}` : 'Demande bien reçue — on cherche tes pros',
+      subject: partners.length ? `${partners.length} pro${many ? 's' : ''} pour ta demande — ${sectorName(request.sector, 'fr')}` : 'Demande bien reçue — on cherche tes pros',
       title: partners.length ? (first ? 'C’est parti : tes pros arrivent' : 'Un pro de plus pour ta demande') : 'Demande bien reçue',
-      found: `Bonjour ${request.name},\n\nVoici ${partners.length > 1 ? 'les professionnels' : 'le professionnel'} qui ont reçu ta demande. Ils vont te contacter directement, en général sous 24 h :`,
+      found: `Bonjour ${request.name},\n\n${many ? 'Ces professionnels ont' : 'Ce professionnel a'} reçu ta demande. Les messages et les devis arrivent sur ta page privée, en général sous 24 h :`,
       none: `Bonjour ${request.name},\n\nTa demande est enregistrée. Nous cherchons en ce moment les meilleurs pros de ta région : tu recevras un e-mail dès qu’un professionnel la reçoit.`,
-      tip: 'Compare les devis calmement : tu ne t’engages à rien, et le service est gratuit pour toi.',
+      tip: 'Ton téléphone et ton e-mail restent cachés : tu ne les donnes qu’au professionnel dont tu acceptes le devis. Compare calmement, le service est gratuit pour toi.',
+      cta: 'Ouvrir ma page',
+      keep: 'Garde cet e-mail : ce lien est ta clé pour suivre ta demande.',
       recap: 'Ta demande',
     },
     nl: {
-      subject: partners.length ? `${partners.length} vakman${partners.length > 1 ? 'nen' : ''} voor je aanvraag — ${sectorName(request.sector, 'nl')}` : 'Aanvraag ontvangen — we zoeken je vakmannen',
+      subject: partners.length ? `${partners.length} vakman${many ? 'nen' : ''} voor je aanvraag — ${sectorName(request.sector, 'nl')}` : 'Aanvraag ontvangen — we zoeken je vakmannen',
       title: partners.length ? (first ? 'We zijn vertrokken: je vakmannen komen eraan' : 'Nog een vakman voor je aanvraag') : 'Aanvraag ontvangen',
-      found: `Hallo ${request.name},\n\nDeze vakmensen hebben je aanvraag ontvangen. Ze nemen rechtstreeks contact met je op, meestal binnen 24 uur:`,
+      found: `Hallo ${request.name},\n\n${many ? 'Deze vakmensen hebben' : 'Deze vakman heeft'} je aanvraag ontvangen. Berichten en offertes komen op je privépagina, meestal binnen 24 uur:`,
       none: `Hallo ${request.name},\n\nJe aanvraag is geregistreerd. We zoeken nu de beste vakmensen in je regio: je krijgt een e-mail zodra een vakman ze ontvangt.`,
-      tip: 'Vergelijk de offertes rustig: je zit nergens aan vast en de dienst is gratis voor jou.',
+      tip: 'Je telefoonnummer en e-mailadres blijven verborgen: je geeft ze alleen aan de vakman van wie je de offerte aanvaardt. Vergelijk rustig, de dienst is gratis voor jou.',
+      cta: 'Mijn pagina openen',
+      keep: 'Bewaar deze e-mail: deze link is je sleutel om je aanvraag te volgen.',
       recap: 'Je aanvraag',
     },
     en: {
-      subject: partners.length ? `${partners.length} pro${partners.length > 1 ? 's' : ''} for your request — ${sectorName(request.sector, 'en')}` : 'Request received — we’re finding your pros',
+      subject: partners.length ? `${partners.length} pro${many ? 's' : ''} for your request — ${sectorName(request.sector, 'en')}` : 'Request received — we’re finding your pros',
       title: partners.length ? (first ? 'You’re all set: your pros are on their way' : 'One more pro for your request') : 'Request received',
-      found: `Hi ${request.name},\n\nThese professionals have received your request. They’ll contact you directly, usually within 24 hours:`,
+      found: `Hi ${request.name},\n\n${many ? 'These professionals have' : 'This professional has'} received your request. Messages and quotes arrive on your private page, usually within 24 hours:`,
       none: `Hi ${request.name},\n\nYour request is saved. We’re now finding the best pros in your area: you’ll get an email as soon as one receives it.`,
-      tip: 'Compare quotes at your own pace: there’s no commitment, and the service is free for you.',
+      tip: 'Your phone number and email stay hidden: you only share them with the professional whose quote you accept. Compare at your own pace, the service is free for you.',
+      cta: 'Open my page',
+      keep: 'Keep this email: the link is your key to follow your request.',
       recap: 'Your request',
     },
   }[locale]
   const blocks = partners.length ? [T.found, list, T.tip] : [T.none]
-  blocks.push({ small: `${T.recap} : ${request.description}` })
+  blocks.push({ button: [T.cta, clientPage(request)] }, { small: `${T.keep}\n${T.recap} : ${request.description}` })
   const { html, text } = compose({ title: T.title, blocks })
+  // The body carries the private link: not kept in the journal.
   return send({ to: request.email, subject: T.subject, html, text, category: 'requester' })
 }
 
+/**
+ * A new request for a pro. It carries the project, never the client's contact
+ * details — those come with the acceptance of a quote (quoteDecisionToPro) —
+ * and no reply-to pointing at the client.
+ */
 function partnerLead(partner, request, match) {
   const locale = partner.locale
+  const tender = request.source === 'tender'
   const price = match.paidWith === 'free' ? null : euros(match.priceCents, locale)
+  const rate = commissionRate(locale)
   const T = {
     fr: {
       subject: `Nouvelle demande : ${request.title || sectorName(request.sector, 'fr')} — ${regionName(request.region, 'fr')}`,
-      title: request.source === 'tender' ? 'Nouvel appel d’offres pour vous' : 'Nouvelle demande pour vous',
-      intro: request.source === 'tender'
+      title: tender ? 'Nouvel appel d’offres pour vous' : 'Nouvelle demande pour vous',
+      intro: tender
         ? 'Un pouvoir public a publié ce marché dans votre secteur et votre région. Le dossier complet est sur la page officielle.'
-        : `Ce client attend votre appel. Contactez-le vite : il a été mis en relation avec ${match.poolSize > 1 ? `${match.poolSize} pros au maximum` : 'vous seul pour l’instant'}.`,
+        : `Ce client attend votre message. Écrivez-lui et envoyez votre devis depuis votre espace pro : sa demande est partie chez ${match.poolSize > 1 ? `${match.poolSize} pros au maximum` : 'vous seul pour l’instant'}.`,
+      hidden: `Son téléphone et son e-mail vous sont communiqués dès qu’il accepte votre devis sur YouSeed. Commission : ${rate} du montant HTVA du devis accepté.`,
       cost: price ? `Contact débité : ${price} HTVA.` : 'Contact offert (bienvenue chez YouSeed).',
-      dispute: 'Coordonnées fausses ou demande hors sujet ? Signalez-la depuis votre espace pro sous 7 jours : le contact est recrédité.',
-      cta: 'Ouvrir mon espace pro',
+      dispute: tender ? '' : 'Demande hors sujet ou client qui ne répond pas ? Signalez-la depuis votre espace pro sous 7 jours : le contact est recrédité.',
+      cta: tender ? 'Ouvrir mon espace pro' : 'Répondre au client',
     },
     nl: {
       subject: `Nieuwe aanvraag: ${request.title || sectorName(request.sector, 'nl')} — ${regionName(request.region, 'nl')}`,
-      title: request.source === 'tender' ? 'Nieuwe overheidsopdracht voor u' : 'Nieuwe aanvraag voor u',
-      intro: request.source === 'tender'
+      title: tender ? 'Nieuwe overheidsopdracht voor u' : 'Nieuwe aanvraag voor u',
+      intro: tender
         ? 'Een overheid heeft deze opdracht gepubliceerd in uw sector en regio. Het volledige dossier staat op de officiële pagina.'
-        : `Deze klant wacht op uw telefoontje. Neem snel contact op: hij werd in contact gebracht met ${match.poolSize > 1 ? `maximaal ${match.poolSize} vakmensen` : 'voorlopig alleen u'}.`,
+        : `Deze klant wacht op uw bericht. Schrijf en bezorg uw offerte via uw pro-ruimte: de aanvraag ging naar ${match.poolSize > 1 ? `maximaal ${match.poolSize} vakmensen` : 'voorlopig alleen u'}.`,
+      hidden: `Telefoonnummer en e-mailadres van de klant krijgt u zodra uw offerte op YouSeed aanvaard is. Commissie: ${rate} van het bedrag excl. btw van de aanvaarde offerte.`,
       cost: price ? `Aangerekend contact: ${price} excl. btw.` : 'Gratis contact (welkom bij YouSeed).',
-      dispute: 'Valse gegevens of aanvraag naast de kwestie? Meld het binnen 7 dagen in uw pro-ruimte: het contact wordt teruggestort.',
-      cta: 'Mijn pro-ruimte openen',
+      dispute: tender ? '' : 'Aanvraag naast de kwestie of klant die niet antwoordt? Meld het binnen 7 dagen in uw pro-ruimte: het contact wordt teruggestort.',
+      cta: tender ? 'Mijn pro-ruimte openen' : 'De klant antwoorden',
     },
     en: {
       subject: `New request: ${request.title || sectorName(request.sector, 'en')} — ${regionName(request.region, 'en')}`,
-      title: request.source === 'tender' ? 'New public tender for you' : 'New request for you',
-      intro: request.source === 'tender'
+      title: tender ? 'New public tender for you' : 'New request for you',
+      intro: tender
         ? 'A public body published this tender in your sector and region. The full file is on the official page.'
-        : `This client is waiting for your call. Reach out fast: they were matched with ${match.poolSize > 1 ? `up to ${match.poolSize} pros` : 'only you so far'}.`,
+        : `This client is waiting for your message. Write to them and send your quote from your pro area: the request went to ${match.poolSize > 1 ? `up to ${match.poolSize} pros` : 'only you so far'}.`,
+      hidden: `You get the client’s phone and email as soon as they accept your quote on YouSeed. Commission: ${rate} of the accepted quote’s amount excl. VAT.`,
       cost: price ? `Contact charged: ${price} excl. VAT.` : 'Free contact (welcome to YouSeed).',
-      dispute: 'Fake details or off-topic request? Flag it in your pro area within 7 days and the contact is credited back.',
-      cta: 'Open my pro area',
+      dispute: tender ? '' : 'Off-topic request or a client who never answers? Flag it in your pro area within 7 days and the contact is credited back.',
+      cta: tender ? 'Open my pro area' : 'Reply to the client',
     },
   }[locale]
+  const small = [tender ? '' : T.hidden, T.cost, T.dispute].filter(Boolean).join('\n')
   const { html, text } = compose({
     title: T.title,
-    blocks: [T.intro, { rows: requestRows(request, locale, { withContact: true }) }, request.description, { button: [T.cta, siteUrl('/espace-pro')] }, { small: `${T.cost}\n${T.dispute}` }],
+    blocks: [T.intro, { rows: requestRows(request, locale) }, request.description, { button: [T.cta, pageUrl('/espace-pro', locale)] }, { small }],
   })
-  return send({ to: partner.email, subject: T.subject, html, text, replyTo: request.email || undefined, category: 'lead' })
+  return send({ to: partner.email, subject: T.subject, html, text, category: 'lead' })
 }
 
 function partnerLink(partner, token, { welcome }) {
   const locale = partner.locale
-  const url = siteUrl(`/espace-pro?t=${encodeURIComponent(token)}`)
+  const url = pageUrl(`/espace-pro?t=${encodeURIComponent(token)}`, locale)
   const T = {
     fr: {
       subject: welcome ? 'Activez votre compte YouSeed' : 'Votre lien de connexion YouSeed',
@@ -255,7 +334,7 @@ function partnerLowBalance(partner) {
     nl: { subject: 'Uw YouSeed-saldo is op', title: 'Er wachten aanvragen op u', body: 'Uw saldo dekt het volgende contact niet meer. Nieuwe aanvragen in uw sectoren gaan dus naar andere vakmensen. Laad in twee minuten op om ze weer te ontvangen.', cta: 'Saldo opladen' },
     en: { subject: 'Your YouSeed balance is empty', title: 'Requests are waiting for you', body: 'Your balance no longer covers the next contact, so new requests in your sectors go to other pros. Top up in two minutes to receive them again.', cta: 'Top up my balance' },
   }[locale]
-  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, siteUrl('/espace-pro')] }] })
+  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, pageUrl('/espace-pro', locale)] }] })
   return send({ to: partner.email, subject: T.subject, html, text, category: 'pro-billing' })
 }
 
@@ -269,17 +348,17 @@ function prospectOutreach(prospect, { step, demand }) {
   const sector = SECTORS[prospect.sector] ? SECTORS[prospect.sector].trade[locale] : prospect.sector
   const short = SECTORS[prospect.sector] ? SECTORS[prospect.sector].short[locale] : prospect.sector
   const region = regionName(prospect.region, locale)
-  const unsubscribe = siteUrl(`/desinscription?t=${encodeURIComponent(prospect.unsubToken)}`)
+  const unsubscribe = pageUrl(`/desinscription?t=${encodeURIComponent(prospect.unsubToken)}`, locale)
   // RFC 8058 one-click: mail clients POST straight to the API, no page involved.
   const oneClick = siteUrl(`/api/site/api/unsubscribe?t=${encodeURIComponent(prospect.unsubToken)}`)
-  const signup = siteUrl(`/pros?s=${encodeURIComponent(prospect.sector)}&r=${encodeURIComponent(prospect.region)}&ref=${encodeURIComponent(prospect.unsubToken.slice(0, 12))}`)
+  const signup = pageUrl(`/pros?s=${encodeURIComponent(prospect.sector)}&r=${encodeURIComponent(prospect.region)}&ref=${encodeURIComponent(prospect.unsubToken.slice(0, 12))}`, locale)
   const T = {
     fr: {
       subject: step === 0 ? `Demandes ${short} à ${region}` : `Relance : ${short} à ${region}`,
       title: step === 0 ? `Des demandes en ${sector} près de chez vous` : 'Je me permets de relancer',
       hello: `Bonjour l’équipe ${prospect.company},`,
       body0: `YouSeed reçoit des demandes de particuliers, d’entreprises et de communes qui cherchent un professionnel en ${sector}. ${demand > 0 ? `Ce mois-ci, ${demand} demande${demand > 1 ? 's' : ''} sont arrivées pour la région ${region}.` : `Nous ouvrons la région ${region} et cherchons quelques pros de confiance.`}`,
-      body1: 'Le principe : vous recevez les demandes qui correspondent à vos services et à votre zone, avec les coordonnées du client. Pas d’abonnement : vous ne payez que les contacts reçus, et les 2 premiers sont offerts.',
+      body1: `Le principe : vous recevez les demandes qui correspondent à vos services et à votre zone, vous échangez avec le client et lui envoyez votre devis sur YouSeed. Pas d’abonnement : vous payez le contact reçu (les 2 premiers sont offerts) et une commission de ${commissionRate('fr')} seulement si le client accepte votre devis.`,
       bodyF: `Je reviens vers vous au sujet des demandes en ${sector} à ${region}. L’inscription prend deux minutes et vos 2 premiers contacts sont offerts.`,
       cta: 'Recevoir les demandes',
       sign: 'Youssef — fondateur de YouSeed',
@@ -290,7 +369,7 @@ function prospectOutreach(prospect, { step, demand }) {
       title: step === 0 ? `Aanvragen voor ${sector} in uw buurt` : 'Even een herinnering',
       hello: `Beste team van ${prospect.company},`,
       body0: `YouSeed ontvangt aanvragen van particulieren, bedrijven en gemeenten die een vakman zoeken voor ${sector}. ${demand > 0 ? `Deze maand kwamen er ${demand} aanvra${demand > 1 ? 'gen' : 'ag'} binnen voor ${region}.` : `We openen de regio ${region} en zoeken enkele betrouwbare vakmensen.`}`,
-      body1: 'Het principe: u ontvangt de aanvragen die bij uw diensten en zone passen, met de gegevens van de klant. Geen abonnement: u betaalt alleen de ontvangen contacten, en de eerste 2 zijn gratis.',
+      body1: `Het principe: u ontvangt de aanvragen die bij uw diensten en zone passen, u overlegt met de klant en bezorgt uw offerte via YouSeed. Geen abonnement: u betaalt het ontvangen contact (de eerste 2 zijn gratis) en een commissie van ${commissionRate('nl')} alleen als de klant uw offerte aanvaardt.`,
       bodyF: `Ik kom terug op de aanvragen voor ${sector} in ${region}. Inschrijven duurt twee minuten en uw eerste 2 contacten zijn gratis.`,
       cta: 'Aanvragen ontvangen',
       sign: 'Youssef — oprichter van YouSeed',
@@ -301,7 +380,7 @@ function prospectOutreach(prospect, { step, demand }) {
       title: step === 0 ? `Requests for ${sector} near you` : 'A quick follow-up',
       hello: `Hello ${prospect.company} team,`,
       body0: `YouSeed receives requests from individuals, companies and municipalities looking for a ${sector} professional. ${demand > 0 ? `This month, ${demand} request${demand > 1 ? 's' : ''} came in for ${region}.` : `We’re opening ${region} and looking for a few trusted pros.`}`,
-      body1: 'How it works: you receive the requests that match your services and area, with the client’s details. No subscription: you only pay for contacts received, and the first 2 are free.',
+      body1: `How it works: you receive the requests that match your services and area, talk to the client and send your quote on YouSeed. No subscription: you pay for each contact received (the first 2 are free) and a ${commissionRate('en')} commission only if the client accepts your quote.`,
       bodyF: `Following up about ${sector} requests in ${region}. Signing up takes two minutes and your first 2 contacts are free.`,
       cta: 'Get the requests',
       sign: 'Youssef — founder of YouSeed',
@@ -325,6 +404,8 @@ function sendProspection(prospect, subject, html, text, oneClick) {
     html,
     text,
     category: `prospection-${prospect.audience || 'pro'}`,
+    by: 'prospection',
+    keepBody: true,
     fromEmail: process.env.PROSPECT_FROM || undefined,
     fromName: process.env.PROSPECT_FROM_NAME || 'Youssef — YouSeed',
     replyTo: process.env.PROSPECT_REPLY_TO || process.env.PROSPECT_FROM || undefined,
@@ -345,9 +426,9 @@ function clientOutreach(prospect, { step }) {
   const region = regionName(prospect.region, locale)
   const short = SECTORS[prospect.sector] ? SECTORS[prospect.sector].short[locale] : prospect.sector
   const token = encodeURIComponent(prospect.unsubToken)
-  const unsubscribe = siteUrl(`/desinscription?t=${token}`)
+  const unsubscribe = pageUrl(`/desinscription?t=${token}`, locale)
   const oneClick = siteUrl(`/api/site/api/unsubscribe?t=${token}`)
-  const ask = siteUrl(`/demande?s=${encodeURIComponent(prospect.sector)}&type=entreprise&ref=${token.slice(0, 12)}`)
+  const ask = pageUrl(`/demande?s=${encodeURIComponent(prospect.sector)}&type=entreprise&ref=${token.slice(0, 12)}`, locale)
   const syndic = prospect.segment === 'syndic'
   const T = {
     fr: {
@@ -355,8 +436,8 @@ function clientOutreach(prospect, { step }) {
       title: syndic ? 'Trois devis pour vos immeubles, sans chercher' : 'Trois devis sérieux, sans chercher',
       hello: `Bonjour l’équipe ${prospect.company},`,
       body0: syndic
-        ? `Toiture, bornes de recharge, pompe à chaleur : quand une assemblée générale demande des devis, trouver trois entreprises disponibles prend des semaines. YouSeed le fait pour vous : vous décrivez le chantier une fois, trois professionnels de la région de ${region} vous recontactent, en général sous 24 heures.`
-        : `Vos voitures de société passent à l’électrique, votre bâtiment doit consommer moins ? YouSeed transmet votre projet à trois professionnels de la région de ${region}, qui vous recontactent en général sous 24 heures.`,
+        ? `Toiture, bornes de recharge, pompe à chaleur : quand une assemblée générale demande des devis, trouver trois entreprises disponibles prend des semaines. YouSeed le fait pour vous : vous décrivez le chantier une fois, trois professionnels de la région de ${region} vous répondent et vous envoient leur devis sur une page privée, en général sous 24 heures. Votre téléphone et votre e-mail restent masqués jusqu’à ce que vous choisissiez un devis.`
+        : `Vos voitures de société passent à l’électrique, votre bâtiment doit consommer moins ? YouSeed transmet votre projet à trois professionnels de la région de ${region}, qui vous répondent et vous envoient leur devis sur une page privée, en général sous 24 heures. Votre téléphone et votre e-mail restent masqués jusqu’à ce que vous choisissiez un devis.`,
       body1: 'C’est gratuit pour vous, sans engagement : ce sont les professionnels qui paient le service.',
       bodyF: syndic ? 'Je me permets de revenir vers vous : le prochain chantier de l’une de vos copropriétés peut être décrit en deux minutes, et trois devis suivent.' : 'Je me permets de revenir vers vous : décrire votre projet prend deux minutes, et trois devis suivent.',
       cta: 'Décrire un chantier',
@@ -368,8 +449,8 @@ function clientOutreach(prospect, { step }) {
       title: syndic ? 'Drie offertes voor uw gebouwen, zonder zoeken' : 'Drie degelijke offertes, zonder zoeken',
       hello: `Beste team van ${prospect.company},`,
       body0: syndic
-        ? `Dak, laadpalen, warmtepomp: als een algemene vergadering offertes vraagt, duurt het weken om drie beschikbare bedrijven te vinden. YouSeed doet het voor u: u beschrijft de werf één keer, drie vakmensen uit de regio ${region} nemen contact op, meestal binnen 24 uur.`
-        : `Uw bedrijfswagens worden elektrisch, uw gebouw moet zuiniger? YouSeed bezorgt uw project aan drie vakmensen uit de regio ${region}, die meestal binnen 24 uur contact opnemen.`,
+        ? `Dak, laadpalen, warmtepomp: als een algemene vergadering offertes vraagt, duurt het weken om drie beschikbare bedrijven te vinden. YouSeed doet het voor u: u beschrijft de werf één keer, drie vakmensen uit de regio ${region} antwoorden en bezorgen hun offerte op een privépagina, meestal binnen 24 uur. Uw telefoonnummer en e-mailadres blijven verborgen tot u een offerte kiest.`
+        : `Uw bedrijfswagens worden elektrisch, uw gebouw moet zuiniger? YouSeed bezorgt uw project aan drie vakmensen uit de regio ${region}, die meestal binnen 24 uur antwoorden en hun offerte bezorgen op een privépagina. Uw telefoonnummer en e-mailadres blijven verborgen tot u een offerte kiest.`,
       body1: 'Gratis en vrijblijvend voor u: de vakmensen betalen de dienst.',
       bodyF: syndic ? 'Ik kom even terug: de volgende werf van een van uw gebouwen beschrijft u in twee minuten, en drie offertes volgen.' : 'Ik kom even terug: uw project beschrijven duurt twee minuten, en drie offertes volgen.',
       cta: 'Een werf beschrijven',
@@ -381,8 +462,8 @@ function clientOutreach(prospect, { step }) {
       title: syndic ? 'Three quotes for your buildings, no searching' : 'Three solid quotes, no searching',
       hello: `Hello ${prospect.company} team,`,
       body0: syndic
-        ? `Roofing, EV chargers, heat pumps: when a general meeting asks for quotes, finding three available companies takes weeks. YouSeed does it for you: describe the job once and three professionals from the ${region} area get back to you, usually within 24 hours.`
-        : `Company cars going electric, a building that must use less energy? YouSeed sends your project to three professionals in the ${region} area, who usually get back to you within 24 hours.`,
+        ? `Roofing, EV chargers, heat pumps: when a general meeting asks for quotes, finding three available companies takes weeks. YouSeed does it for you: describe the job once and three professionals from the ${region} area reply and send their quote on a private page, usually within 24 hours. Your phone number and email stay hidden until you choose a quote.`
+        : `Company cars going electric, a building that must use less energy? YouSeed sends your project to three professionals in the ${region} area, who usually reply and send their quote on a private page within 24 hours. Your phone number and email stay hidden until you choose a quote.`,
       body1: 'Free for you, no commitment: the professionals pay for the service.',
       bodyF: syndic ? 'Following up: the next job in one of your buildings takes two minutes to describe, and three quotes follow.' : 'Following up: describing your project takes two minutes, and three quotes follow.',
       cta: 'Describe a job',
@@ -396,4 +477,317 @@ function clientOutreach(prospect, { step }) {
   return sendProspection(prospect, T.subject, html, text, oneClick)
 }
 
-module.exports = { send, compose, requesterUpdate, partnerLead, partnerLink, partnerLowBalance, prospectOutreach, clientOutreach, sectorName, regionName, euros }
+// ── Service reminders to registered pros (docs/agents/README.md, « suivi ») ──
+
+/** One reminder, once, to a pro who signed up but never clicked the activation link. */
+function partnerActivationReminder(partner, token) {
+  const locale = partner.locale
+  const url = pageUrl(`/espace-pro?t=${encodeURIComponent(token)}`, locale)
+  const T = {
+    fr: {
+      subject: 'Votre compte YouSeed attend un clic',
+      title: `Plus qu’un clic, ${partner.company}`,
+      body: 'Votre compte est créé mais pas encore activé. Un clic sur le bouton confirme votre adresse : vos 2 premiers contacts sont offerts et les demandes de vos secteurs arrivent par e-mail.',
+      cta: 'Activer mon compte',
+      small: 'Ce lien est valable 7 jours. Vous ne voulez plus de compte ? Ignorez cet e-mail : nous ne vous relancerons pas.',
+    },
+    nl: {
+      subject: 'Uw YouSeed-account wacht op één klik',
+      title: `Nog één klik, ${partner.company}`,
+      body: 'Uw account is aangemaakt maar nog niet geactiveerd. Eén klik op de knop bevestigt uw adres: uw eerste 2 contacten zijn gratis en de aanvragen uit uw sectoren komen per e-mail binnen.',
+      cta: 'Mijn account activeren',
+      small: 'Deze link is 7 dagen geldig. Wilt u geen account meer? Negeer deze e-mail: we sturen geen verdere herinnering.',
+    },
+    en: {
+      subject: 'Your YouSeed account is one click away',
+      title: `One click to go, ${partner.company}`,
+      body: 'Your account is created but not activated yet. One click on the button confirms your address: your first 2 contacts are free and requests from your sectors arrive by email.',
+      cta: 'Activate my account',
+      small: 'This link is valid for 7 days. No longer want an account? Ignore this email: we won’t remind you again.',
+    },
+  }[locale]
+  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, url] }, { small: T.small }] })
+  // The body carries a sign-in link: not kept in the journal.
+  return send({ to: partner.email, subject: T.subject, html, text, category: 'pro-onboarding', by: 'suivi' })
+}
+
+/** Requests are waiting in the pro's area but the wallet is empty: at most one e-mail every 14 days. */
+function partnerWaitingDemand(partner, n) {
+  const locale = partner.locale
+  const many = n > 1
+  const T = {
+    fr: {
+      subject: `${n} demande${many ? 's' : ''} en attente dans votre zone`,
+      title: `${n} demande${many ? 's attendent' : ' attend'} un pro`,
+      body: `Depuis que votre solde est épuisé, ${n} demande${many ? 's' : ''} de vos secteurs et provinces ${many ? 'n’ont' : 'n’a'} pas encore trouvé ${many ? 'leurs' : 'ses'} trois professionnels. Rechargez votre solde : vous ${many ? 'les' : 'la'} recevez aussitôt.`,
+      cta: 'Recharger mon solde',
+      small: 'Vous préférez faire une pause ? Suspendez la réception des demandes depuis votre espace pro : nous ne vous écrirons plus à ce sujet.',
+    },
+    nl: {
+      subject: `${n} aanvra${many ? 'gen wachten' : 'ag wacht'} in uw zone`,
+      title: `${n} aanvra${many ? 'gen wachten' : 'ag wacht'} op een vakman`,
+      body: `Sinds uw saldo op is, ${many ? 'hebben' : 'heeft'} ${n} aanvra${many ? 'gen' : 'ag'} uit uw sectoren en provincies nog geen drie vakmensen gevonden. Laad uw saldo op: u ontvangt ze meteen.`,
+      cta: 'Saldo opladen',
+      small: 'Liever even pauzeren? Zet het ontvangen van aanvragen op pauze in uw pro-ruimte: we schrijven u hierover niet meer.',
+    },
+    en: {
+      subject: `${n} request${many ? 's' : ''} waiting in your area`,
+      title: `${n} request${many ? 's are' : ' is'} waiting for a pro`,
+      body: `Since your balance ran out, ${n} request${many ? 's' : ''} in your sectors and provinces ${many ? 'have' : 'has'} not found three professionals yet. Top up your balance and you receive ${many ? 'them' : 'it'} right away.`,
+      cta: 'Top up my balance',
+      small: 'Prefer a break? Pause requests in your pro area and we won’t write about this again.',
+    },
+  }[locale]
+  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, pageUrl('/espace-pro', locale)] }, { small: T.small }] })
+  return send({ to: partner.email, subject: T.subject, html, text, category: 'pro-billing', by: 'suivi', keepBody: true })
+}
+
+// ── One-to-one and internal e-mails (CRM) ───────────────────────────────────
+
+/**
+ * A plain, personal e-mail written in the CRM (by Youssef, or drafted by the
+ * reply agent). No banner, no button: it reads like a normal reply. `unsub`
+ * ({ token, locale }) adds the opt-out line and header when the recipient came
+ * from prospection.
+ */
+function personal({ to, subject, body, unsub, by, logId }) {
+  const clean = String(body).trim()
+  const footer = [legalLine()]
+  let headers
+  if (unsub && unsub.token) {
+    const token = encodeURIComponent(unsub.token)
+    const line = { fr: 'Ne plus recevoir nos e-mails', nl: 'Geen e-mails meer ontvangen', en: 'Stop receiving our emails' }[unsub.locale] || 'Ne plus recevoir nos e-mails'
+    footer.push(`${line} : ${pageUrl(`/desinscription?t=${token}`, unsub.locale)}`)
+    headers = { 'List-Unsubscribe': `<${siteUrl(`/api/site/api/unsubscribe?t=${token}`)}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }
+  }
+  const paragraphs = clean
+    .split(/\n{2,}/)
+    .map((p) => `<p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:#170F3B">${esc(p).replace(/\n/g, '<br>')}</p>`)
+    .join('')
+  const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#FFFFFF;font-family:'Hanken Grotesk',Arial,sans-serif">
+${paragraphs}
+<p style="margin:26px 0 0;font-size:12px;line-height:1.5;color:#7B7699">${esc(footer.join('\n')).replace(/\n/g, '<br>')}</p>
+</body></html>`
+  const text = `${clean}\n\n—\n${footer.join('\n')}`
+  return send({
+    to,
+    subject,
+    html,
+    text,
+    headers,
+    category: 'personal',
+    by: by || 'admin',
+    keepBody: true,
+    logId,
+    fromEmail: process.env.PROSPECT_FROM || undefined,
+    fromName: process.env.PROSPECT_FROM_NAME || 'Youssef — YouSeed',
+    replyTo: process.env.PROSPECT_REPLY_TO || process.env.PROSPECT_FROM || undefined,
+  })
+}
+
+/** The mailbox that receives contact-form messages and the agents' reports. */
+function ownerAddress() {
+  return process.env.OWNER_EMAIL || process.env.SENDGRID_REPLY_TO || process.env.SENDGRID_FROM
+}
+
+/** Internal notice: the recipient is fixed server-side, a caller can never redirect it. */
+function ownerNotice({ subject, title, blocks, replyTo, by }) {
+  const { html, text } = compose({ title, blocks, footer: 'YouSeed — message interne' })
+  return send({ to: ownerAddress(), subject, html, text, replyTo, category: 'internal', by: by || 'system', keepBody: true })
+}
+
+// ── Conversations: the only channel between a pro and a client ──────────────
+//
+// These e-mails say « there is something for you on YouSeed ». They never
+// carry the other side's phone or e-mail, and a reply to them goes to YouSeed,
+// not to the other party. Their bodies hold a private link or contact details,
+// so none is kept in the journal.
+
+/** The pro wrote, or sent a quote (`amountCents` set). */
+function threadToClient(request, partner, { text: message, amountCents }) {
+  const locale = request.locale
+  const quote = Number.isFinite(amountCents)
+  const amount = quote ? euros(amountCents, locale) : ''
+  const T = {
+    fr: {
+      subject: quote ? `Devis de ${partner.company} : ${amount}` : `${partner.company} t’a écrit`,
+      title: quote ? `${partner.company} t’envoie un devis` : `Message de ${partner.company}`,
+      amount: 'Montant HTVA',
+      cta: quote ? 'Voir le devis' : 'Répondre sur ma page',
+      small: 'Ne réponds pas à cet e-mail : écris sur ta page. Ton téléphone et ton e-mail restent cachés tant que tu n’as pas accepté un devis.',
+    },
+    nl: {
+      subject: quote ? `Offerte van ${partner.company}: ${amount}` : `${partner.company} heeft je geschreven`,
+      title: quote ? `${partner.company} stuurt je een offerte` : `Bericht van ${partner.company}`,
+      amount: 'Bedrag excl. btw',
+      cta: quote ? 'De offerte bekijken' : 'Antwoorden op mijn pagina',
+      small: 'Antwoord niet op deze e-mail: schrijf op je pagina. Je telefoonnummer en e-mailadres blijven verborgen zolang je geen offerte aanvaard hebt.',
+    },
+    en: {
+      subject: quote ? `Quote from ${partner.company}: ${amount}` : `${partner.company} wrote to you`,
+      title: quote ? `${partner.company} sent you a quote` : `Message from ${partner.company}`,
+      amount: 'Amount excl. VAT',
+      cta: quote ? 'View the quote' : 'Reply on my page',
+      small: 'Don’t reply to this email: write on your page. Your phone number and email stay hidden until you accept a quote.',
+    },
+  }[locale]
+  const blocks = quote ? [{ rows: [[T.amount, amount]] }, message] : [message]
+  blocks.push({ button: [T.cta, clientPage(request)] }, { small: T.small })
+  const { html, text } = compose({ title: T.title, blocks })
+  return send({ to: request.email, subject: T.subject, html, text, category: 'thread' })
+}
+
+/** The client answered a pro. */
+function threadToPro(partner, request, { text: message }) {
+  const locale = partner.locale
+  const about = String(request.title || '').slice(0, 50)
+  const T = {
+    fr: { subject: `Réponse du client — ${about}`, title: 'Le client vous a répondu', cta: 'Ouvrir la conversation', small: 'Répondez depuis votre espace pro, pas à cet e-mail.' },
+    nl: { subject: `Antwoord van de klant — ${about}`, title: 'De klant heeft geantwoord', cta: 'Het gesprek openen', small: 'Antwoord via uw pro-ruimte, niet op deze e-mail.' },
+    en: { subject: `Client reply — ${about}`, title: 'The client replied', cta: 'Open the conversation', small: 'Reply from your pro area, not to this email.' },
+  }[locale]
+  const { html, text } = compose({ title: T.title, blocks: [message, { button: [T.cta, pageUrl('/espace-pro', locale)] }, { small: T.small }] })
+  return send({ to: partner.email, subject: T.subject, html, text, category: 'thread' })
+}
+
+/**
+ * The client decided on a quote. Accepted: this is the one e-mail that gives
+ * the pro the client's contact details, together with the commission due.
+ */
+function quoteDecisionToPro(partner, request, match, { accepted }) {
+  const locale = partner.locale
+  const l = L[locale]
+  const about = String(request.title || '').slice(0, 50)
+  const url = pageUrl('/espace-pro', locale)
+  if (!accepted) {
+    const T = {
+      fr: { subject: `Devis décliné — ${about}`, title: 'Le client a décliné votre devis', body: 'Vous pouvez lui proposer un autre devis depuis la conversation, tant qu’il n’a pas choisi un professionnel.', cta: 'Ouvrir la conversation' },
+      nl: { subject: `Offerte geweigerd — ${about}`, title: 'De klant heeft uw offerte geweigerd', body: 'U kunt een nieuwe offerte voorstellen in het gesprek, zolang de klant geen vakman gekozen heeft.', cta: 'Het gesprek openen' },
+      en: { subject: `Quote declined — ${about}`, title: 'The client declined your quote', body: 'You can offer another quote in the conversation, as long as the client hasn’t chosen a professional.', cta: 'Open the conversation' },
+    }[locale]
+    const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, url] }] })
+    return send({ to: partner.email, subject: T.subject, html, text, category: 'thread' })
+  }
+  const deal = match.deal
+  const amount = euros(deal.amountCents, locale)
+  const commission = euros(deal.commissionCents, locale)
+  const rate = commissionRate(locale)
+  const due = longDate(deal.commissionDueAt, locale)
+  const T = {
+    fr: {
+      subject: `Devis accepté — ${about}`,
+      title: 'Votre devis est accepté',
+      body: `Le client a accepté votre devis de ${amount} HTVA. Voici ses coordonnées pour signer le contrat et planifier le chantier :`,
+      commission: `Commission YouSeed : ${commission} HTVA (${rate} du devis), à régler avant le ${due} depuis votre espace pro.`,
+      cta: 'Régler la commission',
+      small: 'Le chantier ne se fait finalement pas ? Répondez à cet e-mail : la commission est annulée après vérification.',
+    },
+    nl: {
+      subject: `Offerte aanvaard — ${about}`,
+      title: 'Uw offerte is aanvaard',
+      body: `De klant heeft uw offerte van ${amount} excl. btw aanvaard. Dit zijn de contactgegevens om het contract te tekenen en de werf te plannen:`,
+      commission: `YouSeed-commissie: ${commission} excl. btw (${rate} van de offerte), te betalen vóór ${due} via uw pro-ruimte.`,
+      cta: 'De commissie betalen',
+      small: 'Gaat de werf uiteindelijk niet door? Antwoord op deze e-mail: na controle vervalt de commissie.',
+    },
+    en: {
+      subject: `Quote accepted — ${about}`,
+      title: 'Your quote is accepted',
+      body: `The client accepted your quote of ${amount} excl. VAT. Here are their contact details to sign the contract and plan the job:`,
+      commission: `YouSeed commission: ${commission} excl. VAT (${rate} of the quote), payable before ${due} from your pro area.`,
+      cta: 'Pay the commission',
+      small: 'The job isn’t going ahead after all? Reply to this email: the commission is cancelled once checked.',
+    },
+  }[locale]
+  const rows = [[l.name, request.name], [l.org, request.organisation], [l.email, request.email], [l.phone, request.phone]]
+  const { html, text } = compose({ title: T.title, blocks: [T.body, { rows }, T.commission, { button: [T.cta, url] }, { small: T.small }] })
+  return send({ to: partner.email, subject: T.subject, html, text, category: 'deal' })
+}
+
+/** The client accepted a quote: the one e-mail that gives them the pro's contact details. */
+function dealToClient(request, partner, match) {
+  const locale = request.locale
+  const amount = euros(match.deal.amountCents, locale)
+  const T = {
+    fr: {
+      subject: `Tu as choisi ${partner.company}`,
+      body: `Bonjour ${request.name},\n\nTu as accepté le devis de ${partner.company} (${amount} HTVA). Voici ses coordonnées pour signer le contrat et planifier les travaux ; ce professionnel a reçu les tiennes.`,
+      labels: ['Entreprise', 'Contact', 'Téléphone', 'E-mail', 'Site', 'N° d’entreprise'],
+      contract: 'Le contrat se signe directement avec ce professionnel : YouSeed n’en est pas partie. Les autres professionnels ont été prévenus.',
+      cta: 'Ouvrir ma page',
+    },
+    nl: {
+      subject: `Je koos ${partner.company}`,
+      body: `Hallo ${request.name},\n\nJe hebt de offerte van ${partner.company} aanvaard (${amount} excl. btw). Dit zijn de contactgegevens om het contract te tekenen en de werken te plannen; deze vakman heeft de jouwe ontvangen.`,
+      labels: ['Bedrijf', 'Contact', 'Telefoon', 'E-mail', 'Website', 'Ondernemingsnummer'],
+      contract: 'Het contract sluit je rechtstreeks met deze vakman: YouSeed is er geen partij in. De andere vakmensen zijn verwittigd.',
+      cta: 'Mijn pagina openen',
+    },
+    en: {
+      subject: `You chose ${partner.company}`,
+      body: `Hi ${request.name},\n\nYou accepted the quote from ${partner.company} (${amount} excl. VAT). Here are their contact details to sign the contract and plan the work; they have received yours.`,
+      labels: ['Company', 'Contact', 'Phone', 'Email', 'Website', 'Company number'],
+      contract: 'You sign the contract directly with this professional: YouSeed is not a party to it. The other professionals have been told.',
+      cta: 'Open my page',
+    },
+  }[locale]
+  const values = [partner.company, partner.contactName, partner.phone, partner.email, partner.website, partner.vat]
+  const { html, text } = compose({ title: T.subject, blocks: [T.body, { rows: T.labels.map((label, i) => [label, values[i]]) }, T.contract, { button: [T.cta, clientPage(request)] }] })
+  return send({ to: request.email, subject: T.subject, html, text, category: 'deal' })
+}
+
+/** A commission passed its due date: one reminder (nurture.js). New requests are paused until it is paid. */
+function commissionReminder(partner, cents) {
+  const locale = partner.locale
+  const amount = euros(cents, locale)
+  const T = {
+    fr: {
+      subject: 'Commission en attente — demandes suspendues',
+      title: 'Une commission est en attente',
+      body: `Une commission de ${amount} HTVA est échue. Tant qu’elle n’est pas réglée, les nouvelles demandes de vos secteurs partent chez d’autres professionnels.`,
+      cta: 'Régler la commission',
+      small: 'Le chantier ne s’est pas fait ? Répondez à cet e-mail : la commission est annulée après vérification.',
+    },
+    nl: {
+      subject: 'Commissie in afwachting — aanvragen gepauzeerd',
+      title: 'Er staat een commissie open',
+      body: `Een commissie van ${amount} excl. btw is vervallen. Zolang ze niet betaald is, gaan nieuwe aanvragen uit uw sectoren naar andere vakmensen.`,
+      cta: 'De commissie betalen',
+      small: 'Is de werf niet doorgegaan? Antwoord op deze e-mail: na controle vervalt de commissie.',
+    },
+    en: {
+      subject: 'Commission outstanding — requests paused',
+      title: 'A commission is outstanding',
+      body: `A commission of ${amount} excl. VAT is overdue. Until it is paid, new requests in your sectors go to other professionals.`,
+      cta: 'Pay the commission',
+      small: 'The job didn’t go ahead? Reply to this email: the commission is cancelled once checked.',
+    },
+  }[locale]
+  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, pageUrl('/espace-pro', locale)] }, { small: T.small }] })
+  return send({ to: partner.email, subject: T.subject, html, text, category: 'pro-billing', by: 'suivi', keepBody: true })
+}
+
+module.exports = {
+  send,
+  compose,
+  requesterUpdate,
+  partnerLead,
+  partnerLink,
+  partnerLowBalance,
+  partnerActivationReminder,
+  partnerWaitingDemand,
+  threadToClient,
+  threadToPro,
+  quoteDecisionToPro,
+  dealToClient,
+  commissionReminder,
+  commissionRate,
+  prospectOutreach,
+  clientOutreach,
+  personal,
+  ownerNotice,
+  ownerAddress,
+  sectorName,
+  regionName,
+  euros,
+}

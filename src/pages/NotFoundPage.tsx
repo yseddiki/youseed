@@ -1,10 +1,14 @@
 import { Link } from 'react-router-dom'
 import { LogoMark } from '../brand/Logo'
 import { useI18n } from '../i18n/useI18n'
+import { useSeo } from '../lib/seo'
 import form from './FormPage.module.css'
 
 export function NotFoundPage() {
   const { t } = useI18n()
+
+  useSeo({ title: t.seo.notFound.title, description: t.seo.notFound.description, noindex: true })
+
   return (
     <div className={`wrap ${form.page}`}>
       <div className={form.done} style={{ alignItems: 'flex-start', gap: 20 }}>

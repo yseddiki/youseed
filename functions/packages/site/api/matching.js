@@ -1,5 +1,6 @@
 const { SECTORS, MAX_PROS_PER_REQUEST, REMATCH_WINDOW_DAYS } = require('./catalog')
 const mail = require('./mail')
+const { notBlockedFilter } = require('./threads')
 
 /**
  * Shares a request with up to MAX_PROS_PER_REQUEST active pros of its sector and
@@ -12,7 +13,8 @@ async function matchRequest(db, request) {
   const partners = db.collection('partners')
   const already = await matches.find({ requestId: request._id }).toArray()
   const need = MAX_PROS_PER_REQUEST - already.length
-  if (need <= 0) return []
+  // The client already chose a pro for this request: nobody else should pay for it.
+  if (need <= 0 || request.dealMatchId) return []
 
   const price = SECTORS[request.sector].leadPriceCents
   const candidates = await partners
@@ -23,7 +25,8 @@ async function matchRequest(db, request) {
       regions: request.region,
       _id: { $nin: already.map((m) => m.partnerId) },
       email: { $ne: request.email || '' },
-      $or: [{ freeLeads: { $gt: 0 } }, { balanceCents: { $gte: price } }],
+      // Can pay for the contact, and has no commission overdue.
+      $and: [{ $or: [{ freeLeads: { $gt: 0 } }, { balanceCents: { $gte: price } }] }, notBlockedFilter()],
     })
     .sort({ lastLeadAt: 1, createdAt: 1 })
     .limit(need * 3)

@@ -4,13 +4,21 @@ const requests = require('./requests')
 const partners = require('./partners')
 const prospects = require('./prospects')
 const admin = require('./admin')
+const crm = require('./crm')
+const nurture = require('./nurture')
+const threads = require('./threads')
 
 const PUBLIC_ROUTES = {
   'POST /requests': (db, input, headers) => requests.submit(db, input, headers),
+  'POST /contact': (db, input, headers) => crm.contactForm(db, input, headers),
   'POST /pros/signup': (db, input, headers) => partners.signup(db, input, headers),
   'POST /pros/login': (db, input, headers) => partners.login(db, input, headers),
   'POST /pros/session': (db, input, headers) => partners.session(db, input, headers),
   'POST /unsubscribe': (db, input) => prospects.unsubscribe(db, input),
+  // The client's private page: the secret link sent by e-mail (`t`) is the credential.
+  'GET /client/request': (db, input) => threads.clientView(db, input),
+  'POST /client/messages': (db, input) => threads.clientMessage(db, input),
+  'POST /client/quote': (db, input) => threads.clientQuote(db, input),
   'POST /sendgrid/events': (db, input) => prospects.sendgridEvents(db, input),
 }
 
@@ -21,6 +29,10 @@ const PRO_ROUTES = {
   'POST /pros/dispute': (db, input, headers) => partners.dispute(db, input, headers),
   'POST /pros/checkout': (db, input, headers) => partners.checkout(db, input, headers),
   'POST /pros/logout': (db, input, headers) => partners.logout(db, input, headers),
+  // Conversation with the client, quote, and the commission once a quote is accepted.
+  'POST /pros/messages': async (db, input, headers) => threads.proMessage(db, await partners.requirePro(db, headers), input),
+  'POST /pros/quote': async (db, input, headers) => threads.proQuote(db, await partners.requirePro(db, headers), input),
+  'POST /pros/commission/checkout': async (db, input, headers) => threads.commissionCheckout(db, await partners.requirePro(db, headers), input),
 }
 
 // Automation: reachable with ADMIN_KEY or an agent key.
@@ -36,10 +48,33 @@ const AGENT_ROUTES = {
   'POST /admin/prospects/replied': (db, input) => prospects.markReplied(db, input),
   'POST /admin/suppressions': (db, input) => prospects.suppress(db, input),
   'GET /admin/partners': (db) => partners.adminList(db),
+  'POST /admin/nurture/send-due': (db) => nurture.sendDue(db),
+  'POST /admin/report': (db, input, actor) => crm.report(db, input, actor),
+  // CRM: reading, notes, tasks, and e-mails that an agent can only draft unless
+  // the admin switched replies to automatic (see crm.agentHold).
+  'GET /admin/crm/summary': (db) => crm.summary(db),
+  'GET /admin/crm/board': (db, input) => crm.board(db, input),
+  'GET /admin/crm/contacts': (db, input) => crm.contacts(db, input),
+  'GET /admin/crm/contact': (db, input) => crm.contact(db, input),
+  'POST /admin/crm/contacts': (db, input, actor) => crm.saveContact(db, input, actor),
+  'POST /admin/crm/notes': (db, input, actor) => crm.addNote(db, input, actor),
+  'GET /admin/crm/tasks': (db, input) => crm.listTasks(db, input),
+  'POST /admin/crm/tasks': (db, input, actor) => crm.addTask(db, input, actor),
+  'POST /admin/crm/tasks/done': (db, input) => crm.completeTask(db, input),
+  'GET /admin/crm/emails': (db, input) => crm.listEmails(db, input),
+  'POST /admin/crm/emails': (db, input, actor) => crm.composeEmail(db, input, actor),
+  'GET /admin/crm/settings': (db) => crm.readSettings(db),
 }
 
-// Dashboard only (ADMIN_KEY): money and access.
+// Dashboard only (ADMIN_KEY): money, access, and approving what agents wrote.
 const ADMIN_ROUTES = {
+  'POST /admin/crm/emails/send': (db, input) => crm.sendDraft(db, input),
+  'POST /admin/crm/emails/discard': (db, input) => crm.discardDraft(db, input),
+  'POST /admin/crm/settings': (db, input) => crm.saveSettings(db, input),
+  // Deals: conversations are private, and waiving or settling a commission is a money decision.
+  'GET /admin/deals': (db) => threads.adminDeals(db),
+  'GET /admin/thread': (db, input) => threads.adminThread(db, input),
+  'POST /admin/deals/update': (db, input) => threads.adminDealUpdate(db, input),
   'POST /admin/partners/update': (db, input) => partners.adminUpdate(db, input),
   'POST /admin/requests/spam': (db, input) => requests.markSpam(db, input),
   'GET /admin/disputes': (db) => admin.listDisputes(db),
@@ -61,12 +96,13 @@ exports.main = async function main(event) {
     if (PUBLIC_ROUTES[key]) return await PUBLIC_ROUTES[key](db, event, headers)
     if (PRO_ROUTES[key]) return await PRO_ROUTES[key](db, event, headers)
     if (AGENT_ROUTES[key]) {
-      await admin.requireAgent(db, headers)
-      return await AGENT_ROUTES[key](db, event)
+      // `actor.by` is 'admin' or 'agent:<label>': it signs notes, tasks and e-mails.
+      const actor = await admin.requireAgent(db, headers)
+      return await AGENT_ROUTES[key](db, event, actor)
     }
     if (ADMIN_ROUTES[key]) {
-      admin.requireAdmin(headers)
-      return await ADMIN_ROUTES[key](db, event)
+      const actor = admin.requireAdmin(headers)
+      return await ADMIN_ROUTES[key](db, event, actor)
     }
     return respond(404, { ok: false, code: 'not_found' })
   } catch (err) {

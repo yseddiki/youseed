@@ -2,6 +2,8 @@ const { ObjectId } = require('mongodb')
 const { ClientError, respond, str, hash, randomToken, bearer, safeEqual } = require('./shared')
 
 const AGENT_PREFIX = 'ysk_'
+/** Ledger entries that are money received: wallet top-ups and commissions paid. */
+const CASH_IN = ['topup', 'commission_paid']
 
 /** The dashboard signs in with ADMIN_KEY (environment variable, never in the repo). */
 function requireAdmin(headers) {
@@ -30,11 +32,26 @@ async function overview(db) {
     db.collection('matches').countDocuments({ createdAt: { $gte: since }, status: { $ne: 'refunded' } }),
     db.collection('partners').countDocuments({ status: 'active' }),
     db.collection('partners').countDocuments({ status: 'pending' }),
-    db.collection('ledger').aggregate([{ $match: { kind: 'topup', at: { $gte: since } } }, { $group: { _id: null, paid: { $sum: '$paidCents' } } }]).toArray(),
-    db.collection('ledger').aggregate([{ $match: { kind: 'topup' } }, { $group: { _id: null, paid: { $sum: '$paidCents' } } }]).toArray(),
+    db.collection('ledger').aggregate([{ $match: { kind: { $in: CASH_IN }, at: { $gte: since } } }, { $group: { _id: null, paid: { $sum: '$paidCents' } } }]).toArray(),
+    db.collection('ledger').aggregate([{ $match: { kind: { $in: CASH_IN } } }, { $group: { _id: null, paid: { $sum: '$paidCents' } } }]).toArray(),
     db.collection('prospects').aggregate([{ $group: { _id: '$status', n: { $sum: 1 } } }]).toArray(),
   ])
   const disputed = await db.collection('matches').countDocuments({ status: 'disputed' })
+  // Deals: quotes accepted on the platform, and what they owe.
+  const [deals] = await db
+    .collection('matches')
+    .aggregate([
+      { $match: { deal: { $exists: true } } },
+      {
+        $group: {
+          _id: null,
+          deals30d: { $sum: { $cond: [{ $gte: ['$deal.acceptedAt', since] }, 1, 0] } },
+          value30d: { $sum: { $cond: [{ $gte: ['$deal.acceptedAt', since] }, '$deal.amountCents', 0] } },
+          due: { $sum: { $cond: [{ $eq: ['$deal.commissionStatus', 'due'] }, '$deal.commissionCents', 0] } },
+        },
+      },
+    ])
+    .toArray()
   return respond(200, {
     ok: true,
     stats: {
@@ -46,6 +63,9 @@ async function overview(db) {
       revenue30dCents: (topups30d[0] && topups30d[0].paid) || 0,
       revenueAllCents: (topupsAll[0] && topupsAll[0].paid) || 0,
       disputed,
+      deals30d: (deals && deals.deals30d) || 0,
+      dealsValue30dCents: (deals && deals.value30d) || 0,
+      commissionDueCents: (deals && deals.due) || 0,
       prospects: Object.fromEntries(prospects.map((p) => [p._id, p.n])),
     },
   })

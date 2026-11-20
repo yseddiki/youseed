@@ -1,14 +1,23 @@
 const { ObjectId } = require('mongodb')
-const { SECTORS, REGIONS, REQUESTER_TYPES, TIMINGS } = require('./catalog')
-const { ClientError, respond, str, clip, email, oneOf, listOf, mustConfirm, locale, clientIp, throttle } = require('./shared')
+const { SECTORS, REGIONS, COUNTRIES, countryOf, REQUESTER_TYPES, TIMINGS } = require('./catalog')
+const { ClientError, respond, str, clip, email, oneOf, listOf, mustConfirm, locale, clientIp, throttle, companyDomain, randomToken, maskContacts } = require('./shared')
 const { matchRequest, rematchOpen } = require('./matching')
 
-const POSTAL_RE = /^\d{4}$/
 const PHONE_RE = /^[+\d][\d\s./-]{5,24}$/
 
 function titleOf(description) {
   const firstLine = description.split('\n')[0]
   return firstLine.length > 80 ? `${firstLine.slice(0, 77).trimEnd()}…` : firstLine
+}
+
+/** Answers to the sector's optional questions: only known keys and known options are kept. */
+function detailsOf(sector, input) {
+  const answers = input && typeof input === 'object' ? input : {}
+  const details = {}
+  for (const [key, options] of Object.entries(SECTORS[sector].questions || {})) {
+    if (options.includes(answers[key])) details[key] = answers[key]
+  }
+  return details
 }
 
 function looksLikeSpam(text) {
@@ -22,11 +31,13 @@ async function submit(db, input, headers) {
 
   const sector = oneOf(input.sector, Object.keys(SECTORS))
   const services = listOf(input.services, SECTORS[sector].services)
-  const description = str(input.description, 3000, { required: true })
+  // Pros read the description before any deal: a phone number or an address typed in it is hidden, like in messages.
+  const description = maskContacts(str(input.description, 3000, { required: true })).text
   if (description.length < 15) throw new ClientError(400, 'description_short')
   const region = oneOf(input.region, Object.keys(REGIONS))
-  const postalCode = str(input.postalCode, 4)
-  if (postalCode && !POSTAL_RE.test(postalCode)) throw new ClientError(400, 'invalid_postal')
+  const country = countryOf(region)
+  const postalCode = str(input.postalCode, 10)
+  if (postalCode && !COUNTRIES[country].postal.test(postalCode)) throw new ClientError(400, 'invalid_postal')
   const timing = oneOf(input.timing, TIMINGS)
   const requesterType = oneOf(input.requesterType, REQUESTER_TYPES)
   const phone = str(input.phone, 25, { required: true })
@@ -38,12 +49,17 @@ async function submit(db, input, headers) {
     source: 'site',
     sector,
     services,
+    details: detailsOf(sector, input.details),
+    // The key to the client's private page (/ma-demande?t=…), sent by e-mail only.
+    clientToken: randomToken(),
+    dealMatchId: null,
     title: titleOf(description),
     description,
     region,
+    country,
     postalCode,
     timing,
-    budget: str(input.budget, 60),
+    budget: maskContacts(str(input.budget, 60)).text,
     requesterType,
     name: str(input.name, 120, { required: true }),
     organisation: str(input.organisation, 160),
@@ -58,16 +74,30 @@ async function submit(db, input, headers) {
     updatedAt: now,
   }
 
-  // Same person, same sector, within a day: keep the first request.
+  // Same person, same sector, within a day: keep the first request. A syndic,
+  // a company or a commune may have several jobs at once (one per building):
+  // for them only the very same text is a duplicate.
   const duplicate = await db.collection('requests').findOne({
     email: request.email,
     sector,
     createdAt: { $gte: new Date(now.getTime() - 24 * 3600 * 1000) },
+    ...(requesterType === 'particulier' ? {} : { description }),
   })
   if (duplicate) return respond(200, { ok: true, matched: duplicate.matchedCount || 0 })
 
   const { insertedId } = await db.collection('requests').insertOne(request)
   request._id = insertedId
+
+  // An organisation we invited (client prospection) has posted a request: it is
+  // won, and the follow-up e-mail of its sequence is cancelled.
+  const domain = companyDomain(request.email)
+  if (domain && !request.spam) {
+    await db.collection('prospects').updateOne(
+      { domain, audience: 'client', status: { $in: ['queued', 'contacted', 'done', 'replied'] } },
+      { $set: { status: 'converted', convertedAt: now, nextSendAt: null, requestId: insertedId } },
+    )
+  }
+
   const won = request.spam ? [] : await matchRequest(db, request)
   return respond(200, { ok: true, matched: won.length })
 }
@@ -87,11 +117,13 @@ async function ingestTender(db, input) {
   const now = new Date()
   const request = {
     source: 'tender',
+    dealMatchId: null,
     sector,
     services: listOf(input.services, SECTORS[sector].services),
     title: clip(input.title, 160) || 'Marché public',
     description: clip(input.description, 4000),
     region,
+    country: countryOf(region),
     postalCode: '',
     timing: 'month',
     budget: clip(input.budget, 60),

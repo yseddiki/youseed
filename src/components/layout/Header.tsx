@@ -1,17 +1,46 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { Logo } from '../../brand/Logo'
+import { SECTORS } from '../../data/sectors'
 import { useI18n } from '../../i18n/useI18n'
 import { LOCALES, LOCALE_LABELS } from '../../i18n/types'
 import styles from './Header.module.css'
 
 export function Header() {
-  const { t, locale, setLocale } = useI18n()
+  const { t, tr, locale, setLocale } = useI18n()
   const [open, setOpen] = useState(false)
+  const [sectorsOpen, setSectorsOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const menuButtonRef = useRef<HTMLButtonElement>(null)
+
+  // The sector list closes on an outside click or Escape, like any menu.
+  useEffect(() => {
+    if (!sectorsOpen) return
+    const onPointer = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setSectorsOpen(false)
+    }
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setSectorsOpen(false)
+      menuButtonRef.current?.focus()
+    }
+    document.addEventListener('pointerdown', onPointer)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPointer)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [sectorsOpen])
+
+  function closeAll() {
+    setOpen(false)
+    setSectorsOpen(false)
+  }
+
   return (
     <header className={styles.header}>
       <div className={`wrap ${styles.bar}`}>
-        <Link to="/" className={styles.brand} aria-label="YouSeed">
+        <Link to="/" className={styles.brand} aria-label="YouSeed" onClick={closeAll}>
           <Logo size={34} />
         </Link>
 
@@ -30,8 +59,34 @@ export function Header() {
           id="site-nav"
           className={`${styles.nav} ${open ? styles.navOpen : ''}`}
           aria-label="Navigation"
-          onClick={(e) => (e.target as HTMLElement).closest('a') && setOpen(false)}
+          onClick={(e) => (e.target as HTMLElement).closest('a') && closeAll()}
         >
+          <div className={styles.menu} ref={menuRef}>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className={styles.menuButton}
+              aria-expanded={sectorsOpen}
+              aria-controls="nav-sectors"
+              onClick={() => setSectorsOpen((v) => !v)}
+            >
+              {t.nav.sectors}
+              <span className={styles.caret} aria-hidden="true" />
+            </button>
+            <ul id="nav-sectors" className={styles.panel} hidden={!sectorsOpen}>
+              {SECTORS.map((s) => (
+                <li key={s.slug}>
+                  <NavLink to={`/secteurs/${s.slug}`} className={styles.panelLink}>
+                    <span className={styles.seed} data-packet={s.packet} aria-hidden="true" />
+                    {tr(s.short)}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <NavLink to="/entreprises" className={styles.link}>
+            {t.nav.business}
+          </NavLink>
           <NavLink to="/pros" className={styles.link}>
             {t.nav.pros}
           </NavLink>

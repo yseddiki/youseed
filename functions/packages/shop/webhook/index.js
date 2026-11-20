@@ -54,7 +54,34 @@ async function creditWallet(session) {
   return true
 }
 
-/** Lets waiting requests reach the pro who just topped up (best effort). */
+/**
+ * Marks the commission of one deal as paid, once per Checkout session. The
+ * session was created by threads.commissionCheckout with `kind: commission`.
+ */
+async function settleCommission(session) {
+  const meta = session.metadata || {}
+  if (!ObjectId.isValid(meta.partnerId) || !ObjectId.isValid(meta.matchId)) return false
+  const db = await getDb()
+  const partnerId = new ObjectId(meta.partnerId)
+  const matchId = new ObjectId(meta.matchId)
+  const now = new Date()
+  try {
+    await db.collection('ledger').insertOne({ partnerId, kind: 'commission_paid', deltaCents: 0, paidCents: session.amount_subtotal || 0, matchId, stripeSessionId: session.id, at: now })
+  } catch (err) {
+    if (err && err.code === 11000) return false // already recorded (Stripe retries)
+    throw err
+  }
+  await db.collection('matches').updateOne({ _id: matchId, partnerId, 'deal.commissionStatus': 'due' }, { $set: { 'deal.commissionStatus': 'paid', 'deal.commissionSettledAt': now } })
+  // Same sum as threads.refreshCommission: this function is deployed on its own and cannot import it.
+  const [due] = await db
+    .collection('matches')
+    .aggregate([{ $match: { partnerId, 'deal.commissionStatus': 'due' } }, { $group: { _id: null, cents: { $sum: '$deal.commissionCents' }, since: { $min: '$deal.acceptedAt' } } }])
+    .toArray()
+  await db.collection('partners').updateOne({ _id: partnerId }, { $set: { commissionDueCents: due ? due.cents : 0, commissionDueSince: due ? due.since : null, updatedAt: now } })
+  return true
+}
+
+/** Lets waiting requests reach the pro who just topped up or settled an overdue commission (best effort). */
 async function triggerRematch() {
   const site = (process.env.SITE_URL || '').replace(/\/$/, '')
   if (!site || !process.env.ADMIN_KEY) return
@@ -87,7 +114,10 @@ exports.main = async function main(event) {
   try {
     if (stripeEvent.type === 'checkout.session.completed' || stripeEvent.type === 'checkout.session.async_payment_succeeded') {
       const session = stripeEvent.data.object
-      if (session.payment_status === 'paid' && (await creditWallet(session))) await triggerRematch()
+      if (session.payment_status === 'paid') {
+        const commission = (session.metadata || {}).kind === 'commission'
+        if (await (commission ? settleCommission(session) : creditWallet(session))) await triggerRematch()
+      }
     }
     return { statusCode: 200, body: { received: true } }
   } catch (err) {

@@ -1,5 +1,6 @@
-const { SECTORS, REGIONS, CLIENT_SEGMENTS } = require('./catalog')
-const { ClientError, respond, str, clip, email, oneOf, randomToken, domainOf } = require('./shared')
+const { ObjectId } = require('mongodb')
+const { SECTORS, REGIONS, CLIENT_SEGMENTS, countryOf } = require('./catalog')
+const { ClientError, respond, str, clip, email, oneOf, randomToken, domainOf, startOfToday, isWeekend } = require('./shared')
 const mail = require('./mail')
 
 /**
@@ -16,11 +17,6 @@ const FOLLOW_UP_DAYS = 5
 
 function isGeneric(address) {
   return GENERIC_LOCAL.test(address.split('@')[0])
-}
-
-function startOfToday() {
-  const ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels' }).format(new Date())
-  return new Date(`${ymd}T00:00:00+01:00`)
 }
 
 async function isSuppressed(db, address) {
@@ -70,6 +66,7 @@ async function ingestOne(db, item) {
         city: clip(item.city, 80),
         sector,
         region,
+        country: countryOf(region),
         audience,
         segment,
         locale: REGIONS[region].lang,
@@ -92,8 +89,7 @@ async function ingestOne(db, item) {
  * daily cap. Called every weekday morning by the GitHub Action (or the agent).
  */
 async function sendDue(db) {
-  const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short' }).format(new Date())
-  if (day === 'Sat' || day === 'Sun') return respond(200, { ok: true, sent: 0, skipped: 'weekend' })
+  if (isWeekend()) return respond(200, { ok: true, sent: 0, skipped: 'weekend' })
 
   const cap = Number(process.env.PROSPECT_DAILY_CAP || 40)
   const prospects = db.collection('prospects')
@@ -176,6 +172,18 @@ function readEvents(input) {
   return Object.values(input).filter((v) => v && typeof v === 'object' && typeof v.event === 'string')
 }
 
+/** Delivery status of a journal row (CRM): `emailId` is the custom argument set by mail.send. */
+const DELIVERY = { delivered: 'delivered', bounce: 'bounced', dropped: 'bounced', spamreport: 'spam' }
+
+async function trackDelivery(db, e) {
+  if (typeof e.emailId !== 'string' || !ObjectId.isValid(e.emailId)) return
+  const _id = new ObjectId(e.emailId)
+  if (e.event === 'open') await db.collection('emails').updateOne({ _id, openedAt: null }, { $set: { openedAt: new Date() } })
+  // A late « delivered » never hides a bounce or a spam report.
+  else if (e.event === 'delivered') await db.collection('emails').updateOne({ _id, status: 'sent' }, { $set: { status: 'delivered' } })
+  else if (DELIVERY[e.event]) await db.collection('emails').updateOne({ _id }, { $set: { status: DELIVERY[e.event] } })
+}
+
 /**
  * POST /sendgrid/events?token=… — SendGrid Event Webhook. Hard bounces, drops,
  * spam reports and unsubscribes are suppressed for good (keeps bounces < 2 %).
@@ -186,6 +194,7 @@ async function sendgridEvents(db, input) {
   const events = readEvents(input)
   let suppressed = 0
   for (const e of events.slice(0, 1000)) {
+    await trackDelivery(db, e)
     if (!['bounce', 'dropped', 'spamreport', 'unsubscribe', 'group_unsubscribe'].includes(e.event) || typeof e.email !== 'string') continue
     const address = e.email.toLowerCase()
     await db.collection('suppressions').updateOne(
@@ -273,4 +282,4 @@ async function insights(db) {
   return respond(200, { ok: true, cells })
 }
 
-module.exports = { ingest, sendDue, unsubscribe, sendgridEvents, markReplied, suppress, list, insights, isGeneric }
+module.exports = { ingest, sendDue, unsubscribe, sendgridEvents, markReplied, suppress, list, insights, isGeneric, isSuppressed }

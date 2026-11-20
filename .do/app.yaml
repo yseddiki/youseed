@@ -39,14 +39,17 @@ functions:
       - { key: SITE_URL, scope: RUN_TIME, type: GENERAL, value: https://youseed.be }
       - { key: ADMIN_KEY, scope: RUN_TIME, type: SECRET }
       - { key: SENDGRID_API_KEY, scope: RUN_TIME, type: SECRET }
-      - { key: SENDGRID_FROM, scope: RUN_TIME, type: GENERAL, value: hello@youseed.be }
-      - { key: SENDGRID_REPLY_TO, scope: RUN_TIME, type: GENERAL, value: hello@youseed.be }
+      # One sending account for every e-mail (service, prospection, CRM, agents)
+      - { key: SENDGRID_FROM, scope: RUN_TIME, type: GENERAL, value: youssef.seddiki@youseed.be }
+      - { key: SENDGRID_REPLY_TO, scope: RUN_TIME, type: GENERAL, value: youssef.seddiki@youseed.be }
+      - { key: OWNER_EMAIL, scope: RUN_TIME, type: GENERAL, value: youssef.seddiki@youseed.be }
       - { key: COMPANY_LEGAL, scope: RUN_TIME, type: GENERAL }
       # Warm-up: 10 → 20 → 40 over 2–3 weeks
       - { key: PROSPECT_DAILY_CAP, scope: RUN_TIME, type: GENERAL, value: '10' }
       - { key: PROSPECT_FROM, scope: RUN_TIME, type: GENERAL, value: youssef.seddiki@youseed.be }
       - { key: PROSPECT_FROM_NAME, scope: RUN_TIME, type: GENERAL, value: 'Youssef Seddiki — YouSeed' }
       - { key: PROSPECT_REPLY_TO, scope: RUN_TIME, type: GENERAL, value: youssef.seddiki@youseed.be }
+      - { key: AGENT_REPLY_DAILY_CAP, scope: RUN_TIME, type: GENERAL, value: '15' }
       - { key: SENDGRID_EVENTS_TOKEN, scope: RUN_TIME, type: SECRET }
       - { key: STRIPE_SECRET_KEY, scope: RUN_TIME, type: SECRET }
       - { key: STRIPE_WEBHOOK_SECRET, scope: RUN_TIME, type: SECRET }

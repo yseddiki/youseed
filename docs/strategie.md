@@ -13,6 +13,28 @@ Chaque demande part chez **3 pros au maximum**, choisis à tour de rôle. Le pro
 prépayé (Stripe). Rien n’exige d’intervention humaine : activation par e-mail, paiement, mise en relation,
 remboursement des faux contacts (dans un quota), relances.
 
+## Deux revenus par demande
+
+1. **Le contact** : le pro paie à la réception de la demande (prix par secteur, solde prépayé). Il achète le droit
+   d’échanger avec le client et de lui envoyer un devis.
+2. **La commission** : 5 % du montant HTVA du devis que le client accepte sur YouSeed (réglable : `COMMISSION_BP`).
+   Sur un chantier de 15 000 €, cela fait 750 €, contre 25 à 40 € pour le contact.
+
+Pour que la commission existe, YouSeed doit voir l’affaire se conclure. D’où la règle : **ni le pro ni le client
+ne voient le téléphone ou l’e-mail de l’autre avant l’acceptation d’un devis sur la plateforme.** Les messages
+passent par YouSeed, les coordonnées qu’on y tape sont masquées, et l’acceptation du devis déclenche à la fois
+l’échange des coordonnées et la commission. C’est aussi un argument pour le client : pas d’appels, il compare
+trois devis sur une page et choisit.
+
+Limites à connaître :
+
+- Une visite sur place est souvent nécessaire avant un devis de toiture ou de pompe à chaleur : les deux parties
+  se rencontrent, et rien n’empêche techniquement un accord hors plateforme. La protection est alors
+  contractuelle (clause de non-contournement des conditions des pros, à faire valider par un juriste).
+- Un pro qui paie le contact sans pouvoir téléphoner accepte moins facilement : surveiller le taux d’inscription
+  et le délai de première réponse. Si l’un des deux chute, baisser le prix du contact avant de toucher à la commission.
+- Le taux de 5 % est une valeur de départ posée par défaut, pas une étude de marché.
+
 ## Pourquoi ces 3 secteurs d’abord
 
 | Secteur | Ticket client | Prix du contact | Pourquoi maintenant |
@@ -45,20 +67,53 @@ les partenaires et le bouche-à-oreille. Les **clients professionnels** sont pro
   (ciblage, signal concret) plutôt que le volume.
 - Objets courts (moins de 40 caractères), un seul lien, aucun mot « gratuit »/« garanti » dans l’objet.
 - Une relance seulement : une bonne part des réponses arrive après le premier e-mail.
-- Prospection envoyée par `youssef.seddiki@youseed.be` (choix de Youssef), SPF/DKIM/DMARC configurés, montée en charge progressive, taux de rebond sous 2 % (webhook SendGrid). Plan B si les plaintes montent : sous-domaine dédié.
+- Tout part de `youssef.seddiki@youseed.be` (choix de Youssef) : e-mails du service, prospection, relances, réponses. SPF/DKIM/DMARC configurés, montée en charge progressive, taux de rebond sous 2 % (webhook SendGrid). Une plainte pour spam touche donc aussi les e-mails du service : plan B si elles montent, la prospection seule sur un sous-domaine dédié.
+- Un prospect qui n’a pas répondu ne reçoit rien d’autre que ses 2 e-mails : le CRM refuse de lui écrire, même à la main. Dès qu’il répond, la séquence s’arrête et la conversation devient normale.
+- L’agent de réponses prépare les réponses ; par défaut Youssef les valide d’un clic. L’envoi automatique s’active dans `/admin` → Réglages, quand les brouillons sont bons depuis quelques semaines.
 
-## Les chiffres à suivre (onglet Aperçu de /admin)
+## Le CRM
+
+`/admin` suit les deux entonnoirs, étape par étape :
+
+- **Pros** : à contacter → contacté → sans réponse → a répondu → inscrit, à activer → pro actif → client payant.
+- **Clients pros** (syndics, entreprises) : à contacter → contacté → sans réponse → a répondu → a fait une demande.
+
+Les étapes se déduisent de ce qui s’est réellement passé (envoi, réponse, inscription, recharge, demande). Chaque
+contact a sa fiche : coordonnées, historique de tous les e-mails, notes, tâches. Ce qui demande Youssef arrive en
+tête du tableau de bord : tâches, e-mails à valider, prospects qui ont répondu, envois en échec.
+
+## Les chiffres à suivre (tableau de bord de /admin)
 
 - Demandes / semaine et part servie à 3 pros (objectif > 80 %).
 - Contacts vendus × prix moyen = chiffre d’affaires.
 - Taux de signalement des contacts (< 10 %, sinon revoir la qualification du formulaire).
 - Prospects contactés → inscrits (objectif 3–5 %).
+- Devis envoyés par demande, part des demandes avec un devis accepté, commissions à encaisser.
+- Coordonnées masquées par conversation : un pro qui en accumule cherche à contourner.
+
+## Ouvrir un pays
+
+La Belgique d’abord. Le code est prêt à recevoir un deuxième pays, mais chaque pays est un lancement :
+
+1. **Règles de prospection** : ce qui est permis en Belgique (personne morale, adresse générique, désinscription)
+   ne l’est pas forcément ailleurs. Faire vérifier les règles locales avant d’y envoyer un seul e-mail, et adapter
+   `prospects.js` si elles sont plus strictes.
+2. **Catalogue** : ajouter le pays dans `COUNTRIES` (validation du numéro d’entreprise, code postal) et ses régions
+   dans `REGIONS` (slugs préfixés, par exemple `fr-nord`), dans `catalog.js` **et** `src/data/sectors.ts`.
+   Demandes, pros et prospects portent déjà un champ `country`, et le CRM sait filtrer dessus.
+3. **Marché** : prix du contact, secteurs porteurs, concurrents et fiscalité (TVA, Stripe Tax) sont à refaire
+   pays par pays ; les textes des pages secteur citent des règles belges.
+4. **Langues et légal** : dictionnaire, modèles d’e-mails de `mail.js`, pages légales, identité de l’expéditeur.
+5. **Envoi** : garder le plafond quotidien bas au démarrage, comme pour la Belgique.
 
 ## Le juridique, en court
 
 - **Prospection B2B** : uniquement adresses génériques d’entreprise, identité de l’expéditeur, désinscription en un
   clic, liste d’opposition permanente — appliqué dans le code (`prospects.js`). Pas de prospection de particuliers.
-- **Demandeurs** : consentement explicite à la transmission à 3 pros maximum (case du formulaire).
+- **Demandeurs** : consentement explicite à la transmission à 3 pros maximum (case du formulaire). On ne les relance pas.
+- **Affirmations publiques** : les pages secteur et `/entreprises` citent la TVA à 6 % sur les pompes à chaleur, la
+  déductibilité des voitures de société zéro émission et la pénurie de couvreurs. À revérifier à la source avant la
+  mise en ligne, puis à chaque changement de loi.
 - **Marchés publics** : on informe les pros ; l’acheteur garde sa procédure, on ne lui écrit pas.
 - À faire avant le lancement : société / numéro BCE, compléter `COMPANY_LEGAL` et les `[crochets]` des pages
   légales, faire relire CGV et politique de confidentialité par un juriste.

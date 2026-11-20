@@ -1,47 +1,61 @@
+/* One rhythm for the whole page: every section brings its own top space. */
 .how,
 .sectors,
-.public,
+.audiences,
 .faq {
-  padding: clamp(56px, 8vw, 96px) 0;
+  padding: clamp(56px, 8vw, 96px) 0 0;
 }
 
-.how {
+/* ── Commitments: four facts on a paper strip, ruled like a ledger ─────── */
+
+.trust {
+  background: var(--paper);
   border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
 }
 
-.steps {
+.trustList {
   list-style: none;
-  margin: 36px 0 0;
+  margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
+  grid-template-columns: repeat(4, 1fr);
 }
 
-.step {
+.trustItem {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  color: var(--ink-soft);
+  gap: 6px;
+  padding: 30px 26px;
+  border-left: 1px solid var(--line-strong);
 }
 
-.step h3 {
-  color: var(--ink);
+.trustItem:first-child {
+  border-left: 0;
+  padding-left: 0;
 }
 
-.stepNumber {
-  display: inline-grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: var(--pollen);
-  border: 2px solid var(--ink);
+.trustItem:last-child {
+  padding-right: 0;
+}
+
+.figure {
   font-family: var(--font-display);
-  font-weight: 700;
-  color: var(--ink);
-  margin-bottom: 6px;
+  font-weight: 800;
+  font-size: clamp(2rem, 3.6vw, 2.8rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--indigo);
+  margin-bottom: 4px;
+  white-space: nowrap;
 }
+
+.trustItem p {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+/* ── Sections ──────────────────────────────────────────────────────────── */
 
 .sectionHead {
   display: grid;
@@ -57,9 +71,67 @@
   gap: 28px;
 }
 
+.audienceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.audience {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 26px 24px 24px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-packet);
+}
+
+.audience p {
+  flex: 1;
+  color: var(--ink-soft);
+}
+
+/* The seed of the logo, in the colour of each audience. */
+.seed {
+  width: 34px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  margin-bottom: 4px;
+}
+
+.seed[data-tone='indigo'] {
+  background: var(--indigo);
+}
+
+.seed[data-tone='leaf'] {
+  background: var(--leaf);
+}
+
+.seed[data-tone='pollen'] {
+  background: var(--pollen);
+}
+
+.audienceLink {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Non-breaking space: the arrow never wraps alone onto the next line. */
+.audienceLink::after {
+  content: '\00a0→';
+}
+
+.audienceLink:hover {
+  color: var(--indigo);
+}
+
 .pros {
   background: var(--indigo);
   color: #fff;
+  margin-top: clamp(56px, 8vw, 96px);
   padding: clamp(56px, 8vw, 96px) 0;
 }
 
@@ -136,74 +208,33 @@
   color: var(--ink-faint);
 }
 
-.publicInner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 32px;
-  padding: 40px;
-  border: 2px dashed var(--line-strong);
-  border-radius: var(--radius-packet);
-}
-
-.publicInner h2 {
-  margin-bottom: 12px;
-}
-
-.faqList {
-  margin-top: 28px;
-  max-width: 760px;
-}
-
-.faqItem {
-  border-bottom: 1px solid var(--line-strong);
-}
-
-.faqItem summary {
-  cursor: pointer;
-  list-style: none;
-  padding: 20px 40px 20px 0;
-  font-weight: 700;
-  font-size: var(--step-1);
-  position: relative;
-}
-
-.faqItem summary::-webkit-details-marker {
-  display: none;
-}
-
-.faqItem summary::after {
-  content: '+';
-  position: absolute;
-  right: 4px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  color: var(--indigo);
-}
-
-.faqItem[open] summary::after {
-  content: '–';
-}
-
-.faqItem p {
-  padding: 0 0 22px;
-  color: var(--ink-soft);
-  max-width: 40em;
-}
-
 @media (max-width: 900px) {
-  .steps,
   .packets,
   .sectionHead,
+  .audienceGrid,
   .prosGrid {
     grid-template-columns: 1fr;
   }
 
-  .publicInner {
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 28px;
+  .sectionHead {
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .trustList {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 24px;
+  }
+
+  .trustItem,
+  .trustItem:first-child,
+  .trustItem:last-child {
+    padding: 22px 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .trustItem:nth-child(-n + 2) {
+    border-top: 0;
   }
 }

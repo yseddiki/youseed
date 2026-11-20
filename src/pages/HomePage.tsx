@@ -1,32 +1,70 @@
 import { Link } from 'react-router-dom'
+import { ClosingCta } from '../components/common/ClosingCta'
+import { Faq } from '../components/common/Faq'
+import { Steps } from '../components/common/Steps'
 import { Hero } from '../components/home/Hero'
 import { SectorPacket } from '../components/home/SectorPacket'
-import { SECTORS, euros } from '../data/sectors'
+import { CONTACT_EMAIL, SITE_URL } from '../data/company'
+import { SECTORS, commissionLabel, euros } from '../data/sectors'
 import { useI18n } from '../i18n/useI18n'
+import { faqJsonLd, useSeo } from '../lib/seo'
 import styles from './HomePage.module.css'
+
+/** Where each "who it's for" card leads, and the seed colour that goes with it. */
+const AUDIENCES = [
+  { to: '/demande', tone: 'indigo' },
+  { to: '/entreprises', tone: 'leaf' },
+  { to: '/demande?type=public', tone: 'pollen' },
+] as const
 
 export function HomePage() {
   const { t, tr, locale } = useI18n()
   const cheapest = Math.min(...SECTORS.map((s) => s.leadPriceCents))
 
+  useSeo({
+    title: t.meta.title,
+    description: t.meta.description,
+    path: '/',
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: 'YouSeed',
+        url: SITE_URL,
+        logo: `${SITE_URL}/logo-mark.svg`,
+        email: CONTACT_EMAIL,
+        description: t.meta.description,
+        areaServed: { '@type': 'Country', name: 'Belgium' },
+      },
+      faqJsonLd(t.faq.items),
+    ],
+  })
+
   return (
     <>
       <Hero />
 
+      <section className={styles.trust} aria-labelledby="trust-title">
+        <div className="wrap">
+          <h2 id="trust-title" className="visually-hidden">
+            {t.trust.title}
+          </h2>
+          <ul className={styles.trustList}>
+            {t.trust.items.map((item) => (
+              <li key={item.label} className={styles.trustItem}>
+                <span className={styles.figure}>{item.figure}</span>
+                <strong>{item.label}</strong>
+                <p>{item.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       <section className={styles.how} aria-labelledby="how-title">
         <div className="wrap">
           <h2 id="how-title">{t.how.title}</h2>
-          <ol className={styles.steps}>
-            {t.how.steps.map((step, i) => (
-              <li key={step.title} className={styles.step}>
-                <span className={styles.stepNumber} aria-hidden="true">
-                  {i + 1}
-                </span>
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
-              </li>
-            ))}
-          </ol>
+          <Steps steps={t.how.steps} />
         </div>
       </section>
 
@@ -39,6 +77,27 @@ export function HomePage() {
           <div className={styles.packets}>
             {SECTORS.map((s) => (
               <SectorPacket key={s.slug} sector={s} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.audiences} aria-labelledby="audiences-title">
+        <div className="wrap">
+          <div className={styles.sectionHead}>
+            <h2 id="audiences-title">{t.audiences.title}</h2>
+            <p className="lead">{t.audiences.lead}</p>
+          </div>
+          <div className={styles.audienceGrid}>
+            {t.audiences.items.map((item, i) => (
+              <article key={item.title} className={styles.audience}>
+                <span className={styles.seed} data-tone={AUDIENCES[i].tone} aria-hidden="true" />
+                <h3>{item.title}</h3>
+                <p>{item.body}</p>
+                <Link to={AUDIENCES[i].to} className={styles.audienceLink}>
+                  {item.cta}
+                </Link>
+              </article>
             ))}
           </div>
         </div>
@@ -67,37 +126,20 @@ export function HomePage() {
               </div>
             ))}
             <p className={styles.priceFoot}>
-              {t.prosBand.from} {euros(cheapest, locale)} {t.prosBand.perLead}
+              {t.prosBand.from} {euros(cheapest, locale)} {t.prosBand.perLead}, {t.prosBand.commission(commissionLabel(locale))}
             </p>
           </dl>
-        </div>
-      </section>
-
-      <section className={styles.public} aria-labelledby="public-title">
-        <div className={`wrap ${styles.publicInner}`}>
-          <div>
-            <h2 id="public-title">{t.publicBand.title}</h2>
-            <p className="lead">{t.publicBand.body}</p>
-          </div>
-          <Link to="/demande?type=public" className="btn btn-ghost">
-            {t.publicBand.cta}
-          </Link>
         </div>
       </section>
 
       <section className={styles.faq} aria-labelledby="faq-title">
         <div className="wrap">
           <h2 id="faq-title">{t.faq.title}</h2>
-          <div className={styles.faqList}>
-            {t.faq.items.map((item) => (
-              <details key={item.q} className={styles.faqItem}>
-                <summary>{item.q}</summary>
-                <p>{item.a}</p>
-              </details>
-            ))}
-          </div>
+          <Faq items={t.faq.items} />
         </div>
       </section>
+
+      <ClosingCta title={t.closing.title} lead={t.closing.lead} cta={t.closing.cta} to="/demande" note={t.closing.note} />
     </>
   )
 }

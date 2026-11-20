@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { apiPost } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
+import { useSeo } from '../lib/seo'
 import form from './FormPage.module.css'
 
 export function UnsubscribePage() {
@@ -9,6 +10,8 @@ export function UnsubscribePage() {
   const [params] = useSearchParams()
   const [done, setDone] = useState(false)
   const sent = useRef(false)
+
+  useSeo({ title: t.seo.unsubscribe.title, description: t.seo.unsubscribe.description, path: '/desinscription', noindex: true })
 
   useEffect(() => {
     if (sent.current) return

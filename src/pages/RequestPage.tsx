@@ -3,11 +3,14 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { REGIONS, REQUESTER_TYPES, SECTORS, TIMINGS, findSector, type RequesterType, type Timing } from '../data/sectors'
 import { apiPost, errorText } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
+import { useSeo } from '../lib/seo'
 import styles from './FormPage.module.css'
 
 interface Form {
   sector: string
   services: string[]
+  /** Optional answers to the sector's questions: question key → option key. */
+  details: Record<string, string>
   description: string
   region: string
   postalCode: string
@@ -35,6 +38,7 @@ export function RequestPage() {
     return {
       sector: findSector(params.get('s') ?? undefined)?.slug ?? SECTORS[0].slug,
       services: [],
+      details: {},
       description: params.get('q') ?? '',
       region: '',
       postalCode: '',
@@ -50,12 +54,24 @@ export function RequestPage() {
   })
   const sector = findSector(form.sector) ?? SECTORS[0]
 
+  useSeo({ title: t.seo.request.title, description: t.seo.request.description, path: '/demande' })
+
   function set<K extends keyof Form>(key: K, value: Form[K]) {
     setForm((f) => ({ ...f, [key]: value }))
   }
 
   function toggleService(key: string) {
     setForm((f) => ({ ...f, services: f.services.includes(key) ? f.services.filter((s) => s !== key) : [...f.services, key] }))
+  }
+
+  /** One answer per question; choosing it again clears it (every question is optional). */
+  function toggleDetail(question: string, option: string) {
+    setForm((f) => {
+      const details = { ...f.details }
+      if (details[question] === option) delete details[question]
+      else details[question] = option
+      return { ...f, details }
+    })
   }
 
   function next(event: FormEvent) {
@@ -131,7 +147,7 @@ export function RequestPage() {
                 <div className="chips">
                   {SECTORS.map((s) => (
                     <label key={s.slug} className="chip">
-                      <input type="radio" name="sector" checked={form.sector === s.slug} onChange={() => setForm((f) => ({ ...f, sector: s.slug, services: [] }))} />
+                      <input type="radio" name="sector" checked={form.sector === s.slug} onChange={() => setForm((f) => ({ ...f, sector: s.slug, services: [], details: {} }))} />
                       {tr(s.short)}
                     </label>
                   ))}
@@ -163,6 +179,29 @@ export function RequestPage() {
                 />
                 <small>{t.request.descriptionHint}</small>
               </label>
+              {sector.questions.length > 0 && (
+                <div className={styles.details}>
+                  <div>
+                    <p className="legend">
+                      {t.request.details} <span className="hint">({t.common.optional})</span>
+                    </p>
+                    <p className="hint">{t.request.detailsHint}</p>
+                  </div>
+                  {sector.questions.map((question) => (
+                    <fieldset key={question.key}>
+                      <legend className={styles.question}>{tr(question.label)}</legend>
+                      <div className="chips">
+                        {question.options.map((option) => (
+                          <label key={option.key} className="chip">
+                            <input type="checkbox" checked={form.details[question.key] === option.key} onChange={() => toggleDetail(question.key, option.key)} />
+                            {tr(option.label)}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  ))}
+                </div>
+              )}
             </>
           )}
 

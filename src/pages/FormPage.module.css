@@ -1,5 +1,6 @@
+/* Vertical only: the side gutter comes from `.wrap`, which this class is combined with. */
 .page {
-  padding: clamp(40px, 6vw, 72px) 0;
+  padding-block: clamp(40px, 6vw, 72px);
 }
 
 .layout {
@@ -125,4 +126,29 @@
   .row {
     grid-template-columns: 1fr;
   }
+}
+
+/* Optional sector questions under the description (request form, step 1). */
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.question {
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.details :global(.chips) {
+  margin-top: 6px;
+}
+
+.details :global(.chip) {
+  min-height: 38px;
+  padding: 6px 14px;
+  font-size: 0.95rem;
 }

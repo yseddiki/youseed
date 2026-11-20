@@ -16,6 +16,14 @@
   max-width: 22em;
 }
 
+.mail {
+  display: inline-block;
+  margin-top: 14px;
+  color: #fff;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
 .col {
   display: flex;
   flex-direction: column;
@@ -43,6 +51,8 @@
 .base {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
   margin-top: 48px;
   padding-top: 20px;
   border-top: 1px solid rgba(255, 255, 255, 0.16);

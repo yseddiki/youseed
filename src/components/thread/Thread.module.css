@@ -1,0 +1,147 @@
+/* A conversation between a pro and a client: flat bubbles, ink outlines, no shadows. */
+
+.messages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.message {
+  align-self: flex-start;
+  max-width: min(100%, 34em);
+  padding: 10px 14px;
+  background: var(--air);
+  border-radius: var(--radius-field);
+  overflow-wrap: anywhere;
+}
+
+.message[data-mine='true'] {
+  align-self: flex-end;
+  background: var(--indigo);
+  color: var(--paper);
+}
+
+/* A quote stands out from ordinary messages on both sides. */
+.message[data-kind='quote'] {
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: baseline;
+  font-size: var(--step--1);
+}
+
+.meta time,
+.system time {
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+.text {
+  white-space: pre-line;
+}
+
+.amount {
+  margin: 4px 0;
+}
+
+.amount strong {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  color: var(--indigo);
+}
+
+.system {
+  align-self: center;
+  max-width: 100%;
+  padding: 4px 14px;
+  border-radius: var(--radius-seed);
+  border: 1.5px solid var(--line-strong);
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.empty,
+.hint {
+  color: var(--ink-faint);
+  font-size: 0.95rem;
+}
+
+.hint {
+  margin-top: 10px;
+  padding-left: 12px;
+  border-left: 4px solid var(--pollen);
+  color: var(--ink-soft);
+}
+
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.composer textarea {
+  min-height: 84px;
+}
+
+.quote {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-field);
+}
+
+.quote[data-status='declined'] {
+  border-color: var(--line-strong);
+}
+
+.quote[data-status='accepted'] {
+  border-color: var(--leaf);
+}
+
+.quoteHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.quoteTitle {
+  font-weight: 700;
+}
+
+.quoteStatus {
+  padding: 2px 12px;
+  border-radius: var(--radius-seed);
+  background: var(--pollen);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+
+.quoteStatus[data-status='accepted'] {
+  background: color-mix(in srgb, var(--leaf) 26%, var(--paper));
+}
+
+.quoteStatus[data-status='declined'] {
+  background: var(--line);
+}
+
+.quoteAmount strong {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--indigo);
+}

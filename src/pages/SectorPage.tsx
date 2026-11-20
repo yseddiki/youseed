@@ -1,20 +1,30 @@
-import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { euros, findSector } from '../data/sectors'
+import { ClosingCta } from '../components/common/ClosingCta'
+import { Faq } from '../components/common/Faq'
+import { Steps } from '../components/common/Steps'
+import { REGIONS, euros, findSector, type Sector } from '../data/sectors'
 import { useI18n } from '../i18n/useI18n'
+import { faqJsonLd, useSeo } from '../lib/seo'
 import { NotFoundPage } from './NotFoundPage'
 import styles from './SectorPage.module.css'
 
 export function SectorPage() {
   const { slug } = useParams()
-  const { t, tr, locale } = useI18n()
   const sector = findSector(slug)
+  return sector ? <SectorView sector={sector} /> : <NotFoundPage />
+}
 
-  useEffect(() => {
-    if (sector) document.title = `${tr(sector.name)} — YouSeed`
-  }, [sector, tr])
+function SectorView({ sector }: { sector: Sector }) {
+  const { t, tr, locale } = useI18n()
+  // Landing copy lives in the dictionary; a sector added without it still gets the base page.
+  const content = (t.sectorContent as Partial<Record<string, (typeof t.sectorContent)[keyof typeof t.sectorContent]>>)[sector.slug]
 
-  if (!sector) return <NotFoundPage />
+  useSeo({
+    title: t.seo.sector(tr(sector.short)),
+    description: tr(sector.pitch),
+    path: `/secteurs/${sector.slug}`,
+    jsonLd: content ? [faqJsonLd(content.faq)] : undefined,
+  })
 
   return (
     <>
@@ -44,26 +54,71 @@ export function SectorPage() {
               <dd>{sector.ticket}</dd>
             </div>
             <div>
-              <dt>{t.sectors.ticket}</dt>
+              <dt>{t.sectorPage.example}</dt>
               <dd className={styles.example}>“{tr(sector.example)}”</dd>
             </div>
           </dl>
         </div>
       </section>
 
-      <section className={styles.section}>
-        <div className={`wrap ${styles.pros}`}>
-          <div>
-            <h2>{t.sectorPage.prosTitle(tr(sector.short))}</h2>
-            <p className="lead">
-              {t.sectorPage.price} : <strong>{euros(sector.leadPriceCents, locale)}</strong>
-            </p>
-          </div>
-          <Link to={`/pros?s=${sector.slug}#signup`} className="btn btn-ink">
-            {t.sectorPage.prosCta}
-          </Link>
+      {content && (
+        <>
+          <section className={styles.section} aria-labelledby="sector-why">
+            <div className={`wrap ${styles.why}`}>
+              <h2 id="sector-why">{t.sectorPage.why}</h2>
+              <p>{content.why}</p>
+            </div>
+          </section>
+
+          <section className={styles.section} aria-labelledby="sector-how">
+            <div className="wrap">
+              <h2 id="sector-how">{t.sectorPage.howTitle}</h2>
+              <Steps steps={content.steps} />
+            </div>
+          </section>
+        </>
+      )}
+
+      <section className={styles.section} aria-labelledby="sector-coverage">
+        <div className="wrap">
+          <h2 id="sector-coverage">{t.sectorPage.coverageTitle}</h2>
+          <p className={`lead ${styles.coverageLead}`}>{t.sectorPage.coverageLead}</p>
+          <ul className={styles.regions}>
+            {REGIONS.map((r) => (
+              <li key={r.slug}>{tr(r.name)}</li>
+            ))}
+          </ul>
         </div>
       </section>
+
+      {content && (
+        <section className={styles.section} aria-labelledby="sector-faq">
+          <div className="wrap">
+            <h2 id="sector-faq">{t.sectorPage.faqTitle}</h2>
+            <Faq items={content.faq} />
+          </div>
+        </section>
+      )}
+
+      <section className={styles.section}>
+        <div className="wrap">
+          <div className={styles.pros}>
+            <div>
+              <h2>{t.sectorPage.prosTitle(tr(sector.short))}</h2>
+              <p className="lead">
+                {t.sectorPage.price}
+                {locale === 'fr' ? ' : ' : ': '}
+                <strong>{euros(sector.leadPriceCents, locale)}</strong>
+              </p>
+            </div>
+            <Link to={`/pros?s=${sector.slug}#signup`} className="btn btn-ink">
+              {t.sectorPage.prosCta}
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <ClosingCta title={t.closing.title} lead={t.closing.lead} cta={t.closing.cta} to={`/demande?s=${sector.slug}`} note={t.closing.note} />
     </>
   )
 }

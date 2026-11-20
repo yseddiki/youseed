@@ -1,0 +1,31 @@
+.direct {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 18px;
+  border-left: 4px solid var(--pollen);
+}
+
+.direct span {
+  font-size: var(--step--1);
+  color: var(--ink-faint);
+  font-weight: 500;
+}
+
+.direct a {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  color: var(--ink-soft);
+}
+
+.hint a {
+  font-weight: 700;
+}
+
+.doneTitle {
+  font-size: var(--step-4);
+  color: var(--leaf);
+}

@@ -1,33 +1,25 @@
 const { ObjectId } = require('mongodb')
-const { SECTORS, REGIONS, PACKS, WELCOME_LEADS, DISPUTE_WINDOW_DAYS } = require('./catalog')
-const { ClientError, respond, str, email, listOf, mustConfirm, locale, hash, randomToken, bearer, clientIp, throttle, domainOf, siteUrl } = require('./shared')
+const { SECTORS, REGIONS, COUNTRIES, countryOf, PACKS, WELCOME_LEADS, DISPUTE_WINDOW_DAYS } = require('./catalog')
+const { ClientError, respond, str, email, listOf, mustConfirm, locale, hash, randomToken, bearer, clientIp, throttle, companyDomain, siteUrl } = require('./shared')
 const { rematchOpen, refundContact } = require('./matching')
+const threads = require('./threads')
 const mail = require('./mail')
 
-const VAT_RE = /^(BE)?0?[01]\d{8}$/
 const PHONE_RE = /^[+\d][\d\s./-]{5,24}$/
 const LINK_TTL_MS = 30 * 60 * 1000
+const WELCOME_LINK_TTL_MS = 7 * 24 * 3600 * 1000
 const SESSION_TTL_MS = 30 * 24 * 3600 * 1000
 const SESSION_PREFIX = 'ysp_'
 
-/** Webmail domains are not company domains: never used to match prospects. */
-const FREEMAIL = new Set(['gmail.com', 'hotmail.com', 'outlook.com', 'live.com', 'yahoo.com', 'yahoo.fr', 'skynet.be', 'telenet.be', 'proximus.be', 'icloud.com', 'msn.com', 'hotmail.be', 'outlook.be'])
-
-function companyDomain(address, website) {
-  const fromMail = domainOf(address)
-  if (fromMail && !FREEMAIL.has(fromMail)) return fromMail
-  const match = String(website || '').match(/^(?:https?:\/\/)?(?:www\.)?([^/\s]+)/i)
-  return match ? match[1].toLowerCase() : ''
+/** One-time sign-in token; only its hash is stored. */
+async function createLinkToken(db, partner, ttlMs) {
+  const token = randomToken()
+  await db.collection('pro_tokens').insertOne({ hash: hash(token), kind: 'link', partnerId: partner._id, expiresAt: new Date(Date.now() + ttlMs) })
+  return token
 }
 
 async function sendLink(db, partner, { welcome }) {
-  const token = randomToken()
-  await db.collection('pro_tokens').insertOne({
-    hash: hash(token),
-    kind: 'link',
-    partnerId: partner._id,
-    expiresAt: new Date(Date.now() + (welcome ? 7 * 24 * 3600 * 1000 : LINK_TTL_MS)),
-  })
+  const token = await createLinkToken(db, partner, welcome ? WELCOME_LINK_TTL_MS : LINK_TTL_MS)
   await mail.partnerLink(partner, token, { welcome })
 }
 
@@ -37,8 +29,11 @@ async function signup(db, input, headers) {
   await throttle(db, `signup:${clientIp(headers)}`, 5)
 
   const address = email(input.email)
+  // The pro's country follows from the regions served; its rules validate the company number.
+  const regions = listOf(input.regions, Object.keys(REGIONS), { min: 1 })
+  const country = countryOf(regions[0])
   const vat = str(input.vat, 20, { required: true }).replace(/[\s.]/g, '').toUpperCase()
-  if (!VAT_RE.test(vat)) throw new ClientError(400, 'invalid_vat')
+  if (!COUNTRIES[country].validVat(vat)) throw new ClientError(400, 'invalid_vat')
   const phone = str(input.phone, 25, { required: true })
   if (!PHONE_RE.test(phone)) throw new ClientError(400, 'invalid_phone')
   mustConfirm(input.terms)
@@ -54,14 +49,15 @@ async function signup(db, input, headers) {
   const partner = {
     company: str(input.company, 160, { required: true }),
     contactName: str(input.contactName, 120, { required: true }),
-    vat: vat.startsWith('BE') ? vat : `BE${vat.padStart(10, '0')}`,
+    vat: COUNTRIES[country].normalizeVat(vat),
     email: address,
     domain: companyDomain(address, website),
     phone,
     website,
     city: str(input.city, 80),
     sectors: listOf(input.sectors, Object.keys(SECTORS), { min: 1 }),
-    regions: listOf(input.regions, Object.keys(REGIONS), { min: 1 }),
+    regions,
+    country,
     locale: locale(input.locale),
     status: 'pending',
     paused: false,
@@ -160,6 +156,9 @@ function partnerShape(p) {
     leadsReceived: p.leadsReceived || 0,
     lastLeadAt: p.lastLeadAt,
     createdAt: p.createdAt,
+    /** Unpaid commissions on accepted quotes; `commissionBlocked` = one is overdue, no new requests arrive. */
+    commissionDueCents: p.commissionDueCents || 0,
+    commissionBlocked: threads.commissionBlocked(p),
   }
 }
 
@@ -177,37 +176,39 @@ async function me(db, _input, headers) {
     ])
     .toArray()
   const ledger = await db.collection('ledger').find({ partnerId: partner._id }).sort({ at: -1 }).limit(50).toArray()
+  const leads = matches.filter((m) => m.r)
+  const threadOf = await threads.proThreads(db, leads)
   return respond(200, {
     ok: true,
     partner: partnerShape(partner),
-    leads: matches
-      .filter((m) => m.r)
-      .map((m) => ({
-        matchId: String(m._id),
-        at: m.createdAt,
-        priceCents: m.priceCents,
-        paidWith: m.paidWith,
-        status: m.status,
-        disputable: m.status === 'sent' && Date.now() - new Date(m.createdAt).getTime() < DISPUTE_WINDOW_DAYS * 24 * 3600 * 1000,
-        request: {
-          source: m.r.source,
-          sector: m.r.sector,
-          services: m.r.services,
-          title: m.r.title,
-          description: m.r.description,
-          region: m.r.region,
-          postalCode: m.r.postalCode,
-          timing: m.r.timing,
-          budget: m.r.budget,
-          requesterType: m.r.requesterType,
-          name: m.r.name,
-          organisation: m.r.organisation,
-          email: m.r.email,
-          phone: m.r.phone,
-          deadline: m.r.deadline || '',
-          sourceUrl: m.r.sourceUrl || '',
-        },
-      })),
+    leads: leads.map((m) => ({
+      matchId: String(m._id),
+      at: m.createdAt,
+      priceCents: m.priceCents,
+      paidWith: m.paidWith,
+      status: m.status,
+      // A lead with a deal is no longer a « bad contact »: it can't be flagged for a refund.
+      disputable: m.status === 'sent' && !m.deal && Date.now() - new Date(m.createdAt).getTime() < DISPUTE_WINDOW_DAYS * 24 * 3600 * 1000,
+      // The project only. The client's name, phone and e-mail are in `contact`,
+      // which threads.js fills once the client has accepted this pro's quote.
+      request: {
+        source: m.r.source,
+        sector: m.r.sector,
+        services: m.r.services,
+        title: m.r.title,
+        description: m.r.description,
+        region: m.r.region,
+        postalCode: m.r.postalCode,
+        timing: m.r.timing,
+        budget: m.r.budget,
+        requesterType: m.r.requesterType,
+        firstName: m.r.source === 'tender' ? m.r.organisation || '' : threads.firstName(m.r.name),
+        details: m.r.details || {},
+        deadline: m.r.deadline || '',
+        sourceUrl: m.r.sourceUrl || '',
+      },
+      ...threadOf(m),
+    })),
     ledger: ledger.map((l) => ({ kind: l.kind, deltaCents: l.deltaCents, freeLead: Boolean(l.freeLead), at: l.at })),
   })
 }
@@ -240,7 +241,7 @@ async function dispute(db, input, headers) {
   if (typeof input.matchId !== 'string' || !ObjectId.isValid(input.matchId)) throw new ClientError(400, 'invalid_id')
   const reason = ['fake_contact', 'unreachable', 'off_topic', 'duplicate'].includes(input.reason) ? input.reason : 'other'
   const since = new Date(Date.now() - DISPUTE_WINDOW_DAYS * 24 * 3600 * 1000)
-  const match = await db.collection('matches').findOne({ _id: new ObjectId(input.matchId), partnerId: partner._id, status: 'sent', createdAt: { $gte: since } })
+  const match = await db.collection('matches').findOne({ _id: new ObjectId(input.matchId), partnerId: partner._id, status: 'sent', deal: { $exists: false }, createdAt: { $gte: since } })
   if (!match) throw new ClientError(400, 'not_disputable')
 
   const monthStart = new Date(Date.now() - 30 * 24 * 3600 * 1000)
@@ -319,4 +320,4 @@ async function adminUpdate(db, input) {
   return respond(200, { ok: true })
 }
 
-module.exports = { signup, login, session, logout, me, settings, dispute, checkout, adminList, adminUpdate, requirePro, companyDomain }
+module.exports = { signup, login, session, logout, me, settings, dispute, checkout, adminList, adminUpdate, requirePro, companyDomain, createLinkToken, WELCOME_LINK_TTL_MS }

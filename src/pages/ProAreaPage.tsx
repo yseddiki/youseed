@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { PACKS, REGIONS, SECTORS, euros, findSector } from '../data/sectors'
+import { Composer, Messages, QuoteCard, type ThreadLabels } from '../components/thread/Thread'
+import { dateLocale, type Quote, type ThreadMessage } from '../components/thread/types'
+import { PACKS, REGIONS, SECTORS, commissionLabel, euros, findSector } from '../data/sectors'
 import { ApiError, apiGet, apiPost, errorText, store } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
+import { useSeo } from '../lib/seo'
 import form from './FormPage.module.css'
 import styles from './ProAreaPage.module.css'
 
 const SESSION_KEY = 'youseed-pro'
+/** While the dashboard is open and visible, new requests, messages and decisions show up on their own. */
+const REFRESH_MS = 60_000
 
 interface Partner {
   company: string
@@ -16,6 +21,9 @@ interface Partner {
   freeLeads: number
   balanceCents: number
   leadsReceived: number
+  commissionDueCents?: number
+  /** A commission is overdue: no new requests until it is paid. */
+  commissionBlocked?: boolean
 }
 
 interface Lead {
@@ -35,13 +43,18 @@ interface Lead {
     postalCode: string
     timing: string
     budget: string
-    name: string
-    organisation: string
-    email: string
-    phone: string
+    /** "Marie L." — the client's phone and e-mail are never here. */
+    firstName?: string
+    /** Question key → option key, labelled with the sector's questions. */
+    details?: Record<string, string>
     deadline: string
     sourceUrl: string
   }
+  /** null for public tenders: there is nobody to write to. */
+  thread: { state: 'open' | 'won' | 'lost' | 'closed'; messages: ThreadMessage[]; quote: Quote | null } | null
+  /** The client's details, once they accepted this pro's quote. */
+  contact: { name: string; organisation: string; email: string; phone: string } | null
+  commission: { cents: number; status: 'due' | 'paid' | 'waived'; dueAt: string } | null
 }
 
 type Me = { partner: Partner; leads: Lead[] }
@@ -53,6 +66,8 @@ export function ProAreaPage() {
   const [session, setSession] = useState<string | null>(() => store.get(SESSION_KEY))
   const [linkError, setLinkError] = useState('')
   const exchanged = useRef(false)
+
+  useSeo({ title: t.seo.proArea.title, description: t.seo.proArea.description, path: '/espace-pro', noindex: true })
 
   // One-time link from the e-mail → 30-day session.
   useEffect(() => {
@@ -151,6 +166,8 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
   const [saved, setSaved] = useState(false)
   const [sectors, setSectors] = useState<string[]>([])
   const [regions, setRegions] = useState<string[]>([])
+  // The zone chips are only seeded from the server once: a background refresh must not undo unsaved ticks.
+  const seeded = useRef(false)
 
   const fail = useCallback(
     (err: unknown) => {
@@ -164,13 +181,21 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
     apiGet<Me>('/pros/me', undefined, session)
       .then((data) => {
         setMe(data)
-        setSectors(data.partner.sectors)
-        setRegions(data.partner.regions)
+        if (!seeded.current) {
+          seeded.current = true
+          setSectors(data.partner.sectors)
+          setRegions(data.partner.regions)
+        }
       })
       .catch(fail)
   }, [session, fail])
 
   useEffect(load, [load])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => document.visibilityState === 'visible' && load(), REFRESH_MS)
+    return () => window.clearInterval(timer)
+  }, [load])
 
   // After Stripe, the webhook may land a second after the redirect.
   useEffect(() => {
@@ -188,16 +213,19 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
       return true
     } catch (err) {
       fail(err)
+      // The client may have moved first (quote decided, thread closed): show the current state.
+      load()
       return false
     } finally {
       setBusy(false)
     }
   }
 
-  async function topUp(pack: string) {
+  /** Top-up or commission: both hand over to Stripe Checkout. */
+  async function checkout(path: string, body: object) {
     setBusy(true)
     try {
-      const res = await apiPost<{ url: string }>('/pros/checkout', { pack }, session)
+      const res = await apiPost<{ url: string }>(path, body, session)
       window.location.assign(res.url)
     } catch (err) {
       fail(err)
@@ -219,6 +247,7 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
   }
 
   const { partner, leads } = me
+  const commissionDue = partner.commissionDueCents ?? 0
   return (
     <div className={`wrap ${form.page} ${styles.dash}`}>
       <div className={styles.head}>
@@ -229,6 +258,11 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
       </div>
 
       {paid && <p className="notice notice-ok">{t.proArea.paidThanks}</p>}
+      {partner.commissionBlocked && (
+        <p className="notice notice-error" role="alert">
+          {t.proArea.commissionBlocked}
+        </p>
+      )}
       {error && (
         <p className="notice notice-error" role="alert">
           {error}
@@ -245,6 +279,12 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
           <span>{t.proArea.received}</span>
           <strong>{partner.leadsReceived}</strong>
         </div>
+        {commissionDue > 0 && (
+          <div className={styles.tile} data-tone={partner.commissionBlocked ? 'alert' : undefined}>
+            <span>{t.proArea.commissionTile}</span>
+            <strong>{euros(commissionDue, locale)}</strong>
+          </div>
+        )}
         <div className={styles.tile} data-tone={partner.paused ? 'off' : 'leaf'}>
           <span>{t.proArea.status}</span>
           <strong>{partner.paused ? t.proArea.paused : t.proArea.active}</strong>
@@ -258,7 +298,7 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
         <h2 id="topup">{t.proArea.topUp}</h2>
         <div className={styles.packRow}>
           {PACKS.map((p) => (
-            <button key={p.id} type="button" className={styles.packBtn} disabled={busy} onClick={() => topUp(p.id)}>
+            <button key={p.id} type="button" className={styles.packBtn} disabled={busy} onClick={() => checkout('/pros/checkout', { pack: p.id })}>
               <strong>{euros(p.payCents, locale)}</strong>
               <span>
                 {t.prosPage.get} {euros(p.creditCents, locale)}
@@ -275,7 +315,15 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
         ) : (
           <ul className={styles.leads}>
             {leads.map((lead) => (
-              <LeadCard key={lead.matchId} lead={lead} busy={busy} onDispute={(reason) => post('/pros/dispute', { matchId: lead.matchId, reason })} />
+              <LeadCard
+                key={lead.matchId}
+                lead={lead}
+                busy={busy}
+                onDispute={(reason) => post('/pros/dispute', { matchId: lead.matchId, reason })}
+                onMessage={(text) => post('/pros/messages', { matchId: lead.matchId, text })}
+                onQuote={(amount, description) => post('/pros/quote', { matchId: lead.matchId, amount, description })}
+                onPayCommission={() => checkout('/pros/commission/checkout', { matchId: lead.matchId })}
+              />
             ))}
           </ul>
         )}
@@ -320,56 +368,183 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
   )
 }
 
-function LeadCard({ lead, busy, onDispute }: { lead: Lead; busy: boolean; onDispute: (reason: DisputeReason) => void }) {
+interface LeadCardProps {
+  lead: Lead
+  busy: boolean
+  onDispute: (reason: DisputeReason) => void
+  onMessage: (text: string) => Promise<boolean>
+  onQuote: (amount: number, description: string) => Promise<boolean>
+  onPayCommission: () => void
+}
+
+function LeadCard({ lead, busy, onDispute, onMessage, onQuote, onPayCommission }: LeadCardProps) {
   const { t, tr, locale } = useI18n()
+  const p = t.proArea
   const r = lead.request
   const sector = findSector(r.sector)
   const region = REGIONS.find((x) => x.slug === r.region)
-  const [reason, setReason] = useState<DisputeReason>('fake_contact')
-  const date = new Intl.DateTimeFormat(locale === 'nl' ? 'nl-BE' : locale === 'en' ? 'en-GB' : 'fr-BE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(lead.at))
+  const [reason, setReason] = useState<DisputeReason>('unreachable')
+  const date = new Intl.DateTimeFormat(dateLocale(locale), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(lead.at))
+
+  const thread = lead.thread
+  const open = thread?.state === 'open'
+  const details = Object.entries(r.details ?? {}).flatMap(([key, value]) => {
+    const question = sector?.questions.find((q) => q.key === key)
+    const option = question?.options.find((o) => o.key === value)
+    return question && option ? [{ key, label: tr(question.label), value: tr(option.label) }] : []
+  })
+  const labels: ThreadLabels = { mine: p.you, theirs: r.firstName || p.client, quote: p.quoteLabel, exclVat: p.exclVat, system: p.system, maskedHint: p.maskedHint, empty: p.noMessages }
 
   return (
-    <li className={styles.lead}>
+    <li className={styles.lead} data-state={thread?.state}>
       <div className={styles.leadTop}>
-        <span className={styles.badge}>{r.source === 'tender' ? t.proArea.tender : sector ? tr(sector.short) : r.sector}</span>
+        <span className={styles.badge}>{r.source === 'tender' ? p.tender : sector ? tr(sector.short) : r.sector}</span>
         <span className="muted">
           {date}, {region ? tr(region.name) : r.region}
           {r.postalCode ? ` ${r.postalCode}` : ''}
         </span>
-        <span className={styles.cost}>{lead.status === 'refunded' ? t.proArea.refunded : lead.status === 'disputed' ? t.proArea.disputed : lead.paidWith === 'free' ? t.proArea.free : euros(lead.priceCents, locale)}</span>
+        {thread && thread.state !== 'open' && (
+          <span className={styles.state} data-state={thread.state}>
+            {p.states[thread.state]}
+          </span>
+        )}
+        <span className={styles.cost}>{lead.status === 'refunded' ? p.refunded : lead.status === 'disputed' ? p.disputed : lead.paidWith === 'free' ? p.free : euros(lead.priceCents, locale)}</span>
       </div>
       <h3 className={styles.leadTitle}>{r.title}</h3>
-      <p className={styles.leadText}>{r.description}</p>
-      <div className={styles.contact}>
-        {r.source === 'tender' ? (
+      {/* A short request is its own title: don't print it twice. */}
+      {r.description !== r.title && <p className={styles.leadText}>{r.description}</p>}
+
+      {details.length > 0 && (
+        <dl className={styles.details} aria-label={p.details}>
+          {details.map((d) => (
+            <div key={d.key}>
+              <dt>{d.label}</dt>
+              <dd>{d.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {r.source === 'tender' ? (
+        <div className={styles.contact}>
           <a href={r.sourceUrl} target="_blank" rel="noreferrer" className="btn btn-ink btn-small">
-            {t.proArea.official}
+            {p.official}
           </a>
-        ) : (
-          <>
-            <strong>
-              {r.name}
-              {r.organisation ? `, ${r.organisation}` : ''}
-            </strong>
-            <a href={`tel:${r.phone.replace(/\s/g, '')}`}>{r.phone}</a>
-            <a href={`mailto:${r.email}`}>{r.email}</a>
-          </>
-        )}
-      </div>
+        </div>
+      ) : lead.contact ? (
+        <div className={styles.contact} data-open="true">
+          <strong>
+            {p.contactTitle} : {lead.contact.name}
+            {lead.contact.organisation ? `, ${lead.contact.organisation}` : ''}
+          </strong>
+          {lead.contact.phone && <a href={`tel:${lead.contact.phone.replace(/[^+\d]/g, '')}`}>{lead.contact.phone}</a>}
+          {lead.contact.email && <a href={`mailto:${lead.contact.email}`}>{lead.contact.email}</a>}
+        </div>
+      ) : (
+        <p className={styles.contact}>
+          <strong>
+            {p.client} : {r.firstName || '—'}
+          </strong>
+          <span className="muted">{p.hiddenNote}</span>
+        </p>
+      )}
+
+      {lead.commission && (
+        <div className={styles.commission} data-status={lead.commission.status}>
+          <div>
+            <span>{p.commissionTitle}</span>
+            <strong>{euros(lead.commission.cents, locale)}</strong> <span className="muted">{p.exclVat}</span>
+          </div>
+          {lead.commission.status === 'due' ? (
+            <>
+              <span>{p.commissionDue(new Intl.DateTimeFormat(dateLocale(locale), { day: 'numeric', month: 'long' }).format(new Date(lead.commission.dueAt)))}</span>
+              <button type="button" className="btn btn-ink btn-small" disabled={busy} onClick={onPayCommission}>
+                {p.commissionPay}
+              </button>
+            </>
+          ) : (
+            <span className={styles.state} data-state={lead.commission.status === 'paid' ? 'won' : 'closed'}>
+              {lead.commission.status === 'paid' ? p.commissionPaid : p.commissionWaived}
+            </span>
+          )}
+        </div>
+      )}
+
+      {thread && (
+        <details className={styles.thread} open={thread.state === 'open' || thread.state === 'won'}>
+          <summary>
+            {p.threadTitle} <span className="muted">({thread.messages.length})</span>
+          </summary>
+          <div className={styles.threadBody}>
+            <Messages messages={thread.messages} me="pro" labels={labels} />
+            {thread.quote && <QuoteCard quote={thread.quote} title={p.quoteTitle} exclVat={p.exclVat} status={p.quoteStatus[thread.quote.status]} />}
+            {open && <Composer label={p.messageLabel} placeholder={p.messagePlaceholder} send={p.send} disabled={busy} onSend={onMessage} />}
+            {open && <QuoteForm replacing={Boolean(thread.quote)} busy={busy} onQuote={onQuote} />}
+          </div>
+        </details>
+      )}
+
       {lead.disputable && lead.status === 'sent' && (
         <div className={styles.dispute}>
-          <select className="input" value={reason} onChange={(e) => setReason(e.target.value as DisputeReason)} aria-label={t.proArea.dispute}>
-            {(Object.keys(t.proArea.disputeReasons) as DisputeReason[]).map((k) => (
+          <select className="input" value={reason} onChange={(e) => setReason(e.target.value as DisputeReason)} aria-label={p.dispute}>
+            {(Object.keys(p.disputeReasons) as DisputeReason[]).map((k) => (
               <option key={k} value={k}>
-                {t.proArea.disputeReasons[k]}
+                {p.disputeReasons[k]}
               </option>
             ))}
           </select>
           <button type="button" className="btn btn-ghost btn-small" disabled={busy} onClick={() => onDispute(reason)}>
-            {t.proArea.dispute}
+            {p.dispute}
           </button>
         </div>
       )}
     </li>
+  )
+}
+
+/** Amount excl. VAT and what it covers. A new quote replaces the one on the table. */
+function QuoteForm({ replacing, busy, onQuote }: { replacing: boolean; busy: boolean; onQuote: (amount: number, description: string) => Promise<boolean> }) {
+  const { t, locale } = useI18n()
+  const p = t.proArea
+  const [amount, setAmount] = useState('')
+  const [description, setDescription] = useState('')
+  const [error, setError] = useState('')
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    const value = Number(amount.replace(',', '.'))
+    if (!Number.isFinite(value) || value < 50 || value > 1_000_000) return setError(t.errors.invalid_amount)
+    setError('')
+    if (await onQuote(Math.round(value * 100) / 100, description.trim())) {
+      setAmount('')
+      setDescription('')
+    }
+  }
+
+  return (
+    <form className={styles.quoteForm} onSubmit={submit}>
+      <p className={styles.quoteFormTitle}>{replacing ? p.quoteReplace : p.quoteTitle}</p>
+      <div className={styles.quoteRow}>
+        <label className="field">
+          <span>{p.quoteAmount}</span>
+          <input className="input" inputMode="decimal" required maxLength={12} value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.,]/g, ''))} />
+        </label>
+        <label className="field">
+          <span>{p.quoteDescription}</span>
+          <textarea className="input" required maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} />
+        </label>
+      </div>
+      <p className="muted">{p.quoteHint(commissionLabel(locale))}</p>
+      {error && (
+        <p className="notice notice-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div>
+        <button type="submit" className="btn btn-ink btn-small" disabled={busy}>
+          {replacing ? p.quoteReplace : p.quoteSend}
+        </button>
+      </div>
+    </form>
   )
 }

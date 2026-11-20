@@ -95,6 +95,59 @@ function domainOf(address) {
   return String(address || '').split('@')[1] || ''
 }
 
+/** Webmail domains are not company domains: never used to link two people to one organisation. */
+const FREEMAIL = new Set(['gmail.com', 'hotmail.com', 'outlook.com', 'live.com', 'yahoo.com', 'yahoo.fr', 'skynet.be', 'telenet.be', 'proximus.be', 'icloud.com', 'msn.com', 'hotmail.be', 'outlook.be'])
+
+/** The organisation's own domain, from its e-mail address or else its website ('' when unknown). */
+function companyDomain(address, website) {
+  const fromMail = domainOf(address)
+  if (fromMail && !FREEMAIL.has(fromMail)) return fromMail
+  const match = String(website || '').match(/^(?:https?:\/\/)?(?:www\.)?([^/\s]+)/i)
+  return match ? match[1].toLowerCase() : ''
+}
+
+function escapeRegex(text) {
+  return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+// ── Contact masking ─────────────────────────────────────────────────────────
+// A pro and a client never see each other's phone or e-mail before a quote is
+// accepted (threads.js). Anything they type goes through this first.
+
+const MASK = '•••'
+const EMAIL = /[a-z0-9._%+-]+\s*(?:@|\(at\)|\[at\]|\sarobase\s)\s*[a-z0-9-]+(?:\s*(?:\.|\sdot\s|\spoint\s)\s*[a-z0-9-]+)*\s*\.\s*[a-z]{2,}/gi
+const LINK = /\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]{2,}\.(?:be|com|net|org|eu|fr|nl|lu|de|io|brussels|vlaanderen|gent)\b(?:\/\S*)?/gi
+/** International (+32…, 0032…) or national (0 + 8 or 9 digits), with the usual separators. */
+const PHONE = /(?:\+|\b00)\s?\d{2}(?:[\s./()-]*\d){7,10}|\b0[1-9](?:[\s./()-]*\d){7,8}\b/g
+const DATE = /^\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}/
+
+/** Replaces phone numbers, e-mail addresses and links. Returns the text and whether anything was hidden. */
+function maskContacts(text) {
+  let masked = false
+  const hide = () => {
+    masked = true
+    return MASK
+  }
+  const out = String(text)
+    .replace(EMAIL, hide)
+    .replace(LINK, hide)
+    // « 02/01/2027 14 h » is an appointment, not a phone number.
+    .replace(PHONE, (found) => (DATE.test(found) ? found : hide()))
+  return { text: out, masked }
+}
+
+/** Midnight in Brussels, as a Date — the day used by every daily cap. */
+function startOfToday() {
+  const ymd = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels' }).format(new Date())
+  return new Date(`${ymd}T00:00:00+01:00`)
+}
+
+/** Automated e-mails only leave on working days (Brussels time). */
+function isWeekend() {
+  const day = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', weekday: 'short' }).format(new Date())
+  return day === 'Sat' || day === 'Sun'
+}
+
 function siteUrl(path = '') {
   return `${(process.env.SITE_URL || 'https://youseed.be').replace(/\/$/, '')}${path}`
 }
@@ -116,7 +169,13 @@ module.exports = {
   mustConfirm,
   locale,
   domainOf,
+  companyDomain,
+  escapeRegex,
+  maskContacts,
+  startOfToday,
+  isWeekend,
   siteUrl,
+  FREEMAIL,
   EMAIL_RE,
   LOCALES,
 }

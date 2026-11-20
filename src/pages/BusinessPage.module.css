@@ -1,0 +1,182 @@
+/* Indigo deep is the brand's colour for business-facing bands. */
+.intro {
+  background: var(--indigo-deep);
+  color: #fff;
+  padding: clamp(56px, 9vw, 112px) 0;
+}
+
+.intro :global(.lead) {
+  color: var(--on-indigo-soft);
+  margin: 22px 0 32px;
+  max-width: 38em;
+}
+
+.title {
+  font-size: clamp(2.4rem, 6.2vw, 4.6rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  max-width: 13em;
+}
+
+.introActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+}
+
+.note {
+  color: var(--on-indigo-soft);
+  font-size: var(--step--1);
+}
+
+.section {
+  padding: clamp(48px, 7vw, 88px) 0 0;
+}
+
+/* ── Situations ────────────────────────────────────────────────────────── */
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 26px 24px 24px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-packet);
+}
+
+.card p {
+  flex: 1;
+  color: var(--ink-soft);
+}
+
+.cardLink {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Non-breaking space: the arrow never wraps alone onto the next line. */
+.cardLink::after {
+  content: '\00a0→';
+}
+
+.cardLink:hover {
+  color: var(--indigo);
+}
+
+/* ── Cost ──────────────────────────────────────────────────────────────── */
+
+.cost {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(32px, 5vw, 64px);
+  align-items: start;
+}
+
+.cost :global(.lead) {
+  margin-top: 18px;
+}
+
+.points {
+  list-style: none;
+  margin: 0;
+  padding: 8px 26px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-packet);
+}
+
+.points li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 700;
+}
+
+.points li:last-child {
+  border-bottom: 0;
+}
+
+.points li::before {
+  content: '';
+  width: 14px;
+  height: 11px;
+  margin-top: 0.45em;
+  border-radius: 50%;
+  background: var(--leaf);
+}
+
+/* ── Sectors ───────────────────────────────────────────────────────────── */
+
+.sectors {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.sector {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 36px 24px 24px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-packet);
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+/* The flap of the seed packet, in the sector's colour. */
+.sector::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 14px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.sector strong {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.sector:hover strong {
+  color: var(--indigo);
+}
+
+.sector[data-packet='leaf']::before {
+  background: var(--leaf);
+}
+
+.sector[data-packet='pollen']::before {
+  background: var(--pollen);
+}
+
+.sector[data-packet='indigo']::before {
+  background: var(--indigo);
+}
+
+@media (max-width: 900px) {
+  .cards,
+  .cost,
+  .sectors {
+    grid-template-columns: 1fr;
+  }
+}

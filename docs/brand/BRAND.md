@@ -6,7 +6,7 @@
 
 | | |
 |---|---|
-| **Ce qu’on fait** | On reçoit une demande (un particulier, une entreprise, une commune, un club) et on la met en relation avec les meilleurs professionnels du secteur, près de chez lui. Gratuit pour le demandeur, payé au contact par le pro. |
+| **Ce qu’on fait** | On reçoit une demande (un particulier, une entreprise, une commune, un club) et on la met en relation avec les meilleurs professionnels du secteur, près de chez lui. Gratuit pour le demandeur ; le pro paie le contact, puis une commission si le client accepte son devis. Téléphone et e-mail restent cachés des deux côtés jusqu’à cette acceptation. |
 | **Pour qui** | Côté demande : quiconque a un besoin concret et pas le temps de chercher. Côté offre : les PME et indépendants belges qui veulent des clients sans faire de prospection. |
 | **Promesse** | Une demande, trois pros sérieux, en moins de 24 h. |
 | **Différence** | On ne liste pas des milliers d’annuaires : on choisit les marchés où la demande dépasse l’offre, et on y va à fond. |
@@ -76,7 +76,7 @@ Chaque secteur a une couleur de « sachet » tirée de la palette (voir `src/dat
 | Public | Ton | Exemple |
 |---|---|---|
 | Particulier | Tutoiement, simple | « Dis-nous ce dont tu as besoin. On te trouve trois pros près de chez toi. » |
-| Pro | Vouvoiement, chiffré | « Vous ne payez que les demandes reçues : à partir de 25 € le contact, sans abonnement. » |
+| Pro | Vouvoiement, chiffré | « À partir de 25 € le contact, et 5 % seulement si le client accepte votre devis. Sans abonnement. » |
 | Commune / asso | Vouvoiement, rassurant | « Nous repérons les prestataires ; vous gardez la main sur votre procédure. » |
 
 ## 9. E-mails

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Logo } from '../../brand/Logo'
+import { CONTACT_EMAIL } from '../../data/company'
 import { SECTORS } from '../../data/sectors'
 import { useI18n } from '../../i18n/useI18n'
 import styles from './Footer.module.css'
@@ -14,6 +15,9 @@ export function Footer() {
         <div className={styles.brand}>
           <Logo tone="light" size={36} />
           <p>{t.footer.tagline}</p>
+          <a href={`mailto:${CONTACT_EMAIL}`} className={styles.mail}>
+            {CONTACT_EMAIL}
+          </a>
         </div>
         <nav aria-label={t.nav.sectors} className={styles.col}>
           <h2 className={styles.heading}>{t.nav.sectors}</h2>
@@ -26,8 +30,11 @@ export function Footer() {
         <nav aria-label="YouSeed" className={styles.col}>
           <h2 className={styles.heading}>YouSeed</h2>
           <Link to="/demande">{t.nav.request}</Link>
+          <Link to="/entreprises">{t.nav.business}</Link>
           <Link to="/pros">{t.nav.pros}</Link>
           <Link to="/espace-pro">{t.nav.proArea}</Link>
+          <Link to="/a-propos">{t.nav.about}</Link>
+          <Link to="/contact">{t.nav.contact}</Link>
         </nav>
         <nav aria-label={t.footer.legal} className={styles.col}>
           <h2 className={styles.heading}>{t.footer.legal}</h2>
@@ -37,7 +44,9 @@ export function Footer() {
         </nav>
       </div>
       <div className={`wrap ${styles.base}`}>
-        <span>© {YEAR} YouSeed</span>
+        <span>
+          © {YEAR} YouSeed · {t.footer.coverage}
+        </span>
         <span>{t.footer.made}</span>
       </div>
     </footer>

@@ -1,0 +1,111 @@
+import { useEffect } from 'react'
+import { SITE_URL } from '../data/company'
+import { useI18n } from '../i18n/useI18n'
+import { LOCALES, type Locale } from '../i18n/types'
+
+const DEFAULT_TITLE = 'YouSeed'
+const OG_LOCALE: Record<Locale, string> = { fr: 'fr_BE', nl: 'nl_BE', en: 'en_GB' }
+const HREFLANG: Record<Locale, string> = { fr: 'fr-BE', nl: 'nl-BE', en: 'en' }
+
+interface SeoOptions {
+  /** Full document title (the page decides whether to append the brand). */
+  title: string
+  description: string
+  /** Canonical path, e.g. "/pros". Defaults to the current pathname. */
+  path?: string
+  /** Private or utility pages: kept out of search engines. */
+  noindex?: boolean
+  /** False for pages that exist in French only (legal texts): no language alternates. */
+  translated?: boolean
+  /** schema.org objects, rendered as JSON-LD while the page is mounted. */
+  jsonLd?: object[]
+}
+
+function setMeta(attr: 'name' | 'property', key: string, content: string) {
+  let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)
+  if (!el) {
+    el = document.createElement('meta')
+    el.setAttribute(attr, key)
+    document.head.appendChild(el)
+  }
+  el.setAttribute('content', content)
+}
+
+function setLink(rel: string, href: string, hreflang?: string) {
+  const selector = hreflang ? `link[rel="${rel}"][hreflang="${hreflang}"]` : `link[rel="${rel}"]:not([hreflang])`
+  let el = document.head.querySelector<HTMLLinkElement>(selector)
+  if (!el) {
+    el = document.createElement('link')
+    el.rel = rel
+    if (hreflang) el.hreflang = hreflang
+    document.head.appendChild(el)
+  }
+  el.href = href
+}
+
+/** French is the default language of a URL; the others are reachable with ?lang=. */
+function localizedUrl(path: string, locale: Locale): string {
+  return `${SITE_URL}${path}${locale === 'fr' ? '' : `?lang=${locale}`}`
+}
+
+/**
+ * Per-page head tags: title, description, canonical, Open Graph, language
+ * alternates, optional noindex and JSON-LD. Every routed page calls it once.
+ */
+export function useSeo({ title, description, path, noindex = false, translated = true, jsonLd }: SeoOptions) {
+  const { locale } = useI18n()
+  const ld = jsonLd && jsonLd.length > 0 ? JSON.stringify(jsonLd) : ''
+
+  useEffect(() => {
+    const pagePath = path ?? window.location.pathname
+    const alternates = translated && !noindex
+    const url = localizedUrl(pagePath, alternates ? locale : 'fr')
+    document.title = title
+    setMeta('name', 'description', description)
+    setMeta('property', 'og:title', title)
+    setMeta('property', 'og:description', description)
+    setMeta('property', 'og:url', url)
+    setMeta('property', 'og:locale', OG_LOCALE[locale])
+    setLink('canonical', url)
+    document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove())
+    if (alternates) {
+      for (const l of LOCALES) setLink('alternate', localizedUrl(pagePath, l), HREFLANG[l])
+      setLink('alternate', localizedUrl(pagePath, 'fr'), 'x-default')
+    }
+    return () => {
+      // Pages without their own tags (the admin) fall back to the bare brand.
+      document.title = DEFAULT_TITLE
+    }
+  }, [title, description, path, locale, translated, noindex])
+
+  useEffect(() => {
+    if (!noindex) return
+    const meta = document.createElement('meta')
+    meta.name = 'robots'
+    meta.content = 'noindex'
+    document.head.appendChild(meta)
+    return () => meta.remove()
+  }, [noindex])
+
+  useEffect(() => {
+    if (!ld) return
+    const script = document.createElement('script')
+    script.type = 'application/ld+json'
+    script.textContent = ld
+    document.head.appendChild(script)
+    return () => script.remove()
+  }, [ld])
+}
+
+/** schema.org FAQPage from the same items the page renders. */
+export function faqJsonLd(items: readonly { q: string; a: string }[]): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  }
+}

@@ -15,13 +15,18 @@ async function connect() {
 }
 
 async function ensureIndexes(db) {
+  // The first version indexed two array fields together (sectors and regions),
+  // which MongoDB refuses on insert (« cannot index parallel arrays ») — every
+  // pro signup failed. Remove it wherever it was created.
+  await db.collection('partners').dropIndex('status_1_sectors_1_regions_1').catch(() => {})
   await Promise.all([
     db.collection('requests').createIndex({ createdAt: -1 }),
     db.collection('requests').createIndex({ sector: 1, region: 1, status: 1 }),
     db.collection('requests').createIndex({ sourceUrl: 1 }, { unique: true, partialFilterExpression: { sourceUrl: { $type: 'string' } } }),
     db.collection('partners').createIndex({ email: 1 }, { unique: true }),
     db.collection('partners').createIndex({ domain: 1 }),
-    db.collection('partners').createIndex({ status: 1, sectors: 1, regions: 1 }),
+    // One array field per index: the region is filtered on the few pros a sector has.
+    db.collection('partners').createIndex({ status: 1, sectors: 1 }),
     db.collection('matches').createIndex({ requestId: 1, partnerId: 1 }, { unique: true }),
     db.collection('matches').createIndex({ partnerId: 1, createdAt: -1 }),
     db.collection('ledger').createIndex({ partnerId: 1, at: -1 }),
@@ -34,6 +39,17 @@ async function ensureIndexes(db) {
     db.collection('suppressions').createIndex({ email: 1 }, { unique: true }),
     db.collection('suppressions').createIndex({ domain: 1 }),
     db.collection('agent_keys').createIndex({ hash: 1 }, { unique: true }),
+    // Conversations between a pro and a client, and the client's private link.
+    db.collection('messages').createIndex({ matchId: 1, at: 1 }),
+    db.collection('requests').createIndex({ clientToken: 1 }, { unique: true, partialFilterExpression: { clientToken: { $type: 'string' } } }),
+    db.collection('matches').createIndex({ partnerId: 1, 'deal.commissionStatus': 1 }),
+    // CRM: journal of every e-mail sent, notes, tasks, contacts that exist only in the CRM.
+    db.collection('emails').createIndex({ to: 1, createdAt: -1 }),
+    db.collection('emails').createIndex({ status: 1, createdAt: -1 }),
+    db.collection('crm_notes').createIndex({ email: 1, at: -1 }),
+    db.collection('crm_tasks').createIndex({ doneAt: 1, dueAt: 1 }),
+    db.collection('crm_tasks').createIndex({ email: 1 }),
+    db.collection('crm_contacts').createIndex({ email: 1 }, { unique: true }),
     db.collection('throttle').createIndex({ createdAt: 1 }, { expireAfterSeconds: 900 }),
   ])
 }

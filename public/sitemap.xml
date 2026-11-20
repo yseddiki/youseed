@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://youseed.be/</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/" />
+  </url>
+  <url>
+    <loc>https://youseed.be/?lang=nl</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/" />
+  </url>
+  <url>
+    <loc>https://youseed.be/?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/" />
+  </url>
+  <url>
+    <loc>https://youseed.be/demande</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/demande" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/demande?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/demande?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/demande" />
+  </url>
+  <url>
+    <loc>https://youseed.be/demande?lang=nl</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/demande" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/demande?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/demande?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/demande" />
+  </url>
+  <url>
+    <loc>https://youseed.be/demande?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/demande" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/demande?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/demande?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/demande" />
+  </url>
+  <url>
+    <loc>https://youseed.be/entreprises</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/entreprises" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/entreprises?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/entreprises?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/entreprises" />
+  </url>
+  <url>
+    <loc>https://youseed.be/entreprises?lang=nl</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/entreprises" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/entreprises?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/entreprises?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/entreprises" />
+  </url>
+  <url>
+    <loc>https://youseed.be/entreprises?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/entreprises" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/entreprises?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/entreprises?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/entreprises" />
+  </url>
+  <url>
+    <loc>https://youseed.be/pros</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/pros" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/pros?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/pros?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/pros" />
+  </url>
+  <url>
+    <loc>https://youseed.be/pros?lang=nl</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/pros" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/pros?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/pros?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/pros" />
+  </url>
+  <url>
+    <loc>https://youseed.be/pros?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/pros" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/pros?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/pros?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/pros" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/pompe-a-chaleur</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/pompe-a-chaleur" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/pompe-a-chaleur?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/pompe-a-chaleur?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/pompe-a-chaleur" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/pompe-a-chaleur?lang=nl</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/pompe-a-chaleur" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/pompe-a-chaleur?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/pompe-a-chaleur?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/pompe-a-chaleur" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/pompe-a-chaleur?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/pompe-a-chaleur" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/pompe-a-chaleur?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/pompe-a-chaleur?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/pompe-a-chaleur" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/bornes-de-recharge</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/bornes-de-recharge" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/bornes-de-recharge?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/bornes-de-recharge?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/bornes-de-recharge" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/bornes-de-recharge?lang=nl</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/bornes-de-recharge" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/bornes-de-recharge?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/bornes-de-recharge?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/bornes-de-recharge" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/bornes-de-recharge?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/bornes-de-recharge" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/bornes-de-recharge?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/bornes-de-recharge?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/bornes-de-recharge" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/toiture</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/toiture" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/toiture?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/toiture?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/toiture" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/toiture?lang=nl</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/toiture" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/toiture?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/toiture?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/toiture" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/toiture?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/toiture" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/toiture?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/toiture?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/toiture" />
+  </url>
+  <url>
+    <loc>https://youseed.be/a-propos</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/a-propos" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/a-propos?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/a-propos?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/a-propos" />
+  </url>
+  <url>
+    <loc>https://youseed.be/a-propos?lang=nl</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/a-propos" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/a-propos?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/a-propos?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/a-propos" />
+  </url>
+  <url>
+    <loc>https://youseed.be/a-propos?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/a-propos" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/a-propos?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/a-propos?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/a-propos" />
+  </url>
+  <url>
+    <loc>https://youseed.be/contact</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/contact" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/contact?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/contact?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/contact" />
+  </url>
+  <url>
+    <loc>https://youseed.be/contact?lang=nl</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/contact" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/contact?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/contact?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/contact" />
+  </url>
+  <url>
+    <loc>https://youseed.be/contact?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/contact" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/contact?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/contact?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/contact" />
+  </url>
+  <url>
+    <loc>https://youseed.be/mentions-legales</loc>
+  </url>
+  <url>
+    <loc>https://youseed.be/confidentialite</loc>
+  </url>
+  <url>
+    <loc>https://youseed.be/conditions-pros</loc>
+  </url>
