@@ -114,7 +114,8 @@ exports.main = async function main(event) {
   try {
     if (stripeEvent.type === 'checkout.session.completed' || stripeEvent.type === 'checkout.session.async_payment_succeeded') {
       const session = stripeEvent.data.object
-      if (session.payment_status === 'paid') {
+      // The Stripe account is shared with other projects: their sessions reach this endpoint too.
+      if (session.payment_status === 'paid' && (session.metadata || {}).app === 'youseed') {
         const commission = (session.metadata || {}).kind === 'commission'
         if (await (commission ? settleCommission(session) : creditWallet(session))) await triggerRematch()
       }

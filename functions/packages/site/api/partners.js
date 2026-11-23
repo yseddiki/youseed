@@ -288,7 +288,7 @@ async function checkout(db, input, headers) {
     automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === 'true' },
     tax_id_collection: { enabled: true },
     invoice_creation: { enabled: true, invoice_data: { custom_fields: [{ name: 'TVA client', value: partner.vat }] } },
-    metadata: { partnerId: String(partner._id), pack: input.pack, creditCents: String(pack.creditCents) },
+    metadata: { app: 'youseed', partnerId: String(partner._id), pack: input.pack, creditCents: String(pack.creditCents) },
     success_url: siteUrl('/espace-pro?paid=1'),
     cancel_url: siteUrl('/espace-pro'),
   })

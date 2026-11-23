@@ -123,6 +123,10 @@ npm run build    # tsc + vite, doit passer sans erreur
    spam report, unsubscribe) : « delivered » alimente le statut de remise dans le CRM.
 4. **Stripe** : compte belge, Bancontact + cartes activés ; webhook `https://youseed.be/api/shop/webhook`
    (événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`).
+   Pour démarrer, YouSeed utilise le compte « seddiki.work », partagé avec XVI Calisthenics et Niuly : chaque
+   webhook y reçoit les paiements des autres projets. Les sessions YouSeed portent `metadata.app = 'youseed'` et
+   le webhook ignore les autres. Clé : une clé restreinte « youseed » (Checkout Sessions + Invoices en écriture).
+   Passer sur un compte YouSeed dédié dès que la société existe.
 5. **DigitalOcean** : App → Settings → App Spec → coller `.do/app.yaml` ; saisir les variables (`.env.example`)
    sur le composant `api`, scope Run Time.
 6. **/admin** : se connecter avec `ADMIN_KEY`, puis Réglages → une clé par automatisation (`github-action`,

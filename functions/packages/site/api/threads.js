@@ -302,7 +302,7 @@ async function commissionCheckout(db, partner, input) {
     tax_id_collection: { enabled: true },
     invoice_creation: { enabled: true, invoice_data: { custom_fields: [{ name: 'TVA client', value: partner.vat }] } },
     // Read by the Stripe webhook (functions/packages/shop/webhook), which marks the commission paid.
-    metadata: { kind: 'commission', partnerId: String(partner._id), matchId: String(match._id) },
+    metadata: { app: 'youseed', kind: 'commission', partnerId: String(partner._id), matchId: String(match._id) },
     success_url: siteUrl('/espace-pro?paid=1'),
     cancel_url: siteUrl('/espace-pro'),
   })
