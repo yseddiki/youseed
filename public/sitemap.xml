@@ -148,6 +148,69 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/toiture" />
   </url>
   <url>
+    <loc>https://youseed.be/secteurs/fruits-au-bureau</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/fruits-au-bureau" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/fruits-au-bureau?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/fruits-au-bureau?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/fruits-au-bureau" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/fruits-au-bureau?lang=nl</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/fruits-au-bureau" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/fruits-au-bureau?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/fruits-au-bureau?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/fruits-au-bureau" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/fruits-au-bureau?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/fruits-au-bureau" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/fruits-au-bureau?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/fruits-au-bureau?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/fruits-au-bureau" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/boulangerie-du-matin</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/boulangerie-du-matin" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/boulangerie-du-matin?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/boulangerie-du-matin?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/boulangerie-du-matin" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/boulangerie-du-matin?lang=nl</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/boulangerie-du-matin" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/boulangerie-du-matin?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/boulangerie-du-matin?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/boulangerie-du-matin" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/boulangerie-du-matin?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/boulangerie-du-matin" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/boulangerie-du-matin?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/boulangerie-du-matin?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/boulangerie-du-matin" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/cafe-entreprise</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/cafe-entreprise" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/cafe-entreprise?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/cafe-entreprise?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/cafe-entreprise" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/cafe-entreprise?lang=nl</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/cafe-entreprise" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/cafe-entreprise?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/cafe-entreprise?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/cafe-entreprise" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/cafe-entreprise?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/cafe-entreprise" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/cafe-entreprise?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/cafe-entreprise?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/cafe-entreprise" />
+  </url>
+  <url>
     <loc>https://youseed.be/a-propos</loc>
     <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/a-propos" />
     <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/a-propos?lang=nl" />

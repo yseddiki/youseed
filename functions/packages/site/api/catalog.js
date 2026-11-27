@@ -31,6 +31,47 @@ const SECTORS = {
     trade: { fr: 'toiture', nl: 'dakwerken', en: 'roofing' },
     short: { fr: 'toiture', nl: 'dakwerken', en: 'Roofing' },
   },
+  // Office services: recurring B2B supply. `clientPitch` replaces the
+  // company-car paragraph of the client prospection e-mail (mail.js clientOutreach).
+  'fruits-au-bureau': {
+    leadPriceCents: 1500,
+    services: ['panier-hebdo', 'ponctuel', 'bio-local', 'snacks-sains'],
+    questions: { personnes: ['lt10', '10-25', '25-50', '50-100', 'gt100'], frequence: ['plusieurs-semaine', 'hebdo', 'quinzaine', 'ponctuel'], sites: ['1', '2-5', 'gt5'] },
+    name: { fr: 'Fruits frais au bureau', nl: 'Vers fruit op kantoor', en: 'Fresh fruit at the office' },
+    trade: { fr: 'fruits frais au bureau', nl: 'vers fruit op kantoor', en: 'fresh fruit delivery' },
+    short: { fr: 'fruits au bureau', nl: 'fruit op kantoor', en: 'Office fruit' },
+    clientPitch: {
+      fr: 'Des fruits frais livrés chaque semaine à vos équipes ? YouSeed transmet votre demande à trois fournisseurs de la région de {region}, qui vous envoient leur offre sur une page privée : format des paniers, jour de livraison, prix. Votre téléphone et votre e-mail restent cachés jusqu’à ce que vous acceptiez une offre.',
+      nl: 'Elke week vers fruit voor uw teams? YouSeed bezorgt uw aanvraag aan drie leveranciers uit de regio {region}, die u hun offerte sturen op een privépagina: formaat van de manden, leverdag, prijs. Uw telefoonnummer en e-mailadres blijven verborgen tot u een offerte aanvaardt.',
+      en: 'Fresh fruit for your teams every week? YouSeed passes your request to three suppliers in the {region} region, who send you their offer on a private page: basket size, delivery day, price. Your phone and e-mail stay hidden until you accept an offer.',
+    },
+  },
+  'boulangerie-du-matin': {
+    leadPriceCents: 1200,
+    services: ['petit-dejeuner-reunion', 'livraison-reguliere', 'horeca', 'evenement'],
+    questions: { personnes: ['lt10', '10-25', '25-50', '50-100', 'gt100'], frequence: ['quotidien', 'hebdo', 'mensuel', 'ponctuel'], heure: ['avant-7h', '7h-9h', 'apres-9h'] },
+    name: { fr: 'Boulangerie & petits-déjeuners livrés', nl: 'Bakker & ontbijtlevering', en: 'Bakery & breakfast delivery' },
+    trade: { fr: 'boulangerie et petits-déjeuners livrés', nl: 'bakkerij en ontbijtlevering', en: 'bakery and breakfast delivery' },
+    short: { fr: 'boulangerie du matin', nl: 'ochtendbakker', en: 'Morning bakery' },
+    clientPitch: {
+      fr: 'Viennoiseries pour vos réunions du matin, pain frais pour votre hôtel ou votre salle de séminaire ? YouSeed transmet votre demande à trois boulangers qui livrent dans la région de {region} ; ils vous envoient leur offre sur une page privée. Votre téléphone et votre e-mail restent cachés jusqu’à ce que vous acceptiez une offre.',
+      nl: 'Koffiekoeken voor uw ochtendvergaderingen, vers brood voor uw hotel of seminariezaal? YouSeed bezorgt uw aanvraag aan drie bakkers die leveren in de regio {region}; ze sturen u hun offerte op een privépagina. Uw telefoonnummer en e-mailadres blijven verborgen tot u een offerte aanvaardt.',
+      en: 'Pastries for your morning meetings, fresh bread for your hotel or seminar room? YouSeed passes your request to three bakers who deliver in the {region} region; they send you their offer on a private page. Your phone and e-mail stay hidden until you accept an offer.',
+    },
+  },
+  'cafe-entreprise': {
+    leadPriceCents: 2500,
+    services: ['machine', 'full-service', 'distributeur', 'fontaine'],
+    questions: { personnes: ['lt10', '10-25', '25-50', '50-100', 'gt100'], tasses: ['lt25', '25-100', '100-300', 'gt300'], formule: ['location', 'achat', 'tout-compris', 'inconnu'] },
+    name: { fr: 'Café en entreprise', nl: 'Koffieservice voor bedrijven', en: 'Office coffee service' },
+    trade: { fr: 'café en entreprise', nl: 'koffieservice voor bedrijven', en: 'workplace coffee' },
+    short: { fr: 'café au bureau', nl: 'koffie op kantoor', en: 'Office coffee' },
+    clientPitch: {
+      fr: 'Location, achat ou formule tout compris : les offres de machines à café se comparent mal et engagent souvent pour plusieurs années. YouSeed transmet votre demande à trois fournisseurs de la région de {region}, qui vous envoient leur offre sur la même base, sur une page privée. Votre téléphone et votre e-mail restent cachés jusqu’à ce que vous acceptiez une offre.',
+      nl: 'Huur, aankoop of all-in: offertes voor koffiemachines zijn moeilijk te vergelijken en binden u vaak voor meerdere jaren. YouSeed bezorgt uw aanvraag aan drie leveranciers uit de regio {region}, die u hun offerte op dezelfde basis sturen, op een privépagina. Uw telefoonnummer en e-mailadres blijven verborgen tot u een offerte aanvaardt.',
+      en: 'Rent, buy or all-inclusive: coffee machine offers are hard to compare and often bind you for several years. YouSeed passes your request to three suppliers in the {region} region, who send you their offer on the same basis, on a private page. Your phone and e-mail stay hidden until you accept an offer.',
+    },
+  },
 }
 
 /**

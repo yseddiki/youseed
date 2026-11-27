@@ -43,6 +43,15 @@ Signaux à chercher (un signal = une raison d’écrire maintenant) :
 - annonce d’un nouveau bâtiment, d’un déménagement, d’une extension ;
 - PME de 20 à 250 personnes avec parking (zonings industriels, parcs d’activités) ;
 - entreprise qui communique sur sa transition énergétique.
+
+**Entreprises, services au bureau** (`segment: "entreprise"`) — secteurs `fruits-au-bureau`, `cafe-entreprise`,
+`boulangerie-du-matin`. L’e-mail parle alors du service, pas des voitures de société (`clientPitch` de
+`catalog.js`). Un prospect = un seul secteur : choisis celui qui colle au signal.
+Signaux à chercher :
+- PME de 20 à 250 personnes avec bureaux (pas de télétravail complet) : `fruits-au-bureau`, `cafe-entreprise` ;
+- déménagement, nouveaux bureaux, coworking qui ouvre : `cafe-entreprise` en priorité ;
+- offre d’emploi d’« office manager », « happiness manager », « HR & wellbeing » : `fruits-au-bureau` ;
+- hôtels, B&B, centres de séminaires, salles de réunion à louer : `boulangerie-du-matin`.
 Sources : sites des entreprises, annonces d’emploi publiques, presse locale et économique, listes des zonings
 des intercommunales de développement économique, données publiques de la BCE (Banque-Carrefour des Entreprises).
 
@@ -70,7 +79,7 @@ des intercommunales de développement économique, données publiques de la BCE 
       "company": "Nom",
       "email": "info@exemple.be",
       "website": "https://exemple.be",
-      "sector": "toiture | bornes-de-recharge | pompe-a-chaleur",
+      "sector": "toiture | bornes-de-recharge | pompe-a-chaleur | fruits-au-bureau | cafe-entreprise | boulangerie-du-matin",
       "region": "slug de province",
       "city": "Commune",
       "source": "https://exemple.be/contact"

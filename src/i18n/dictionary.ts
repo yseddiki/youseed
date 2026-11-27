@@ -4,7 +4,7 @@ const fr = {
   meta: {
     title: 'YouSeed — Une demande, trois pros sérieux près de chez toi',
     description:
-      'Pompe à chaleur, borne de recharge, toiture : décris ton besoin, YouSeed le transmet à trois professionnels de ta région. Gratuit, sans engagement.',
+      'Pompe à chaleur, borne de recharge, toiture, mais aussi fruits, café et petits-déjeuners au bureau : décris ton besoin, YouSeed le transmet à trois professionnels de ta région. Gratuit, sans engagement.',
   },
   nav: {
     skip: 'Aller au contenu',
@@ -21,17 +21,17 @@ const fr = {
   seo: {
     request: {
       title: 'Demander trois devis — YouSeed',
-      description: 'Décris ton projet en deux minutes : pompe à chaleur, borne de recharge ou toiture. Trois professionnels de ta province te répondent, sans avoir ton numéro. Gratuit, sans engagement.',
+      description: 'Décris ton projet en deux minutes : pompe à chaleur, borne de recharge, toiture, fruits, café ou petit-déjeuner au bureau. Trois professionnels de ta province te répondent, sans avoir ton numéro. Gratuit, sans engagement.',
     },
     pros: {
       title: 'Recevoir des demandes de clients — YouSeed pour les pros',
-      description: 'Installateurs, électriciens, couvreurs : recevez les demandes de vos secteurs et de vos provinces. Échangez avec le client et envoyez votre devis. Sans abonnement, 2 premiers contacts offerts.',
+      description: 'Installateurs, électriciens, couvreurs, fournisseurs de fruits et de café, boulangers : recevez les demandes de vos secteurs et de vos provinces. Échangez avec le client et envoyez votre devis. Sans abonnement, 2 premiers contacts offerts.',
     },
     proArea: { title: 'Espace pro — YouSeed', description: 'Vos demandes, vos échanges avec les clients, vos devis et votre solde.' },
     client: { title: 'Ma demande — YouSeed', description: 'Ta page privée : les messages et les devis des professionnels qui ont reçu ta demande.' },
     business: {
       title: 'Devis pour entreprises, syndics et communes — YouSeed',
-      description: 'Bornes pour votre flotte, toiture d’une copropriété, rénovation énergétique d’un bâtiment : décrivez le chantier une fois, trois professionnels vous répondent. Gratuit pour vous.',
+      description: 'Bornes pour votre flotte, toiture d’une copropriété, fruits, café et petits-déjeuners pour vos équipes : décrivez votre besoin une fois, trois professionnels vous répondent. Gratuit pour vous.',
     },
     about: {
       title: 'À propos — YouSeed',
@@ -70,8 +70,8 @@ const fr = {
     ],
   },
   sectors: {
-    title: 'Trois marchés, à fond',
-    lead: 'On ne fait pas tout. On a choisi les marchés où les clients attendent des semaines faute de pros disponibles.',
+    title: 'Peu de marchés, à fond',
+    lead: 'On ne fait pas tout : des chantiers où les pros manquent, et des services au bureau que les entreprises renouvellent chaque semaine.',
     ticket: 'Projet type',
     ask: 'Demander des devis',
     more: 'En savoir plus',
@@ -334,6 +334,48 @@ const fr = {
         { q: 'Faut-il isoler en m\u00eame temps ?', a: 'Quand la couverture est ouverte, c\u2019est le moment le plus simple pour isoler. Demande aux couvreurs de chiffrer les deux : tu compares avec et sans.' },
       ],
     },
+    'fruits-au-bureau': {
+      whyTitle: 'Pourquoi comparer',
+      why: 'Les fournisseurs n’ont ni les mêmes formats de panier, ni les mêmes jours de livraison, ni le même prix au kilo. Trois offres côte à côte, c’est le plus simple pour choisir.',
+      steps: [
+        { title: 'Tu décris ton équipe', body: 'Nombre de personnes, fréquence, adresse de livraison, fruits bio ou locaux si tu y tiens.' },
+        { title: 'Trois fournisseurs reçoivent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Tu compares les offres', body: 'Taille des paniers, contenu, jour de livraison, durée d’engagement : choisis celle qui colle à ton bureau.' },
+      ],
+      faq: [
+        { q: 'Combien coûte un panier de fruits au bureau ?', a: 'En Belgique, une livraison se situe en général entre 22 et 50 € HTVA, livraison comprise, selon le poids (de 3 à 10 kg) et le contenu. Un panier de 8 kg convient à une dizaine de personnes pour la semaine.' },
+        { q: 'Faut-il s’engager sur une longue durée ?', a: 'Ça dépend du fournisseur : certains livrent sans engagement, d’autres demandent un nombre minimum de livraisons. Précise ce que tu veux dans ta demande, les offres l’indiquent.' },
+        { q: 'On a plusieurs sites : c’est possible ?', a: 'Oui. Indique le nombre d’adresses ; si elles sont dans des provinces différentes, fais une demande par province pour avoir des fournisseurs proches de chacune.' },
+      ],
+    },
+    'boulangerie-du-matin': {
+      whyTitle: 'Pourquoi comparer',
+      why: 'Les boulangers qui livrent avant 8 h sont rares, et ceux qui le font ont souvent des tournées pleines. Une demande suffit pour trouver ceux qui passent déjà près de chez toi.',
+      steps: [
+        { title: 'Tu dis quoi, pour qui, à quelle heure', body: 'Nombre de personnes, viennoiseries ou pain, livraison ponctuelle ou régulière, heure d’arrivée souhaitée.' },
+        { title: 'Trois boulangers reçoivent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Tu choisis sur pièce', body: 'Prix par personne ou par pièce, heure de livraison tenue, minimum de commande : compare et choisis.' },
+      ],
+      faq: [
+        { q: 'Combien coûte un petit-déjeuner de réunion ?', a: 'Compte en général entre 10 et 20 € HTVA par personne pour un petit-déjeuner complet livré (viennoiseries, fruits, boissons), moins pour des viennoiseries seules. Les boulangers chiffrent selon le nombre et l’heure.' },
+        { q: 'Peut-on être livré tous les jours ?', a: 'Oui, c’est ce que font les boulangers qui fournissent hôtels, B&B et cafés. Choisis « Tous les jours » et l’heure voulue : seuls ceux qui peuvent tenir l’horaire te répondent utilement.' },
+        { q: 'Et pour un événement ponctuel ?', a: 'Décris la date, le nombre de personnes et le lieu. Pour un grand groupe, fais la demande au moins une semaine à l’avance.' },
+      ],
+    },
+    'cafe-entreprise': {
+      whyTitle: 'Pourquoi comparer',
+      why: 'Location, achat, formule tout compris : les offres se comparent mal et les contrats engagent souvent pour plusieurs années. Trois devis établis sur ta consommation réelle, c’est le moyen de ne pas te tromper.',
+      steps: [
+        { title: 'Tu décris ta consommation', body: 'Nombre de personnes, tasses par jour, grains ou capsules, lait frais, location ou achat.' },
+        { title: 'Trois fournisseurs reçoivent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Tu compares sur la même base', body: 'Prix de la machine ou du loyer, prix du café par tasse, entretien, durée du contrat : tout est sur la même page.' },
+      ],
+      faq: [
+        { q: 'Combien coûte une machine à café au bureau ?', a: 'En location, compte en général de 25 à 150 € par mois selon la machine, plus le café ; les formules tout compris commencent autour de 150 € par mois. Le prix par tasse compte autant que celui de la machine.' },
+        { q: 'Louer ou acheter ?', a: 'La location inclut souvent l’entretien et le remplacement en cas de panne ; l’achat revient moins cher sur la durée si tu gères le reste. Coche « Je ne sais pas » : les fournisseurs chiffrent les deux.' },
+        { q: 'Capsules ou grains ?', a: 'Les capsules sont pratiques pour une petite équipe mais coûtent plus cher par tasse ; au-delà de 25 tasses par jour, une machine à grains est en général plus intéressante.' },
+      ],
+    },
   },
   business: {
     title: 'Trois devis pour vos chantiers, sans chercher.',
@@ -360,11 +402,14 @@ const fr = {
       'Aucun compte, aucun abonnement, aucun engagement',
       'March\u00e9s publics : votre proc\u00e9dure reste la v\u00f4tre',
     ],
-    sectorsTitle: 'Les chantiers qu\u2019on couvre',
+    sectorsTitle: 'Ce qu\u2019on couvre',
     sectors: {
       'pompe-a-chaleur': 'Pompe \u00e0 chaleur, solaire et batterie pour vos b\u00e2timents.',
       'bornes-de-recharge': 'Bornes pour parking d\u2019entreprise, flotte, copropri\u00e9t\u00e9 ou commerce.',
       toiture: 'R\u00e9novation, toit plat, isolation et zinguerie d\u2019immeubles.',
+      'fruits-au-bureau': 'Paniers de fruits frais livrés à vos équipes, chaque semaine ou pour un événement.',
+      'boulangerie-du-matin': 'Viennoiseries, petits-déjeuners de réunion, pain frais pour hôtels et salles.',
+      'cafe-entreprise': 'Machines à café, service complet, distributeurs et fontaines à eau.',
     },
     faqTitle: 'Questions fr\u00e9quentes',
     faq: [
@@ -402,8 +447,8 @@ const fr = {
       { title: 'Gratuit pour le demandeur', body: 'Ce sont les professionnels qui paient le service.' },
       { title: 'Un contact sans suite est recrédité', body: 'Le pro dont le client ne répond jamais le signale sous 7 jours et récupère son crédit.' },
     ],
-    marketsTitle: 'Pourquoi trois march\u00e9s seulement',
-    marketsBody: 'Pompes \u00e0 chaleur, bornes de recharge, toiture : trois m\u00e9tiers o\u00f9 les clients attendent des semaines faute de professionnels disponibles. Nous pr\u00e9f\u00e9rons bien couvrir ces trois-l\u00e0, partout en Belgique, plut\u00f4t que tout faire \u00e0 moiti\u00e9.',
+    marketsTitle: 'Pourquoi si peu de march\u00e9s',
+    marketsBody: 'Pompes \u00e0 chaleur, bornes de recharge, toiture : des m\u00e9tiers o\u00f9 les clients attendent des semaines faute de professionnels disponibles. Fruits, caf\u00e9 et petits-d\u00e9jeuners au bureau : des services que les entreprises renouvellent chaque semaine. Nous pr\u00e9f\u00e9rons bien couvrir peu de march\u00e9s, partout en Belgique, plut\u00f4t que tout faire \u00e0 moiti\u00e9.',
     belgiumTitle: 'Fait en Belgique',
     belgiumBody: 'YouSeed couvre Bruxelles et les dix provinces, en fran\u00e7ais, en n\u00e9erlandais et en anglais. Le site est h\u00e9berg\u00e9 dans l\u2019Union europ\u00e9enne (Amsterdam).',
     contactTitle: 'Une question ?',
@@ -503,7 +548,7 @@ const nl: Dictionary = {
   meta: {
     title: 'YouSeed — Eén aanvraag, drie betrouwbare vakmensen in je buurt',
     description:
-      'Warmtepomp, laadpaal, dakwerken: beschrijf je project, YouSeed bezorgt het aan drie vakmensen in je regio. Gratis en vrijblijvend.',
+      'Warmtepomp, laadpaal, dakwerken, maar ook fruit, koffie en ontbijt op kantoor: beschrijf je project, YouSeed bezorgt het aan drie vakmensen in je regio. Gratis en vrijblijvend.',
   },
   nav: {
     skip: 'Naar de inhoud',
@@ -520,17 +565,17 @@ const nl: Dictionary = {
   seo: {
     request: {
       title: 'Drie offertes aanvragen — YouSeed',
-      description: 'Beschrijf je project in twee minuten: warmtepomp, laadpaal of dakwerken. Drie vakmensen uit je provincie antwoorden je, zonder je nummer te zien. Gratis en vrijblijvend.',
+      description: 'Beschrijf je project in twee minuten: warmtepomp, laadpaal, dakwerken, fruit, koffie of ontbijt op kantoor. Drie vakmensen uit je provincie antwoorden je, zonder je nummer te zien. Gratis en vrijblijvend.',
     },
     pros: {
       title: 'Klantaanvragen ontvangen — YouSeed voor vakmensen',
-      description: 'Installateurs, elektriciens, dakdekkers: ontvang aanvragen uit uw sectoren en provincies. Overleg met de klant en bezorg uw offerte. Geen abonnement, eerste 2 contacten gratis.',
+      description: 'Installateurs, elektriciens, dakdekkers, fruit- en koffieleveranciers, bakkers: ontvang aanvragen uit uw sectoren en provincies. Overleg met de klant en bezorg uw offerte. Geen abonnement, eerste 2 contacten gratis.',
     },
     proArea: { title: 'Pro-ruimte — YouSeed', description: 'Uw aanvragen, uw gesprekken met klanten, uw offertes en uw saldo.' },
     client: { title: 'Mijn aanvraag — YouSeed', description: 'Je privépagina: de berichten en offertes van de vakmensen die je aanvraag ontvingen.' },
     business: {
       title: 'Offertes voor bedrijven, syndici en gemeenten — YouSeed',
-      description: 'Laadpalen voor uw vloot, het dak van een mede-eigendom, de energierenovatie van een gebouw: beschrijf de werf één keer, drie vakmensen antwoorden u. Gratis voor u.',
+      description: 'Laadpalen voor uw vloot, het dak van een mede-eigendom, fruit, koffie en ontbijt voor uw teams: beschrijf uw behoefte één keer, drie vakmensen antwoorden u. Gratis voor u.',
     },
     about: {
       title: 'Over ons — YouSeed',
@@ -569,8 +614,8 @@ const nl: Dictionary = {
     ],
   },
   sectors: {
-    title: 'Drie markten, volle kracht',
-    lead: 'We doen niet alles. We kozen de markten waar klanten weken wachten omdat er te weinig vakmensen vrij zijn.',
+    title: 'Weinig markten, volle kracht',
+    lead: 'We doen niet alles: werven waar vakmensen ontbreken, en kantoordiensten die bedrijven elke week vernieuwen.',
     ticket: 'Typisch project',
     ask: 'Offertes aanvragen',
     more: 'Meer weten',
@@ -833,6 +878,48 @@ const nl: Dictionary = {
         { q: 'Moet ik meteen ook isoleren?', a: 'Als het dak open ligt, is isoleren het eenvoudigst. Vraag de dakdekkers om beide te begroten: zo vergelijk je met en zonder.' },
       ],
     },
+    'fruits-au-bureau': {
+      whyTitle: 'Waarom vergelijken',
+      why: 'Leveranciers verschillen in mandformaat, leverdag en kiloprijs. Drie offertes naast elkaar is de eenvoudigste manier om te kiezen.',
+      steps: [
+        { title: 'Je beschrijft je team', body: 'Aantal personen, frequentie, leveradres, bio- of lokaal fruit als je dat wilt.' },
+        { title: 'Drie leveranciers ontvangen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Je vergelijkt de offertes', body: 'Mandgrootte, inhoud, leverdag, looptijd: kies wat bij je kantoor past.' },
+      ],
+      faq: [
+        { q: 'Wat kost een fruitmand op kantoor?', a: 'In België kost een levering meestal tussen 22 en 50 € excl. btw, levering inbegrepen, afhankelijk van het gewicht (3 tot 10 kg) en de inhoud. Een mand van 8 kg volstaat voor een tiental personen per week.' },
+        { q: 'Moet ik me lang vastleggen?', a: 'Dat hangt af van de leverancier: sommigen leveren zonder verbintenis, anderen vragen een minimum aantal leveringen. Zeg wat je wilt in je aanvraag, de offertes vermelden het.' },
+        { q: 'We hebben meerdere vestigingen: kan dat?', a: 'Ja. Geef het aantal adressen op; liggen ze in verschillende provincies, doe dan één aanvraag per provincie om leveranciers dicht bij elke vestiging te krijgen.' },
+      ],
+    },
+    'boulangerie-du-matin': {
+      whyTitle: 'Waarom vergelijken',
+      why: 'Bakkers die voor 8 uur leveren zijn zeldzaam, en wie het doet heeft vaak volle rondes. Eén aanvraag volstaat om te vinden wie al in je buurt rijdt.',
+      steps: [
+        { title: 'Je zegt wat, voor wie en hoe laat', body: 'Aantal personen, koffiekoeken of brood, eenmalig of regelmatig, gewenst leveruur.' },
+        { title: 'Drie bakkers ontvangen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Je kiest op basis van de offertes', body: 'Prijs per persoon of per stuk, leveruur, minimale bestelling: vergelijk en kies.' },
+      ],
+      faq: [
+        { q: 'Wat kost een vergaderontbijt?', a: 'Reken meestal op 10 tot 20 € excl. btw per persoon voor een volledig geleverd ontbijt (koffiekoeken, fruit, drank), minder voor enkel koffiekoeken. De bakkers rekenen volgens aantal en uur.' },
+        { q: 'Kan er elke dag geleverd worden?', a: 'Ja, zo werken bakkers die hotels, B&B’s en cafés bevoorraden. Kies ‘Elke dag’ en het gewenste uur: alleen wie dat uur haalt, antwoordt je zinvol.' },
+        { q: 'En voor een eenmalig event?', a: 'Beschrijf datum, aantal personen en plaats. Voor een grote groep doe je de aanvraag best minstens een week vooraf.' },
+      ],
+    },
+    'cafe-entreprise': {
+      whyTitle: 'Waarom vergelijken',
+      why: 'Huur, aankoop, all-in: offertes zijn moeilijk te vergelijken en contracten lopen vaak meerdere jaren. Drie offertes op basis van je echte verbruik is de manier om je niet te vergissen.',
+      steps: [
+        { title: 'Je beschrijft je verbruik', body: 'Aantal personen, kopjes per dag, bonen of capsules, verse melk, huur of aankoop.' },
+        { title: 'Drie leveranciers ontvangen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Je vergelijkt op dezelfde basis', body: 'Prijs van de machine of de huur, prijs per kopje, onderhoud, looptijd: alles op één pagina.' },
+      ],
+      faq: [
+        { q: 'Wat kost een koffiemachine op kantoor?', a: 'Huur kost meestal 25 tot 150 € per maand afhankelijk van de machine, plus de koffie; all-informules beginnen rond 150 € per maand. De prijs per kopje telt even zwaar als die van de machine.' },
+        { q: 'Huren of kopen?', a: 'Huur omvat vaak onderhoud en vervanging bij panne; kopen is op lange termijn goedkoper als je de rest zelf regelt. Kies ‘Weet ik niet’: de leveranciers rekenen beide uit.' },
+        { q: 'Capsules of bonen?', a: 'Capsules zijn handig voor een klein team maar duurder per kopje; vanaf 25 kopjes per dag is een bonenmachine meestal voordeliger.' },
+      ],
+    },
   },
   business: {
     title: 'Drie offertes voor uw werven, zonder zoeken.',
@@ -859,11 +946,14 @@ const nl: Dictionary = {
       'Geen account, geen abonnement, geen verbintenis',
       'Overheidsopdrachten: uw procedure blijft de uwe',
     ],
-    sectorsTitle: 'De werven die we dekken',
+    sectorsTitle: 'Wat we dekken',
     sectors: {
       'pompe-a-chaleur': 'Warmtepomp, zonnepanelen en batterij voor uw gebouwen.',
       'bornes-de-recharge': 'Laadpalen voor bedrijfsparking, vloot, mede-eigendom of handelszaak.',
       toiture: 'Renovatie, plat dak, isolatie en zinkwerk van gebouwen.',
+      'fruits-au-bureau': 'Verse fruitmanden voor uw teams, elke week of voor een event.',
+      'boulangerie-du-matin': 'Koffiekoeken, vergaderontbijten, vers brood voor hotels en zalen.',
+      'cafe-entreprise': 'Koffiemachines, volledige service, automaten en waterfonteinen.',
     },
     faqTitle: 'Veelgestelde vragen',
     faq: [
@@ -901,8 +991,8 @@ const nl: Dictionary = {
       { title: 'Gratis voor de aanvrager', body: 'De vakmensen betalen de dienst.' },
       { title: 'Een contact zonder gevolg wordt teruggestort', body: 'Een vakman van wie de klant nooit antwoordt, meldt dat binnen 7 dagen en krijgt zijn krediet terug.' },
     ],
-    marketsTitle: 'Waarom maar drie markten',
-    marketsBody: 'Warmtepompen, laadpalen, dakwerken: drie vakgebieden waar klanten weken wachten omdat er te weinig vakmensen vrij zijn. We dekken liever deze drie goed, in heel België, dan alles half te doen.',
+    marketsTitle: 'Waarom zo weinig markten',
+    marketsBody: 'Warmtepompen, laadpalen, dakwerken: vakgebieden waar klanten weken wachten omdat er te weinig vakmensen vrij zijn. Fruit, koffie en ontbijt op kantoor: diensten die bedrijven elke week vernieuwen. We dekken liever weinig markten goed, in heel België, dan alles half te doen.',
     belgiumTitle: 'Gemaakt in België',
     belgiumBody: 'YouSeed dekt Brussel en de tien provincies, in het Frans, het Nederlands en het Engels. De website wordt gehost in de Europese Unie (Amsterdam).',
     contactTitle: 'Een vraag?',
@@ -1000,7 +1090,7 @@ const en: Dictionary = {
   meta: {
     title: 'YouSeed — One request, three trusted pros near you',
     description:
-      'Heat pumps, EV chargers, roofing: describe your project and YouSeed sends it to three professionals in your area. Free, no commitment.',
+      'Heat pumps, EV chargers, roofing, and office fruit, coffee and breakfasts: describe your project and YouSeed sends it to three professionals in your area. Free, no commitment.',
   },
   nav: {
     skip: 'Skip to content',
@@ -1017,17 +1107,17 @@ const en: Dictionary = {
   seo: {
     request: {
       title: 'Get three quotes — YouSeed',
-      description: 'Describe your project in two minutes: heat pump, EV charger or roofing. Three professionals in your province reply, without seeing your number. Free, no commitment.',
+      description: 'Describe your project in two minutes: heat pump, EV charger, roofing, office fruit, coffee or breakfast. Three professionals in your province reply, without seeing your number. Free, no commitment.',
     },
     pros: {
       title: 'Get client requests — YouSeed for pros',
-      description: 'Installers, electricians, roofers: receive requests from your sectors and provinces. Talk to the client and send your quote. No subscription, first 2 contacts free.',
+      description: 'Installers, electricians, roofers, fruit and coffee suppliers, bakers: receive requests from your sectors and provinces. Talk to the client and send your quote. No subscription, first 2 contacts free.',
     },
     proArea: { title: 'Pro area — YouSeed', description: 'Your requests, conversations with clients, quotes and balance.' },
     client: { title: 'My request — YouSeed', description: 'Your private page: messages and quotes from the professionals who received your request.' },
     business: {
       title: 'Quotes for companies, building managers and municipalities — YouSeed',
-      description: 'Chargers for your fleet, the roof of an apartment building, an energy retrofit: describe the job once and three professionals reply. Free for you.',
+      description: 'Chargers for your fleet, the roof of an apartment building, fruit, coffee and breakfasts for your teams: describe what you need once and three professionals reply. Free for you.',
     },
     about: {
       title: 'About — YouSeed',
@@ -1066,8 +1156,8 @@ const en: Dictionary = {
     ],
   },
   sectors: {
-    title: 'Three markets, all in',
-    lead: 'We don’t do everything. We picked the markets where clients wait for weeks because too few pros are free.',
+    title: 'Few markets, all in',
+    lead: 'We don’t do everything: jobs where pros are in short supply, and office services companies renew every week.',
     ticket: 'Typical project',
     ask: 'Get quotes',
     more: 'Learn more',
@@ -1330,6 +1420,48 @@ const en: Dictionary = {
         { q: 'Should I insulate at the same time?', a: 'When the roof is open, insulating is at its simplest. Ask the roofers to quote both, so you can compare with and without.' },
       ],
     },
+    'fruits-au-bureau': {
+      whyTitle: 'Why compare',
+      why: 'Suppliers differ in basket sizes, delivery days and price per kilo. Three offers side by side is the simplest way to choose.',
+      steps: [
+        { title: 'You describe your team', body: 'Headcount, frequency, delivery address, organic or local fruit if it matters to you.' },
+        { title: 'Three suppliers receive your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'You compare the offers', body: 'Basket size, contents, delivery day, commitment: pick the one that fits your office.' },
+      ],
+      faq: [
+        { q: 'How much does an office fruit basket cost?', a: 'In Belgium a delivery usually costs €22 to €50 excl. VAT, delivery included, depending on weight (3 to 10 kg) and contents. An 8 kg basket covers about ten people for a week.' },
+        { q: 'Do I have to commit for long?', a: 'It depends on the supplier: some deliver with no commitment, others ask for a minimum number of deliveries. Say what you want in your request; the offers will state it.' },
+        { q: 'We have several sites: is that possible?', a: 'Yes. Give the number of addresses; if they are in different provinces, post one request per province to get suppliers close to each.' },
+      ],
+    },
+    'boulangerie-du-matin': {
+      whyTitle: 'Why compare',
+      why: 'Bakers who deliver before 8 am are rare, and those who do often have full rounds. One request is enough to find the ones already driving past you.',
+      steps: [
+        { title: 'You say what, for whom and when', body: 'Headcount, pastries or bread, one-off or regular, the time you want it delivered.' },
+        { title: 'Three bakers receive your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'You choose on the offers', body: 'Price per person or per piece, delivery time, minimum order: compare and choose.' },
+      ],
+      faq: [
+        { q: 'How much does a meeting breakfast cost?', a: 'Expect €10 to €20 excl. VAT per person for a full delivered breakfast (pastries, fruit, drinks), less for pastries alone. Bakers price by headcount and time.' },
+        { q: 'Can we get a delivery every day?', a: 'Yes, that’s how bakers supplying hotels, B&Bs and cafés work. Pick “Every day” and the time you want: only those who can keep it will reply usefully.' },
+        { q: 'And for a one-off event?', a: 'Give the date, headcount and venue. For a large group, post the request at least a week ahead.' },
+      ],
+    },
+    'cafe-entreprise': {
+      whyTitle: 'Why compare',
+      why: 'Rent, buy, all-inclusive: offers are hard to compare and contracts often run for years. Three quotes based on your real consumption is how you avoid a bad deal.',
+      steps: [
+        { title: 'You describe your consumption', body: 'Headcount, cups a day, beans or capsules, fresh milk, rent or buy.' },
+        { title: 'Three suppliers receive your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'You compare on the same basis', body: 'Machine price or rent, price per cup, upkeep, contract length: all on one page.' },
+      ],
+      faq: [
+        { q: 'How much does an office coffee machine cost?', a: 'Renting usually costs €25 to €150 a month depending on the machine, plus coffee; all-inclusive deals start around €150 a month. The price per cup matters as much as the machine.' },
+        { q: 'Rent or buy?', a: 'Renting often includes upkeep and replacement if it breaks down; buying costs less over time if you handle the rest. Pick “Not sure”: suppliers will price both.' },
+        { q: 'Capsules or beans?', a: 'Capsules are handy for a small team but cost more per cup; above 25 cups a day a bean-to-cup machine usually works out cheaper.' },
+      ],
+    },
   },
   business: {
     title: 'Three quotes for your jobs, no searching.',
@@ -1356,11 +1488,14 @@ const en: Dictionary = {
       'No account, no subscription, no commitment',
       'Public procurement: your procedure stays yours',
     ],
-    sectorsTitle: 'The jobs we cover',
+    sectorsTitle: 'What we cover',
     sectors: {
       'pompe-a-chaleur': 'Heat pumps, solar and batteries for your buildings.',
       'bornes-de-recharge': 'Chargers for company car parks, fleets, apartment buildings or shops.',
       toiture: 'Renovation, flat roofs, insulation and flashing for buildings.',
+      'fruits-au-bureau': 'Fresh fruit baskets for your teams, every week or for an event.',
+      'boulangerie-du-matin': 'Pastries, meeting breakfasts, fresh bread for hotels and venues.',
+      'cafe-entreprise': 'Coffee machines, full service, vending and water coolers.',
     },
     faqTitle: 'Frequently asked questions',
     faq: [
@@ -1398,8 +1533,8 @@ const en: Dictionary = {
       { title: 'Free for the requester', body: 'The professionals pay for the service.' },
       { title: 'A contact that goes nowhere is credited back', body: 'A pro whose client never answers flags it within 7 days and gets the credit back.' },
     ],
-    marketsTitle: 'Why only three markets',
-    marketsBody: 'Heat pumps, EV chargers, roofing: three trades where clients wait for weeks because too few professionals are free. We would rather cover these three well, all over Belgium, than do everything halfway.',
+    marketsTitle: 'Why so few markets',
+    marketsBody: 'Heat pumps, EV chargers, roofing: trades where clients wait for weeks because too few professionals are free. Office fruit, coffee and breakfasts: services companies renew every week. We would rather cover few markets well, all over Belgium, than do everything halfway.',
     belgiumTitle: 'Made in Belgium',
     belgiumBody: 'YouSeed covers Brussels and the ten provinces, in French, Dutch and English. The website is hosted in the European Union (Amsterdam).',
     contactTitle: 'A question?',

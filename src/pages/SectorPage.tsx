@@ -51,7 +51,7 @@ function SectorView({ sector }: { sector: Sector }) {
           <dl className={styles.facts}>
             <div>
               <dt>{t.sectorPage.ticket}</dt>
-              <dd>{sector.ticket}</dd>
+              <dd>{tr(sector.ticket)}</dd>
             </div>
             <div>
               <dt>{t.sectorPage.example}</dt>
@@ -65,7 +65,7 @@ function SectorView({ sector }: { sector: Sector }) {
         <>
           <section className={styles.section} aria-labelledby="sector-why">
             <div className={`wrap ${styles.why}`}>
-              <h2 id="sector-why">{t.sectorPage.why}</h2>
+              <h2 id="sector-why">{'whyTitle' in content ? content.whyTitle : t.sectorPage.why}</h2>
               <p>{content.why}</p>
             </div>
           </section>

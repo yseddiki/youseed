@@ -3,8 +3,9 @@
 > On sème ta demande, on fait pousser les bonnes connexions.
 
 Plateforme belge de mise en relation : un demandeur décrit son besoin, YouSeed le transmet à **trois pros maximum**
-de son secteur et de sa province ; le pro paie le contact depuis un solde prépayé, puis une commission quand le client accepte son devis sur YouSeed. Le téléphone et l’e-mail de chacun restent cachés jusqu’à cette acceptation. Lancement sur trois marchés à
-gros tickets : **pompes à chaleur**, **bornes de recharge**, **toiture** (voir `docs/strategie.md`).
+de son secteur et de sa province ; le pro paie le contact depuis un solde prépayé, puis une commission quand le client accepte son devis sur YouSeed. Le téléphone et l’e-mail de chacun restent cachés jusqu’à cette acceptation. Trois marchés à
+gros tickets : **pompes à chaleur**, **bornes de recharge**, **toiture** ; et trois services au bureau, récurrents :
+**fruits frais**, **boulangerie du matin**, **café en entreprise** (voir `docs/strategie.md`).
 
 Même architecture que XVI Calisthenics (branche `redesign`) : Vite + React + TypeScript, CSS Modules, i18n maison
 FR/NL/EN, fonctions DigitalOcean (Node 22, CommonJS), MongoDB managé, SendGrid, Stripe, agents planifiés Claude.

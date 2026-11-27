@@ -47,6 +47,31 @@ Concurrence : Bobex, TrustUp, Solvari, etc. sont déjà présents sur la PAC et 
 de 3 devis, et ils couvrent aussi la toiture. Notre différence : prospection automatique de l’offre là où elle
 manque, rapidité, marchés publics inclus.
 
+## Les services au bureau (ouverts en novembre 2026)
+
+Trois marchés B2B à plus petit ticket mais **récurrents** : un client gagné commande chaque semaine, pendant des
+années. La commission de 5 % porte sur le montant HTVA du devis accepté (un contrat annuel = un devis annuel).
+
+| Secteur | Ticket client | Prix du contact | Pourquoi |
+|---|---|---|---|
+| Fruits frais au bureau (`fruits-au-bureau`) | 22 – 50 € HTVA par livraison de panier (3 à 10 kg), soit 1 000 – 5 000 €/an en hebdomadaire [1] | 15 € | Les formats, jours et prix au kilo varient d’un fournisseur à l’autre : la comparaison a de la valeur |
+| Boulangerie & petits-déjeuners livrés (`boulangerie-du-matin`) | 10 – 20 € HTVA par personne pour un petit-déjeuner livré [2][3] ; jusqu’à 15 000 €/an pour un hôtel livré chaque jour | 12 € | Peu de boulangers livrent avant 8 h ; clients : entreprises, hôtels, B&B, salles de séminaire |
+| Café en entreprise (`cafe-entreprise`) | 25 – 150 €/mois de location selon la machine [4], formules tout compris dès ~146 €/mois [5], soit 1 500 – 10 000 €/an | 25 € | Offres difficiles à comparer, contrats de plusieurs années ; les capsules coûtent plus cher par tasse et une machine à grains se justifie dès ~25 tasses/jour [4][6] |
+
+Concurrence : Bobex vend déjà des demandes « fruits frais au bureau » et « machines à café professionnelles » ;
+aucun acteur repéré ne couvre la livraison matinale de boulangerie aux entreprises.
+Clients : les particuliers ne sont pas la cible ; la prospection des clients pros (`prospection-clients.md`) vise
+les PME avec bureaux, les hôtels et les salles de séminaire. Pas d’affirmation fiscale sur les pages (avantage
+social, déductibilité) tant qu’elle n’est pas vérifiée à une source belge officielle.
+
+Sources (consultées le 27/11/2026) :
+1. Bobex, guide « fruits frais au bureau » — https://www.bobex.be/fr-be/fruits-frais-au-bureau/
+2. Le Pain Quotidien Belgique, menu catering — https://lepainquotidien.com/be/wp-content/uploads/sites/7/2025/04/BE_MENU_CATERING_SPRING_2025_FR.pdf
+3. La Tricoterie Traiteur, petit-déjeuner dès 10 € HT/pers. — https://www.1001salles.com/pro/traiteur/66483-La-Tricoterie-Traiteur.aspx
+4. Bobex, machine à café pour entreprise — https://www.bobex.be/nl-be/koffiemachine/
+5. Nespresso Professional, abonnements entreprise — https://www.nespresso.com/pro/be/nl/subscription-online
+6. Miko Coffee Service, brochure — https://www.food.be/sites/food/files/companies/00157000028lPBQAA2/01257000000VEN0AAO/MikoCoffeeServicebrochureNL
+
 **Feuille de route** (petits tickets, à ouvrir ensuite) : flocage & textile, traiteur, événementiel/DJ.
 **Exclu volontairement** : la cybersécurité (décision de Youssef) et l’immobilier.
 Pour ouvrir un secteur ou un sous-marché : voir « Ouvrir un marché ou un sous-marché » plus bas.

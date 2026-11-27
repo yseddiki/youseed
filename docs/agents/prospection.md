@@ -38,7 +38,16 @@ Pour chaque cellule, cherche sur le web des entreprises **actives** de ce métie
 
 - pompe-a-chaleur : installateurs de pompes à chaleur, chauffagistes certifiés, installateurs photovoltaïques ;
 - bornes-de-recharge : électriciens agréés qui posent des bornes, installateurs de recharge pour flottes ;
-- toiture : couvreurs, entreprises de toiture, spécialistes toit plat (EPDM) et zinguerie.
+- toiture : couvreurs, entreprises de toiture, spécialistes toit plat (EPDM) et zinguerie ;
+- fruits-au-bureau : sociétés de livraison de fruits en entreprise (« fruits au bureau », « fruit op het werk »,
+  « fruitmanden bedrijven »), primeurs et maraîchers qui livrent les entreprises ;
+- boulangerie-du-matin : boulangeries et pâtisseries qui livrent les entreprises, hôtels, B&B ou cafés le matin
+  (« livraison viennoiseries entreprise », « bakker levering bedrijven », « ontbijt leveren kantoor ») ;
+- cafe-entreprise : fournisseurs de machines à café professionnelles, services café complets, exploitants de
+  distributeurs et de fontaines à eau (« koffieservice bedrijven », « machine à café entreprise location »).
+
+Pour ces trois services au bureau, la page « contact » des sites est souvent un formulaire : ne garde que les
+entreprises qui publient une adresse générique (info@, contact@, commandes@, sales@…).
 
 Sources utiles : leur propre site, les listes publiques de professionnels certifiés (RESCert, Quest, Wallonie Énergie,
 Vlaanderen Energie, Confédération Construction, Bouwunie), les annuaires de fédérations, Google. Ouvre le site de chaque entreprise et prends l’adresse

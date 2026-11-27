@@ -471,6 +471,13 @@ function clientOutreach(prospect, { step }) {
       unsub: `You’re receiving this because ${prospect.email} is published on your company website. Stop receiving our emails: ${unsubscribe}`,
     },
   }[locale]
+  // Office services (fruit, bakery, coffee) are not building jobs: their own
+  // paragraph and a call to action without « chantier ».
+  const pitch = !syndic && SECTORS[prospect.sector] && SECTORS[prospect.sector].clientPitch
+  if (pitch) {
+    T.body0 = pitch[locale].replace('{region}', region)
+    T.cta = { fr: 'Décrire votre besoin', nl: 'Uw behoefte beschrijven', en: 'Describe what you need' }[locale]
+  }
   const blocks = step === 0 ? [T.hello, T.body0, T.body1] : [T.hello, T.bodyF]
   blocks.push({ button: [T.cta, ask] }, T.sign)
   const { html, text } = compose({ title: T.title, blocks, footer: `${legalLine()}\n${T.unsub}` })

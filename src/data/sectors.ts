@@ -1,8 +1,9 @@
-import type { Localized } from '../i18n/types'
+import type { Localized, Translatable } from '../i18n/types'
 
 /**
- * Markets YouSeed covers. Launch focus: three high-ticket markets where demand
- * outruns supply. Slugs are canonical (sent by the forms, validated by the API):
+ * Markets YouSeed covers: three high-ticket building trades where demand
+ * outruns supply, then three recurring office services (fruit, bakery, coffee).
+ * Slugs are canonical (sent by the forms, validated by the API):
  * keep in sync with functions/packages/site/api/catalog.js.
  * Roadmap (not open yet): flocage, traiteur, événementiel — see docs/strategie.md.
  */
@@ -20,8 +21,8 @@ export interface Sector {
    * Keys are canonical: keep in sync with `questions` in catalog.js.
    */
   questions: Question[]
-  /** Typical project value, shown to reassure pros (euros). */
-  ticket: string
+  /** Typical project value, shown to reassure pros (euros). Localized when it carries words (« / an »). */
+  ticket: Translatable
   /** Price of one qualified contact for the pro, in cents (HTVA). */
   leadPriceCents: number
   packet: 'indigo' | 'pollen' | 'leaf'
@@ -260,6 +261,176 @@ export const SECTORS: Sector[] = [
     ],
     ticket: '15 000 – 35 000 €',
     leadPriceCents: 4000,
+  },
+  // Office services: recurring supply for companies (B2B), smaller tickets.
+  {
+    slug: 'fruits-au-bureau',
+    packet: 'leaf',
+    name: { fr: 'Fruits frais au bureau', nl: 'Vers fruit op kantoor', en: 'Fresh fruit at the office' },
+    short: { fr: 'Fruits au bureau', nl: 'Fruit op kantoor', en: 'Office fruit' },
+    services: [
+      { key: 'panier-hebdo', label: { fr: 'Panier livré chaque semaine', nl: 'Wekelijkse fruitmand', en: 'Weekly basket' } },
+      { key: 'ponctuel', label: { fr: 'Livraison ponctuelle (réunion, événement)', nl: 'Eenmalige levering (vergadering, event)', en: 'One-off delivery (meeting, event)' } },
+      { key: 'bio-local', label: { fr: 'Fruits bio ou locaux', nl: 'Bio- of lokaal fruit', en: 'Organic or local fruit' } },
+      { key: 'snacks-sains', label: { fr: 'Snacks sains & légumes', nl: 'Gezonde snacks & groenten', en: 'Healthy snacks & veggies' } },
+    ],
+    example: {
+      fr: 'Deux paniers de 8 kg par semaine pour nos 20 employés à Namur, livrés le lundi',
+      nl: 'Twee fruitmanden van 8 kg per week voor onze 20 medewerkers in Namen, levering op maandag',
+      en: 'Two 8 kg baskets a week for our 20 staff in Namur, delivered on Mondays',
+    },
+    pitch: {
+      fr: 'Des paniers de fruits frais livrés au bureau : des fournisseurs de ta province, qui s’adaptent à la taille de l’équipe et au rythme voulu.',
+      nl: 'Verse fruitmanden op kantoor geleverd: leveranciers uit je provincie die zich aanpassen aan de grootte van je team en het ritme dat je wilt.',
+      en: 'Fresh fruit baskets delivered to the office: suppliers in your province who fit your team size and the rhythm you want.',
+    },
+    questions: [
+      {
+        key: 'personnes',
+        label: { fr: 'Personnes sur place', nl: 'Aantal personen ter plaatse', en: 'People on site' },
+        options: [
+          { key: 'lt10', label: { fr: 'Moins de 10', nl: 'Minder dan 10', en: 'Under 10' } },
+          { key: '10-25', label: { fr: '10 à 25', nl: '10 tot 25', en: '10 to 25' } },
+          { key: '25-50', label: { fr: '25 à 50', nl: '25 tot 50', en: '25 to 50' } },
+          { key: '50-100', label: { fr: '50 à 100', nl: '50 tot 100', en: '50 to 100' } },
+          { key: 'gt100', label: { fr: 'Plus de 100', nl: 'Meer dan 100', en: 'Over 100' } },
+        ],
+      },
+      {
+        key: 'frequence',
+        label: { fr: 'Fréquence de livraison', nl: 'Leveringsfrequentie', en: 'Delivery frequency' },
+        options: [
+          { key: 'plusieurs-semaine', label: { fr: 'Plusieurs fois par semaine', nl: 'Meerdere keren per week', en: 'Several times a week' } },
+          { key: 'hebdo', label: { fr: 'Une fois par semaine', nl: 'Eén keer per week', en: 'Once a week' } },
+          { key: 'quinzaine', label: { fr: 'Toutes les deux semaines', nl: 'Om de twee weken', en: 'Every two weeks' } },
+          { key: 'ponctuel', label: { fr: 'Une seule fois', nl: 'Eenmalig', en: 'Just once' } },
+        ],
+      },
+      {
+        key: 'sites',
+        label: { fr: 'Adresses de livraison', nl: 'Leveradressen', en: 'Delivery addresses' },
+        options: [
+          { key: '1', label: { fr: 'Une seule', nl: 'Eén', en: 'One' } },
+          { key: '2-5', label: { fr: '2 à 5', nl: '2 tot 5', en: '2 to 5' } },
+          { key: 'gt5', label: { fr: 'Plus de 5', nl: 'Meer dan 5', en: 'Over 5' } },
+        ],
+      },
+    ],
+    ticket: { fr: '1 000 – 5 000 € / an', nl: '1 000 – 5 000 € / jaar', en: '€1,000 – 5,000 / year' },
+    leadPriceCents: 1500,
+  },
+  {
+    slug: 'boulangerie-du-matin',
+    packet: 'pollen',
+    name: { fr: 'Boulangerie & petits-déjeuners livrés', nl: 'Bakker & ontbijtlevering', en: 'Bakery & breakfast delivery' },
+    short: { fr: 'Boulangerie du matin', nl: 'Ochtendbakker', en: 'Morning bakery' },
+    services: [
+      { key: 'petit-dejeuner-reunion', label: { fr: 'Petit-déjeuner de réunion', nl: 'Ontbijt voor een vergadering', en: 'Meeting breakfast' } },
+      { key: 'livraison-reguliere', label: { fr: 'Viennoiseries livrées chaque semaine', nl: 'Wekelijkse levering koffiekoeken', en: 'Weekly pastry delivery' } },
+      { key: 'horeca', label: { fr: 'Pain pour hôtel, B&B ou café', nl: 'Brood voor hotel, B&B of café', en: 'Bread for a hotel, B&B or café' } },
+      { key: 'evenement', label: { fr: 'Événement ou séminaire', nl: 'Event of seminarie', en: 'Event or seminar' } },
+    ],
+    example: {
+      fr: 'Croissants et pains au chocolat pour 30 personnes, chaque vendredi à 8 h, à Ixelles',
+      nl: 'Koffiekoeken voor 30 personen, elke vrijdag om 8 uur, in Elsene',
+      en: 'Croissants and pains au chocolat for 30 people, every Friday at 8 am, in Ixelles',
+    },
+    pitch: {
+      fr: 'Viennoiseries pour la réunion de 8 h, pain frais pour ton hôtel ou ton B&B : des boulangers qui livrent tôt, près de chez toi.',
+      nl: 'Koffiekoeken voor de vergadering van 8 uur, vers brood voor je hotel of B&B: bakkers die vroeg leveren, in je buurt.',
+      en: 'Pastries for the 8 am meeting, fresh bread for your hotel or B&B: bakers who deliver early, near you.',
+    },
+    questions: [
+      {
+        key: 'personnes',
+        label: { fr: 'Nombre de personnes', nl: 'Aantal personen', en: 'Number of people' },
+        options: [
+          { key: 'lt10', label: { fr: 'Moins de 10', nl: 'Minder dan 10', en: 'Under 10' } },
+          { key: '10-25', label: { fr: '10 à 25', nl: '10 tot 25', en: '10 to 25' } },
+          { key: '25-50', label: { fr: '25 à 50', nl: '25 tot 50', en: '25 to 50' } },
+          { key: '50-100', label: { fr: '50 à 100', nl: '50 tot 100', en: '50 to 100' } },
+          { key: 'gt100', label: { fr: 'Plus de 100', nl: 'Meer dan 100', en: 'Over 100' } },
+        ],
+      },
+      {
+        key: 'frequence',
+        label: { fr: 'Fréquence', nl: 'Frequentie', en: 'Frequency' },
+        options: [
+          { key: 'quotidien', label: { fr: 'Tous les jours', nl: 'Elke dag', en: 'Every day' } },
+          { key: 'hebdo', label: { fr: 'Chaque semaine', nl: 'Elke week', en: 'Every week' } },
+          { key: 'mensuel', label: { fr: 'Chaque mois', nl: 'Elke maand', en: 'Every month' } },
+          { key: 'ponctuel', label: { fr: 'Une seule fois', nl: 'Eenmalig', en: 'Just once' } },
+        ],
+      },
+      {
+        key: 'heure',
+        label: { fr: 'Livraison souhaitée', nl: 'Gewenste levering', en: 'Delivery time' },
+        options: [
+          { key: 'avant-7h', label: { fr: 'Avant 7 h', nl: 'Voor 7 uur', en: 'Before 7 am' } },
+          { key: '7h-9h', label: { fr: 'Entre 7 h et 9 h', nl: 'Tussen 7 en 9 uur', en: 'Between 7 and 9 am' } },
+          { key: 'apres-9h', label: { fr: 'Après 9 h', nl: 'Na 9 uur', en: 'After 9 am' } },
+        ],
+      },
+    ],
+    ticket: { fr: '150 € – 15 000 € / an', nl: '150 € – 15 000 € / jaar', en: '€150 – 15,000 / year' },
+    leadPriceCents: 1200,
+  },
+  {
+    slug: 'cafe-entreprise',
+    packet: 'indigo',
+    name: { fr: 'Café en entreprise', nl: 'Koffieservice voor bedrijven', en: 'Office coffee service' },
+    short: { fr: 'Café au bureau', nl: 'Koffie op kantoor', en: 'Office coffee' },
+    services: [
+      { key: 'machine', label: { fr: 'Machine à café (location ou achat)', nl: 'Koffiemachine (huur of aankoop)', en: 'Coffee machine (rent or buy)' } },
+      { key: 'full-service', label: { fr: 'Service complet : café, entretien, réassort', nl: 'Volledige service: koffie, onderhoud, bijvullen', en: 'Full service: coffee, upkeep, restocking' } },
+      { key: 'distributeur', label: { fr: 'Distributeur de boissons et snacks', nl: 'Drank- en snackautomaat', en: 'Drinks and snack vending' } },
+      { key: 'fontaine', label: { fr: 'Fontaine à eau', nl: 'Waterfontein', en: 'Water cooler' } },
+    ],
+    example: {
+      fr: 'Une machine à grains avec lait frais pour 40 personnes, café et entretien compris, à Wavre',
+      nl: 'Een bonenmachine met verse melk voor 40 personen, koffie en onderhoud inbegrepen, in Waver',
+      en: 'A bean-to-cup machine with fresh milk for 40 people, coffee and upkeep included, in Wavre',
+    },
+    pitch: {
+      fr: 'Machine à grains, service complet, distributeur, fontaine à eau : des fournisseurs qui installent, entretiennent et réapprovisionnent ton bureau.',
+      nl: 'Bonenmachine, volledige service, automaat, waterfontein: leveranciers die je kantoor uitrusten, onderhouden en bevoorraden.',
+      en: 'Bean-to-cup machines, full service, vending, water coolers: suppliers who install, maintain and restock your office.',
+    },
+    questions: [
+      {
+        key: 'personnes',
+        label: { fr: 'Personnes sur place', nl: 'Aantal personen ter plaatse', en: 'People on site' },
+        options: [
+          { key: 'lt10', label: { fr: 'Moins de 10', nl: 'Minder dan 10', en: 'Under 10' } },
+          { key: '10-25', label: { fr: '10 à 25', nl: '10 tot 25', en: '10 to 25' } },
+          { key: '25-50', label: { fr: '25 à 50', nl: '25 tot 50', en: '25 to 50' } },
+          { key: '50-100', label: { fr: '50 à 100', nl: '50 tot 100', en: '50 to 100' } },
+          { key: 'gt100', label: { fr: 'Plus de 100', nl: 'Meer dan 100', en: 'Over 100' } },
+        ],
+      },
+      {
+        key: 'tasses',
+        label: { fr: 'Tasses par jour', nl: 'Kopjes per dag', en: 'Cups a day' },
+        options: [
+          { key: 'lt25', label: { fr: 'Moins de 25', nl: 'Minder dan 25', en: 'Under 25' } },
+          { key: '25-100', label: { fr: '25 à 100', nl: '25 tot 100', en: '25 to 100' } },
+          { key: '100-300', label: { fr: '100 à 300', nl: '100 tot 300', en: '100 to 300' } },
+          { key: 'gt300', label: { fr: 'Plus de 300', nl: 'Meer dan 300', en: 'Over 300' } },
+        ],
+      },
+      {
+        key: 'formule',
+        label: { fr: 'Formule souhaitée', nl: 'Gewenste formule', en: 'Preferred deal' },
+        options: [
+          { key: 'location', label: { fr: 'Location', nl: 'Huur', en: 'Rental' } },
+          { key: 'achat', label: { fr: 'Achat', nl: 'Aankoop', en: 'Purchase' } },
+          { key: 'tout-compris', label: { fr: 'Tout compris (café inclus)', nl: 'All-in (koffie inbegrepen)', en: 'All-inclusive (coffee included)' } },
+          { key: 'inconnu', label: { fr: 'Je ne sais pas', nl: 'Weet ik niet', en: 'Not sure' } },
+        ],
+      },
+    ],
+    ticket: { fr: '1 500 – 10 000 € / an', nl: '1 500 – 10 000 € / jaar', en: '€1,500 – 10,000 / year' },
+    leadPriceCents: 2500,
   },
 ]
 

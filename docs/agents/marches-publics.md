@@ -18,7 +18,13 @@ concernés. L’API s’occupe de l’envoi aux pros ; **tu ne contactes jamais 
 Cherche les avis publiés depuis 3 jours (7 jours le lundi) avec, par exemple :
 - pompe-a-chaleur : « pompe à chaleur », « warmtepomp », « rénovation énergétique », « isolation », « photovoltaïque » ;
 - bornes-de-recharge : « bornes de recharge », « laadpalen », « laadinfrastructuur » ;
-- toiture : « toiture », « couverture », « réfection de toiture », « dakwerken », « dakrenovatie », « étanchéité de toit ».
+- toiture : « toiture », « couverture », « réfection de toiture », « dakwerken », « dakrenovatie », « étanchéité de toit » ;
+- fruits-au-bureau : « fourniture de fruits », « fruits frais », « levering van fruit », « vers fruit » (CPV 03222000 ;
+  écoles, crèches, administrations) ;
+- boulangerie-du-matin : « pain », « viennoiseries », « produits de boulangerie », « brood », « bakkerijproducten »
+  (CPV 15810000 ; cuisines de collectivités, maisons de repos, écoles) ;
+- cafe-entreprise : « machines à café », « distributeurs automatiques », « fontaines à eau », « koffieautomaten »,
+  « drankautomaten », « waterfonteinen » (CPV 15861000, 42968000, 42968100).
 
 Garde seulement les avis **encore ouverts** (date limite dans plus de 7 jours) et d’un montant accessible à une PME.
 
@@ -29,7 +35,7 @@ Pour chaque avis : `POST https://youseed.be/api/site/api/admin/requests/ingest`
 
 ```json
 {
-  "sector": "pompe-a-chaleur | bornes-de-recharge | toiture",
+  "sector": "pompe-a-chaleur | bornes-de-recharge | toiture | fruits-au-bureau | boulangerie-du-matin | cafe-entreprise",
   "region": "province du lieu d’exécution (slug de src/data/sectors.ts)",
   "services": ["clés de services de ce secteur, si évident"],
   "title": "Objet du marché, court",
