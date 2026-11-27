@@ -85,7 +85,13 @@ docs/
   agents/*.md               prompts des tâches planifiées (index : agents/README.md)
   strategie.md              modèle, secteurs, chiffres, juridique
 .claude/skills/youseed-brand  skill de marque pour les prochaines sessions Claude
+.claude/skills/youseed-market skill : ouvrir un marché ou un sous-marché (checklist complète)
+.claude/agents/             market-scout (étude), market-builder (code), guardrails-reviewer (relecture)
+scripts/check-catalog.mjs   npm run check:catalog — les deux catalogues disent-ils la même chose ?
 ```
+
+Les trois secteurs sont un point de départ : pour en ajouter un, ou un sous-marché sous un secteur existant,
+voir « Ouvrir un marché ou un sous-marché » dans `docs/strategie.md`.
 
 ## API (`/api/site/api`)
 

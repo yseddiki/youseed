@@ -49,7 +49,25 @@ manque, rapidité, marchés publics inclus.
 
 **Feuille de route** (petits tickets, à ouvrir ensuite) : flocage & textile, traiteur, événementiel/DJ.
 **Exclu volontairement** : la cybersécurité (décision de Youssef) et l’immobilier.
-Pour ouvrir un secteur : l’ajouter dans `src/data/sectors.ts` **et** `functions/packages/site/api/catalog.js`.
+Pour ouvrir un secteur ou un sous-marché : voir « Ouvrir un marché ou un sous-marché » plus bas.
+
+## Ouvrir un marché ou un sous-marché
+
+Les trois secteurs sont un point de départ : YouSeed vend des contacts sur des **marchés** (un métier, un prix du
+contact, ses pros) découpés en **sous-marchés** (les services que le demandeur coche). Un sous-marché se traite
+par les pros déjà inscrits du secteur ; s’il faut d’autres entreprises ou un autre prix, c’est un marché.
+
+1. **Étudier** : l’agent Claude `market-scout` (`.claude/agents/`) rend une fiche sourcée — ticket, prix des
+   concurrents, pénurie, déclencheur légal, mots-clés FR/NL des pros et des marchés publics.
+2. **Décider** : ajouter la ligne au tableau « Pourquoi ces secteurs », avec ses sources datées.
+3. **Construire** : `market-builder` applique la fiche en suivant le skill `youseed-market` (les deux catalogues,
+   dictionnaire FR/NL/EN, page secteur, sitemap, prompts des agents).
+4. **Vérifier** : `npm run check:catalog` (les deux catalogues disent la même chose, chaque secteur a sa page, son
+   sitemap et ses mots-clés d’agent), `npm run build`, puis `guardrails-reviewer` avant le commit.
+
+Le reste suit seul : `/admin/insights` montre les cellules vides du nouveau secteur, la prospection des pros
+commence par elles. Limites actuelles : le matching se fait par secteur et province (un service ne filtre pas les
+pros) et le prix du contact est fixé par secteur.
 
 ## Comment on trouve les clients
 
