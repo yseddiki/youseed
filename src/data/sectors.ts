@@ -44,6 +44,10 @@ export const SECTORS: Sector[] = [
       { key: 'pac-air-air', label: { fr: 'PAC air-air / clim', nl: 'Lucht-luchtwarmtepomp / airco', en: 'Air-to-air / AC' } },
       { key: 'geothermie', label: { fr: 'Géothermie', nl: 'Geothermie', en: 'Geothermal' } },
       { key: 'chauffe-eau', label: { fr: 'Chauffe-eau thermodynamique', nl: 'Warmtepompboiler', en: 'Heat pump water heater' } },
+      { key: 'hybride', label: { fr: 'Pompe à chaleur hybride', nl: 'Hybride warmtepomp', en: 'Hybrid heat pump' } },
+      { key: 'chaudiere', label: { fr: 'Remplacement de chaudière', nl: 'Ketel vervangen', en: 'Boiler replacement' } },
+      { key: 'ventilation', label: { fr: 'Ventilation (VMC)', nl: 'Ventilatie', en: 'Ventilation' } },
+      { key: 'entretien', label: { fr: 'Entretien & dépannage', nl: 'Onderhoud & herstelling', en: 'Maintenance & repair' } },
     ],
     example: {
       fr: 'Remplacer ma chaudière mazout par une pompe à chaleur air-eau, maison 4 façades de 160 m²',
@@ -119,6 +123,9 @@ export const SECTORS: Sector[] = [
       { key: 'entreprise', label: { fr: 'Parking d’entreprise / flotte', nl: 'Bedrijfsparking / vloot', en: 'Company car park / fleet' } },
       { key: 'copropriete', label: { fr: 'Copropriété', nl: 'Mede-eigendom', en: 'Residential building' } },
       { key: 'public', label: { fr: 'Recharge publique / commerce', nl: 'Publiek laden / handelszaak', en: 'Public / retail charging' } },
+      { key: 'charge-rapide', label: { fr: 'Charge rapide (DC)', nl: 'Snelladers (DC)', en: 'DC fast charging' } },
+      { key: 'gestion-charge', label: { fr: 'Répartition de charge & refacturation', nl: 'Load balancing & verrekening', en: 'Load balancing & billing' } },
+      { key: 'depannage', label: { fr: 'Entretien & dépannage de bornes', nl: 'Onderhoud & herstelling van laadpalen', en: 'Charger maintenance & repair' } },
     ],
     example: {
       fr: '6 bornes 22 kW pour le parking de notre PME, voitures de société électriques',
@@ -196,6 +203,10 @@ export const SECTORS: Sector[] = [
       { key: 'isolation', label: { fr: 'Isolation du toit', nl: 'Dakisolatie', en: 'Roof insulation' } },
       { key: 'toit-plat', label: { fr: 'Toit plat (EPDM, roofing)', nl: 'Plat dak (EPDM, roofing)', en: 'Flat roof (EPDM, felt)' } },
       { key: 'zinguerie', label: { fr: 'Gouttières & zinguerie', nl: 'Dakgoten & zinkwerk', en: 'Gutters & flashing' } },
+      { key: 'charpente', label: { fr: 'Charpente', nl: 'Dakgebinte', en: 'Roof structure' } },
+      { key: 'fenetre-toit', label: { fr: 'Fenêtres de toit', nl: 'Dakramen', en: 'Roof windows' } },
+      { key: 'demoussage', label: { fr: 'Nettoyage & démoussage', nl: 'Dakreiniging & ontmossing', en: 'Cleaning & moss removal' } },
+      { key: 'toiture-verte', label: { fr: 'Toiture verte', nl: 'Groendak', en: 'Green roof' } },
     ],
     example: {
       fr: 'Refaire la toiture en tuiles de ma maison de 1965 (environ 120 m²) avec isolation',
@@ -272,6 +283,8 @@ export const SECTORS: Sector[] = [
       { key: 'extension', label: { fr: 'Extension d’une installation', nl: 'Uitbreiding van een installatie', en: 'Extending a system' } },
       { key: 'entretien', label: { fr: 'Entretien, onduleur, dépannage', nl: 'Onderhoud, omvormer, herstelling', en: 'Maintenance, inverter, repair' } },
       { key: 'toit-pro', label: { fr: 'Toit d’entreprise ou d’immeuble', nl: 'Bedrijfs- of appartementsdak', en: 'Commercial or apartment roof' } },
+      { key: 'carport', label: { fr: 'Carport solaire', nl: 'Zonnecarport', en: 'Solar carport' } },
+      { key: 'nettoyage', label: { fr: 'Nettoyage de panneaux', nl: 'Reiniging van panelen', en: 'Panel cleaning' } },
     ],
     example: {
       fr: '12 panneaux et une batterie de 10 kWh pour ma maison, toit en tuiles orienté sud',
@@ -345,6 +358,9 @@ export const SECTORS: Sector[] = [
       { key: 'baie', label: { fr: 'Baie vitrée ou coulissant', nl: 'Schuifraam', en: 'Sliding or patio door' } },
       { key: 'vitrage', label: { fr: 'Vitrage seul', nl: 'Enkel beglazing', en: 'Glazing only' } },
       { key: 'volets', label: { fr: 'Volets & protections solaires', nl: 'Rolluiken & zonwering', en: 'Shutters & shading' } },
+      { key: 'porte-garage', label: { fr: 'Porte de garage', nl: 'Garagepoort', en: 'Garage door' } },
+      { key: 'veranda', label: { fr: 'Véranda & pergola', nl: 'Veranda & pergola', en: 'Conservatory & pergola' } },
+      { key: 'reparation', label: { fr: 'Réparation & réglage', nl: 'Herstelling & afstelling', en: 'Repair & adjustment' } },
     ],
     example: {
       fr: 'Remplacer 8 châssis en bois simple vitrage par du PVC double vitrage, maison de 1972',
@@ -419,6 +435,9 @@ export const SECTORS: Sector[] = [
       { key: 'sol', label: { fr: 'Isolation du sol ou de la cave', nl: 'Vloer- of kelderisolatie', en: 'Floor or basement insulation' } },
       { key: 'combles', label: { fr: 'Isolation des combles', nl: 'Zolderisolatie', en: 'Loft insulation' } },
       { key: 'facade', label: { fr: 'Rénovation ou nettoyage de façade', nl: 'Gevelrenovatie of -reiniging', en: 'Façade renovation or cleaning' } },
+      { key: 'bardage', label: { fr: 'Bardage', nl: 'Gevelbekleding', en: 'Cladding' } },
+      { key: 'humidite', label: { fr: 'Traitement de l’humidité', nl: 'Vochtbestrijding', en: 'Damp treatment' } },
+      { key: 'audit', label: { fr: 'Audit énergétique', nl: 'Energieaudit', en: 'Energy audit' } },
     ],
     example: {
       fr: 'Isoler par l’extérieur et crépir les 3 façades de ma maison (environ 150 m² de murs)',
@@ -486,6 +505,9 @@ export const SECTORS: Sector[] = [
       { key: 'vitres', label: { fr: 'Lavage de vitres', nl: 'Ramen wassen', en: 'Window cleaning' } },
       { key: 'apres-travaux', label: { fr: 'Nettoyage après travaux', nl: 'Schoonmaak na werken', en: 'After-works cleaning' } },
       { key: 'commerce', label: { fr: 'Commerce, horeca, cabinet', nl: 'Winkel, horeca, praktijk', en: 'Shop, hospitality, practice' } },
+      { key: 'industriel', label: { fr: 'Nettoyage industriel & entrepôts', nl: 'Industriële reiniging & magazijnen', en: 'Industrial & warehouse cleaning' } },
+      { key: 'sols', label: { fr: 'Moquettes & sols', nl: 'Tapijten & vloeren', en: 'Carpets & floors' } },
+      { key: 'desinfection', label: { fr: 'Désinfection', nl: 'Ontsmetting', en: 'Disinfection' } },
     ],
     example: {
       fr: 'Nettoyage de nos bureaux de 250 m² à Liège, deux soirs par semaine, vitres une fois par mois',
@@ -542,6 +564,9 @@ export const SECTORS: Sector[] = [
       { key: 'amenagement', label: { fr: 'Aménagement de jardin', nl: 'Tuinaanleg', en: 'Landscaping' } },
       { key: 'terrasse', label: { fr: 'Terrasse, allée, clôture', nl: 'Terras, oprit, omheining', en: 'Patio, driveway, fencing' } },
       { key: 'abattage', label: { fr: 'Abattage d’arbres', nl: 'Bomen vellen', en: 'Tree felling' } },
+      { key: 'pelouse', label: { fr: 'Pelouse & gazon en rouleaux', nl: 'Gazon & graszoden', en: 'Lawn & turf' } },
+      { key: 'arrosage', label: { fr: 'Arrosage automatique', nl: 'Automatische beregening', en: 'Irrigation' } },
+      { key: 'deneigement', label: { fr: 'Déneigement & salage', nl: 'Sneeuwruimen & strooien', en: 'Snow clearing & gritting' } },
     ],
     example: {
       fr: 'Entretien des espaces verts de notre copropriété (600 m² de pelouse, haies) d’avril à octobre',
@@ -598,6 +623,9 @@ export const SECTORS: Sector[] = [
       { key: 'lunch', label: { fr: 'Lunch & sandwiches', nl: 'Lunch & broodjes', en: 'Lunch & sandwiches' } },
       { key: 'fruits', label: { fr: 'Fruits & snacks au bureau', nl: 'Fruit & snacks op kantoor', en: 'Office fruit & snacks' } },
       { key: 'evenement', label: { fr: 'Réception, drink, événement', nl: 'Receptie, drink, event', en: 'Reception, drinks, event' } },
+      { key: 'patisserie', label: { fr: 'Cookies, pâtisseries & gâteaux', nl: 'Cookies, gebak & taart', en: 'Cookies, pastries & cakes' } },
+      { key: 'repas-chauds', label: { fr: 'Repas chauds & buffets', nl: 'Warme maaltijden & buffetten', en: 'Hot meals & buffets' } },
+      { key: 'boissons', label: { fr: 'Café & boissons au bureau', nl: 'Koffie & dranken op kantoor', en: 'Office coffee & drinks' } },
     ],
     example: {
       fr: 'Viennoiseries et cookies livrés chaque lundi matin pour 25 personnes, bureaux à Bruxelles',
