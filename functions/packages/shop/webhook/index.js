@@ -7,7 +7,12 @@ const { MongoClient, ObjectId } = require('mongodb')
 let dbPromise = null
 function getDb() {
   if (!dbPromise) {
-    const client = new MongoClient(process.env.MONGODB_URI, { maxPoolSize: 2, serverSelectionTimeoutMS: 5000 })
+    const client = new MongoClient(process.env.MONGODB_URI, {
+      maxPoolSize: 2,
+      serverSelectionTimeoutMS: 5000,
+      // DigitalOcean's managed MongoDB signs with its own CA, bound by the app spec.
+      ...(process.env.MONGODB_CA_CERT ? { ca: process.env.MONGODB_CA_CERT } : {}),
+    })
     dbPromise = client
       .connect()
       .then(() => client.db(process.env.MONGODB_DB || 'youseed'))

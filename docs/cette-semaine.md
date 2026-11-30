@@ -20,7 +20,7 @@ ne démarre qu'après 2 à 3 semaines de chauffe.
 - [ ] Vérifier que le webhook de XVI Calisthenics ignore les paiements YouSeed.
 
 ## 4. Mise en ligne
-- [ ] MongoDB : cluster DigitalOcean, base `youseed`.
+- [ ] MongoDB : créer le cluster `youseed-db` (base `youseed`, utilisateur `youseed`) ; l’app spec fait le reste.
 - [ ] DigitalOcean : coller `.do/app.yaml`, saisir les variables (`.env.example`), dont
       `STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET`.
 - [ ] `/admin` : se connecter avec `ADMIN_KEY`, créer les clés des agents.

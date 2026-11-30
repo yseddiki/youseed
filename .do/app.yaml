@@ -13,6 +13,16 @@ domains:
     type: PRIMARY
     zone: youseed.be
 
+# Managed MongoDB cluster, created once in DigitalOcean → Databases (name youseed-db, database youseed,
+# user youseed). Attaching it here fills MONGODB_URI and the CA certificate, and adds the app to trusted sources.
+databases:
+  - name: db
+    engine: MONGODB
+    production: true
+    cluster_name: youseed-db
+    db_name: youseed
+    db_user: youseed
+
 static_sites:
   - name: web
     github:
@@ -32,9 +42,10 @@ functions:
       branch: main
       deploy_on_push: true
     source_dir: functions
-    # Values are entered in the DigitalOcean dashboard, never committed.
+    # Secrets are entered in the DigitalOcean dashboard, never committed; the database fills its own.
     envs:
-      - { key: MONGODB_URI, scope: RUN_TIME, type: SECRET }
+      - { key: MONGODB_URI, scope: RUN_TIME, type: SECRET, value: '${db.DATABASE_URL}' }
+      - { key: MONGODB_CA_CERT, scope: RUN_TIME, type: SECRET, value: '${db.CA_CERT}' }
       - { key: MONGODB_DB, scope: RUN_TIME, type: GENERAL, value: youseed }
       - { key: SITE_URL, scope: RUN_TIME, type: GENERAL, value: https://youseed.be }
       - { key: ADMIN_KEY, scope: RUN_TIME, type: SECRET }
@@ -43,7 +54,7 @@ functions:
       - { key: SENDGRID_FROM, scope: RUN_TIME, type: GENERAL, value: youssef.seddiki@youseed.be }
       - { key: SENDGRID_REPLY_TO, scope: RUN_TIME, type: GENERAL, value: youssef.seddiki@youseed.be }
       - { key: OWNER_EMAIL, scope: RUN_TIME, type: GENERAL, value: youssef.seddiki@youseed.be }
-      - { key: COMPANY_LEGAL, scope: RUN_TIME, type: GENERAL }
+      - { key: COMPANY_LEGAL, scope: RUN_TIME, type: GENERAL, value: 'YouSeed — SEDDIKI.WORK, Boulevard Louis Mettewie 42, boîte 14, 1080 Molenbeek-Saint-Jean, BE0798.906.846 — youssef.seddiki@youseed.be' }
       # Warm-up: 10 → 20 → 40 over 2–3 weeks
       - { key: PROSPECT_DAILY_CAP, scope: RUN_TIME, type: GENERAL, value: '10' }
       - { key: PROSPECT_FROM, scope: RUN_TIME, type: GENERAL, value: youssef.seddiki@youseed.be }
