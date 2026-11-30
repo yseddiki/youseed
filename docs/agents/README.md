@@ -16,6 +16,9 @@ d’envoi ni à l’argent.
 | Mise en relation (sans IA) | `matching.js`, à chaque demande | en continu | le projet aux 3 pros (sans coordonnées), leurs noms et le lien de sa page privée au demandeur |
 | Conversations et devis (sans IA) | `threads.js`, à chaque message | en continu | « X t’a écrit », « Réponse du client », devis, puis les coordonnées des deux côtés à l’acceptation |
 
+Les appels exacts de chaque agent sont dans `api.md`. `npm run test:agents` les rejoue tous sur une base de test
+(MongoDB local, SendGrid simulé) : à lancer après toute modification de l’API.
+
 ## Mettre un agent en route
 
 1. `/admin` → Réglages → Clés agents : une clé par agent (`agent-prospection`, `agent-clients`, `agent-marches`,
