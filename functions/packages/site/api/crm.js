@@ -662,7 +662,7 @@ async function contactForm(db, input, headers) {
     await mail.ownerNotice({
       subject: `Contact site : ${name}`,
       title: 'Nouveau message du site',
-      blocks: [{ rows: [['Sujet', TOPICS[topic]], ['Nom', name], ['Organisation', organisation], ['E-mail', address], ['Téléphone', phone]] }, message, { button: ['Ouvrir le CRM', `${(process.env.SITE_URL || 'https://youseed.be').replace(/\/$/, '')}/admin`] }],
+      blocks: [{ rows: [['Sujet', TOPICS[topic]], ['Nom', name], ['Organisation', organisation], ['E-mail', address], ['Téléphone', phone]] }, message, { button: ['Ouvrir le CRM', `${(process.env.SITE_URL || 'https://youseed.eu').replace(/\/$/, '')}/admin`] }],
       replyTo: address,
       by,
     })

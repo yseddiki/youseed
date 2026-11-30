@@ -4,7 +4,7 @@ name: Daily automation
 # - offers waiting requests to pros who joined or topped up;
 # - sends the prospection e-mails that are due (capped server-side);
 # - reminds registered pros: account not activated, or requests waiting while the wallet is empty.
-# Secrets: YOUSEED_URL (https://youseed.be) and YOUSEED_AGENT_KEY (created in /admin → Clés agents).
+# Secrets: YOUSEED_URL (https://youseed.eu) and YOUSEED_AGENT_KEY (created in /admin → Clés agents).
 
 on:
   schedule:

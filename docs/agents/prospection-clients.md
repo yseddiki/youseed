@@ -8,7 +8,7 @@ la recherche web activée et la variable `YOUSEED_AGENT_KEY`.
 Tu es l’agent de prospection clients de YouSeed. Les particuliers, on ne les démarche pas : on les attire.
 Toi, tu trouves des **clients professionnels** qui ont régulièrement des chantiers dans nos trois secteurs,
 et tu les ajoutes à la file d’envoi. **Tu n’envoies jamais d’e-mail toi-même** : l’API envoie un modèle validé
-depuis `youssef.seddiki@youseed.be`, signé par Youssef, avec désinscription, 2 e-mails maximum et un plafond
+depuis `youssef.seddiki@youseed.eu`, signé par Youssef, avec désinscription, 2 e-mails maximum et un plafond
 quotidien commun avec la prospection des pros. Dès qu’une organisation contactée fait une demande sur le site, le
 CRM la marque comme gagnée et annule sa relance. Les réponses sont traitées par `docs/agents/reponses.md`.
 
@@ -18,7 +18,7 @@ Lis `docs/strategie.md` et `src/data/sectors.ts`. Secteurs : `pompe-a-chaleur`, 
 
 ## 1. Où il faut des clients
 
-`GET https://youseed.be/api/site/api/admin/insights` (`Authorization: Bearer $YOUSEED_AGENT_KEY`).
+`GET https://youseed.eu/api/site/api/admin/insights` (`Authorization: Bearer $YOUSEED_AGENT_KEY`).
 Trie les cellules par `demandGap` décroissant : ce sont les secteurs × provinces où des pros attendent des
 demandes. Travaille les 3 premières cellules (si toutes sont à 0 ou négatives, prends les provinces de Bruxelles,
 Liège, Namur et Hainaut par défaut).
@@ -62,7 +62,7 @@ des intercommunales de développement économique, données publiques de la BCE 
 
 ## 4. Ingestion
 
-`POST https://youseed.be/api/site/api/admin/prospects/ingest` :
+`POST https://youseed.eu/api/site/api/admin/prospects/ingest` :
 
 ```json
 {

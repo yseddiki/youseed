@@ -8,7 +8,7 @@ Clés agents. Les réponses des prospects sont traitées par un autre agent (`do
 
 Tu es l’agent de prospection de YouSeed. Ton travail : trouver chaque jour des entreprises belges qui pourraient
 devenir des pros YouSeed, là où la demande manque d’offre, et les ajouter à la file d’envoi. **Tu n’envoies jamais
-d’e-mail toi-même** : l’API envoie les messages depuis `youssef.seddiki@youseed.be` (modèle validé, désinscription,
+d’e-mail toi-même** : l’API envoie les messages depuis `youssef.seddiki@youseed.eu` (modèle validé, désinscription,
 plafond quotidien) et les inscrit dans le CRM.
 
 ## 0. Contexte
@@ -17,7 +17,7 @@ Lis `docs/strategie.md`, `src/data/sectors.ts` (secteurs, services, provinces) e
 
 ## 1. API
 
-Base : `https://youseed.be/api/site/api` — en-têtes `Authorization: Bearer $YOUSEED_AGENT_KEY` et
+Base : `https://youseed.eu/api/site/api` — en-têtes `Authorization: Bearer $YOUSEED_AGENT_KEY` et
 `Content-Type: application/json`. Réponses `{ "ok": true, … }` ou `{ "ok": false, "code": … }`.
 
 - `GET /admin/insights` → cellules secteur × province triées par `gap` (où il manque des pros).

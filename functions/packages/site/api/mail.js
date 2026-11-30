@@ -6,7 +6,7 @@ const { getDb } = require('./db')
 // ── Transport ───────────────────────────────────────────────────────────────
 //
 // Every e-mail of the platform and of its agents leaves from one account
-// (SENDGRID_FROM, Youssef's @youseed.be address) and is written to the `emails`
+// (SENDGRID_FROM, Youssef's @youseed.eu address) and is written to the `emails`
 // collection: that journal is what the CRM shows on each contact's timeline.
 
 /** The journal must never block or break a send. */
@@ -395,7 +395,7 @@ function prospectOutreach(prospect, { step, demand }) {
 
 /**
  * Prospection goes out from a person (Youssef), ideally on a separate sending
- * domain so a bad day never hurts the transactional mail of youseed.be.
+ * domain so a bad day never hurts the transactional mail of youseed.eu.
  */
 function sendProspection(prospect, subject, html, text, oneClick) {
   return send({

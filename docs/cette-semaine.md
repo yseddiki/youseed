@@ -9,7 +9,7 @@ ne démarre qu'après 2 à 3 semaines de chauffe.
 - [ ] Demander au comptable : facturer 21 % de TVA aux pros ? (si oui : `STRIPE_AUTOMATIC_TAX=true`).
 
 ## 2. Domaine et e-mails (à lancer en premier : c'est le plus long)
-- [ ] Domaine `youseed.be` acheté, boîte `youssef.seddiki@youseed.be` créée.
+- [ ] Domaine `youseed.eu` acheté, boîte `youssef.seddiki@youseed.eu` créée.
 - [ ] SendGrid : authentifier le domaine (SPF, DKIM, DMARC).
 - [ ] SendGrid : Event Webhook vers `/api/site/api/sendgrid/events?token=…`.
 - [ ] Démarrer la chauffe : `PROSPECT_DAILY_CAP=10`.

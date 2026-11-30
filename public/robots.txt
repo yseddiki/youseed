@@ -5,4 +5,4 @@ Disallow: /ma-demande
 Disallow: /desinscription
 Disallow: /api/
 
-Sitemap: https://youseed.be/sitemap.xml
+Sitemap: https://youseed.eu/sitemap.xml

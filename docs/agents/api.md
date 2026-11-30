@@ -4,7 +4,7 @@ Tous les appels qu’un agent peut faire, prêts à copier. Ils sont vérifiés 
 `npm run test:agents` (vraie base MongoDB, SendGrid simulé : aucun e-mail ne part).
 
 ```bash
-export YOUSEED_URL=https://youseed.be
+export YOUSEED_URL=https://youseed.eu
 export YOUSEED_AGENT_KEY=ysk_…        # /admin → Réglages → Clés agents (une clé par agent)
 api() { curl -fsS -X "$1" "$YOUSEED_URL/api/site/api$2" \
   -H "Authorization: Bearer $YOUSEED_AGENT_KEY" -H "Content-Type: application/json" ${3:+-d "$3"}; }

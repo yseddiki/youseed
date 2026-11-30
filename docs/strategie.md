@@ -4,7 +4,7 @@
 
 YouSeed est un **apporteur d’affaires automatisé**. Deux machines tournent en continu :
 
-1. **Demande** : des particuliers, entreprises et communes décrivent un besoin sur youseed.be (SEO des pages
+1. **Demande** : des particuliers, entreprises et communes décrivent un besoin sur youseed.eu (SEO des pages
    secteur, publicité, bouche-à-oreille) ; l’agent de veille ajoute les marchés publics pertinents.
 2. **Offre** : l’agent de prospection repère les entreprises là où il manque des pros (`/admin/insights`),
    l’API leur écrit (2 e-mails maximum), elles s’inscrivent seules.
@@ -92,7 +92,7 @@ les partenaires et le bouche-à-oreille. Les **clients professionnels** sont pro
   (ciblage, signal concret) plutôt que le volume.
 - Objets courts (moins de 40 caractères), un seul lien, aucun mot « gratuit »/« garanti » dans l’objet.
 - Une relance seulement : une bonne part des réponses arrive après le premier e-mail.
-- Tout part de `youssef.seddiki@youseed.be` (choix de Youssef) : e-mails du service, prospection, relances, réponses. SPF/DKIM/DMARC configurés, montée en charge progressive, taux de rebond sous 2 % (webhook SendGrid). Une plainte pour spam touche donc aussi les e-mails du service : plan B si elles montent, la prospection seule sur un sous-domaine dédié.
+- Tout part de `youssef.seddiki@youseed.eu` (choix de Youssef) : e-mails du service, prospection, relances, réponses. SPF/DKIM/DMARC configurés, montée en charge progressive, taux de rebond sous 2 % (webhook SendGrid). Une plainte pour spam touche donc aussi les e-mails du service : plan B si elles montent, la prospection seule sur un sous-domaine dédié.
 - Un prospect qui n’a pas répondu ne reçoit rien d’autre que ses 2 e-mails : le CRM refuse de lui écrire, même à la main. Dès qu’il répond, la séquence s’arrête et la conversation devient normale.
 - L’agent de réponses prépare les réponses ; par défaut Youssef les valide d’un clic. L’envoi automatique s’active dans `/admin` → Réglages, quand les brouillons sont bons depuis quelques semaines.
 

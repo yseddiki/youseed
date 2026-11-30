@@ -33,7 +33,7 @@ FR/NL/EN, fonctions DigitalOcean (Node 22, CommonJS), MongoDB managé, SendGrid,
 ## Un seul compte d’envoi
 
 Tous les e-mails — service, prospection, relances, réponses écrites dans le CRM ou par un agent — partent de
-`youssef.seddiki@youseed.be` (`SENDGRID_FROM`) et les réponses y reviennent. Aucun agent n’a d’accès à une boîte
+`youssef.seddiki@youseed.eu` (`SENDGRID_FROM`) et les réponses y reviennent. Aucun agent n’a d’accès à une boîte
 d’envoi : il passe par l’API, qui applique les règles et écrit le journal. Détail : `docs/agents/README.md`.
 
 ## Coordonnées cachées et commission
@@ -113,15 +113,15 @@ npm run build    # tsc + vite, doit passer sans erreur
 
 ## Mise en ligne (une fois)
 
-1. **Domaine** `youseed.be` (vérifier la disponibilité et déposer la marque à l’OBPI/BOIP).
+1. **Domaine** `youseed.eu` (enregistré chez Infomaniak ; déposer la marque à l’OBPI/BOIP).
 2. **MongoDB** : DigitalOcean → Databases → créer un cluster MongoDB nommé `youseed-db`, avec la base `youseed` (DigitalOcean crée lui-même l’utilisateur de l’app). L’app spec (`databases`) le rattache : `MONGODB_URI` et le certificat (`MONGODB_CA_CERT`) se remplissent seuls, et l’app est ajoutée aux *trusted sources*.
-3. **SendGrid** : authentifier `youseed.be` (SPF, DKIM, DMARC). Un seul expéditeur : `youssef.seddiki@youseed.be`
+3. **SendGrid** : authentifier `youseed.eu` (SPF, DKIM, DMARC). Un seul expéditeur : `youssef.seddiki@youseed.eu`
    (la boîte doit exister : les réponses y arrivent). Chauffer le domaine 2 à 3 semaines (`PROSPECT_DAILY_CAP`
    10 → 20 → 40) ; si les plaintes montent, passer la prospection seule sur un sous-domaine
-   (`PROSPECT_FROM=youssef@contact.youseed.be`). Activer l’Event Webhook vers
-   `https://youseed.be/api/site/api/sendgrid/events?token=SENDGRID_EVENTS_TOKEN` (delivered, bounce, dropped,
+   (`PROSPECT_FROM=youssef@contact.youseed.eu`). Activer l’Event Webhook vers
+   `https://youseed.eu/api/site/api/sendgrid/events?token=SENDGRID_EVENTS_TOKEN` (delivered, bounce, dropped,
    spam report, unsubscribe) : « delivered » alimente le statut de remise dans le CRM.
-4. **Stripe** : compte belge, Bancontact + cartes activés ; webhook `https://youseed.be/api/shop/webhook`
+4. **Stripe** : compte belge, Bancontact + cartes activés ; webhook `https://youseed.eu/api/shop/webhook`
    (événements `checkout.session.completed`, `checkout.session.async_payment_succeeded`).
    Pour démarrer, YouSeed utilise le compte « seddiki.work », partagé avec XVI Calisthenics et Niuly : chaque
    webhook y reçoit les paiements des autres projets. Les sessions YouSeed portent `metadata.app = 'youseed'` et
@@ -131,9 +131,9 @@ npm run build    # tsc + vite, doit passer sans erreur
    sur le composant `api`, scope Run Time.
 6. **/admin** : se connecter avec `ADMIN_KEY`, puis Réglages → une clé par automatisation (`github-action`,
    `agent-prospection`, `agent-clients`, `agent-marches`, `agent-reponses`, `agent-rapport`).
-7. **GitHub** → Settings → Secrets → Actions : `YOUSEED_URL` = `https://youseed.be`, `YOUSEED_AGENT_KEY`.
+7. **GitHub** → Settings → Secrets → Actions : `YOUSEED_URL` = `https://youseed.eu`, `YOUSEED_AGENT_KEY`.
 8. **Tâches planifiées Claude** : les cinq fichiers de `docs/agents/` (horaires et clés dans `docs/agents/README.md`).
-   L’agent de réponses a besoin du connecteur Gmail sur la boîte qui reçoit `youssef.seddiki@youseed.be`.
+   L’agent de réponses a besoin du connecteur Gmail sur la boîte qui reçoit `youssef.seddiki@youseed.eu`.
 9. Compléter les `[crochets]` des pages légales et `COMPANY_LEGAL`.
 10. L’image de partage est `public/og.png` (1200 × 630, déclarée dans `index.html`) : la refaire si le slogan change.
 

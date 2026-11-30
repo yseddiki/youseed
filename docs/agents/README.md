@@ -1,7 +1,7 @@
 # Les agents de YouSeed
 
 Tout ce qui écrit un e-mail au nom de YouSeed passe par l’API : **un seul compte d’envoi**
-(`youssef.seddiki@youseed.be`, variable `SENDGRID_FROM`), des modèles validés, la liste d’opposition vérifiée à
+(`youssef.seddiki@youseed.eu`, variable `SENDGRID_FROM`), des modèles validés, la liste d’opposition vérifiée à
 chaque envoi, et une ligne dans le journal du CRM (`/admin` → E-mails). Aucun agent n’a d’accès direct à une boîte
 d’envoi ni à l’argent.
 

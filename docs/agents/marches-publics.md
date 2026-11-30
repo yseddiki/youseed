@@ -30,7 +30,7 @@ Garde seulement les avis **encore ouverts** (date limite dans plus de 7 jours) e
 
 ## 2. Ingestion
 
-Pour chaque avis : `POST https://youseed.be/api/site/api/admin/requests/ingest`
+Pour chaque avis : `POST https://youseed.eu/api/site/api/admin/requests/ingest`
 (`Authorization: Bearer $YOUSEED_AGENT_KEY`) avec :
 
 ```json

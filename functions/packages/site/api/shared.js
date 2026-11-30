@@ -149,7 +149,7 @@ function isWeekend() {
 }
 
 function siteUrl(path = '') {
-  return `${(process.env.SITE_URL || 'https://youseed.be').replace(/\/$/, '')}${path}`
+  return `${(process.env.SITE_URL || 'https://youseed.eu').replace(/\/$/, '')}${path}`
 }
 
 module.exports = {
