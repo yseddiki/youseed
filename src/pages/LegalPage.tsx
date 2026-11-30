@@ -19,7 +19,7 @@ const PAGES = {
     title: 'Mentions légales',
     description: 'Éditeur, hébergement et rôle de YouSeed, service belge de mise en relation entre demandeurs et professionnels.',
     sections: [
-      ['Éditeur', `YouSeed est un service édité par [Youssef Seddiki / société à créer], [adresse], numéro d’entreprise [BE0XXX.XXX.XXX], e-mail : ${CONTACT_EMAIL}.`],
+      ['Éditeur', `YouSeed est un service édité par SEDDIKI.WORK, [adresse], numéro d’entreprise BE0798.906.846, e-mail : ${CONTACT_EMAIL}.`],
       ['Hébergement', 'Site et API hébergés par DigitalOcean (région Amsterdam, UE). Base de données MongoDB gérée par DigitalOcean. E-mails envoyés par Twilio SendGrid. Paiements traités par Stripe.'],
       ['Rôle de YouSeed', 'YouSeed met en relation des demandeurs et des professionnels indépendants. YouSeed n’exécute pas les travaux et n’est pas partie aux contrats conclus entre eux.'],
     ],

@@ -4,8 +4,8 @@ Objectif : que le site tourne en ligne et que la chauffe du domaine d'envoi comm
 ne démarre qu'après 2 à 3 semaines de chauffe.
 
 ## 1. Société et légal (bloquant pour prospecter)
-- [ ] Créer la société ou obtenir le numéro BCE.
-- [ ] Remplir les `[crochets]` de `src/pages/LegalPage.tsx` et la variable `COMPANY_LEGAL`.
+- [x] Numéro BCE : SEDDIKI.WORK, BE0798.906.846 (pages légales et `COMPANY_LEGAL`).
+- [ ] Compléter l’`[adresse]` dans `src/pages/LegalPage.tsx` et `COMPANY_LEGAL` (obligatoire sur le site).
 - [ ] Demander au comptable : facturer 21 % de TVA aux pros ? (si oui : `STRIPE_AUTOMATIC_TAX=true`).
 
 ## 2. Domaine et e-mails (à lancer en premier : c'est le plus long)
