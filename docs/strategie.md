@@ -35,7 +35,9 @@ Limites à connaître :
   et le délai de première réponse. Si l’un des deux chute, baisser le prix du contact avant de toucher à la commission.
 - Le taux de 5 % est une valeur de départ posée par défaut, pas une étude de marché.
 
-## Pourquoi ces 3 secteurs d’abord
+## Les marchés
+
+### Les 3 premiers (gros tickets)
 
 | Secteur | Ticket client | Prix du contact | Pourquoi maintenant |
 |---|---|---|---|
@@ -47,7 +49,30 @@ Concurrence : Bobex, TrustUp, Solvari, etc. sont déjà présents sur la PAC et 
 de 3 devis, et ils couvrent aussi la toiture. Notre différence : prospection automatique de l’offre là où elle
 manque, rapidité, marchés publics inclus.
 
-**Feuille de route** (petits tickets, à ouvrir ensuite) : flocage & textile, traiteur, événementiel/DJ.
+### Les 6 marchés ajoutés (décembre 2026)
+
+| Secteur | Ticket client | Prix du contact | Pourquoi |
+|---|---|---|---|
+| Panneaux solaires & batteries | 5 000 – 15 000 € | 30 € | Gros volume de demandes de devis, prix très variables d’un installateur à l’autre ; sorti du secteur « pompe à chaleur » pour que la demande aille aux bons pros |
+| Châssis, portes & fenêtres | 5 000 – 12 000 € | 30 € | Un des postes les plus chers d’une rénovation ; TVA à 6 % pour les logements de plus de 10 ans |
+| Isolation & façade | 8 000 – 30 000 € | 35 € | Obligations de rénovation énergétique (Flandre : label D dans les 5 ans après l’achat d’un bien E ou F) |
+| Nettoyage de bureaux & d’immeubles | 25 – 40 € / heure, contrat à l’année | 15 € | Contrat récurrent ; clients = entreprises et syndics, déjà prospectés |
+| Jardins & espaces verts | 600 – 4 000 € / an | 15 € | Contrats annuels pour copropriétés et entreprises, chantiers ponctuels pour particuliers |
+| Traiteur & petits-déjeuners d’entreprise | 8 – 15 € / personne | 10 € | L’exemple de départ de Youssef (cookies du lundi) : petit montant, mais récurrent |
+
+Les fourchettes de prix viennent de comparateurs et de guides commerciaux belges (TrustUp, Bobex, Test-Achats pour
+l’isolation) : ce sont des ordres de grandeur, à revérifier avant la mise en ligne. Le prix du contact est une
+valeur de départ : pas de grille publique des concurrents trouvée.
+
+**Contrats récurrents (nettoyage, jardin, traiteur)** : le devis déposé sur YouSeed porte sur **le montant d’une
+année de contrat** ; la commission de 5 % est due une fois, sur ce montant. Choix par défaut, à confirmer par
+Youssef. Ce que la plateforme ne fait pas encore : générer le contrat lui-même, ni suivre les renouvellements.
+
+**Ordre de marche** : d’abord un maximum de pros dans chaque marché (agent de prospection : une cellule par
+marché chaque jour), ensuite les clients (l’agent clients n’écrit que là où des pros sont actifs). Un pro ne
+reçoit que les demandes des secteurs et provinces qu’il a cochés à l’inscription.
+
+**Feuille de route** (à ouvrir ensuite) : flocage & textile, événementiel/DJ, sécurité (alarmes, caméras), déménagement d’entreprise.
 **Exclu volontairement** : la cybersécurité (décision de Youssef) et l’immobilier.
 Pour ouvrir un secteur : l’ajouter dans `src/data/sectors.ts` **et** `functions/packages/site/api/catalog.js`.
 
@@ -112,7 +137,8 @@ La Belgique d’abord. Le code est prêt à recevoir un deuxième pays, mais cha
   clic, liste d’opposition permanente — appliqué dans le code (`prospects.js`). Pas de prospection de particuliers.
 - **Demandeurs** : consentement explicite à la transmission à 3 pros maximum (case du formulaire). On ne les relance pas.
 - **Affirmations publiques** : les pages secteur et `/entreprises` citent la TVA à 6 % sur les pompes à chaleur, la
-  déductibilité des voitures de société zéro émission et la pénurie de couvreurs. À revérifier à la source avant la
+  déductibilité des voitures de société zéro émission, la pénurie de couvreurs, l’obligation de rénovation en
+  Flandre (label E ou F), et des fourchettes de prix pour chaque marché. À revérifier à la source avant la
   mise en ligne, puis à chaque changement de loi.
 - **Marchés publics** : on informe les pros ; l’acheteur garde sa procédure, on ne lui écrit pas.
 - À faire avant le lancement : société / numéro BCE, compléter `COMPANY_LEGAL` et les `[crochets]` des pages

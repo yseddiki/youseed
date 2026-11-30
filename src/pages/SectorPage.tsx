@@ -51,7 +51,7 @@ function SectorView({ sector }: { sector: Sector }) {
           <dl className={styles.facts}>
             <div>
               <dt>{t.sectorPage.ticket}</dt>
-              <dd>{sector.ticket}</dd>
+              <dd>{tr(sector.ticket)}</dd>
             </div>
             <div>
               <dt>{t.sectorPage.example}</dt>

@@ -15,7 +15,7 @@ export function SectorPacket({ sector }: { sector: Sector }) {
         <p>{tr(sector.pitch)}</p>
         <p className={styles.ticket}>
           <span>{t.sectors.ticket}</span>
-          <strong>{sector.ticket}</strong>
+          <strong>{tr(sector.ticket)}</strong>
         </p>
         <div className={styles.actions}>
           <Link to={`/demande?s=${sector.slug}`} className="btn btn-ink btn-small">

@@ -148,6 +148,132 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/toiture" />
   </url>
   <url>
+    <loc>https://youseed.be/secteurs/panneaux-solaires</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/panneaux-solaires" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/panneaux-solaires?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/panneaux-solaires?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/panneaux-solaires" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/panneaux-solaires?lang=nl</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/panneaux-solaires" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/panneaux-solaires?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/panneaux-solaires?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/panneaux-solaires" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/panneaux-solaires?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/panneaux-solaires" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/panneaux-solaires?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/panneaux-solaires?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/panneaux-solaires" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/chassis</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/chassis" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/chassis?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/chassis?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/chassis" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/chassis?lang=nl</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/chassis" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/chassis?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/chassis?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/chassis" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/chassis?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/chassis" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/chassis?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/chassis?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/chassis" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/isolation-facade</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/isolation-facade" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/isolation-facade?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/isolation-facade?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/isolation-facade" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/isolation-facade?lang=nl</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/isolation-facade" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/isolation-facade?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/isolation-facade?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/isolation-facade" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/isolation-facade?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/isolation-facade" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/isolation-facade?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/isolation-facade?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/isolation-facade" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/nettoyage</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/nettoyage" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/nettoyage?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/nettoyage?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/nettoyage" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/nettoyage?lang=nl</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/nettoyage" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/nettoyage?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/nettoyage?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/nettoyage" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/nettoyage?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/nettoyage" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/nettoyage?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/nettoyage?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/nettoyage" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/jardin</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/jardin" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/jardin?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/jardin?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/jardin" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/jardin?lang=nl</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/jardin" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/jardin?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/jardin?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/jardin" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/jardin?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/jardin" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/jardin?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/jardin?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/jardin" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/traiteur</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/traiteur" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/traiteur?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/traiteur?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/traiteur" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/traiteur?lang=nl</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/traiteur" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/traiteur?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/traiteur?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/traiteur" />
+  </url>
+  <url>
+    <loc>https://youseed.be/secteurs/traiteur?lang=en</loc>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/secteurs/traiteur" />
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/secteurs/traiteur?lang=nl" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://youseed.be/secteurs/traiteur?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://youseed.be/secteurs/traiteur" />
+  </url>
+  <url>
     <loc>https://youseed.be/a-propos</loc>
     <xhtml:link rel="alternate" hreflang="fr-BE" href="https://youseed.be/a-propos" />
     <xhtml:link rel="alternate" hreflang="nl-BE" href="https://youseed.be/a-propos?lang=nl" />
@@ -198,3 +324,4 @@
   <url>
     <loc>https://youseed.be/conditions-pros</loc>
   </url>
+</urlset>

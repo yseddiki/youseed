@@ -28,9 +28,10 @@ ne démarre qu'après 2 à 3 semaines de chauffe.
 - [ ] Test de bout en bout : une demande, une inscription de pro, une recharge Stripe réelle.
 
 ## 5. Recherche (possible dès maintenant, sans rien envoyer)
-- [ ] Lister les installateurs (PAC, bornes, toiture) par province, adresses génériques seulement.
+- [ ] Lister les pros des 9 marchés par province, adresses génériques seulement (les pros d’abord, les clients ensuite).
 - [ ] Lister les syndics et entreprises avec flotte à cibler.
 
-## 6. À décider (pour le secteur « services aux bureaux » : cookies, petit-déjeuner, traiteur)
-- [ ] Comment YouSeed est payé sur un contrat récurrent : commission mensuelle, forfait ou abonnement du fournisseur ?
+## 6. À confirmer (marchés récurrents : nettoyage, jardins, traiteur — ouverts le 30 novembre)
+- [ ] Choix par défaut : le devis porte sur une année de contrat, commission de 5 % une fois. D’accord ?
+- [ ] Prix du contact des 6 nouveaux marchés (10 à 35 €) : valeurs de départ, à ajuster.
 - [ ] La plateforme génère-t-elle le contrat entre l'entreprise et le fournisseur ?

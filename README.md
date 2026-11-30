@@ -3,8 +3,7 @@
 > On sème ta demande, on fait pousser les bonnes connexions.
 
 Plateforme belge de mise en relation : un demandeur décrit son besoin, YouSeed le transmet à **trois pros maximum**
-de son secteur et de sa province ; le pro paie le contact depuis un solde prépayé, puis une commission quand le client accepte son devis sur YouSeed. Le téléphone et l’e-mail de chacun restent cachés jusqu’à cette acceptation. Lancement sur trois marchés à
-gros tickets : **pompes à chaleur**, **bornes de recharge**, **toiture** (voir `docs/strategie.md`).
+de son secteur et de sa province ; le pro paie le contact depuis un solde prépayé, puis une commission quand le client accepte son devis sur YouSeed. Le téléphone et l’e-mail de chacun restent cachés jusqu’à cette acceptation. Neuf marchés : travaux et énergie (**pompes à chaleur**, **bornes de recharge**, **toiture**, **panneaux solaires**, **châssis**, **isolation & façade**) et services récurrents (**nettoyage**, **jardins**, **traiteur d’entreprise**) — voir `docs/strategie.md`.
 
 Même architecture que XVI Calisthenics (branche `redesign`) : Vite + React + TypeScript, CSS Modules, i18n maison
 FR/NL/EN, fonctions DigitalOcean (Node 22, CommonJS), MongoDB managé, SendGrid, Stripe, agents planifiés Claude.
@@ -136,7 +135,7 @@ npm run build    # tsc + vite, doit passer sans erreur
 8. **Tâches planifiées Claude** : les cinq fichiers de `docs/agents/` (horaires et clés dans `docs/agents/README.md`).
    L’agent de réponses a besoin du connecteur Gmail sur la boîte qui reçoit `youssef.seddiki@youseed.be`.
 9. Compléter les `[crochets]` des pages légales et `COMPANY_LEGAL`.
-10. Ajouter une image de partage (`og:image`, 1200 × 630) : il n’y en a pas encore.
+10. L’image de partage est `public/og.png` (1200 × 630, déclarée dans `index.html`) : la refaire si le slogan change.
 
 `deploy_on_push` redéploie le contenu, pas la structure : si `.do/app.yaml` change (composant, variable), réappliquer
 le spec à la main.

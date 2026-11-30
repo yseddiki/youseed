@@ -29,8 +29,17 @@ Base : `https://youseed.be/api/site/api` — en-têtes `Authorization: Bearer $Y
 
 ## 2. Choisir les cibles
 
-1. `GET /admin/insights`. Prends les 4 cellules avec le plus grand `gap` (une cellule = un secteur + une province).
-2. Objectif par cellule : 25 prospects en file, au maximum, par jour.
+Objectif : un maximum de pros inscrits dans **chaque marché**, avant d’aller chercher les clients. Un marché sans
+pros ne peut servir aucune demande.
+
+1. `GET /admin/insights` (une cellule = un secteur + une province).
+2. Pour **chaque secteur** de `src/data/sectors.ts`, prends sa cellule au plus grand `gap` : une cellule par
+   marché, pour qu’aucun marché ne reste vide. S’il te reste du temps, ajoute les cellules suivantes par `gap`.
+3. Objectif par cellule : 25 prospects en file, au maximum, par jour. Une cellule reste prioritaire tant qu’elle
+   compte moins de 5 pros actifs (`activePartners`).
+
+Le nombre d’e-mails envoyés par jour ne dépend pas de toi : le plafond est côté serveur (`PROSPECT_DAILY_CAP`).
+La file se vide à ce rythme, les prospects en trop attendent leur tour.
 
 ## 3. Trouver les entreprises
 
@@ -38,10 +47,19 @@ Pour chaque cellule, cherche sur le web des entreprises **actives** de ce métie
 
 - pompe-a-chaleur : installateurs de pompes à chaleur, chauffagistes certifiés, installateurs photovoltaïques ;
 - bornes-de-recharge : électriciens agréés qui posent des bornes, installateurs de recharge pour flottes ;
-- toiture : couvreurs, entreprises de toiture, spécialistes toit plat (EPDM) et zinguerie.
+- toiture : couvreurs, entreprises de toiture, spécialistes toit plat (EPDM) et zinguerie ;
+- panneaux-solaires : installateurs photovoltaïques, installateurs de batteries domestiques ;
+- chassis : menuisiers PVC / aluminium / bois, poseurs de châssis, fabricants-poseurs de portes et fenêtres ;
+- isolation-facade : entreprises d’isolation (murs creux, sols, combles), façadiers, poseurs de crépi sur isolant ;
+- nettoyage : sociétés de nettoyage de bureaux et d’immeubles, laveurs de vitres professionnels
+  (pas les agences de titres-services : le ménage à domicile n’est pas couvert) ;
+- jardin : entrepreneurs de jardin, entreprises d’entretien d’espaces verts, élagueurs ;
+- traiteur : traiteurs d’entreprise, boulangeries qui livrent les bureaux, services de fruits et de lunch au bureau.
+  Beaucoup de petites boulangeries n’ont qu’une adresse nominative ou Gmail : l’API les refuse, passe à la suivante.
 
 Sources utiles : leur propre site, les listes publiques de professionnels certifiés (RESCert, Quest, Wallonie Énergie,
-Vlaanderen Energie, Confédération Construction, Bouwunie), les annuaires de fédérations, Google. Ouvre le site de chaque entreprise et prends l’adresse
+Vlaanderen Energie, Confédération Construction, Bouwunie, UGBN/ABSU pour le nettoyage, Fédération belge des
+entrepreneurs paysagistes), les annuaires de fédérations, Google. Ouvre le site de chaque entreprise et prends l’adresse
 de contact publiée sur ce site.
 
 Règles strictes :

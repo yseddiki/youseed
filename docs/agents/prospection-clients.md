@@ -25,7 +25,8 @@ Liège, Namur et Hainaut par défaut).
 
 ## 2. Les deux cibles, et pourquoi
 
-**Syndics de copropriété** (`segment: "syndic"`) — secteurs `toiture` et `bornes-de-recharge` en priorité.
+**Syndics de copropriété** (`segment: "syndic"`) — secteurs `toiture` et `bornes-de-recharge` en priorité, puis
+`nettoyage` (parties communes), `jardin` (espaces verts), `chassis` et `isolation-facade`.
 Un syndic gère souvent des dizaines d’immeubles ; chaque assemblée générale vote des travaux et demande
 plusieurs devis. La Belgique manque de syndics professionnels : ceux qui exercent sont débordés et apprécient
 qu’on leur trouve les entreprises.
@@ -35,7 +36,9 @@ Sources fiables :
 - Google Maps / recherche « syndic copropriété + commune ».
 
 **Entreprises** (`segment: "entreprise"`) — secteur `bornes-de-recharge` en priorité, puis `pompe-a-chaleur`
-et `toiture` pour leurs bâtiments.
+et `toiture` pour leurs bâtiments, `nettoyage`, `jardin` et `traiteur` pour leurs bureaux.
+N’écris à un client pour un secteur que si la province compte déjà des pros actifs dans ce secteur
+(`activePartners` dans `GET /admin/insights`) : les pros d’abord, les clients ensuite.
 Depuis 2026, seules les voitures de société zéro émission restent entièrement déductibles : chaque entreprise
 avec une flotte doit équiper son parking et souvent le domicile de ses employés.
 Signaux à chercher (un signal = une raison d’écrire maintenant) :
@@ -70,7 +73,7 @@ des intercommunales de développement économique, données publiques de la BCE 
       "company": "Nom",
       "email": "info@exemple.be",
       "website": "https://exemple.be",
-      "sector": "toiture | bornes-de-recharge | pompe-a-chaleur",
+      "sector": "un slug de src/data/sectors.ts",
       "region": "slug de province",
       "city": "Commune",
       "source": "https://exemple.be/contact"

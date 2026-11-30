@@ -4,7 +4,7 @@ const fr = {
   meta: {
     title: 'YouSeed — Une demande, trois pros sérieux près de chez toi',
     description:
-      'Pompe à chaleur, borne de recharge, toiture : décris ton besoin, YouSeed le transmet à trois professionnels de ta région. Gratuit, sans engagement.',
+      'Pompe à chaleur, panneaux solaires, toiture, châssis, nettoyage de bureaux : décris ton besoin, YouSeed le transmet à trois professionnels de ta région. Gratuit, sans engagement.',
   },
   nav: {
     skip: 'Aller au contenu',
@@ -21,7 +21,7 @@ const fr = {
   seo: {
     request: {
       title: 'Demander trois devis — YouSeed',
-      description: 'Décris ton projet en deux minutes : pompe à chaleur, borne de recharge ou toiture. Trois professionnels de ta province te répondent, sans avoir ton numéro. Gratuit, sans engagement.',
+      description: 'Décris ton projet en deux minutes : travaux, énergie ou services pour ton entreprise. Trois professionnels de ta province te répondent, sans avoir ton numéro. Gratuit, sans engagement.',
     },
     pros: {
       title: 'Recevoir des demandes de clients — YouSeed pour les pros',
@@ -31,7 +31,7 @@ const fr = {
     client: { title: 'Ma demande — YouSeed', description: 'Ta page privée : les messages et les devis des professionnels qui ont reçu ta demande.' },
     business: {
       title: 'Devis pour entreprises, syndics et communes — YouSeed',
-      description: 'Bornes pour votre flotte, toiture d’une copropriété, rénovation énergétique d’un bâtiment : décrivez le chantier une fois, trois professionnels vous répondent. Gratuit pour vous.',
+      description: 'Bornes pour votre flotte, toiture d’une copropriété, nettoyage des bureaux, espaces verts : décrivez le chantier une fois, trois professionnels vous répondent. Gratuit pour vous.',
     },
     about: {
       title: 'À propos — YouSeed',
@@ -70,8 +70,8 @@ const fr = {
     ],
   },
   sectors: {
-    title: 'Trois marchés, à fond',
-    lead: 'On ne fait pas tout. On a choisi les marchés où les clients attendent des semaines faute de pros disponibles.',
+    title: 'Les marchés qu’on couvre',
+    lead: 'Travaux, énergie et services aux entreprises : des métiers où l’on compare avant de signer, et où trouver trois pros disponibles prend du temps.',
     ticket: 'Projet type',
     ask: 'Demander des devis',
     more: 'En savoir plus',
@@ -102,7 +102,7 @@ const fr = {
     lead: 'Particulier, entreprise, syndic ou commune : la demande change, le principe reste le même.',
     items: [
       { title: 'Particuliers', body: 'Une pompe à chaleur, une borne à la maison, un toit à refaire : décris ton projet, trois pros de ta province te répondent, sans avoir ton numéro.', cta: 'Faire une demande' },
-      { title: 'Entreprises & syndics', body: 'Des bornes pour vos voitures de société, la toiture d’une copropriété : trois devis à présenter, sans chercher.', cta: 'Voir pour les entreprises' },
+      { title: 'Entreprises & syndics', body: 'Des bornes pour vos voitures de société, la toiture d’une copropriété, le nettoyage ou le petit-déjeuner du bureau : trois devis à présenter, sans chercher.', cta: 'Voir pour les entreprises' },
       { title: 'Communes, écoles, associations', body: 'Nous vous présentons des entreprises sérieuses ; vous gardez la main sur votre procédure de marché public.', cta: 'Décrire notre projet' },
     ],
   },
@@ -295,10 +295,88 @@ const fr = {
     faqTitle: 'Questions fr\u00e9quentes',
   },
   sectorContent: {
+    'panneaux-solaires': {
+      why: 'Le prix d’une installation dépend du toit, de l’onduleur et de la batterie, et il varie beaucoup d’un installateur à l’autre. Comparer trois devis est le moyen le plus simple de payer le juste prix.',
+      steps: [
+        { title: 'Tu décris ton toit et ta consommation', body: 'Type de toit, orientation si tu la connais, consommation annuelle, batterie ou non.' },
+        { title: 'Trois installateurs reçoivent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Ils dimensionnent et chiffrent', body: 'Nombre de panneaux, onduleur, batterie, production estimée : compare le matériel et les garanties, pas seulement le prix.' },
+      ],
+      faq: [
+        { q: 'Combien coûtent des panneaux solaires ?', a: 'Pour une maison, une installation d’une dizaine de panneaux se situe en général entre 5 000 et 9 000 € hors TVA, pose comprise. Une batterie domestique ajoute en général 4 000 à 9 000 € selon sa capacité.' },
+        { q: 'Faut-il une batterie ?', a: 'Ça dépend de ta consommation et de ton contrat d’électricité. Demande aux installateurs de chiffrer avec et sans batterie : tu compares le temps de retour des deux.' },
+        { q: 'Mon installation existe déjà : puis-je l’agrandir ou la faire réparer ?', a: 'Oui. Choisis « Extension » ou « Entretien, onduleur, dépannage » dans le formulaire et décris ce qui est déjà posé.' },
+      ],
+    },
+    chassis: {
+      why: 'Remplacer des châssis est l’un des travaux les plus chers d’une rénovation, et les prix au mètre carré varient du simple au double selon le matériau et le vitrage. Trois devis sur les mêmes mesures permettent de comparer vraiment.',
+      steps: [
+        { title: 'Tu décris tes fenêtres', body: 'Nombre de châssis, matériau souhaité, vitrage, porte d’entrée ou volets à prévoir.' },
+        { title: 'Trois menuisiers reçoivent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Ils mesurent, puis chiffrent', body: 'Un devis de châssis se fait sur mesures. Compare le profil, le vitrage, la quincaillerie et ce que la pose comprend (finitions, évacuation des anciens châssis).' },
+      ],
+      faq: [
+        { q: 'Combien coûte le remplacement de châssis ?', a: 'Compte en général entre 400 et 1 300 € par fenêtre, pose comprise, selon la taille, le matériau et le vitrage. Pour une maison de 8 à 10 fenêtres, le budget se situe souvent entre 5 000 et 12 000 €.' },
+        { q: 'PVC, aluminium ou bois ?', a: 'Le PVC est le moins cher, l’aluminium permet des profils plus fins, le bois demande plus d’entretien. Demande aux menuisiers de chiffrer deux matériaux : la différence se voit tout de suite.' },
+        { q: 'Peut-on ne changer que le vitrage ?', a: 'Parfois, si les châssis sont en bon état. Choisis « Vitrage seul » dans le formulaire : le menuisier vérifie sur place si c’est possible.' },
+      ],
+    },
+    'isolation-facade': {
+      why: 'Les règles sur la performance énergétique des logements se durcissent dans les trois Régions : en Flandre, un logement acheté avec un label E ou F doit déjà être rénové dans les cinq ans. Isoler est le premier poste d’une rénovation énergétique, et les entreprises ont des délais.',
+      steps: [
+        { title: 'Tu décris le bâtiment', body: 'Type de maison, année de construction, ce que tu veux isoler (murs, sol, combles) et la surface approximative.' },
+        { title: 'Trois entreprises reçoivent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Elles viennent voir et chiffrent', body: 'L’état des murs décide de la technique. Compare l’isolant, son épaisseur, la finition et ce que le devis comprend (échafaudage, seuils, raccords).' },
+      ],
+      faq: [
+        { q: 'Combien coûte l’isolation d’une façade ?', a: 'Une isolation par l’extérieur avec crépi coûte en général entre 100 et 250 € par m², pose comprise. Pour une maison 4 façades, le budget se situe souvent entre 18 000 et 30 000 €. Une isolation de murs creux ou de combles coûte bien moins.' },
+        { q: 'Ai-je droit à des primes ?', a: 'Les primes dépendent de ta Région et changent souvent. Les entreprises qui reçoivent ta demande connaissent celles de ta Région et les indiquent dans leur devis.' },
+        { q: 'Par où commencer : murs, sol ou toit ?', a: 'En général par le toit, puis les murs, puis le sol. Décris ta maison : les entreprises te disent ce qui rapporte le plus chez toi. Pour le toit, fais plutôt une demande « Toiture ».' },
+      ],
+    },
+    nettoyage: {
+      why: 'Un contrat de nettoyage se négocie sur la durée : quelques euros d’écart à l’heure font des milliers d’euros par an. Trois offres sur le même cahier des charges montrent tout de suite qui est au bon prix.',
+      steps: [
+        { title: 'Vous décrivez vos locaux', body: 'Surface, type de locaux, fréquence souhaitée, horaire, vitres ou non.' },
+        { title: 'Trois sociétés de nettoyage reçoivent votre demande', body: 'Actifs dans votre province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Elles visitent et chiffrent', body: 'Comparez le nombre d’heures prévu, ce qui est compris (produits, matériel, remplacement en cas d’absence) et la durée d’engagement.' },
+      ],
+      faq: [
+        { q: 'Combien coûte le nettoyage de bureaux ?', a: 'Les sociétés de nettoyage facturent en général entre 25 et 40 € de l’heure hors TVA. Le budget dépend surtout de la surface et de la fréquence : c’est pour ça qu’il faut une visite.' },
+        { q: 'Faites-vous aussi le ménage à domicile ?', a: 'Non. Le ménage chez les particuliers passe en Belgique par les titres-services, un autre système. YouSeed couvre les bureaux, les commerces et les immeubles.' },
+        { q: 'Un syndic peut-il demander des offres pour des parties communes ?', a: 'Oui : choisissez « Parties communes d’immeuble » et faites une demande par immeuble.' },
+      ],
+    },
+    jardin: {
+      why: 'Les bons jardiniers remplissent leur agenda dès la fin de l’hiver. Lancer ta demande avant la saison te donne le choix, surtout pour un contrat d’entretien à l’année.',
+      steps: [
+        { title: 'Tu décris le terrain', body: 'Surface, ce qu’il y a à faire (tonte, haies, arbres, aménagement) et la fréquence souhaitée.' },
+        { title: 'Trois jardiniers reçoivent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Ils passent voir et chiffrent', body: 'Compare le nombre de passages, ce qui est compris (évacuation des déchets verts, machines) et le prix à l’heure ou au forfait.' },
+      ],
+      faq: [
+        { q: 'Combien coûte l’entretien d’un jardin ?', a: 'Un jardinier professionnel facture en général entre 25 et 50 € de l’heure hors TVA. Un contrat d’entretien à l’année se situe souvent entre 600 et 4 000 € selon la surface.' },
+        { q: 'Vous couvrez aussi les copropriétés et les entreprises ?', a: 'Oui : indique « Copropriété » ou « Entreprise ou commerce » dans le formulaire. Les entrepreneurs de jardin qui reçoivent la demande travaillent avec des contrats annuels.' },
+        { q: 'Et pour un aménagement complet ?', a: 'Choisis « Aménagement de jardin » ou « Terrasse, allée, clôture » et décris le projet : les devis se font après une visite.' },
+      ],
+    },
+    traiteur: {
+      why: 'Un petit-déjeuner ou un lunch livré chaque semaine, c’est un contrat sur l’année. Trois propositions sur la même commande montrent les écarts de prix et de qualité avant de s’engager.',
+      steps: [
+        { title: 'Vous décrivez la commande', body: 'Nombre de personnes, jour et heure de livraison, fréquence, régimes à prévoir (végétarien, sans gluten, halal).' },
+        { title: 'Trois boulangers ou traiteurs reçoivent votre demande', body: 'Actifs dans votre province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Ils proposent une formule et un prix', body: 'Comparez le prix par personne, les frais de livraison, le minimum de commande et les conditions pour arrêter ou modifier.' },
+      ],
+      faq: [
+        { q: 'Combien coûte un petit-déjeuner d’entreprise ?', a: 'Comptez en général entre 8 et 15 € par personne hors TVA selon la formule. La livraison et le minimum de commande varient d’un fournisseur à l’autre : demandez-les dans le devis.' },
+        { q: 'Peut-on commander une seule fois ?', a: 'Oui. Choisissez « Une seule fois » dans le formulaire : réunion, événement d’équipe, réception.' },
+        { q: 'Et pour une livraison chaque semaine ?', a: 'Indiquez la fréquence et le jour souhaités. Le devis porte sur le montant d’une année de livraisons : vous comparez des offres complètes.' },
+      ],
+    },
     'pompe-a-chaleur': {
       why: 'Depuis le 1er janvier 2026, la TVA sur les pompes \u00e0 chaleur est de 6 % pour les habitations priv\u00e9es, et les installateurs qualifi\u00e9s manquent : mieux vaut lancer ta demande t\u00f4t.',
       steps: [
-        { title: 'Tu d\u00e9cris ton logement', body: 'Type de maison, surface, chauffage actuel, ce que tu envisages (air-eau, air-air, g\u00e9othermie, solaire).' },
+        { title: 'Tu d\u00e9cris ton logement', body: 'Type de maison, surface, chauffage actuel, ce que tu envisages (air-eau, air-air, g\u00e9othermie).' },
         { title: 'Trois installateurs re\u00e7oivent ta demande', body: 'Actifs dans ta province, inscrits avec leur num\u00e9ro d\u2019entreprise.' },
         { title: 'Ils viennent voir et chiffrent', body: 'Une pompe \u00e0 chaleur se dimensionne sur place : compare les devis, les marques et les garanties avant de choisir.' },
       ],
@@ -362,7 +440,13 @@ const fr = {
     ],
     sectorsTitle: 'Les chantiers qu\u2019on couvre',
     sectors: {
-      'pompe-a-chaleur': 'Pompe \u00e0 chaleur, solaire et batterie pour vos b\u00e2timents.',
+      'panneaux-solaires': 'Panneaux et batteries sur les toits de vos bâtiments.',
+      chassis: 'Remplacement de châssis et de portes dans vos immeubles.',
+      'isolation-facade': 'Isolation des murs, sols et combles, crépi et façades d’immeubles.',
+      nettoyage: 'Nettoyage régulier de bureaux, de parties communes et de vitres.',
+      jardin: 'Entretien des espaces verts de copropriétés, d’entreprises et de communes.',
+      traiteur: 'Petits-déjeuners, lunchs, fruits au bureau et réceptions, livrés chez vous.',
+      'pompe-a-chaleur': 'Pompe \u00e0 chaleur et r\u00e9novation \u00e9nerg\u00e9tique de vos b\u00e2timents.',
       'bornes-de-recharge': 'Bornes pour parking d\u2019entreprise, flotte, copropri\u00e9t\u00e9 ou commerce.',
       toiture: 'R\u00e9novation, toit plat, isolation et zinguerie d\u2019immeubles.',
     },
@@ -402,8 +486,8 @@ const fr = {
       { title: 'Gratuit pour le demandeur', body: 'Ce sont les professionnels qui paient le service.' },
       { title: 'Un contact sans suite est recrédité', body: 'Le pro dont le client ne répond jamais le signale sous 7 jours et récupère son crédit.' },
     ],
-    marketsTitle: 'Pourquoi trois march\u00e9s seulement',
-    marketsBody: 'Pompes \u00e0 chaleur, bornes de recharge, toiture : trois m\u00e9tiers o\u00f9 les clients attendent des semaines faute de professionnels disponibles. Nous pr\u00e9f\u00e9rons bien couvrir ces trois-l\u00e0, partout en Belgique, plut\u00f4t que tout faire \u00e0 moiti\u00e9.',
+    marketsTitle: 'Comment on choisit nos march\u00e9s',
+    marketsBody: 'Travaux et énergie (pompes à chaleur, panneaux solaires, bornes de recharge, toiture, châssis, isolation) et services aux entreprises (nettoyage, espaces verts, traiteur) : des métiers où l’on compare plusieurs devis avant de signer. Nous ouvrons un marché quand nous pouvons y présenter des professionnels dans chaque province.',
     belgiumTitle: 'Fait en Belgique',
     belgiumBody: 'YouSeed couvre Bruxelles et les dix provinces, en fran\u00e7ais, en n\u00e9erlandais et en anglais. Le site est h\u00e9berg\u00e9 dans l\u2019Union europ\u00e9enne (Amsterdam).',
     contactTitle: 'Une question ?',
@@ -503,7 +587,7 @@ const nl: Dictionary = {
   meta: {
     title: 'YouSeed — Eén aanvraag, drie betrouwbare vakmensen in je buurt',
     description:
-      'Warmtepomp, laadpaal, dakwerken: beschrijf je project, YouSeed bezorgt het aan drie vakmensen in je regio. Gratis en vrijblijvend.',
+      'Warmtepomp, zonnepanelen, dakwerken, ramen, kantoorschoonmaak: beschrijf je project, YouSeed bezorgt het aan drie vakmensen in je regio. Gratis en vrijblijvend.',
   },
   nav: {
     skip: 'Naar de inhoud',
@@ -520,7 +604,7 @@ const nl: Dictionary = {
   seo: {
     request: {
       title: 'Drie offertes aanvragen — YouSeed',
-      description: 'Beschrijf je project in twee minuten: warmtepomp, laadpaal of dakwerken. Drie vakmensen uit je provincie antwoorden je, zonder je nummer te zien. Gratis en vrijblijvend.',
+      description: 'Beschrijf je project in twee minuten: werken, energie of diensten voor je bedrijf. Drie vakmensen uit je provincie antwoorden je, zonder je nummer te zien. Gratis en vrijblijvend.',
     },
     pros: {
       title: 'Klantaanvragen ontvangen — YouSeed voor vakmensen',
@@ -530,7 +614,7 @@ const nl: Dictionary = {
     client: { title: 'Mijn aanvraag — YouSeed', description: 'Je privépagina: de berichten en offertes van de vakmensen die je aanvraag ontvingen.' },
     business: {
       title: 'Offertes voor bedrijven, syndici en gemeenten — YouSeed',
-      description: 'Laadpalen voor uw vloot, het dak van een mede-eigendom, de energierenovatie van een gebouw: beschrijf de werf één keer, drie vakmensen antwoorden u. Gratis voor u.',
+      description: 'Laadpalen voor uw vloot, het dak van een mede-eigendom, de schoonmaak van de kantoren, groenonderhoud: beschrijf de werf één keer, drie vakmensen antwoorden u. Gratis voor u.',
     },
     about: {
       title: 'Over ons — YouSeed',
@@ -569,8 +653,8 @@ const nl: Dictionary = {
     ],
   },
   sectors: {
-    title: 'Drie markten, volle kracht',
-    lead: 'We doen niet alles. We kozen de markten waar klanten weken wachten omdat er te weinig vakmensen vrij zijn.',
+    title: 'De markten die we dekken',
+    lead: 'Werken, energie en diensten voor bedrijven: vakgebieden waar je vergelijkt voor je tekent, en waar drie beschikbare vakmensen vinden tijd kost.',
     ticket: 'Typisch project',
     ask: 'Offertes aanvragen',
     more: 'Meer weten',
@@ -601,7 +685,7 @@ const nl: Dictionary = {
     lead: 'Particulier, bedrijf, syndicus of gemeente: de aanvraag verandert, het principe blijft hetzelfde.',
     items: [
       { title: 'Particulieren', body: 'Een warmtepomp, een laadpaal thuis, een dak dat vernieuwd moet worden: beschrijf je project, drie vakmensen uit je provincie antwoorden je, zonder je nummer te zien.', cta: 'Aanvraag doen' },
-      { title: 'Bedrijven & syndici', body: 'Laadpalen voor uw bedrijfswagens, het dak van een mede-eigendom: drie offertes om voor te leggen, zonder zoeken.', cta: 'Bekijk voor bedrijven' },
+      { title: 'Bedrijven & syndici', body: 'Laadpalen voor uw bedrijfswagens, het dak van een mede-eigendom, de schoonmaak of het ontbijt op kantoor: drie offertes om voor te leggen, zonder zoeken.', cta: 'Bekijk voor bedrijven' },
       { title: 'Gemeenten, scholen, verenigingen', body: 'Wij stellen u betrouwbare bedrijven voor; u behoudt de controle over uw overheidsopdracht.', cta: 'Ons project beschrijven' },
     ],
   },
@@ -794,10 +878,88 @@ const nl: Dictionary = {
     faqTitle: 'Veelgestelde vragen',
   },
   sectorContent: {
+    'panneaux-solaires': {
+      why: 'De prijs van een installatie hangt af van het dak, de omvormer en de batterij, en verschilt sterk van installateur tot installateur. Drie offertes vergelijken is de eenvoudigste manier om de juiste prijs te betalen.',
+      steps: [
+        { title: 'Je beschrijft je dak en je verbruik', body: 'Type dak, oriëntatie als je die kent, jaarverbruik, met of zonder batterij.' },
+        { title: 'Drie installateurs ontvangen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Ze dimensioneren en maken een offerte', body: 'Aantal panelen, omvormer, batterij, geschatte opbrengst: vergelijk materiaal en garanties, niet alleen de prijs.' },
+      ],
+      faq: [
+        { q: 'Hoeveel kosten zonnepanelen?', a: 'Voor een woning ligt een installatie van een tiental panelen meestal tussen 5 000 en 9 000 € excl. btw, plaatsing inbegrepen. Een thuisbatterij komt daar meestal 4 000 tot 9 000 € bij, afhankelijk van de capaciteit.' },
+        { q: 'Heb ik een batterij nodig?', a: 'Dat hangt af van je verbruik en je elektriciteitscontract. Vraag de installateurs een prijs met en zonder batterij: zo vergelijk je de terugverdientijd.' },
+        { q: 'Ik heb al een installatie: kan ik ze uitbreiden of laten herstellen?', a: 'Ja. Kies „Uitbreiding” of „Onderhoud, omvormer, herstelling” in het formulier en beschrijf wat er al ligt.' },
+      ],
+    },
+    chassis: {
+      why: 'Ramen vervangen is een van de duurste posten van een renovatie, en de prijs per vierkante meter kan verdubbelen naargelang het materiaal en het glas. Drie offertes op dezelfde afmetingen laten je echt vergelijken.',
+      steps: [
+        { title: 'Je beschrijft je ramen', body: 'Aantal ramen, gewenst materiaal, beglazing, voordeur of rolluiken erbij.' },
+        { title: 'Drie schrijnwerkers ontvangen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Ze meten op en maken een offerte', body: 'Een offerte voor ramen wordt op maat gemaakt. Vergelijk het profiel, het glas, het beslag en wat de plaatsing omvat (afwerking, afvoer van de oude ramen).' },
+      ],
+      faq: [
+        { q: 'Hoeveel kost het om ramen te vervangen?', a: 'Reken meestal op 400 tot 1 300 € per raam, plaatsing inbegrepen, naargelang de grootte, het materiaal en het glas. Voor een woning met 8 tot 10 ramen ligt het budget vaak tussen 5 000 en 12 000 €.' },
+        { q: 'Pvc, aluminium of hout?', a: 'Pvc is het goedkoopst, aluminium laat slankere profielen toe, hout vraagt meer onderhoud. Vraag de schrijnwerkers een prijs voor twee materialen: het verschil is meteen duidelijk.' },
+        { q: 'Kan ik alleen het glas vervangen?', a: 'Soms, als de ramen in goede staat zijn. Kies „Enkel beglazing” in het formulier: de schrijnwerker kijkt ter plaatse of het kan.' },
+      ],
+    },
+    'isolation-facade': {
+      why: 'De regels rond de energieprestatie van woningen worden in de drie gewesten strenger: in Vlaanderen moet een woning die met label E of F gekocht is al binnen vijf jaar gerenoveerd worden. Isoleren is de eerste stap van een energierenovatie, en bedrijven hebben wachttijden.',
+      steps: [
+        { title: 'Je beschrijft het gebouw', body: 'Type woning, bouwjaar, wat je wilt isoleren (muren, vloer, zolder) en de geschatte oppervlakte.' },
+        { title: 'Drie bedrijven ontvangen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Ze komen kijken en maken een offerte', body: 'De staat van de muren bepaalt de techniek. Vergelijk het isolatiemateriaal, de dikte, de afwerking en wat de offerte omvat (stelling, dorpels, aansluitingen).' },
+      ],
+      faq: [
+        { q: 'Hoeveel kost gevelisolatie?', a: 'Buitengevelisolatie met crepi kost meestal tussen 100 en 250 € per m², plaatsing inbegrepen. Voor een open bebouwing ligt het budget vaak tussen 18 000 en 30 000 €. Spouwmuur- of zolderisolatie kost veel minder.' },
+        { q: 'Heb ik recht op premies?', a: 'Premies hangen af van je gewest en veranderen vaak. De bedrijven die je aanvraag ontvangen, kennen die van je gewest en vermelden ze in hun offerte.' },
+        { q: 'Waarmee begin ik: muren, vloer of dak?', a: 'Meestal met het dak, dan de muren, dan de vloer. Beschrijf je woning: de bedrijven zeggen wat bij jou het meest oplevert. Doe voor het dak liever een aanvraag „Dakwerken”.' },
+      ],
+    },
+    nettoyage: {
+      why: 'Over een schoonmaakcontract onderhandelt u voor lange tijd: enkele euro’s verschil per uur zijn duizenden euro’s per jaar. Drie offertes op hetzelfde lastenboek tonen meteen wie de juiste prijs geeft.',
+      steps: [
+        { title: 'U beschrijft uw lokalen', body: 'Oppervlakte, type lokalen, gewenste frequentie, tijdstip, ramen of niet.' },
+        { title: 'Drie schoonmaakbedrijven ontvangen uw aanvraag', body: 'Actief in uw provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Ze komen langs en maken een offerte', body: 'Vergelijk het aantal voorziene uren, wat inbegrepen is (producten, materiaal, vervanging bij afwezigheid) en de looptijd.' },
+      ],
+      faq: [
+        { q: 'Hoeveel kost de schoonmaak van kantoren?', a: 'Schoonmaakbedrijven rekenen meestal tussen 25 en 40 € per uur excl. btw. Het budget hangt vooral af van de oppervlakte en de frequentie: daarom is een bezoek nodig.' },
+        { q: 'Doen jullie ook huishoudhulp bij particulieren?', a: 'Nee. Huishoudhulp loopt in België via dienstencheques, een ander systeem. YouSeed dekt kantoren, handelszaken en gebouwen.' },
+        { q: 'Kan een syndicus offertes vragen voor gemene delen?', a: 'Ja: kies „Gemene delen van een gebouw” en doe één aanvraag per gebouw.' },
+      ],
+    },
+    jardin: {
+      why: 'Goede tuiniers hebben hun agenda vol zodra de winter voorbij is. Wie zijn aanvraag vóór het seizoen doet, kan kiezen, zeker voor een jaarcontract.',
+      steps: [
+        { title: 'Je beschrijft het terrein', body: 'Oppervlakte, wat er moet gebeuren (maaien, hagen, bomen, aanleg) en de gewenste frequentie.' },
+        { title: 'Drie tuiniers ontvangen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Ze komen kijken en maken een offerte', body: 'Vergelijk het aantal beurten, wat inbegrepen is (afvoer van groenafval, machines) en de prijs per uur of forfaitair.' },
+      ],
+      faq: [
+        { q: 'Hoeveel kost tuinonderhoud?', a: 'Een professionele tuinier rekent meestal tussen 25 en 50 € per uur excl. btw. Een jaarcontract ligt vaak tussen 600 en 4 000 €, afhankelijk van de oppervlakte.' },
+        { q: 'Dekken jullie ook mede-eigendommen en bedrijven?', a: 'Ja: duid „Mede-eigendom” of „Bedrijf of handelszaak” aan in het formulier. De tuinaannemers die de aanvraag ontvangen, werken met jaarcontracten.' },
+        { q: 'En voor een volledige tuinaanleg?', a: 'Kies „Tuinaanleg” of „Terras, oprit, omheining” en beschrijf het project: de offertes volgen na een bezoek.' },
+      ],
+    },
+    traiteur: {
+      why: 'Een ontbijt of lunch die elke week geleverd wordt, is een contract voor een jaar. Drie voorstellen voor dezelfde bestelling tonen de verschillen in prijs en kwaliteit voor u zich engageert.',
+      steps: [
+        { title: 'U beschrijft de bestelling', body: 'Aantal personen, dag en uur van levering, frequentie, dieetwensen (vegetarisch, glutenvrij, halal).' },
+        { title: 'Drie bakkers of cateraars ontvangen uw aanvraag', body: 'Actief in uw provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Ze stellen een formule en een prijs voor', body: 'Vergelijk de prijs per persoon, de leveringskosten, de minimumbestelling en de voorwaarden om te stoppen of te wijzigen.' },
+      ],
+      faq: [
+        { q: 'Hoeveel kost een bedrijfsontbijt?', a: 'Reken meestal op 8 tot 15 € per persoon excl. btw, naargelang de formule. Levering en minimumbestelling verschillen per leverancier: vraag ze in de offerte.' },
+        { q: 'Kan ik één keer bestellen?', a: 'Ja. Kies „Eenmalig” in het formulier: vergadering, teamevent, receptie.' },
+        { q: 'En voor een wekelijkse levering?', a: 'Vermeld de gewenste frequentie en dag. De offerte gaat over het bedrag van een jaar leveringen: zo vergelijkt u volledige aanbiedingen.' },
+      ],
+    },
     'pompe-a-chaleur': {
       why: 'Sinds 1 januari 2026 geldt 6 % btw op warmtepompen voor privéwoningen, en gekwalificeerde installateurs zijn schaars: je doet je aanvraag best vroeg.',
       steps: [
-        { title: 'Je beschrijft je woning', body: 'Type woning, oppervlakte, huidige verwarming, wat je overweegt (lucht-water, lucht-lucht, geothermie, zonnepanelen).' },
+        { title: 'Je beschrijft je woning', body: 'Type woning, oppervlakte, huidige verwarming, wat je overweegt (lucht-water, lucht-lucht, geothermie).' },
         { title: 'Drie installateurs ontvangen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze komen kijken en maken een offerte', body: 'Een warmtepomp wordt ter plaatse gedimensioneerd: vergelijk offertes, merken en garanties voor je kiest.' },
       ],
@@ -861,7 +1023,13 @@ const nl: Dictionary = {
     ],
     sectorsTitle: 'De werven die we dekken',
     sectors: {
-      'pompe-a-chaleur': 'Warmtepomp, zonnepanelen en batterij voor uw gebouwen.',
+      'panneaux-solaires': 'Zonnepanelen en batterijen op de daken van uw gebouwen.',
+      chassis: 'Vervanging van ramen en deuren in uw gebouwen.',
+      'isolation-facade': 'Isolatie van muren, vloeren en zolders, crepi en gevels van gebouwen.',
+      nettoyage: 'Regelmatige schoonmaak van kantoren, gemene delen en ramen.',
+      jardin: 'Groenonderhoud voor mede-eigendommen, bedrijven en gemeenten.',
+      traiteur: 'Ontbijt, lunch, fruit op kantoor en recepties, bij u geleverd.',
+      'pompe-a-chaleur': 'Warmtepomp en energierenovatie van uw gebouwen.',
       'bornes-de-recharge': 'Laadpalen voor bedrijfsparking, vloot, mede-eigendom of handelszaak.',
       toiture: 'Renovatie, plat dak, isolatie en zinkwerk van gebouwen.',
     },
@@ -901,8 +1069,8 @@ const nl: Dictionary = {
       { title: 'Gratis voor de aanvrager', body: 'De vakmensen betalen de dienst.' },
       { title: 'Een contact zonder gevolg wordt teruggestort', body: 'Een vakman van wie de klant nooit antwoordt, meldt dat binnen 7 dagen en krijgt zijn krediet terug.' },
     ],
-    marketsTitle: 'Waarom maar drie markten',
-    marketsBody: 'Warmtepompen, laadpalen, dakwerken: drie vakgebieden waar klanten weken wachten omdat er te weinig vakmensen vrij zijn. We dekken liever deze drie goed, in heel België, dan alles half te doen.',
+    marketsTitle: 'Hoe we onze markten kiezen',
+    marketsBody: 'Werken en energie (warmtepompen, zonnepanelen, laadpalen, dakwerken, ramen, isolatie) en diensten voor bedrijven (schoonmaak, groenonderhoud, catering): vakgebieden waar je meerdere offertes vergelijkt voor je tekent. We openen een markt wanneer we er in elke provincie vakmensen kunnen voorstellen.',
     belgiumTitle: 'Gemaakt in België',
     belgiumBody: 'YouSeed dekt Brussel en de tien provincies, in het Frans, het Nederlands en het Engels. De website wordt gehost in de Europese Unie (Amsterdam).',
     contactTitle: 'Een vraag?',
@@ -1000,7 +1168,7 @@ const en: Dictionary = {
   meta: {
     title: 'YouSeed — One request, three trusted pros near you',
     description:
-      'Heat pumps, EV chargers, roofing: describe your project and YouSeed sends it to three professionals in your area. Free, no commitment.',
+      'Heat pumps, solar panels, roofing, windows, office cleaning: describe your project and YouSeed sends it to three professionals in your area. Free, no commitment.',
   },
   nav: {
     skip: 'Skip to content',
@@ -1017,7 +1185,7 @@ const en: Dictionary = {
   seo: {
     request: {
       title: 'Get three quotes — YouSeed',
-      description: 'Describe your project in two minutes: heat pump, EV charger or roofing. Three professionals in your province reply, without seeing your number. Free, no commitment.',
+      description: 'Describe your project in two minutes: building works, energy or services for your company. Three professionals in your province reply, without seeing your number. Free, no commitment.',
     },
     pros: {
       title: 'Get client requests — YouSeed for pros',
@@ -1027,7 +1195,7 @@ const en: Dictionary = {
     client: { title: 'My request — YouSeed', description: 'Your private page: messages and quotes from the professionals who received your request.' },
     business: {
       title: 'Quotes for companies, building managers and municipalities — YouSeed',
-      description: 'Chargers for your fleet, the roof of an apartment building, an energy retrofit: describe the job once and three professionals reply. Free for you.',
+      description: 'Chargers for your fleet, the roof of an apartment building, office cleaning, grounds maintenance: describe the job once and three professionals reply. Free for you.',
     },
     about: {
       title: 'About — YouSeed',
@@ -1066,8 +1234,8 @@ const en: Dictionary = {
     ],
   },
   sectors: {
-    title: 'Three markets, all in',
-    lead: 'We don’t do everything. We picked the markets where clients wait for weeks because too few pros are free.',
+    title: 'The markets we cover',
+    lead: 'Building works, energy and services for companies: trades where you compare before signing, and where finding three available pros takes time.',
     ticket: 'Typical project',
     ask: 'Get quotes',
     more: 'Learn more',
@@ -1098,7 +1266,7 @@ const en: Dictionary = {
     lead: 'Individual, company, building manager or municipality: the request changes, the principle stays the same.',
     items: [
       { title: 'Individuals', body: 'A heat pump, a charger at home, a roof to redo: describe your project and three pros in your province reply, without seeing your number.', cta: 'Make a request' },
-      { title: 'Companies & building managers', body: 'Chargers for your company cars, the roof of an apartment building: three quotes to put on the table, no searching.', cta: 'See for companies' },
+      { title: 'Companies & building managers', body: 'Chargers for your company cars, the roof of an apartment building, office cleaning or breakfast: three quotes to put on the table, no searching.', cta: 'See for companies' },
       { title: 'Municipalities, schools, non-profits', body: 'We introduce reliable companies; you stay in control of your public procurement.', cta: 'Describe our project' },
     ],
   },
@@ -1291,10 +1459,88 @@ const en: Dictionary = {
     faqTitle: 'Frequently asked questions',
   },
   sectorContent: {
+    'panneaux-solaires': {
+      why: 'The price of a system depends on the roof, the inverter and the battery, and varies a lot from one installer to the next. Comparing three quotes is the simplest way to pay a fair price.',
+      steps: [
+        { title: 'You describe your roof and your usage', body: 'Roof type, orientation if you know it, yearly consumption, battery or not.' },
+        { title: 'Three installers receive your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'They size the system and quote', body: 'Number of panels, inverter, battery, estimated output: compare equipment and warranties, not only the price.' },
+      ],
+      faq: [
+        { q: 'How much do solar panels cost?', a: 'For a house, a system of about ten panels usually costs between €5,000 and €9,000 excl. VAT, installed. A home battery usually adds €4,000 to €9,000 depending on capacity.' },
+        { q: 'Do I need a battery?', a: 'It depends on your consumption and your electricity contract. Ask installers to quote with and without a battery so you can compare payback times.' },
+        { q: 'I already have a system: can I extend or repair it?', a: 'Yes. Pick “Extending a system” or “Maintenance, inverter, repair” in the form and describe what is installed.' },
+      ],
+    },
+    chassis: {
+      why: 'Replacing windows is one of the most expensive jobs in a renovation, and the price per square metre can double depending on material and glazing. Three quotes on the same measurements let you really compare.',
+      steps: [
+        { title: 'You describe your windows', body: 'Number of windows, material wanted, glazing, front door or shutters to include.' },
+        { title: 'Three joiners receive your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'They measure, then quote', body: 'Window quotes are made to measure. Compare the profile, the glazing, the hardware and what fitting includes (finishing, removal of the old frames).' },
+      ],
+      faq: [
+        { q: 'How much does window replacement cost?', a: 'Usually between €400 and €1,300 per window, fitted, depending on size, material and glazing. For a house with 8 to 10 windows, the budget is often between €5,000 and €12,000.' },
+        { q: 'PVC, aluminium or timber?', a: 'PVC is the cheapest, aluminium allows slimmer profiles, timber needs more upkeep. Ask the joiners to price two materials: the difference shows at once.' },
+        { q: 'Can I replace only the glazing?', a: 'Sometimes, if the frames are in good condition. Pick “Glazing only” in the form: the joiner checks on site whether it is possible.' },
+      ],
+    },
+    'isolation-facade': {
+      why: 'Energy performance rules for homes are tightening in all three Regions: in Flanders, a home bought with an E or F label already has to be renovated within five years. Insulation is the first step of an energy retrofit, and companies have waiting lists.',
+      steps: [
+        { title: 'You describe the building', body: 'Type of house, year built, what you want to insulate (walls, floor, loft) and the rough area.' },
+        { title: 'Three companies receive your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'They visit and quote', body: 'The state of the walls decides the technique. Compare the insulation material, its thickness, the finish and what the quote includes (scaffolding, sills, junctions).' },
+      ],
+      faq: [
+        { q: 'How much does façade insulation cost?', a: 'External wall insulation with render usually costs between €100 and €250 per m², installed. For a detached house, the budget is often between €18,000 and €30,000. Cavity wall or loft insulation costs far less.' },
+        { q: 'Can I get grants?', a: 'Grants depend on your Region and change often. The companies that receive your request know the ones in your Region and mention them in their quote.' },
+        { q: 'Where do I start: walls, floor or roof?', a: 'Usually the roof, then the walls, then the floor. Describe your house and the companies tell you what pays off most. For the roof, make a “Roofing” request instead.' },
+      ],
+    },
+    nettoyage: {
+      why: 'A cleaning contract runs for years: a few euros’ difference per hour adds up to thousands a year. Three offers on the same specification show at once who is priced right.',
+      steps: [
+        { title: 'You describe your premises', body: 'Area, type of premises, frequency wanted, time of day, windows or not.' },
+        { title: 'Three cleaning companies receive your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'They visit and quote', body: 'Compare the hours planned, what is included (products, equipment, cover for absences) and the contract length.' },
+      ],
+      faq: [
+        { q: 'How much does office cleaning cost?', a: 'Cleaning companies usually charge between €25 and €40 per hour excl. VAT. The budget depends mostly on the area and the frequency, which is why a visit is needed.' },
+        { q: 'Do you also cover home cleaning?', a: 'No. Home cleaning in Belgium runs through service vouchers, a separate system. YouSeed covers offices, shops and buildings.' },
+        { q: 'Can a building manager ask for offers for common areas?', a: 'Yes: pick “Common areas of a building” and make one request per building.' },
+      ],
+    },
+    jardin: {
+      why: 'Good gardeners fill their diaries as soon as winter ends. Sending your request before the season gives you a choice, especially for a yearly maintenance contract.',
+      steps: [
+        { title: 'You describe the grounds', body: 'Size, what needs doing (mowing, hedges, trees, landscaping) and how often.' },
+        { title: 'Three gardeners receive your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'They visit and quote', body: 'Compare the number of visits, what is included (green waste removal, machinery) and the hourly or fixed price.' },
+      ],
+      faq: [
+        { q: 'How much does garden maintenance cost?', a: 'A professional gardener usually charges between €25 and €50 per hour excl. VAT. A yearly maintenance contract is often between €600 and €4,000 depending on the size.' },
+        { q: 'Do you cover apartment buildings and companies too?', a: 'Yes: pick “Apartment building” or “Company or shop” in the form. The landscapers who receive the request work with yearly contracts.' },
+        { q: 'What about a full landscaping project?', a: 'Pick “Landscaping” or “Patio, driveway, fencing” and describe the project: quotes follow a visit.' },
+      ],
+    },
+    traiteur: {
+      why: 'A breakfast or lunch delivered every week is a year-long contract. Three proposals for the same order show the gaps in price and quality before you commit.',
+      steps: [
+        { title: 'You describe the order', body: 'Number of people, delivery day and time, frequency, diets to cater for (vegetarian, gluten-free, halal).' },
+        { title: 'Three bakers or caterers receive your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'They propose a formula and a price', body: 'Compare the price per person, delivery fees, minimum order and the terms for stopping or changing.' },
+      ],
+      faq: [
+        { q: 'How much does an office breakfast cost?', a: 'Usually between €8 and €15 per person excl. VAT depending on the formula. Delivery and minimum order vary by supplier: ask for them in the quote.' },
+        { q: 'Can I order just once?', a: 'Yes. Pick “One-off” in the form: meeting, team event, reception.' },
+        { q: 'What about a weekly delivery?', a: 'Give the frequency and day you want. The quote covers one year of deliveries, so you compare complete offers.' },
+      ],
+    },
     'pompe-a-chaleur': {
       why: 'Since 1 January 2026, VAT on heat pumps is 6% for private homes, and qualified installers are scarce: better to send your request early.',
       steps: [
-        { title: 'You describe your home', body: 'Type of house, floor area, current heating, what you have in mind (air-to-water, air-to-air, geothermal, solar).' },
+        { title: 'You describe your home', body: 'Type of house, floor area, current heating, what you have in mind (air-to-water, air-to-air, geothermal).' },
         { title: 'Three installers receive your request', body: 'Active in your province, registered with their company number.' },
         { title: 'They visit and quote', body: 'A heat pump is sized on site: compare quotes, brands and warranties before you choose.' },
       ],
@@ -1358,7 +1604,13 @@ const en: Dictionary = {
     ],
     sectorsTitle: 'The jobs we cover',
     sectors: {
-      'pompe-a-chaleur': 'Heat pumps, solar and batteries for your buildings.',
+      'panneaux-solaires': 'Panels and batteries on your buildings’ roofs.',
+      chassis: 'Window and door replacement in your buildings.',
+      'isolation-facade': 'Wall, floor and loft insulation, render and façades for buildings.',
+      nettoyage: 'Regular cleaning of offices, common areas and windows.',
+      jardin: 'Grounds maintenance for apartment buildings, companies and municipalities.',
+      traiteur: 'Breakfasts, lunches, office fruit and receptions, delivered to you.',
+      'pompe-a-chaleur': 'Heat pumps and energy retrofits for your buildings.',
       'bornes-de-recharge': 'Chargers for company car parks, fleets, apartment buildings or shops.',
       toiture: 'Renovation, flat roofs, insulation and flashing for buildings.',
     },
@@ -1398,8 +1650,8 @@ const en: Dictionary = {
       { title: 'Free for the requester', body: 'The professionals pay for the service.' },
       { title: 'A contact that goes nowhere is credited back', body: 'A pro whose client never answers flags it within 7 days and gets the credit back.' },
     ],
-    marketsTitle: 'Why only three markets',
-    marketsBody: 'Heat pumps, EV chargers, roofing: three trades where clients wait for weeks because too few professionals are free. We would rather cover these three well, all over Belgium, than do everything halfway.',
+    marketsTitle: 'How we choose our markets',
+    marketsBody: 'Building works and energy (heat pumps, solar panels, EV chargers, roofing, windows, insulation) and services for companies (cleaning, grounds maintenance, catering): trades where you compare several quotes before signing. We open a market when we can introduce professionals in every province.',
     belgiumTitle: 'Made in Belgium',
     belgiumBody: 'YouSeed covers Brussels and the ten provinces, in French, Dutch and English. The website is hosted in the European Union (Amsterdam).',
     contactTitle: 'A question?',

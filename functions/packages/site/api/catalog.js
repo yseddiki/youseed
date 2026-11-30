@@ -4,7 +4,7 @@
 const SECTORS = {
   'pompe-a-chaleur': {
     leadPriceCents: 3500,
-    services: ['pac-air-eau', 'pac-air-air', 'geothermie', 'solaire'],
+    services: ['pac-air-eau', 'pac-air-air', 'geothermie', 'chauffe-eau'],
     /** Optional qualifying questions: canonical keys only, labels live in src/data/sectors.ts. */
     questions: { batiment: ['maison-4f', 'maison-23f', 'appartement', 'pro'], surface: ['lt100', '100-150', '150-250', 'gt250'], chauffage: ['mazout', 'gaz', 'electrique', 'autre'], emetteurs: ['radiateurs', 'sol', 'mixte', 'inconnu'], statut: ['proprietaire', 'locataire', 'gestionnaire'] },
     name: { fr: 'Pompe à chaleur & rénovation énergétique', nl: 'Warmtepomp & energierenovatie', en: 'Heat pumps & energy retrofits' },
@@ -30,6 +30,54 @@ const SECTORS = {
     name: { fr: 'Toiture & isolation du toit', nl: 'Dakwerken & dakisolatie', en: 'Roofing & roof insulation' },
     trade: { fr: 'toiture', nl: 'dakwerken', en: 'roofing' },
     short: { fr: 'toiture', nl: 'dakwerken', en: 'Roofing' },
+  },
+  'panneaux-solaires': {
+    leadPriceCents: 3000,
+    services: ['panneaux', 'batterie', 'extension', 'entretien', 'toit-pro'],
+    questions: { batiment: ['maison', 'immeuble', 'pro'], toit: ['pente', 'plat', 'inconnu'], conso: ['lt3500', '3500-7000', 'gt7000', 'inconnu'], batterie: ['oui', 'non', 'inconnu'], statut: ['proprietaire', 'locataire', 'gestionnaire'] },
+    name: { fr: 'Panneaux solaires & batteries', nl: 'Zonnepanelen & thuisbatterijen', en: 'Solar panels & batteries' },
+    trade: { fr: 'panneaux solaires et batteries', nl: 'zonnepanelen en thuisbatterijen', en: 'solar panels and batteries' },
+    short: { fr: 'panneaux solaires', nl: 'zonnepanelen', en: 'Solar panels' },
+  },
+  chassis: {
+    leadPriceCents: 3000,
+    services: ['fenetres', 'porte', 'baie', 'vitrage', 'volets'],
+    questions: { nombre: ['1-3', '4-8', '9-15', 'gt15'], materiau: ['pvc', 'alu', 'bois', 'inconnu'], vitrage: ['double', 'triple', 'inconnu'], batiment: ['maison', 'appartement', 'pro'], statut: ['proprietaire', 'locataire', 'gestionnaire'] },
+    name: { fr: 'Châssis, portes & fenêtres', nl: 'Ramen & deuren', en: 'Windows & doors' },
+    trade: { fr: 'châssis, portes et fenêtres', nl: 'ramen en deuren', en: 'windows and doors' },
+    short: { fr: 'châssis', nl: 'ramen en deuren', en: 'Windows' },
+  },
+  'isolation-facade': {
+    leadPriceCents: 3500,
+    services: ['murs-ext', 'murs-creux', 'sol', 'combles', 'facade'],
+    questions: { batiment: ['maison-4f', 'maison-23f', 'immeuble', 'pro'], surface: ['lt50', '50-100', '100-200', 'gt200', 'inconnu'], annee: ['avant-1945', '1945-1985', 'apres-1985', 'inconnu'], statut: ['proprietaire', 'locataire', 'gestionnaire'] },
+    name: { fr: 'Isolation & façade', nl: 'Isolatie & gevel', en: 'Insulation & façades' },
+    trade: { fr: 'isolation et façade', nl: 'isolatie en gevelwerken', en: 'insulation and façade works' },
+    short: { fr: 'isolation et façade', nl: 'isolatie en gevel', en: 'Insulation' },
+  },
+  nettoyage: {
+    leadPriceCents: 1500,
+    services: ['bureaux', 'communs', 'vitres', 'apres-travaux', 'commerce'],
+    questions: { frequence: ['ponctuel', 'hebdo', '2-3-semaine', 'quotidien'], surface: ['lt100', '100-300', '300-1000', 'gt1000'], horaire: ['journee', 'hors-heures', 'indifferent'] },
+    name: { fr: 'Nettoyage de bureaux & d’immeubles', nl: 'Schoonmaak van kantoren & gebouwen', en: 'Office & building cleaning' },
+    trade: { fr: 'nettoyage de bureaux et d’immeubles', nl: 'schoonmaak van kantoren en gebouwen', en: 'office and building cleaning' },
+    short: { fr: 'nettoyage', nl: 'schoonmaak', en: 'Cleaning' },
+  },
+  jardin: {
+    leadPriceCents: 1500,
+    services: ['entretien', 'haies', 'amenagement', 'terrasse', 'abattage'],
+    questions: { lieu: ['maison', 'copropriete', 'entreprise', 'public'], surface: ['lt100', '100-500', '500-2000', 'gt2000'], frequence: ['ponctuel', 'saison', 'mensuel', 'contrat'] },
+    name: { fr: 'Jardins & espaces verts', nl: 'Tuinen & groenonderhoud', en: 'Gardens & grounds' },
+    trade: { fr: 'jardins et espaces verts', nl: 'tuinaanleg en groenonderhoud', en: 'gardening and grounds maintenance' },
+    short: { fr: 'jardins et espaces verts', nl: 'tuin en groen', en: 'Gardening' },
+  },
+  traiteur: {
+    leadPriceCents: 1000,
+    services: ['petit-dejeuner', 'lunch', 'fruits', 'evenement'],
+    questions: { personnes: ['lt10', '10-30', '30-100', 'gt100'], frequence: ['ponctuel', 'mensuel', 'hebdo', 'quotidien'], service: ['livraison', 'installation', 'sur-place'] },
+    name: { fr: 'Traiteur & petits-déjeuners d’entreprise', nl: 'Catering & bedrijfsontbijt', en: 'Catering & office breakfasts' },
+    trade: { fr: 'traiteur et petits-déjeuners d’entreprise', nl: 'catering en bedrijfsontbijt', en: 'catering and office breakfasts' },
+    short: { fr: 'traiteur d’entreprise', nl: 'bedrijfscatering', en: 'Catering' },
   },
 }
 

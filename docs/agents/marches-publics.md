@@ -16,9 +16,15 @@ concernés. L’API s’occupe de l’envoi aux pros ; **tu ne contactes jamais 
 - sites des communes et intercommunales quand un avis y est relayé.
 
 Cherche les avis publiés depuis 3 jours (7 jours le lundi) avec, par exemple :
-- pompe-a-chaleur : « pompe à chaleur », « warmtepomp », « rénovation énergétique », « isolation », « photovoltaïque » ;
+- pompe-a-chaleur : « pompe à chaleur », « warmtepomp », « rénovation énergétique », « HVAC » ;
 - bornes-de-recharge : « bornes de recharge », « laadpalen », « laadinfrastructuur » ;
-- toiture : « toiture », « couverture », « réfection de toiture », « dakwerken », « dakrenovatie », « étanchéité de toit ».
+- toiture : « toiture », « couverture », « réfection de toiture », « dakwerken », « dakrenovatie », « étanchéité de toit » ;
+- panneaux-solaires : « photovoltaïque », « panneaux solaires », « zonnepanelen », « PV-installatie » ;
+- chassis : « châssis », « menuiseries extérieures », « buitenschrijnwerk », « ramen en deuren » ;
+- isolation-facade : « isolation de façade », « isolation des murs », « gevelisolatie », « gevelrenovatie » ;
+- nettoyage : « nettoyage des locaux », « entretien des bâtiments », « schoonmaak van gebouwen », « lavage de vitres » ;
+- jardin : « entretien des espaces verts », « groenonderhoud », « élagage », « tonte » ;
+- traiteur : « service traiteur », « catering », « fourniture de repas », « broodjeslunch ».
 
 Garde seulement les avis **encore ouverts** (date limite dans plus de 7 jours) et d’un montant accessible à une PME.
 
@@ -29,7 +35,7 @@ Pour chaque avis : `POST https://youseed.be/api/site/api/admin/requests/ingest`
 
 ```json
 {
-  "sector": "pompe-a-chaleur | bornes-de-recharge | toiture",
+  "sector": "un slug de src/data/sectors.ts",
   "region": "province du lieu d’exécution (slug de src/data/sectors.ts)",
   "services": ["clés de services de ce secteur, si évident"],
   "title": "Objet du marché, court",
