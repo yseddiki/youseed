@@ -14,14 +14,13 @@ domains:
     zone: youseed.be
 
 # Managed MongoDB cluster, created once in DigitalOcean → Databases (name youseed-db, database youseed,
-# user youseed). Attaching it here fills MONGODB_URI and the CA certificate, and adds the app to trusted sources.
+# DigitalOcean provides the user). Attaching it here fills MONGODB_URI and the CA certificate, and adds the app to trusted sources.
 databases:
   - name: db
     engine: MONGODB
     production: true
     cluster_name: youseed-db
     db_name: youseed
-    db_user: youseed
 
 static_sites:
   - name: web

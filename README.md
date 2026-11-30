@@ -114,7 +114,7 @@ npm run build    # tsc + vite, doit passer sans erreur
 ## Mise en ligne (une fois)
 
 1. **Domaine** `youseed.be` (vérifier la disponibilité et déposer la marque à l’OBPI/BOIP).
-2. **MongoDB** : DigitalOcean → Databases → créer un cluster MongoDB nommé `youseed-db`, avec la base `youseed` et l’utilisateur `youseed`. L’app spec (`databases`) le rattache : `MONGODB_URI` et le certificat (`MONGODB_CA_CERT`) se remplissent seuls, et l’app est ajoutée aux *trusted sources*.
+2. **MongoDB** : DigitalOcean → Databases → créer un cluster MongoDB nommé `youseed-db`, avec la base `youseed` (DigitalOcean crée lui-même l’utilisateur de l’app). L’app spec (`databases`) le rattache : `MONGODB_URI` et le certificat (`MONGODB_CA_CERT`) se remplissent seuls, et l’app est ajoutée aux *trusted sources*.
 3. **SendGrid** : authentifier `youseed.be` (SPF, DKIM, DMARC). Un seul expéditeur : `youssef.seddiki@youseed.be`
    (la boîte doit exister : les réponses y arrivent). Chauffer le domaine 2 à 3 semaines (`PROSPECT_DAILY_CAP`
    10 → 20 → 40) ; si les plaintes montent, passer la prospection seule sur un sous-domaine
