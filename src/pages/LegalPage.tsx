@@ -19,7 +19,7 @@ const PAGES = {
     title: 'Mentions légales',
     description: 'Éditeur, hébergement et rôle de YouSeed, service belge de mise en relation entre demandeurs et professionnels.',
     sections: [
-      ['Éditeur', `YouSeed est un service édité par SEDDIKI.WORK, [adresse], numéro d’entreprise BE0798.906.846, e-mail : ${CONTACT_EMAIL}.`],
+      ['Éditeur', `YouSeed est un service édité par SEDDIKI.WORK, Boulevard Louis Mettewie 42, boîte 14, 1080 Molenbeek-Saint-Jean, numéro d’entreprise BE0798.906.846, e-mail : ${CONTACT_EMAIL}.`],
       ['Hébergement', 'Site et API hébergés par DigitalOcean (région Amsterdam, UE). Base de données MongoDB gérée par DigitalOcean. E-mails envoyés par Twilio SendGrid. Paiements traités par Stripe.'],
       ['Rôle de YouSeed', 'YouSeed met en relation des demandeurs et des professionnels indépendants. YouSeed n’exécute pas les travaux et n’est pas partie aux contrats conclus entre eux.'],
     ],
@@ -29,7 +29,7 @@ const PAGES = {
     title: 'Politique de confidentialité',
     description: 'Quelles données YouSeed traite, pourquoi, combien de temps, et comment exercer tes droits.',
     sections: [
-      ['Responsable du traitement', `YouSeed, [adresse], ${CONTACT_EMAIL}.`],
+      ['Responsable du traitement', `YouSeed (SEDDIKI.WORK), Boulevard Louis Mettewie 42, boîte 14, 1080 Molenbeek-Saint-Jean, ${CONTACT_EMAIL}.`],
       ['Demandes de devis', 'Données : nom, organisation, e-mail, téléphone, description du projet et précisions, province, code postal. Finalité : transmettre la demande, sans ton téléphone ni ton e-mail, à trois professionnels au maximum, puis communiquer tes coordonnées au seul professionnel dont tu acceptes le devis. Base légale : ton consentement, donné dans le formulaire. Conservation : 24 mois après la demande.'],
       ['Messages et devis', 'Les messages et les devis échangés avec les professionnels sur ta page privée sont enregistrés pour faire fonctionner la mise en relation et traiter les réclamations. Les numéros de téléphone, les adresses e-mail et les liens qui y figurent sont masqués automatiquement tant qu’aucun devis n’est accepté. Ta page privée s’ouvre avec le lien reçu par e-mail : ne le transmets pas. Conservation : 24 mois après la demande.'],
       ['Formulaire de contact', 'Données : nom, e-mail, téléphone et organisation éventuels, message. Finalité : répondre à ta demande. Base légale : notre intérêt légitime à répondre aux messages reçus et, le cas échéant, les mesures précontractuelles prises à ta demande. Conservation : 24 mois.'],

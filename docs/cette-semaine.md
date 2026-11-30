@@ -5,7 +5,7 @@ ne démarre qu'après 2 à 3 semaines de chauffe.
 
 ## 1. Société et légal (bloquant pour prospecter)
 - [x] Numéro BCE : SEDDIKI.WORK, BE0798.906.846 (pages légales et `COMPANY_LEGAL`).
-- [ ] Compléter l’`[adresse]` dans `src/pages/LegalPage.tsx` et `COMPANY_LEGAL` (obligatoire sur le site).
+- [x] Adresse : Boulevard Louis Mettewie 42, boîte 14, 1080 Molenbeek-Saint-Jean.
 - [ ] Demander au comptable : facturer 21 % de TVA aux pros ? (si oui : `STRIPE_AUTOMATIC_TAX=true`).
 
 ## 2. Domaine et e-mails (à lancer en premier : c'est le plus long)
