@@ -84,6 +84,7 @@ docs/
   brand/BRAND.md            identité de marque
   agents/*.md               prompts des tâches planifiées (index : agents/README.md)
   strategie.md              modèle, secteurs, chiffres, juridique
+  cette-semaine.md          la liste des choses à faire cette semaine
 .claude/skills/youseed-brand  skill de marque pour les prochaines sessions Claude
 ```
 

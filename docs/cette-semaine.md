@@ -1,0 +1,36 @@
+# Cette semaine (30 novembre – 6 décembre 2026)
+
+Objectif : que le site tourne en ligne et que la chauffe du domaine d'envoi commence. La prospection automatique
+ne démarre qu'après 2 à 3 semaines de chauffe.
+
+## 1. Société et légal (bloquant pour prospecter)
+- [ ] Créer la société ou obtenir le numéro BCE.
+- [ ] Remplir les `[crochets]` de `src/pages/LegalPage.tsx` et la variable `COMPANY_LEGAL`.
+- [ ] Demander au comptable : facturer 21 % de TVA aux pros ? (si oui : `STRIPE_AUTOMATIC_TAX=true`).
+
+## 2. Domaine et e-mails (à lancer en premier : c'est le plus long)
+- [ ] Domaine `youseed.be` acheté, boîte `youssef.seddiki@youseed.be` créée.
+- [ ] SendGrid : authentifier le domaine (SPF, DKIM, DMARC).
+- [ ] SendGrid : Event Webhook vers `/api/site/api/sendgrid/events?token=…`.
+- [ ] Démarrer la chauffe : `PROSPECT_DAILY_CAP=10`.
+
+## 3. Stripe (compte seddiki.work pour démarrer)
+- [x] Webhook YouSeed créé (`we_1Uf2inL08qaa5VZhnK4puGPN`), paiements des autres projets ignorés.
+- [ ] Dashboard → Développeurs → Clés API → clé restreinte « youseed » (Checkout Sessions + Invoices en écriture).
+- [ ] Vérifier que le webhook de XVI Calisthenics ignore les paiements YouSeed.
+
+## 4. Mise en ligne
+- [ ] MongoDB : cluster DigitalOcean, base `youseed`.
+- [ ] DigitalOcean : coller `.do/app.yaml`, saisir les variables (`.env.example`), dont
+      `STRIPE_SECRET_KEY` et `STRIPE_WEBHOOK_SECRET`.
+- [ ] `/admin` : se connecter avec `ADMIN_KEY`, créer les clés des agents.
+- [ ] GitHub → Secrets : `YOUSEED_URL`, `YOUSEED_AGENT_KEY`.
+- [ ] Test de bout en bout : une demande, une inscription de pro, une recharge Stripe réelle.
+
+## 5. Recherche (possible dès maintenant, sans rien envoyer)
+- [ ] Lister les installateurs (PAC, bornes, toiture) par province, adresses génériques seulement.
+- [ ] Lister les syndics et entreprises avec flotte à cibler.
+
+## 6. À décider (pour le secteur « services aux bureaux » : cookies, petit-déjeuner, traiteur)
+- [ ] Comment YouSeed est payé sur un contrat récurrent : commission mensuelle, forfait ou abonnement du fournisseur ?
+- [ ] La plateforme génère-t-elle le contrat entre l'entreprise et le fournisseur ?
