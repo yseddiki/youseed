@@ -30,7 +30,6 @@ packages:
   - name: shop
     environment:
       MONGODB_URI: "${MONGODB_URI}"
-      MONGODB_CA_CERT: "${MONGODB_CA_CERT}"
       MONGODB_DB: "${MONGODB_DB}"
       SITE_URL: "${SITE_URL}"
       ADMIN_KEY: "${ADMIN_KEY}"
