@@ -14,7 +14,8 @@ domains:
     zone: youseed.eu
 
 # Managed MongoDB cluster, created once in DigitalOcean → Databases (name youseed-db, database youseed,
-# DigitalOcean provides the user). Attaching it here fills MONGODB_URI and the CA certificate, and adds the app to trusted sources.
+# DigitalOcean provides the user). Attaching it here fills MONGODB_URI and adds the app to trusted sources.
+# The CA certificate is not passed on: its multi-line value breaks the functions' remote build, and TLS connects without it.
 databases:
   - name: db
     engine: MONGODB
@@ -44,7 +45,6 @@ functions:
     # Secrets are entered in the DigitalOcean dashboard, never committed; the database fills its own.
     envs:
       - { key: MONGODB_URI, scope: RUN_TIME, type: SECRET, value: '${db.DATABASE_URL}' }
-      - { key: MONGODB_CA_CERT, scope: RUN_TIME, type: SECRET, value: '${db.CA_CERT}' }
       - { key: MONGODB_DB, scope: RUN_TIME, type: GENERAL, value: youseed }
       - { key: SITE_URL, scope: RUN_TIME, type: GENERAL, value: https://youseed.eu }
       - { key: ADMIN_KEY, scope: RUN_TIME, type: SECRET }

@@ -4,7 +4,7 @@ const { MongoClient } = require('mongodb')
 // every request would exhaust the cluster's connection limit.
 let dbPromise = null
 
-/** DigitalOcean's managed MongoDB signs with its own CA, bound by the app spec. */
+/** Optional private CA. Unset on DigitalOcean: the managed cluster's certificate validates without it. */
 function caOption() {
   return process.env.MONGODB_CA_CERT ? { ca: process.env.MONGODB_CA_CERT } : {}
 }

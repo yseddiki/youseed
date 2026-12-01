@@ -10,7 +10,7 @@ function getDb() {
     const client = new MongoClient(process.env.MONGODB_URI, {
       maxPoolSize: 2,
       serverSelectionTimeoutMS: 5000,
-      // DigitalOcean's managed MongoDB signs with its own CA, bound by the app spec.
+      // Optional private CA. Unset on DigitalOcean: the managed cluster's certificate validates without it.
       ...(process.env.MONGODB_CA_CERT ? { ca: process.env.MONGODB_CA_CERT } : {}),
     })
     dbPromise = client
