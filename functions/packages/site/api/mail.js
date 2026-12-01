@@ -19,6 +19,24 @@ async function journal(run) {
   }
 }
 
+let copyCache = { at: 0, value: '' }
+
+/**
+ * Address that receives a blind copy of what we send to prospects, pros and
+ * clients (set in the admin, « Réglages »), or ''. Read at most once a minute.
+ */
+async function copyAddress(db) {
+  if (Date.now() - copyCache.at < 60 * 1000) return copyCache.value
+  const doc = await db.collection('settings').findOne({ _id: 'crm' })
+  copyCache = { at: Date.now(), value: doc && typeof doc.mailCopyTo === 'string' ? doc.mailCopyTo : '' }
+  return copyCache.value
+}
+
+/** The setting just changed: read it again on the next send. */
+function forgetCopyAddress() {
+  copyCache = { at: 0, value: '' }
+}
+
 /**
  * `keepBody`: store the text in the journal (prospection, personal and service
  * reminders). Never set it for sign-in e-mails: their body carries a login link.
@@ -36,11 +54,15 @@ async function send({ to, subject, text, html, replyTo, headers, category, fromE
       return (await db.collection('emails').insertOne(row)).insertedId
     }))
   const mark = (set) => (id ? journal((db) => db.collection('emails').updateOne({ _id: id }, { $set: set })) : null)
+  // Blind copy for Youssef. Same rule as the journal: never an e-mail whose body
+  // carries a login link (no `keepBody`), and not the notices already sent to him.
+  const copy = keepBody && category !== 'internal' ? (await journal(copyAddress)) || '' : ''
 
   sgMail.setApiKey(apiKey)
   try {
     await sgMail.send({
       to,
+      bcc: copy && copy !== String(to).toLowerCase() ? copy : undefined,
       from: { email: sender, name: fromName || 'YouSeed' },
       replyTo: replyTo || process.env.SENDGRID_REPLY_TO || from,
       subject,
@@ -768,6 +790,8 @@ function commissionReminder(partner, cents) {
 }
 
 module.exports = {
+  copyAddress,
+  forgetCopyAddress,
   send,
   compose,
   requesterUpdate,

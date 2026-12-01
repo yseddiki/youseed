@@ -192,8 +192,12 @@ async function sendgridEvents(db, input) {
   const expected = process.env.SENDGRID_EVENTS_TOKEN
   if (!expected || input.token !== expected) throw new ClientError(401, 'unauthorized')
   const events = readEvents(input)
+  // The blind copy sent to Youssef shares the journal row of the real e-mail:
+  // its own delivery, bounce or spam report says nothing about the recipient.
+  const copy = await mail.copyAddress(db)
   let suppressed = 0
   for (const e of events.slice(0, 1000)) {
+    if (copy && typeof e.email === 'string' && e.email.toLowerCase() === copy) continue
     await trackDelivery(db, e)
     if (!['bounce', 'dropped', 'spamreport', 'unsubscribe', 'group_unsubscribe'].includes(e.event) || typeof e.email !== 'string') continue
     const address = e.email.toLowerCase()

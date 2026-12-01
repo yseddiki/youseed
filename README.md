@@ -131,6 +131,8 @@ npm run build    # tsc + vite, doit passer sans erreur
    sur le composant `api`, scope Run Time.
 6. **/admin** : se connecter avec `ADMIN_KEY`, puis Réglages → une clé par automatisation (`github-action`,
    `agent-prospection`, `agent-clients`, `agent-marches`, `agent-reponses`, `agent-rapport`).
+   Réglages → « Copie des e-mails » : une adresse y reçoit une copie cachée de la prospection, des réponses et des
+   rappels (jamais d’un e-mail qui contient un lien de connexion). Vide = pas de copie.
 7. **GitHub** → Settings → Secrets → Actions : `YOUSEED_URL` = `https://youseed.eu`, `YOUSEED_AGENT_KEY`.
 8. **Tâches planifiées Claude** : les cinq fichiers de `docs/agents/` (horaires et clés dans `docs/agents/README.md`).
    L’agent de réponses a besoin du connecteur Gmail sur la boîte qui reçoit `youssef.seddiki@youseed.eu`.

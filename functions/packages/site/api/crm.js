@@ -472,7 +472,7 @@ async function completeTask(db, input) {
 
 async function getSettings(db) {
   const doc = await db.collection('settings').findOne({ _id: 'crm' })
-  return { agentReplies: doc && doc.agentReplies === 'auto' ? 'auto' : 'draft' }
+  return { agentReplies: doc && doc.agentReplies === 'auto' ? 'auto' : 'draft', mailCopyTo: doc && typeof doc.mailCopyTo === 'string' ? doc.mailCopyTo : '' }
 }
 
 /**
@@ -594,10 +594,18 @@ async function readSettings(db) {
   })
 }
 
-/** POST /admin/crm/settings { agentReplies: draft|auto } — admin only. */
+/**
+ * POST /admin/crm/settings { agentReplies?: draft|auto, mailCopyTo?: address or '' } — admin only.
+ * `mailCopyTo` receives a blind copy of the e-mails whose body the journal keeps
+ * (prospection, replies, reminders) — never one that carries a login link.
+ */
 async function saveSettings(db, input) {
-  const agentReplies = oneOf(input.agentReplies, ['draft', 'auto'])
-  await db.collection('settings').updateOne({ _id: 'crm' }, { $set: { agentReplies, updatedAt: new Date() } }, { upsert: true })
+  const set = {}
+  if (input.agentReplies !== undefined) set.agentReplies = oneOf(input.agentReplies, ['draft', 'auto'])
+  if (input.mailCopyTo !== undefined) set.mailCopyTo = input.mailCopyTo === '' ? '' : email(input.mailCopyTo)
+  if (!Object.keys(set).length) throw new ClientError(400, 'missing_fields')
+  await db.collection('settings').updateOne({ _id: 'crm' }, { $set: { ...set, updatedAt: new Date() } }, { upsert: true })
+  mail.forgetCopyAddress()
   return respond(200, { ok: true })
 }
 

@@ -3,7 +3,7 @@ import styles from '../AdminPage.module.css'
 import { date, useAdmin, type PanelProps } from './lib'
 
 interface CrmSettings {
-  settings: { agentReplies: 'draft' | 'auto' }
+  settings: { agentReplies: 'draft' | 'auto'; mailCopyTo: string }
   sender: { service: string; personal: string; name: string; owner: string; prospectDailyCap: number; agentReplyDailyCap: number }
 }
 
@@ -32,8 +32,14 @@ export function Settings(props: PanelProps) {
     }
   }
 
+  async function saveCopy(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    await crm.post('/admin/crm/settings', { mailCopyTo: String(new FormData(event.currentTarget).get('mailCopyTo') ?? '').trim() })
+  }
+
   const sender = crm.data?.sender
   const mode = crm.data?.settings.agentReplies
+  const copyTo = crm.data?.settings.mailCopyTo ?? ''
 
   return (
     <div className={styles.stack}>
@@ -80,6 +86,18 @@ export function Settings(props: PanelProps) {
             </span>
           </label>
         </fieldset>
+      )}
+
+      <h2>Copie des e-mails</h2>
+      <p className="muted">
+        Cette adresse reçoit une copie cachée de ce qui part vers les prospects, les pros et les clients : prospection, réponses et rappels. Les e-mails qui contiennent un lien de connexion ne sont jamais copiés. Laisse vide pour arrêter.
+      </p>
+      {crm.data && (
+        <form key={copyTo} className={styles.toolbar} onSubmit={saveCopy}>
+          <input name="mailCopyTo" type="email" className="input" defaultValue={copyTo} placeholder="ton.adresse@exemple.be" maxLength={254} aria-label="Adresse qui reçoit la copie" />
+          <button className="btn btn-ink btn-small">Enregistrer</button>
+          <span className="muted">{copyTo ? `Copie active vers ${copyTo}` : 'Aucune copie'}</span>
+        </form>
       )}
 
       <h2>Clés agents</h2>
