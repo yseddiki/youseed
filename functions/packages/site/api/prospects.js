@@ -1,6 +1,6 @@
 const { ObjectId } = require('mongodb')
 const { SECTORS, REGIONS, CLIENT_SEGMENTS, countryOf } = require('./catalog')
-const { ClientError, respond, str, clip, email, oneOf, randomToken, domainOf, startOfToday, isWeekend } = require('./shared')
+const { ClientError, respond, str, clip, email, oneOf, randomToken, domainOf, startOfToday, isWeekend, throttle, clientIp } = require('./shared')
 const mail = require('./mail')
 
 /**
@@ -282,4 +282,29 @@ async function insights(db) {
   return respond(200, { ok: true, cells })
 }
 
-module.exports = { ingest, sendDue, unsubscribe, sendgridEvents, markReplied, suppress, list, insights, isGeneric, isSuppressed }
+/**
+ * GET /pros/prefill?ref=… — the signup form opened from a prospecting e-mail.
+ * `ref` is the start of the prospect’s unsubscribe token, as the signup link
+ * carries it. The answer only repeats what the company publishes on its own
+ * site, so the pro checks it instead of typing it.
+ */
+async function prefill(db, input, headers) {
+  await throttle(db, `prefill:${clientIp(headers)}`, 30)
+  const ref = str(input.ref, 20)
+  if (!/^[A-Za-z0-9_-]{12}$/.test(ref)) return respond(200, { ok: true, prefill: null })
+  const prospect = await db.collection('prospects').findOne({ unsubToken: { $regex: `^${ref}` }, audience: { $ne: 'client' } })
+  if (!prospect || prospect.status === 'unsubscribed') return respond(200, { ok: true, prefill: null })
+  return respond(200, {
+    ok: true,
+    prefill: {
+      company: prospect.company,
+      email: prospect.email,
+      city: prospect.city || '',
+      site: prospect.website || '',
+      sector: prospect.sector,
+      region: prospect.region,
+    },
+  })
+}
+
+module.exports = { ingest, sendDue, unsubscribe, prefill, sendgridEvents, markReplied, suppress, list, insights, isGeneric, isSuppressed }

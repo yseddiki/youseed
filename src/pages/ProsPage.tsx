@@ -1,12 +1,15 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { COMMISSION_DUE_DAYS, PACKS, REGIONS, SECTORS, commissionLabel, euros, findSector } from '../data/sectors'
-import { apiPost, errorText } from '../lib/api'
+import { apiGet, apiPost, errorText } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
 import { Faq } from '../components/common/Faq'
 import { faqJsonLd, useSeo } from '../lib/seo'
 import form from './FormPage.module.css'
 import styles from './ProsPage.module.css'
+
+/** What we already know about a company that opens the link of a prospecting e-mail. */
+type Prefill = { company: string; email: string; city: string; site: string; sector: string; region: string }
 
 export function ProsPage() {
   const { t, tr, locale } = useI18n()
@@ -21,6 +24,26 @@ export function ProsPage() {
   })
   const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle')
   const [error, setError] = useState('')
+  const [known, setKnown] = useState<Prefill | null>(null)
+  const ref = params.get('ref') ?? ''
+
+  useEffect(() => {
+    if (!ref) return
+    let cancelled = false
+    apiGet<{ prefill: Prefill | null }>('/pros/prefill', { ref })
+      .then(({ prefill }) => {
+        if (cancelled || !prefill) return
+        setKnown(prefill)
+        if (findSector(prefill.sector)) setSectors((list) => (list.length ? list : [prefill.sector]))
+        if (REGIONS.some((x) => x.slug === prefill.region)) setRegions((list) => (list.length ? list : [prefill.region]))
+      })
+      .catch(() => {
+        // The form simply stays empty.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [ref])
 
   const proFaq = t.prosPage.faq(commissionLabel(locale), COMMISSION_DUE_DAYS)
 
@@ -48,7 +71,7 @@ export function ProsPage() {
         sectors,
         regions,
         terms: data.get('terms') === 'on',
-        ref: params.get('ref') ?? '',
+        ref,
         website_hp: data.get('website_hp'),
         locale,
       })
@@ -142,15 +165,15 @@ export function ProsPage() {
                 <p className="lead">{t.prosPage.doneBody}</p>
               </div>
             ) : (
-              <form onSubmit={onSubmit} className={styles.form}>
+              <form key={known ? 'known' : 'blank'} onSubmit={onSubmit} className={styles.form}>
                 <div>
                   <h2 id="signup-title">{t.prosPage.signupTitle}</h2>
-                  <p className="muted">{t.prosPage.signupLead}</p>
+                  <p className="muted">{known ? t.prosPage.signupPrefilled : t.prosPage.signupLead}</p>
                 </div>
                 <div className={form.row}>
                   <label className="field">
                     <span>{t.prosPage.company}</span>
-                    <input name="company" className="input" required maxLength={160} autoComplete="organization" />
+                    <input name="company" className="input" required maxLength={160} autoComplete="organization" defaultValue={known?.company} />
                   </label>
                   <label className="field">
                     <span>{t.prosPage.vat}</span>
@@ -164,13 +187,13 @@ export function ProsPage() {
                   </label>
                   <label className="field">
                     <span>{t.prosPage.city}</span>
-                    <input name="city" className="input" maxLength={80} autoComplete="address-level2" />
+                    <input name="city" className="input" maxLength={80} autoComplete="address-level2" defaultValue={known?.city} />
                   </label>
                 </div>
                 <div className={form.row}>
                   <label className="field">
                     <span>{t.prosPage.email}</span>
-                    <input name="email" type="email" className="input" required maxLength={254} autoComplete="email" />
+                    <input name="email" type="email" className="input" required maxLength={254} autoComplete="email" defaultValue={known?.email} />
                   </label>
                   <label className="field">
                     <span>{t.prosPage.phone}</span>
@@ -181,7 +204,7 @@ export function ProsPage() {
                   <span>
                     {t.prosPage.site} <small>({t.common.optional})</small>
                   </span>
-                  <input name="site" className="input" maxLength={200} inputMode="url" />
+                  <input name="site" className="input" maxLength={200} inputMode="url" defaultValue={known?.site} />
                 </label>
                 <fieldset>
                   <legend className="legend">{t.prosPage.sectors}</legend>
