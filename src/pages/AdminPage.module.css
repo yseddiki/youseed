@@ -707,3 +707,229 @@ button.tile:hover {
     margin-bottom: 8px;
   }
 }
+
+/* ── Dashboard: market switch, cash panel, funnel, countries ───────────── */
+
+.market {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.segment {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-seed);
+}
+
+.segmentItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px 7px 8px;
+  border: 0;
+  border-radius: var(--radius-seed);
+  background: transparent;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.segmentItem[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Country code, set like a number plate. */
+.code {
+  display: inline-grid;
+  place-items: center;
+  min-width: 30px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--indigo);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 14px;
+}
+
+.cash {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 26px 28px;
+  background: var(--indigo-deep);
+  color: var(--paper);
+  border-radius: var(--radius-packet);
+}
+
+.cash > span {
+  color: var(--on-indigo-soft);
+  font-size: var(--step--1);
+}
+
+.cash > strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.2rem, 4vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--pollen);
+}
+
+.cash dl {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--on-indigo-soft);
+}
+
+.cash dt {
+  color: var(--on-indigo-soft);
+  font-size: var(--step--1);
+}
+
+.cash dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 18px 20px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-packet);
+}
+
+.kpi span {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.kpi strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2rem;
+  line-height: 1.1;
+  color: var(--indigo);
+}
+
+.kpi small {
+  color: var(--ink-faint);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px;
+  background: var(--paper);
+  border-radius: var(--radius-packet);
+  border: 1.5px solid var(--line-strong);
+}
+
+.stack .panel h2 {
+  margin-top: 0;
+}
+
+.funnel {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.funnel li {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.92rem;
+}
+
+.funnel strong {
+  font-family: var(--font-display);
+  text-align: right;
+}
+
+.bar {
+  height: 14px;
+  border-radius: var(--radius-seed);
+  background: var(--air);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-seed);
+  background: var(--indigo);
+}
+
+.funnel li:nth-child(n + 3) .bar span {
+  background: var(--leaf);
+}
+
+.funnel li:last-child .bar span {
+  background: var(--pollen-deep);
+}
+
+.rowLink[data-selected='true'] td {
+  background: var(--air);
+  font-weight: 700;
+}
+
+@media (max-width: 1100px) {
+  .lead,
+  .split {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .funnel li {
+    grid-template-columns: 1fr 44px;
+  }
+
+  .funnel li > span:first-child {
+    grid-column: 1 / -1;
+  }
+}

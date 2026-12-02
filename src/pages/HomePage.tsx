@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
 import { ClosingCta } from '../components/common/ClosingCta'
 import { Faq } from '../components/common/Faq'
-import { Steps } from '../components/common/Steps'
+import { GrowStory } from '../components/home/GrowStory'
 import { Hero } from '../components/home/Hero'
 import { SectorPacket } from '../components/home/SectorPacket'
-import { CONTACT_EMAIL, SITE_URL } from '../data/company'
+import { SITE_URL } from '../data/company'
 import { SECTORS, commissionLabel, euros } from '../data/sectors'
 import { useI18n } from '../i18n/useI18n'
 import { faqJsonLd, useSeo } from '../lib/seo'
@@ -32,7 +32,6 @@ export function HomePage() {
         name: 'YouSeed',
         url: SITE_URL,
         logo: `${SITE_URL}/logo-mark.svg`,
-        email: CONTACT_EMAIL,
         description: t.meta.description,
         areaServed: { '@type': 'Country', name: 'Belgium' },
       },
@@ -64,7 +63,7 @@ export function HomePage() {
       <section className={styles.how} aria-labelledby="how-title">
         <div className="wrap">
           <h2 id="how-title">{t.how.title}</h2>
-          <Steps steps={t.how.steps} />
+          <GrowStory steps={t.how.steps} note={t.how.note} />
         </div>
       </section>
 

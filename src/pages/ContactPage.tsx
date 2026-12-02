@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { CONTACT_EMAIL } from '../data/company'
 import { apiPost, errorText } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
@@ -74,10 +73,6 @@ export function ContactPage() {
         <aside className={form.aside}>
           <h1>{c.title}</h1>
           <p className="lead">{c.lead}</p>
-          <p className={styles.direct}>
-            <span>{c.direct}</span>
-            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-          </p>
           <p className={styles.hint}>
             {c.requestHint} <Link to="/demande">{c.requestCta}</Link>
           </p>

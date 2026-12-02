@@ -119,6 +119,13 @@ export function ClientPage() {
   }
 
   const { request, pros } = data
+  const quotes = pros.filter((p) => p.thread.quote).length
+  const pending = pros.filter((p) => p.thread.state === 'open' && p.thread.quote?.status === 'pending').length
+  // Four moments, ticked as they happen; the sentence under them says what is expected of the client now.
+  const reached = [true, pros.length > 0, quotes > 0, request.decided]
+  const counts = ['', pros.length ? `${pros.length}/3` : '', quotes ? String(quotes) : '', '']
+  const current = reached.lastIndexOf(true)
+  const now = request.decided ? t.clientArea.nowDecided : pending > 0 ? t.clientArea.nowQuotes(pending) : pros.length > 0 ? t.clientArea.nowWaiting(pros.length) : t.clientArea.nowSearching
   const sector = findSector(request.sector)
   const region = REGIONS.find((r) => r.slug === request.region)
 
@@ -138,6 +145,26 @@ export function ClientPage() {
         {request.description !== request.title && <p className={styles.recapText}>{request.description}</p>}
       </section>
 
+      <section className={styles.journey} aria-label={t.clientArea.journeyLabel}>
+        <ol className={styles.track}>
+          {t.clientArea.journey.map((label, i) => (
+            <li key={label} className={styles.stage} data-done={reached[i]} aria-current={i === current ? 'step' : undefined}>
+              <span className={styles.mark} aria-hidden="true">
+                {reached[i] ? '✓' : i + 1}
+              </span>
+              <span>
+                {label}
+                {counts[i] && <strong> {counts[i]}</strong>}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <div className={styles.now} role="status">
+          <strong>{t.clientArea.nowTitle}</strong>
+          <p>{now}</p>
+        </div>
+      </section>
+
       {error && (
         <p className="notice notice-error" role="alert">
           {error}
@@ -145,12 +172,7 @@ export function ClientPage() {
       )}
       {request.decided && <p className="notice notice-ok">{t.clientArea.decidedNote}</p>}
 
-      {pros.length === 0 ? (
-        <section className={styles.waiting}>
-          <h2>{t.clientArea.waitingTitle}</h2>
-          <p>{t.clientArea.waitingBody}</p>
-        </section>
-      ) : (
+      {pros.length === 0 ? null : (
         <section className={styles.pros} aria-labelledby="client-pros">
           <h2 id="client-pros">{t.clientArea.prosTitle}</h2>
           {pros.map((pro) => (
@@ -283,7 +305,7 @@ function ProBlock({ pro, busy, confirming, onConfirm, onMessage, onDecide }: Pro
         </QuoteCard>
       )}
 
-      {open && <Composer label={c.messageLabel} placeholder={c.messagePlaceholder} send={c.send} disabled={busy} onSend={onMessage} />}
+      {open && <Composer label={c.messageLabel} placeholder={c.messagePlaceholder} send={c.send} disabled={busy} onSend={onMessage} suggestions={c.suggestions} suggestLabel={c.suggestLabel} />}
     </article>
   )
 }

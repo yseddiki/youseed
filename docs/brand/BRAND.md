@@ -67,8 +67,8 @@ Chaque secteur a une couleur de « sachet » tirée de la palette (voir `src/dat
 
 ## 7. Illustration et motion
 
-- Un seul motif : **les racines** — des traits courbes qui partent d’une graine et rejoignent des étiquettes de pros. Utilisé dans le hero, les e-mails (en version statique) et les visuels réseaux.
-- Une seule animation au chargement : les racines poussent (tracé SVG), une fois. Désactivée si `prefers-reduced-motion`.
+- Un seul motif : **la graine qui germe** — une graine pollen dans la terre (la demande), une tige encre, trois pousses dont chaque feuille porte l’étiquette d’un pro (indigo, éclosion, feuille). C’est le logo raconté. Utilisé dans le hero, les trois vignettes « Comment ça pousse », les e-mails (en version statique) et les visuels réseaux.
+- Une seule animation au chargement : la graine tombe, la tige monte, les feuilles s’ouvrent, une fois. Désactivée si `prefers-reduced-motion`.
 - Photos : de vrais artisans au travail, lumière naturelle, jamais de banque d’images « poignée de main ».
 
 ## 8. Voix par public

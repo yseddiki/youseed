@@ -1,0 +1,130 @@
+/* Three cards read left to right like a growth chart: seed, shoots, the one you keep. */
+.story {
+  list-style: none;
+  margin: 36px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 26px 28px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-packet);
+  color: var(--ink-soft);
+  overflow: hidden;
+}
+
+.card h3 {
+  color: var(--ink);
+}
+
+.picture {
+  margin: 0 -26px 18px;
+  padding: 26px 26px 0;
+  background: var(--air);
+  border-bottom: 2px solid var(--ink);
+}
+
+.card:nth-child(2) .picture {
+  background: color-mix(in srgb, var(--pollen) 34%, var(--paper));
+}
+
+.card:nth-child(3) .picture {
+  background: color-mix(in srgb, var(--leaf) 20%, var(--paper));
+}
+
+.picture svg {
+  display: block;
+  width: min(100%, 190px);
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.number {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--step--1);
+  letter-spacing: 0.04em;
+  color: var(--indigo);
+}
+
+.number::before {
+  content: '0';
+}
+
+.soil {
+  fill: var(--indigo-deep);
+}
+
+.seed {
+  fill: var(--pollen);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.fall {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 8;
+}
+
+.stalk {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.leaf {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.leaf[data-tone='indigo'] {
+  fill: var(--indigo);
+}
+
+.leaf[data-tone='bloom'] {
+  fill: var(--bloom);
+}
+
+.leaf[data-tone='leaf'] {
+  fill: var(--leaf);
+}
+
+.check {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.note {
+  margin-top: 22px;
+  padding: 16px 22px;
+  border-radius: var(--radius-packet);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .story {
+    grid-template-columns: 1fr;
+  }
+
+  .picture svg {
+    width: 150px;
+  }
+}

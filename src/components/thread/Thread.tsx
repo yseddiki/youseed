@@ -60,9 +60,12 @@ interface ComposerProps {
   disabled?: boolean
   /** Resolves to true when the message was accepted: the box is then cleared. */
   onSend: (text: string) => Promise<boolean>
+  /** Ready-made questions: one click puts the sentence in the box, to send or to edit. */
+  suggestions?: readonly string[]
+  suggestLabel?: string
 }
 
-export function Composer({ label, placeholder, send, disabled = false, onSend }: ComposerProps) {
+export function Composer({ label, placeholder, send, disabled = false, onSend, suggestions, suggestLabel }: ComposerProps) {
   const { t } = useI18n()
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
@@ -77,6 +80,16 @@ export function Composer({ label, placeholder, send, disabled = false, onSend }:
 
   return (
     <form className={styles.composer} onSubmit={submit}>
+      {suggestions && suggestions.length > 0 && (
+        <div className={styles.suggest} role="group" aria-label={suggestLabel}>
+          {suggestLabel && <span className={styles.suggestLabel}>{suggestLabel}</span>}
+          {suggestions.map((s) => (
+            <button key={s} type="button" className={styles.suggestion} onClick={() => setText((v) => (v.trim() ? `${v.trim()} ${s}` : s))}>
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
       <label className="field">
         <span className="visually-hidden">{label}</span>
         <textarea className="input" required maxLength={2000} value={text} placeholder={placeholder} onChange={(e) => setText(e.target.value)} />

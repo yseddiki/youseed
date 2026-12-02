@@ -1,5 +1,6 @@
 const { ObjectId } = require('mongodb')
 const { ClientError, respond, str, hash, randomToken, bearer, safeEqual } = require('./shared')
+const { COUNTRIES, DEFAULT_COUNTRY } = require('./catalog')
 
 const AGENT_PREFIX = 'ysk_'
 /** Ledger entries that are money received: wallet top-ups and commissions paid. */
@@ -24,24 +25,34 @@ async function requireAgent(db, headers) {
   return requireAdmin(headers)
 }
 
-async function overview(db) {
+/** One country's records; those written before countries existed belong to the default one. */
+function inCountry(code) {
+  return code === DEFAULT_COUNTRY ? { $or: [{ country: code }, { country: { $exists: false } }] } : { country: code }
+}
+
+/** The dashboard's figures, for one country or (no code) for all of them. */
+async function figures(db, country) {
   const since = new Date(Date.now() - 30 * 24 * 3600 * 1000)
+  const scope = country ? inCountry(country) : {}
+  // Contacts, money and deals carry no country of their own: they follow their pro.
+  const pros = country ? (await db.collection('partners').find(scope).toArray()).map((p) => p._id) : null
+  const ofPro = pros ? { partnerId: { $in: pros } } : {}
   const [requests30d, waiting, matches30d, partnersActive, partnersPending, topups30d, topupsAll, prospects] = await Promise.all([
-    db.collection('requests').countDocuments({ createdAt: { $gte: since }, spam: { $ne: true } }),
-    db.collection('requests').countDocuments({ status: { $in: ['waiting', 'partial'] }, spam: { $ne: true }, createdAt: { $gte: since } }),
-    db.collection('matches').countDocuments({ createdAt: { $gte: since }, status: { $ne: 'refunded' } }),
-    db.collection('partners').countDocuments({ status: 'active' }),
-    db.collection('partners').countDocuments({ status: 'pending' }),
-    db.collection('ledger').aggregate([{ $match: { kind: { $in: CASH_IN }, at: { $gte: since } } }, { $group: { _id: null, paid: { $sum: '$paidCents' } } }]).toArray(),
-    db.collection('ledger').aggregate([{ $match: { kind: { $in: CASH_IN } } }, { $group: { _id: null, paid: { $sum: '$paidCents' } } }]).toArray(),
-    db.collection('prospects').aggregate([{ $group: { _id: '$status', n: { $sum: 1 } } }]).toArray(),
+    db.collection('requests').countDocuments({ ...scope, createdAt: { $gte: since }, spam: { $ne: true } }),
+    db.collection('requests').countDocuments({ ...scope, status: { $in: ['waiting', 'partial'] }, spam: { $ne: true }, createdAt: { $gte: since } }),
+    db.collection('matches').countDocuments({ ...ofPro, createdAt: { $gte: since }, status: { $ne: 'refunded' } }),
+    db.collection('partners').countDocuments({ ...scope, status: 'active' }),
+    db.collection('partners').countDocuments({ ...scope, status: { $in: ['pending', 'invited'] } }),
+    db.collection('ledger').aggregate([{ $match: { ...ofPro, kind: { $in: CASH_IN }, at: { $gte: since } } }, { $group: { _id: null, paid: { $sum: '$paidCents' } } }]).toArray(),
+    db.collection('ledger').aggregate([{ $match: { ...ofPro, kind: { $in: CASH_IN } } }, { $group: { _id: null, paid: { $sum: '$paidCents' } } }]).toArray(),
+    db.collection('prospects').aggregate([{ $match: scope }, { $group: { _id: '$status', n: { $sum: 1 } } }]).toArray(),
   ])
-  const disputed = await db.collection('matches').countDocuments({ status: 'disputed' })
+  const disputed = await db.collection('matches').countDocuments({ ...ofPro, status: 'disputed' })
   // Deals: quotes accepted on the platform, and what they owe.
   const [deals] = await db
     .collection('matches')
     .aggregate([
-      { $match: { deal: { $exists: true } } },
+      { $match: { ...ofPro, deal: { $exists: true } } },
       {
         $group: {
           _id: null,
@@ -52,23 +63,31 @@ async function overview(db) {
       },
     ])
     .toArray()
-  return respond(200, {
-    ok: true,
-    stats: {
-      requests30d,
-      waiting,
-      matches30d,
-      partnersActive,
-      partnersPending,
-      revenue30dCents: (topups30d[0] && topups30d[0].paid) || 0,
-      revenueAllCents: (topupsAll[0] && topupsAll[0].paid) || 0,
-      disputed,
-      deals30d: (deals && deals.deals30d) || 0,
-      dealsValue30dCents: (deals && deals.value30d) || 0,
-      commissionDueCents: (deals && deals.due) || 0,
-      prospects: Object.fromEntries(prospects.map((p) => [p._id, p.n])),
-    },
-  })
+  return {
+    requests30d,
+    waiting,
+    matches30d,
+    partnersActive,
+    partnersPending,
+    revenue30dCents: (topups30d[0] && topups30d[0].paid) || 0,
+    revenueAllCents: (topupsAll[0] && topupsAll[0].paid) || 0,
+    disputed,
+    deals30d: (deals && deals.deals30d) || 0,
+    dealsValue30dCents: (deals && deals.value30d) || 0,
+    commissionDueCents: (deals && deals.due) || 0,
+    prospects: Object.fromEntries(prospects.map((p) => [p._id, p.n])),
+  }
+}
+
+/** GET /admin/overview?country= — the figures (all countries, or one) and one line per country to compare them. */
+async function overview(db, input = {}) {
+  const country = COUNTRIES[input.country] ? input.country : ''
+  const countries = []
+  for (const code of Object.keys(COUNTRIES)) {
+    const f = await figures(db, code)
+    countries.push({ code, requests30d: f.requests30d, partnersActive: f.partnersActive, matches30d: f.matches30d, deals30d: f.deals30d, revenue30dCents: f.revenue30dCents })
+  }
+  return respond(200, { ok: true, country, stats: await figures(db, country), countries })
 }
 
 async function listKeys(db) {

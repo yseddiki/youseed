@@ -182,3 +182,82 @@
     margin-bottom: 8px;
   }
 }
+
+/* ── Where the request stands: four moments, then what to do now ───────── */
+
+.journey {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-packet);
+  overflow: hidden;
+}
+
+.track {
+  list-style: none;
+  margin: 0;
+  padding: 18px 22px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.stage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  font-size: 0.95rem;
+  color: var(--ink-faint);
+}
+
+.stage[data-done='true'] {
+  color: var(--ink);
+}
+
+.mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--line-strong);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.stage[data-done='true'] .mark {
+  background: var(--leaf);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.stage[aria-current='step'] .mark {
+  background: var(--pollen);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.now {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 22px;
+  background: var(--indigo-deep);
+  color: var(--paper);
+}
+
+.now strong {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  color: var(--pollen);
+}
+
+@media (max-width: 720px) {
+  .track {
+    grid-template-columns: 1fr 1fr;
+  }
+}

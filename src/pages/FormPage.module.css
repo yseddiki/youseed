@@ -128,19 +128,25 @@
   }
 }
 
-/* Optional sector questions under the description (request form, step 1). */
+/* The sector's questions (request form, step 1): answered by clicking, each one optional. */
 .details {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding-top: 18px;
-  border-top: 1px solid var(--line-strong);
+  gap: 16px;
+  padding: 18px;
+  background: var(--air);
+  border-radius: var(--radius-field);
 }
 
 .question {
-  font-size: 0.92rem;
-  font-weight: 500;
-  color: var(--ink-soft);
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* The free sentence comes last and stays small: the choices above do the work. */
+.short {
+  min-height: 76px;
 }
 
 .details :global(.chips) {

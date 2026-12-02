@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { Logo } from '../../brand/Logo'
-import { CONTACT_EMAIL } from '../../data/company'
 import { SECTORS } from '../../data/sectors'
 import { useI18n } from '../../i18n/useI18n'
 import styles from './Footer.module.css'
@@ -15,9 +14,9 @@ export function Footer() {
         <div className={styles.brand}>
           <Logo tone="light" size={36} />
           <p>{t.footer.tagline}</p>
-          <a href={`mailto:${CONTACT_EMAIL}`} className={styles.mail}>
-            {CONTACT_EMAIL}
-          </a>
+          <Link to="/contact" className={styles.mail}>
+            {t.nav.contact}
+          </Link>
         </div>
         <nav aria-label={t.nav.sectors} className={styles.col}>
           <h2 className={styles.heading}>{t.nav.sectors}</h2>

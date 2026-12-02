@@ -35,9 +35,12 @@ export function RequestPage() {
   const [matched, setMatched] = useState<number | null>(null)
   const [form, setForm] = useState<Form>(() => {
     const type = params.get('type')
+    // The home page hands over the sector and the need already picked there.
+    const start = findSector(params.get('s') ?? undefined) ?? SECTORS[0]
+    const preset = start.services.some((s) => s.key === params.get('sv')) ? [params.get('sv') as string] : []
     return {
       sector: findSector(params.get('s') ?? undefined)?.slug ?? SECTORS[0].slug,
-      services: [],
+      services: preset,
       details: {},
       description: params.get('q') ?? '',
       region: '',
@@ -77,16 +80,25 @@ export function RequestPage() {
   function next(event: FormEvent) {
     event.preventDefault()
     setError('')
-    if (step === 1 && form.description.trim().length < 15) return setError(t.errors.description_short)
+    // Step 1 is guided: a ticked need or answer is enough, the sentence is a bonus.
+    if (step === 1 && form.description.trim().length < 15 && !form.services.length && !Object.keys(form.details).length) return setError(t.errors.need_choice)
     if (step < TOTAL) return setStep(step + 1)
     void submit(event.currentTarget as HTMLFormElement)
+  }
+
+  /** What the pros read as the project: the client's sentence, or one built from the ticked needs. */
+  function describe() {
+    const text = form.description.trim()
+    if (text.length >= 15) return text
+    const needs = sector.services.filter((s) => form.services.includes(s.key)).map((s) => tr(s.label))
+    return `${t.request.autoPrefix} — ${tr(sector.name)}${needs.length ? ` : ${needs.join(', ')}` : ''}${text ? `. ${text}` : ''}`
   }
 
   async function submit(element: HTMLFormElement) {
     const honeypot = (element.elements.namedItem('website') as HTMLInputElement | null)?.value ?? ''
     setStatus('sending')
     try {
-      const res = await apiPost<{ matched: number }>('/requests', { ...form, locale, website: honeypot })
+      const res = await apiPost<{ matched: number }>('/requests', { ...form, description: describe(), locale, website: honeypot })
       setMatched(res.matched)
       setStatus('idle')
     } catch (err) {
@@ -155,7 +167,7 @@ export function RequestPage() {
               </fieldset>
               <fieldset>
                 <legend className="legend">
-                  {t.request.services} <span className="hint">({t.common.optional})</span>
+                  {t.request.services} <span className="hint">({t.request.servicesHint})</span>
                 </legend>
                 <div className="chips">
                   {sector.services.map((s) => (
@@ -166,25 +178,10 @@ export function RequestPage() {
                   ))}
                 </div>
               </fieldset>
-              <label className="field">
-                <span>{t.request.description}</span>
-                <textarea
-                  className="input"
-                  required
-                  minLength={15}
-                  maxLength={3000}
-                  value={form.description}
-                  placeholder={tr(sector.example)}
-                  onChange={(e) => set('description', e.target.value)}
-                />
-                <small>{t.request.descriptionHint}</small>
-              </label>
               {sector.questions.length > 0 && (
                 <div className={styles.details}>
                   <div>
-                    <p className="legend">
-                      {t.request.details} <span className="hint">({t.common.optional})</span>
-                    </p>
+                    <p className="legend">{t.request.details}</p>
                     <p className="hint">{t.request.detailsHint}</p>
                   </div>
                   {sector.questions.map((question) => (
@@ -202,6 +199,13 @@ export function RequestPage() {
                   ))}
                 </div>
               )}
+              <label className="field">
+                <span>
+                  {t.request.description} <small>({t.common.optional})</small>
+                </span>
+                <textarea className={`input ${styles.short}`} maxLength={3000} value={form.description} placeholder={tr(sector.example)} onChange={(e) => set('description', e.target.value)} />
+                <small>{t.request.descriptionHint}</small>
+              </label>
             </>
           )}
 

@@ -145,3 +145,30 @@
   font-size: 1.6rem;
   color: var(--indigo);
 }
+
+/* Question ideas above the box: a click writes the sentence. */
+.suggest {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.suggestLabel {
+  font-size: var(--step--1);
+  color: var(--ink-faint);
+  margin-right: 2px;
+}
+
+.suggestion {
+  padding: 6px 12px;
+  border-radius: var(--radius-seed);
+  border: 1.5px solid var(--line-strong);
+  background: var(--air);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.suggestion:hover {
+  border-color: var(--ink);
+}
