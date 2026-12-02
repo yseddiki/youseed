@@ -7,7 +7,7 @@ import { LOCALES, LOCALE_LABELS } from '../../i18n/types'
 import styles from './Header.module.css'
 
 export function Header() {
-  const { t, tr, locale, setLocale } = useI18n()
+  const { t, tr, locale, lang, setLocale } = useI18n()
   const [open, setOpen] = useState(false)
   const [sectorsOpen, setSectorsOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -99,12 +99,18 @@ export function Header() {
                 key={l}
                 type="button"
                 className={styles.lang}
-                aria-pressed={l === locale}
+                aria-pressed={l === lang}
                 onClick={() => setLocale(l)}
               >
                 {LOCALE_LABELS[l]}
               </button>
             ))}
+            {/* Arrived from an e-mail in another language: it shows as the current one, the three others stay one click away. */}
+            {lang !== locale && (
+              <button type="button" className={styles.lang} aria-pressed="true" lang={lang}>
+                {lang.toUpperCase()}
+              </button>
+            )}
           </div>
           <Link to="/demande" className="btn btn-ink btn-small">
             {t.nav.request}

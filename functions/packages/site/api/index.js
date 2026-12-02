@@ -20,6 +20,8 @@ const PUBLIC_ROUTES = {
   'GET /client/request': (db, input) => threads.clientView(db, input),
   'POST /client/messages': (db, input) => threads.clientMessage(db, input),
   'POST /client/quote': (db, input) => threads.clientQuote(db, input),
+  // After declining a quote: the client asks for another pro in that pro's place.
+  'POST /client/replace': (db, input) => threads.clientReplace(db, input),
   'POST /sendgrid/events': (db, input) => prospects.sendgridEvents(db, input),
 }
 

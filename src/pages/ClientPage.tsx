@@ -19,7 +19,7 @@ interface Pro {
 }
 
 interface ClientData {
-  request: { title: string; description: string; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean }
+  request: { title: string; description: string; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; replacementsLeft: number }
   pros: Pro[]
 }
 
@@ -41,6 +41,8 @@ export function ClientPage() {
   const [busy, setBusy] = useState(false)
   // One confirmation at a time: accepting a quote is final.
   const [confirming, setConfirming] = useState<string | null>(null)
+  // What happened to the last « another pro instead » request, said in a sentence.
+  const [notice, setNotice] = useState('')
 
   useSeo({ title: t.seo.client.title, description: t.seo.client.description, path: '/ma-demande', noindex: true })
 
@@ -86,6 +88,25 @@ export function ClientPage() {
     }
   }
 
+  /** After declining a quote: close that conversation and let another pro take the place. */
+  async function replace(matchId: string) {
+    setBusy(true)
+    setError('')
+    setNotice('')
+    try {
+      const { replaced } = await apiPost<{ replaced: boolean }>('/client/replace', { t: token, matchId })
+      setNotice(replaced ? t.clientArea.replaced : t.clientArea.replaceLater)
+      load()
+      return true
+    } catch (err) {
+      fail(err)
+      load()
+      return false
+    } finally {
+      setBusy(false)
+    }
+  }
+
   if (invalid) {
     return (
       <div className={`wrap ${form.page}`}>
@@ -122,10 +143,12 @@ export function ClientPage() {
   const quotes = pros.filter((p) => p.thread.quote).length
   const pending = pros.filter((p) => p.thread.state === 'open' && p.thread.quote?.status === 'pending').length
   // Four moments, ticked as they happen; the sentence under them says what is expected of the client now.
+  // Pros the client is still talking to: one swapped for another no longer counts.
+  const talking = pros.filter((p) => p.thread.state !== 'closed').length
   const reached = [true, pros.length > 0, quotes > 0, request.decided]
-  const counts = ['', pros.length ? `${pros.length}/3` : '', quotes ? String(quotes) : '', '']
+  const counts = ['', pros.length ? `${Math.min(3, request.decided ? pros.length : talking)}/3` : '', quotes ? String(quotes) : '', '']
   const current = reached.lastIndexOf(true)
-  const now = request.decided ? t.clientArea.nowDecided : pending > 0 ? t.clientArea.nowQuotes(pending) : pros.length > 0 ? t.clientArea.nowWaiting(pros.length) : t.clientArea.nowSearching
+  const now = request.decided ? t.clientArea.nowDecided : pending > 0 ? t.clientArea.nowQuotes(pending) : talking > 0 ? t.clientArea.nowWaiting(talking) : t.clientArea.nowSearching
   const sector = findSector(request.sector)
   const region = REGIONS.find((r) => r.slug === request.region)
 
@@ -170,6 +193,11 @@ export function ClientPage() {
           {error}
         </p>
       )}
+      {notice && (
+        <p className="notice notice-ok" role="status">
+          {notice}
+        </p>
+      )}
       {request.decided && <p className="notice notice-ok">{t.clientArea.decidedNote}</p>}
 
       {pros.length === 0 ? null : (
@@ -188,6 +216,7 @@ export function ClientPage() {
                 setConfirming(null)
                 return ok
               }}
+              onReplace={request.replacementsLeft > 0 && !request.decided ? () => replace(pro.matchId) : undefined}
             />
           ))}
         </section>
@@ -204,10 +233,13 @@ interface ProBlockProps {
   onConfirm: (open: boolean) => void
   onMessage: (text: string) => Promise<boolean>
   onDecide: (accept: boolean) => Promise<boolean>
+  /** Set while the client may still swap this pro for another one (after declining their quote). */
+  onReplace?: () => Promise<boolean>
 }
 
-function ProBlock({ pro, busy, confirming, onConfirm, onMessage, onDecide }: ProBlockProps) {
+function ProBlock({ pro, busy, confirming, onConfirm, onMessage, onDecide, onReplace }: ProBlockProps) {
   const { t } = useI18n()
+  const [replacing, setReplacing] = useState(false)
   const c = t.clientArea
   const { thread, contact } = pro
   const quote = thread.quote
@@ -299,6 +331,29 @@ function ProBlock({ pro, busy, confirming, onConfirm, onMessage, onDecide }: Pro
                 </button>
                 <button type="button" className="btn btn-ghost btn-small" disabled={busy} onClick={() => onDecide(false)}>
                   {c.decline}
+                </button>
+              </div>
+            ))}
+          {/* Quote declined: the pro may send a better one, or the client can ask for someone else. */}
+          {open &&
+            quote.status === 'declined' &&
+            onReplace &&
+            (replacing ? (
+              <div className={styles.confirm} role="group" aria-label={c.replaceCta}>
+                <p>{c.replaceHint(pro.company)}</p>
+                <div className={styles.actions}>
+                  <button type="button" className="btn btn-ink btn-small" disabled={busy} onClick={() => onReplace().then(() => setReplacing(false))}>
+                    {c.replaceYes}
+                  </button>
+                  <button type="button" className="btn btn-ghost btn-small" disabled={busy} onClick={() => setReplacing(false)}>
+                    {c.replaceNo}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className={styles.actions}>
+                <button type="button" className="btn btn-ghost btn-small" disabled={busy} onClick={() => setReplacing(true)}>
+                  {c.replaceCta}
                 </button>
               </div>
             ))}

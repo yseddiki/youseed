@@ -12,4 +12,7 @@
 - L'admin (`src/pages/admin/`) appelle des routes `AGENT_ROUTES` ; valider un brouillon, changer un réglage ou une clé reste dans `ADMIN_ROUTES`.
 - Nouvelle page publique : route dans `App.tsx`, `useSeo`, entrée dans `public/sitemap.xml`.
 - Nouveau pays : voir « Ouvrir un pays » dans `docs/strategie.md` avant de toucher au catalogue.
+- Langues de la page pro (`src/i18n/extra/`, une par fichier) : même liste que `OUTREACH_LANG` dans `catalog.js`. Tout texte ajouté à `prosPage`, `common`, `unsubscribe` ou aux erreurs du formulaire d'inscription doit l'être aussi dans ces huit fichiers (TypeScript refuse la build sinon).
+- Trois pros au plus à la fois par demande : c'est ce à quoi le client consent. Un pro de plus ne vient que sur son clic (`threads.clientReplace`), jamais automatiquement.
+- Inscription d'un pro : le numéro de TVA passe par VIES (`vies.js`). Ne pas transformer « VIES ne répond pas » en refus, ni « inconnu de VIES » en acceptation hors de Belgique.
 - `npm run build` doit passer avant tout commit.

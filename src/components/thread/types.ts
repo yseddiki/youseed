@@ -2,7 +2,7 @@
 export interface ThreadMessage {
   id: string
   from: 'pro' | 'client' | 'system'
-  kind: 'text' | 'quote' | 'accepted' | 'declined' | 'closed'
+  kind: 'text' | 'quote' | 'accepted' | 'declined' | 'closed' | 'released'
   text: string
   amountCents?: number
   /** The server replaced a phone number, an e-mail address or a link with •••. */

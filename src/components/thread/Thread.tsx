@@ -11,7 +11,7 @@ export interface ThreadLabels {
   theirs: string
   quote: string
   exclVat: string
-  system: { accepted: string; declined: string; closed: string }
+  system: { accepted: string; declined: string; closed: string; released: string }
   maskedHint: string
   empty: string
 }
@@ -25,7 +25,7 @@ export function Messages({ messages, me, labels }: { messages: ThreadMessage[]; 
       <ol className={styles.messages}>
         {messages.map((m) => {
           if (m.from === 'system') {
-            const text = m.kind === 'accepted' || m.kind === 'declined' || m.kind === 'closed' ? labels.system[m.kind] : m.text
+            const text = m.kind === 'accepted' || m.kind === 'declined' || m.kind === 'closed' || m.kind === 'released' ? labels.system[m.kind] : m.text
             return (
               <li key={m.id} className={styles.system}>
                 {text} <time dateTime={m.at}>{formatWhen(m.at, locale)}</time>

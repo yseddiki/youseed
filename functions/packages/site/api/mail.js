@@ -94,9 +94,14 @@ async function send({ to, subject, text, html, replyTo, headers, category, fromE
  * A page of the site, opened in the language the e-mail was written in: the
  * front end reads `?lang=` first, before the browser's own language.
  */
+/**
+ * A page of the site, opened in the reader's language. Beyond French, Dutch and
+ * English, the languages of OUTREACH_LANG are understood by the pro page and
+ * the unsubscribe page (src/i18n/extra); every other page falls back to English.
+ */
 function pageUrl(path, locale) {
   const url = siteUrl(path)
-  return ['fr', 'nl', 'en'].includes(locale) ? `${url}${url.includes('?') ? '&' : '?'}lang=${locale}` : url
+  return ['fr', 'nl', 'en', ...Object.values(OUTREACH_LANG)].includes(locale) ? `${url}${url.includes('?') ? '&' : '?'}lang=${locale}` : url
 }
 
 // ── Branded layout ──────────────────────────────────────────────────────────
@@ -519,8 +524,8 @@ function outreachLang(prospect) {
  *
  * Written in the country's language where we have it. In the languages with
  * cases, the trade and the region stand on their own (« field: … », in
- * brackets) so that a name is never declined wrongly. The links open the site
- * in the region's `lang`, and the e-mail says so.
+ * brackets) so that a name is never declined wrongly. The links open the pro
+ * page and the unsubscribe page in that same language (src/i18n/extra).
  */
 function prospectOutreach(prospect, { step, demand }) {
   const locale = prospect.locale
@@ -529,10 +534,11 @@ function prospectOutreach(prospect, { step, demand }) {
   const sector = own ? own[0] : SECTORS[prospect.sector] ? SECTORS[prospect.sector].trade[locale] : prospect.sector
   const short = own ? own[1] : SECTORS[prospect.sector] ? SECTORS[prospect.sector].short[locale] : prospect.sector
   const region = regionName(prospect.region, locale)
-  const unsubscribe = pageUrl(`/desinscription?t=${encodeURIComponent(prospect.unsubToken)}`, locale)
+  // What is behind the links speaks the e-mail's language.
+  const unsubscribe = pageUrl(`/desinscription?t=${encodeURIComponent(prospect.unsubToken)}`, lang)
   // RFC 8058 one-click: mail clients POST straight to the API, no page involved.
   const oneClick = siteUrl(`/api/site/api/unsubscribe?t=${encodeURIComponent(prospect.unsubToken)}`)
-  const signup = pageUrl(`/pros?s=${encodeURIComponent(prospect.sector)}&r=${encodeURIComponent(prospect.region)}&ref=${encodeURIComponent(prospect.unsubToken.slice(0, 12))}`, locale)
+  const signup = pageUrl(`/pros?s=${encodeURIComponent(prospect.sector)}&r=${encodeURIComponent(prospect.region)}&ref=${encodeURIComponent(prospect.unsubToken.slice(0, 12))}`, lang)
   const rate = `${COMMISSION_BP / 100}`.replace('.', ',')
   const T = {
     fr: {
@@ -575,7 +581,6 @@ function prospectOutreach(prospect, { step, demand }) {
       body0: `YouSeed tar emot förfrågningar från privatpersoner, företag och kommuner som söker ett företag att anlita (område: ${sector}). ${demand > 0 ? `Antal förfrågningar den här månaden i regionen (${region}): ${demand}.` : `Vi öppnar en ny region (${region}) och söker några pålitliga företag.`}`,
       body1: `Så fungerar det: ni får de förfrågningar som matchar era tjänster och ert område, ni pratar med kunden och skickar er offert via YouSeed. Inget abonnemang: ni betalar för varje kontakt ni får (de 2 första är gratis) och en provision på ${rate} % endast om kunden accepterar er offert.`,
       bodyF: `Jag återkommer om förfrågningarna (${sector}, ${region}). Registreringen tar två minuter och era 2 första kontakter är gratis.`,
-      site: 'Vår webbplats är på engelska.',
       cta: 'Ta emot förfrågningar',
       sign: 'Youssef — Project Lead, YouSeed',
       unsub: `Ni får det här meddelandet eftersom adressen ${prospect.email} är publicerad på ert företags webbplats. Sluta få våra e-postmeddelanden: ${unsubscribe}`,
@@ -587,7 +592,6 @@ function prospectOutreach(prospect, { step, demand }) {
       body0: `YouSeed vastaanottaa tarjouspyyntöjä yksityishenkilöiltä, yrityksiltä ja kunnilta, jotka etsivät ammattilaista (ala: ${sector}). ${demand > 0 ? `Tarjouspyyntöjä tässä kuussa alueella (${region}): ${demand}.` : `Olemme avaamassa uutta aluetta (${region}) ja etsimme muutamaa luotettavaa yritystä.`}`,
       body1: `Näin se toimii: saatte palveluihinne ja toiminta-alueeseenne sopivat tarjouspyynnöt, keskustelette asiakkaan kanssa ja lähetätte tarjouksenne YouSeedissä. Ei kuukausimaksua: maksatte jokaisesta saamastanne yhteydenotosta (2 ensimmäistä ovat ilmaisia) ja ${rate} %:n välityspalkkion vain, jos asiakas hyväksyy tarjouksenne.`,
       bodyF: `Palaan vielä tarjouspyyntöihin (${sector}, ${region}). Rekisteröityminen vie kaksi minuuttia, ja 2 ensimmäistä yhteydenottoa ovat ilmaisia.`,
-      site: 'Sivustomme on englanninkielinen.',
       cta: 'Vastaanota tarjouspyyntöjä',
       sign: 'Youssef — Project Lead, YouSeed',
       unsub: `Saatte tämän viestin, koska osoite ${prospect.email} on julkaistu yrityksenne verkkosivuilla. Lopeta viestiemme vastaanottaminen: ${unsubscribe}`,
@@ -599,7 +603,6 @@ function prospectOutreach(prospect, { step, demand }) {
       body0: `YouSeed saņem pieprasījumus no privātpersonām, uzņēmumiem un pašvaldībām, kas meklē profesionāli (nozare: ${sector}). ${demand > 0 ? `Šomēnes saņemto pieprasījumu skaits reģionā (${region}): ${demand}.` : `Mēs atveram jaunu reģionu (${region}) un meklējam dažus uzticamus uzņēmumus.`}`,
       body1: `Kā tas darbojas: jūs saņemat pieprasījumus, kas atbilst jūsu pakalpojumiem un darbības zonai, sazināties ar klientu un nosūtāt piedāvājumu platformā YouSeed. Bez abonementa: jūs maksājat par katru saņemto kontaktu (pirmie 2 ir bez maksas) un ${rate} % komisiju tikai tad, ja klients pieņem jūsu piedāvājumu.`,
       bodyF: `Atgriežos pie pieprasījumiem (${sector}, ${region}). Reģistrācija aizņem divas minūtes, un pirmie 2 kontakti ir bez maksas.`,
-      site: 'Mūsu vietne ir angļu valodā.',
       cta: 'Saņemt pieprasījumus',
       sign: 'Youssef — Project Lead, YouSeed',
       unsub: `Jūs saņemat šo ziņu, jo adrese ${prospect.email} ir publicēta jūsu uzņēmuma tīmekļa vietnē. Vairs nesaņemt mūsu e-pastus: ${unsubscribe}`,
@@ -611,7 +614,6 @@ function prospectOutreach(prospect, { step, demand }) {
       body0: `YouSeed gauna užklausas iš privačių asmenų, įmonių ir savivaldybių, ieškančių specialisto (sritis: ${sector}). ${demand > 0 ? `Šį mėnesį gautų užklausų skaičius regione (${region}): ${demand}.` : `Atveriame naują regioną (${region}) ir ieškome kelių patikimų įmonių.`}`,
       body1: `Kaip tai veikia: gaunate užklausas, atitinkančias jūsų paslaugas ir veiklos zoną, bendraujate su klientu ir siunčiate pasiūlymą per YouSeed. Jokio abonemento: mokate už kiekvieną gautą kontaktą (pirmieji 2 nemokami) ir ${rate} % komisinį mokestį tik tuo atveju, jei klientas priima jūsų pasiūlymą.`,
       bodyF: `Grįžtu dėl užklausų (${sector}, ${region}). Registracija trunka dvi minutes, o pirmieji 2 kontaktai nemokami.`,
-      site: 'Mūsų svetainė yra anglų kalba.',
       cta: 'Gauti užklausas',
       sign: 'Youssef — Project Lead, YouSeed',
       unsub: `Šį laišką gaunate, nes adresas ${prospect.email} paskelbtas jūsų įmonės svetainėje. Nebegauti mūsų laiškų: ${unsubscribe}`,
@@ -623,7 +625,6 @@ function prospectOutreach(prospect, { step, demand }) {
       body0: `A YouSeed magánszemélyektől, vállalatoktól és önkormányzatoktól kap ajánlatkéréseket, akik szakembert keresnek (terület: ${sector}). ${demand > 0 ? `Ebben a hónapban beérkezett ajánlatkérések száma a régióban (${region}): ${demand}.` : `Most nyitunk egy új régiót (${region}), és néhány megbízható vállalkozást keresünk.`}`,
       body1: `Így működik: Önök megkapják a szolgáltatásaiknak és működési területüknek megfelelő ajánlatkéréseket, egyeztetnek az ügyféllel, és a YouSeeden küldik el az árajánlatukat. Nincs előfizetés: minden kapott kapcsolatfelvételért fizetnek (az első 2 ingyenes), ${rate}%-os jutalékot pedig csak akkor, ha az ügyfél elfogadja az árajánlatukat.`,
       bodyF: `Visszatérek az ajánlatkérésekre (${sector}, ${region}). A regisztráció két perc, és az első 2 kapcsolatfelvétel ingyenes.`,
-      site: 'Weboldalunk angol nyelvű.',
       cta: 'Ajánlatkérések fogadása',
       sign: 'Youssef — Project Lead, YouSeed',
       unsub: `Ezt az üzenetet azért kapják, mert a(z) ${prospect.email} cím szerepel a cégük honlapján. Leiratkozás az e-mailjeinkről: ${unsubscribe}`,
@@ -635,7 +636,6 @@ function prospectOutreach(prospect, { step, demand }) {
       body0: `YouSeed dostáva dopyty od jednotlivcov, firiem a obcí, ktorí hľadajú odborníka (oblasť: ${sector}). ${demand > 0 ? `Počet dopytov tento mesiac v regióne (${region}): ${demand}.` : `Otvárame nový región (${region}) a hľadáme niekoľko spoľahlivých firiem.`}`,
       body1: `Ako to funguje: dostanete dopyty, ktoré zodpovedajú vašim službám a oblasti pôsobenia, dohodnete sa so zákazníkom a cenovú ponuku mu pošlete cez YouSeed. Žiadne predplatné: platíte za každý prijatý kontakt (prvé 2 sú zadarmo) a ${rate} % províziu iba vtedy, ak zákazník vašu ponuku prijme.`,
       bodyF: `Vraciam sa k dopytom (${sector}, ${region}). Registrácia trvá dve minúty a prvé 2 kontakty sú zadarmo.`,
-      site: 'Naša stránka je v angličtine.',
       cta: 'Dostávať dopyty',
       sign: 'Youssef — Project Lead, YouSeed',
       unsub: `Túto správu ste dostali, pretože adresa ${prospect.email} je zverejnená na webovej stránke vašej firmy. Odhlásiť sa z našich e-mailov: ${unsubscribe}`,
@@ -647,7 +647,6 @@ function prospectOutreach(prospect, { step, demand }) {
       body0: `YouSeed prima upite privatnih osoba, tvrtki i općina koje traže stručnjaka (područje: ${sector}). ${demand > 0 ? `Broj upita ovog mjeseca u regiji (${region}): ${demand}.` : `Otvaramo novu regiju (${region}) i tražimo nekoliko pouzdanih tvrtki.`}`,
       body1: `Kako funkcionira: primate upite koji odgovaraju vašim uslugama i području rada, dogovarate se s klijentom i šaljete mu ponudu putem YouSeeda. Bez pretplate: plaćate svaki primljeni kontakt (prva 2 su besplatna) i proviziju od ${rate} % samo ako klijent prihvati vašu ponudu.`,
       bodyF: `Javljam se ponovno u vezi s upitima (${sector}, ${region}). Registracija traje dvije minute, a prva 2 kontakta su besplatna.`,
-      site: 'Naša stranica je na engleskom jeziku.',
       cta: 'Primajte upite',
       sign: 'Youssef — Project Lead, YouSeed',
       unsub: `Ovu poruku primate jer je adresa ${prospect.email} objavljena na internetskoj stranici vaše tvrtke. Odjava s naših e-poruka: ${unsubscribe}`,
@@ -659,15 +658,12 @@ function prospectOutreach(prospect, { step, demand }) {
       body0: `YouSeed prejema povpraševanja posameznikov, podjetij in občin, ki iščejo strokovnjaka (področje: ${sector}). ${demand > 0 ? `Število povpraševanj ta mesec v regiji (${region}): ${demand}.` : `Odpiramo novo regijo (${region}) in iščemo nekaj zanesljivih podjetij.`}`,
       body1: `Kako deluje: prejmete povpraševanja, ki ustrezajo vašim storitvam in območju, se pogovorite s stranko in ji ponudbo pošljete prek YouSeed. Brez naročnine: plačate za vsak prejeti kontakt (prva 2 sta brezplačna) in ${rate}-odstotno provizijo samo, če stranka sprejme vašo ponudbo.`,
       bodyF: `Vračam se k povpraševanjem (${sector}, ${region}). Registracija traja dve minuti, prva 2 kontakta pa sta brezplačna.`,
-      site: 'Naša spletna stran je v angleščini.',
       cta: 'Prejemajte povpraševanja',
       sign: 'Youssef — Project Lead, YouSeed',
       unsub: `To sporočilo ste prejeli, ker je naslov ${prospect.email} objavljen na spletni strani vašega podjetja. Odjava od naših e-poštnih sporočil: ${unsubscribe}`,
     },
   }[lang]
   const blocks = step === 0 ? [T.hello, T.body0, T.body1] : [T.hello, T.bodyF]
-  // The page behind the button is not in the reader's language: say it before they click.
-  if (T.site) blocks.push(T.site)
   blocks.push({ button: [T.cta, signup] }, T.sign)
   const { html, text } = compose({ title: T.title, blocks, footer: `${legalLine()}\n${T.unsub}` })
   return sendProspection(prospect, T.subject, html, text, oneClick)

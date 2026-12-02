@@ -13,7 +13,7 @@ import styles from './ProsPage.module.css'
 type Prefill = { company: string; email: string; city: string; site: string; sector: string; region: string }
 
 export function ProsPage() {
-  const { t, tr, locale } = useI18n()
+  const { t, tr, locale, lang, sectorText, englishNote } = useI18n()
   const [params] = useSearchParams()
   const [sectors, setSectors] = useState<string[]>(() => {
     const s = findSector(params.get('s') ?? undefined)
@@ -84,6 +84,8 @@ export function ProsPage() {
         ref,
         website_hp: data.get('website_hp'),
         locale,
+        // Read in Swedish, Hungarian…: kept with the account.
+        lang,
       })
       setStatus('done')
     } catch (err) {
@@ -136,7 +138,7 @@ export function ProsPage() {
               <tbody>
                 {SECTORS.map((s) => (
                   <tr key={s.slug}>
-                    <th scope="row">{tr(s.name)}</th>
+                    <th scope="row">{sectorText(s, 'name')}</th>
                     <td>{euros(leadPriceFor(s, country), locale)}</td>
                   </tr>
                 ))}
@@ -189,6 +191,7 @@ export function ProsPage() {
                 <div>
                   <h2 id="signup-title">{t.prosPage.signupTitle}</h2>
                   <p className="muted">{known ? t.prosPage.signupPrefilled : t.prosPage.signupLead}</p>
+                  {englishNote && <p className="muted">{englishNote}</p>}
                 </div>
                 <div className={form.row}>
                   <label className="field">
@@ -232,7 +235,7 @@ export function ProsPage() {
                     {SECTORS.map((s) => (
                       <label key={s.slug} className="chip">
                         <input type="checkbox" checked={sectors.includes(s.slug)} onChange={() => toggle(sectors, s.slug, setSectors)} />
-                        {tr(s.short)}
+                        {sectorText(s, 'short')}
                       </label>
                     ))}
                   </div>

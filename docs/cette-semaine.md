@@ -7,6 +7,7 @@ ne démarre qu'après 2 à 3 semaines de chauffe.
 - [x] Numéro BCE : SEDDIKI.WORK, BE0798.906.846 (pages légales et `COMPANY_LEGAL`).
 - [x] Adresse : Boulevard Louis Mettewie 42, boîte 14, 1080 Molenbeek-Saint-Jean.
 - [ ] Demander au comptable : facturer 21 % de TVA aux pros ? (si oui : `STRIPE_AUTOMATIC_TAX=true`).
+- [ ] Lui demander aussi, pour les pros d'un autre pays de l'UE : autoliquidation via Stripe Tax (immatriculation belge à déclarer dans Stripe) et relevé intracommunautaire. Détail dans `docs/strategie.md`, « Ouvrir un pays ».
 
 ## 2. Domaine et e-mails (à lancer en premier : c'est le plus long)
 - [ ] Domaine `youseed.eu` acheté, boîte `youssef.seddiki@youseed.eu` créée.

@@ -88,8 +88,17 @@ export function Requests(props: PanelProps) {
   )
 }
 
+/** What VIES, the European register of VAT numbers, said about a pro's company number. */
+const VIES = {
+  valid: { label: 'VIES ✓', tone: 'leaf', hint: 'Numéro connu de VIES.' },
+  manual: { label: 'TVA vérifiée à la main', tone: 'leaf', hint: 'Numéro inconnu de VIES, vérifié par toi.' },
+  unlisted: { label: 'hors VIES', tone: 'pollen', hint: 'Numéro d’entreprise belge valable, mais absent de VIES (pas d’opérations intracommunautaires).' },
+  unknown: { label: 'VIES à revérifier', tone: 'pollen', hint: 'VIES ne répondait pas à l’inscription : la vérification est refaite chaque jour ouvrable.' },
+  invalid: { label: 'TVA introuvable', tone: 'bloom', hint: 'VIES ne connaît pas ce numéro : ce pro ne reçoit pas de demandes.' },
+} as const
+
 export function Partners(props: PanelProps) {
-  type P = { id: string; company: string; email: string; phone: string; vat: string; sectors: string[]; regions: string[]; status: string; paused: boolean; freeLeads: number; balanceCents: number; leadsReceived: number; createdAt: string }
+  type P = { id: string; company: string; email: string; phone: string; vat: string; vatCheck: { state: 'valid' | 'unlisted' | 'unknown' | 'invalid' | 'manual'; name: string } | null; sectors: string[]; regions: string[]; status: string; paused: boolean; freeLeads: number; balanceCents: number; leadsReceived: number; createdAt: string }
   const { data, error, post } = useAdmin<{ partners: P[] }>(props, '/admin/partners')
   return (
     <div className={styles.stack}>
@@ -115,7 +124,12 @@ export function Partners(props: PanelProps) {
                 <br />
                 <span className="muted">
                   {p.email} — {p.vat}
-                </span>
+                </span>{' '}
+                {p.vatCheck && (
+                  <span className={styles.pill} data-tone={VIES[p.vatCheck.state].tone} title={p.vatCheck.name ? `Inscrit dans VIES sous le nom : ${p.vatCheck.name}` : VIES[p.vatCheck.state].hint}>
+                    {VIES[p.vatCheck.state].label}
+                  </span>
+                )}
               </td>
               <td>
                 {p.sectors.map(sectorName).join(', ')}
@@ -133,6 +147,14 @@ export function Partners(props: PanelProps) {
                 </span>
               </td>
               <td className={styles.actionsCell}>
+                {p.vatCheck?.state === 'invalid' && (
+                  <button
+                    className="btn btn-ghost btn-small"
+                    onClick={() => window.confirm(`VIES ne connaît pas le numéro ${p.vat}. Confirmer que tu l’as vérifié toi-même ? Ce pro recevra de nouveau des demandes.`) && post('/admin/partners/update', { id: p.id, vatOk: true })}
+                  >
+                    TVA vérifiée
+                  </button>
+                )}
                 <button className="btn btn-ghost btn-small" onClick={() => post('/admin/partners/update', { id: p.id, freeLeads: 1 })}>
                   +1 offert
                 </button>

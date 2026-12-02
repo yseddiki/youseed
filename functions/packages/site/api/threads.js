@@ -1,5 +1,5 @@
 const { ObjectId } = require('mongodb')
-const { COMMISSION_BP, COMMISSION_DUE_DAYS } = require('./catalog')
+const { COMMISSION_BP, COMMISSION_DUE_DAYS, MAX_REPLACEMENTS_PER_REQUEST } = require('./catalog')
 const { ClientError, respond, str, throttle, siteUrl, maskContacts } = require('./shared')
 const mail = require('./mail')
 
@@ -196,7 +196,17 @@ async function clientView(db, input) {
   const byMatch = await messagesOf(db, matches.map((m) => m._id))
   return respond(200, {
     ok: true,
-    request: { title: request.title, description: request.description, sector: request.sector, region: request.region, postalCode: request.postalCode, createdAt: request.createdAt, decided: Boolean(request.dealMatchId) },
+    request: {
+      title: request.title,
+      description: request.description,
+      sector: request.sector,
+      region: request.region,
+      postalCode: request.postalCode,
+      createdAt: request.createdAt,
+      decided: Boolean(request.dealMatchId),
+      // How many more times the client may swap a declined pro for another one.
+      replacementsLeft: Math.max(0, MAX_REPLACEMENTS_PER_REQUEST - (request.replacements || 0)),
+    },
     pros: matches
       .filter((m) => m.p)
       .map((m) => {
@@ -271,6 +281,37 @@ async function clientQuote(db, input) {
   await notify(mail.quoteDecisionToPro(partner, request, won, { accepted: true }), 'deal')
   await notify(mail.dealToClient(request, partner, won), 'deal')
   return respond(200, { ok: true })
+}
+
+/**
+ * POST /client/replace { t, matchId } — « this quote is not for me, show my
+ * request to another pro instead ». Only after the client declined that pro's
+ * quote, and only on their own click: they agreed to three pros, a fourth one
+ * comes because they ask for it. The conversation with the declined pro closes,
+ * so there are never more than three open at once, and the freed place goes to
+ * the next pro in turn — now if one is available, later otherwise.
+ */
+async function clientReplace(db, input) {
+  const { request, match, state } = await loadForClient(db, input)
+  if (state !== 'open') throw new ClientError(400, request.dealMatchId ? 'already_decided' : 'thread_closed')
+  if (!match.quote || match.quote.status !== 'declined') throw new ClientError(400, 'no_quote')
+  // Count first, atomically: two clicks never use two replacements.
+  const counted = await db.collection('requests').findOneAndUpdate(
+    { _id: request._id, dealMatchId: null, $or: [{ replacements: { $exists: false } }, { replacements: { $lt: MAX_REPLACEMENTS_PER_REQUEST } }] },
+    { $inc: { replacements: 1 }, $set: { updatedAt: new Date() } },
+    { returnDocument: 'after' },
+  )
+  if (!counted) throw new ClientError(400, 'no_replacement_left')
+  const released = await db.collection('matches').findOneAndUpdate({ _id: match._id, status: 'sent', 'quote.status': 'declined' }, { $set: { status: 'released', releasedAt: new Date() } })
+  if (!released) {
+    // The pro sent a new quote in the meantime: nothing is closed, the replacement is given back.
+    await db.collection('requests').updateOne({ _id: request._id }, { $inc: { replacements: -1 } })
+    throw new ClientError(400, 'no_quote')
+  }
+  await addMessage(db, match, 'system', 'released', '')
+  // Required here, not at the top: matching.js itself needs this module.
+  const won = await require('./matching').matchRequest(db, counted)
+  return respond(200, { ok: true, replaced: won.length > 0 })
 }
 
 // ── Commission ──────────────────────────────────────────────────────────────
@@ -374,6 +415,7 @@ module.exports = {
   clientView,
   clientMessage,
   clientQuote,
+  clientReplace,
   commissionCheckout,
   commissionBlocked,
   notBlockedFilter,

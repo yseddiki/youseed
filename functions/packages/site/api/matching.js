@@ -7,12 +7,17 @@ const { notBlockedFilter } = require('./threads')
  * region, fairly rotated (the pro who waited longest goes first). Each contact is
  * paid atomically: a free welcome contact first, otherwise the wallet balance.
  * Safe to call again later — it only tops up the missing places.
+ *
+ * A place is free again when the client declined a pro's quote and asked for
+ * another pro instead (`released`, see threads.clientReplace): the client never
+ * talks to more than MAX_PROS_PER_REQUEST pros at a time, and a pro never comes back.
  */
 async function matchRequest(db, request) {
   const matches = db.collection('matches')
   const partners = db.collection('partners')
   const already = await matches.find({ requestId: request._id }).toArray()
-  const need = MAX_PROS_PER_REQUEST - already.length
+  const active = already.filter((m) => m.status !== 'released')
+  const need = MAX_PROS_PER_REQUEST - active.length
   // The client already chose a pro for this request: nobody else should pay for it.
   if (need <= 0 || request.dealMatchId) return []
 
@@ -22,6 +27,8 @@ async function matchRequest(db, request) {
     .find({
       status: 'active',
       paused: { $ne: true },
+      // A foreign company number VIES does not know: no requests until it is corrected or checked by hand.
+      'vatCheck.state': { $ne: 'invalid' },
       sectors: request.sector,
       regions: request.region,
       _id: { $nin: already.map((m) => m.partnerId) },
@@ -92,7 +99,7 @@ async function matchRequest(db, request) {
     }
   }
 
-  const total = already.length + won.length
+  const total = active.length + won.length
   await db.collection('requests').updateOne(
     { _id: request._id },
     {

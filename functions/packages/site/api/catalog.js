@@ -293,6 +293,8 @@ const COMMISSION_DUE_DAYS = 14
 
 const WELCOME_LEADS = 2
 const MAX_PROS_PER_REQUEST = 3
+/** After declining a quote, a client may ask for another pro in that pro's place — this many times per request. */
+const MAX_REPLACEMENTS_PER_REQUEST = 2
 /** Requests older than this are no longer offered to newly joined pros. */
 const REMATCH_WINDOW_DAYS = 10
 /** A pro can get a contact refunded within this delay (wrong number, fake request…). */
@@ -316,6 +318,7 @@ module.exports = {
   COMMISSION_BP,
   COMMISSION_DUE_DAYS,
   MAX_PROS_PER_REQUEST,
+  MAX_REPLACEMENTS_PER_REQUEST,
   REMATCH_WINDOW_DAYS,
   DISPUTE_WINDOW_DAYS,
 }

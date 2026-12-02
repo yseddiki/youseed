@@ -1,9 +1,10 @@
 const { ObjectId } = require('mongodb')
-const { SECTORS, REGIONS, COUNTRIES, countryOf, PACKS, WELCOME_LEADS, DISPUTE_WINDOW_DAYS } = require('./catalog')
+const { SECTORS, REGIONS, COUNTRIES, DEFAULT_COUNTRY, OUTREACH_LANG, countryOf, PACKS, WELCOME_LEADS, DISPUTE_WINDOW_DAYS } = require('./catalog')
 const { ClientError, respond, str, email, listOf, mustConfirm, locale, hash, randomToken, bearer, clientIp, throttle, companyDomain, siteUrl } = require('./shared')
 const { rematchOpen, refundContact } = require('./matching')
 const threads = require('./threads')
 const mail = require('./mail')
+const { checkVat } = require('./vies')
 
 const PHONE_RE = /^[+\d][\d\s./-]{5,24}$/
 const LINK_TTL_MS = 30 * 60 * 1000
@@ -38,6 +39,66 @@ function declared(input) {
   return { regions, country, vat, phone }
 }
 
+/**
+ * The company number must exist, not only look right: VIES is asked.
+ *
+ * - Known to the register → `valid`, with the name it is registered under.
+ * - Not known, outside Belgium → the sign-up is refused (`vat_not_found`). A
+ *   foreign pro is invoiced without Belgian VAT only with a number VIES knows.
+ * - Not known, in Belgium → `unlisted` and accepted: the enterprise number
+ *   already passed its checksum, and some Belgian businesses are not in VIES.
+ * - VIES did not answer → `unknown` and accepted; `recheckVat` asks again.
+ */
+async function vatCheckOf(country, vat) {
+  const found = await checkVat(COUNTRIES[country].normalizeVat(vat))
+  const at = new Date()
+  if (found.state === 'invalid') {
+    if (country !== DEFAULT_COUNTRY) throw new ClientError(400, 'vat_not_found')
+    return { state: 'unlisted', at }
+  }
+  return { state: found.state, name: found.name || '', at }
+}
+
+/**
+ * Asks VIES again for the pros it could not answer for, and once for those who
+ * signed up before the check existed. A foreign number that turns out not to
+ * exist stops receiving requests (matching skips `invalid`) and Youssef is told.
+ */
+async function recheckVat(db, { limit = 10 } = {}) {
+  const partners = db.collection('partners')
+  const due = await partners
+    .find({ status: { $in: ['pending', 'active'] }, vat: { $nin: ['', null] }, $or: [{ vatCheck: { $exists: false } }, { 'vatCheck.state': 'unknown' }] })
+    .sort({ 'vatCheck.at': 1 })
+    .limit(limit)
+    .toArray()
+  const result = { checked: 0, valid: 0, invalid: 0 }
+  for (const partner of due) {
+    const found = await checkVat(partner.vat)
+    const at = new Date()
+    if (found.state === 'unknown') {
+      // Still no answer: keep the date so the others get their turn first.
+      await partners.updateOne({ _id: partner._id }, { $set: { vatCheck: { state: 'unknown', at } } })
+      continue
+    }
+    result.checked += 1
+    const country = partner.country || DEFAULT_COUNTRY
+    const state = found.state === 'valid' ? 'valid' : country === DEFAULT_COUNTRY ? 'unlisted' : 'invalid'
+    await partners.updateOne({ _id: partner._id }, { $set: { vatCheck: { state, name: found.name || '', at } } })
+    if (state === 'valid') result.valid += 1
+    if (state === 'invalid') {
+      result.invalid += 1
+      await mail
+        .ownerNotice({
+          subject: `TVA introuvable dans VIES — ${partner.company}`,
+          title: 'Un numéro de TVA n’existe pas dans VIES',
+          blocks: [`${partner.company} (${partner.email}) s’est inscrit avec le numéro ${partner.vat}. VIES ne répondait pas ce jour-là ; il répond aujourd’hui que ce numéro n’existe pas.`, 'Ce pro ne reçoit plus de demandes tant que son numéro n’est pas corrigé. À vérifier dans l’admin, onglet Pros.'],
+        })
+        .catch((err) => console.error('vat notice failed', err && err.message))
+    }
+  }
+  return result
+}
+
 /** POST /pros/signup */
 async function signup(db, input, headers) {
   if (typeof input.website_hp === 'string' && input.website_hp.trim()) return respond(200, { ok: true })
@@ -52,12 +113,14 @@ async function signup(db, input, headers) {
     return respond(200, { ok: true })
   }
 
+  const vatCheck = await vatCheckOf(country, vat)
   const website = str(input.site, 200)
   const now = new Date()
   const partner = {
     company: str(input.company, 160, { required: true }),
     contactName: str(input.contactName, 120, { required: true }),
     vat: COUNTRIES[country].normalizeVat(vat),
+    vatCheck,
     email: address,
     domain: companyDomain(address, website),
     phone,
@@ -67,6 +130,8 @@ async function signup(db, input, headers) {
     regions,
     country,
     locale: locale(input.locale),
+    // The language the pro read the sign-up page in, when it is not one of the site's three (kept for later e-mails).
+    lang: Object.values(OUTREACH_LANG).includes(input.lang) ? input.lang : '',
     status: 'pending',
     paused: false,
     freeLeads: 0,
@@ -159,6 +224,7 @@ async function confirm(db, input, headers) {
   if (partner.status !== 'invited') return respond(200, { ok: true, partner: partnerShape(partner) })
 
   const { regions, country, vat, phone } = declared(input)
+  const vatCheck = await vatCheckOf(country, vat)
   const website = str(input.site, 200)
   const now = new Date()
   const updated = await db.collection('partners').findOneAndUpdate(
@@ -168,6 +234,7 @@ async function confirm(db, input, headers) {
         company: str(input.company, 160, { required: true }),
         contactName: str(input.contactName, 120, { required: true }),
         vat: COUNTRIES[country].normalizeVat(vat),
+        vatCheck,
         phone,
         website,
         domain: companyDomain(partner.email, website),
@@ -261,6 +328,8 @@ function partnerShape(p) {
     website: p.website,
     city: p.city,
     vat: p.vat,
+    /** What VIES said about the number: valid, unlisted (Belgian, not in VIES), unknown (no answer yet) or invalid. */
+    vatCheck: p.vatCheck ? { state: p.vatCheck.state, name: p.vatCheck.name || '' } : null,
     sectors: p.sectors,
     regions: p.regions,
     status: p.status,
@@ -420,13 +489,18 @@ async function adminList(db) {
   return respond(200, { ok: true, partners: partners.map(partnerShape) })
 }
 
-/** POST /admin/partners/update { id, status?, creditCents?, freeLeads? } */
+/**
+ * POST /admin/partners/update { id, status?, creditCents?, freeLeads?, vatOk? }
+ * `vatOk: true` — Youssef has checked the company number himself (a certificate,
+ * the national register): the pro receives requests even though VIES does not know it.
+ */
 async function adminUpdate(db, input) {
   if (typeof input.id !== 'string' || !ObjectId.isValid(input.id)) throw new ClientError(400, 'invalid_id')
   const _id = new ObjectId(input.id)
   const set = { updatedAt: new Date() }
   const inc = {}
   if (['active', 'banned', 'pending'].includes(input.status)) set.status = input.status
+  if (input.vatOk === true) set.vatCheck = { state: 'manual', at: new Date() }
   const credit = Number(input.creditCents)
   if (Number.isInteger(credit) && credit !== 0 && Math.abs(credit) <= 1_000_000) inc.balanceCents = credit
   const free = Number(input.freeLeads)
@@ -438,4 +512,4 @@ async function adminUpdate(db, input) {
   return respond(200, { ok: true })
 }
 
-module.exports = { signup, invite, confirm, login, session, logout, me, settings, dispute, checkout, adminList, adminUpdate, requirePro, companyDomain, createLinkToken, WELCOME_LINK_TTL_MS }
+module.exports = { signup, recheckVat, invite, confirm, login, session, logout, me, settings, dispute, checkout, adminList, adminUpdate, requirePro, companyDomain, createLinkToken, WELCOME_LINK_TTL_MS }

@@ -119,9 +119,10 @@ tête du tableau de bord : tâches, e-mails à valider, prospects qui ont répon
 ## Ouvrir un pays
 
 **État au 2 décembre 2026 — décision de Youssef : toute l’Union européenne.** Les 27 pays sont dans le catalogue :
-on peut y faire une demande et s’y inscrire comme pro (numéro de TVA au format du pays, code postal du pays, régions
-de premier niveau sous leur nom local ; un pro travaille dans un seul pays). Le site reste en français, néerlandais
-et anglais, l’anglais par défaut ailleurs. Ce qui n’est **pas** ouvert hors de Belgique :
+on peut y faire une demande et s’y inscrire comme pro (numéro de TVA au format du pays **et connu de VIES**, code
+postal du pays, régions de premier niveau sous leur nom local ; un pro travaille dans un seul pays). Le site reste en
+français, néerlandais et anglais, l’anglais par défaut ailleurs ; la page pro et son formulaire existent en plus dans
+les huit langues de la prospection (voir plus bas). Ce qui n’est **pas** ouvert hors de Belgique :
 
 - **La prospection par e-mail** n’est ouverte que là où la règle du pays le permet (`PROSPECTING` dans `catalog.js` ;
   l’API refuse tout prospect d’un autre pays). Vérification du 2 décembre 2026, faite par Claude à partir de sources
@@ -160,14 +161,34 @@ et anglais, l’anglais par défaut ailleurs. Ce qui n’est **pas** ouvert hors
   on l’a — français (France, Luxembourg), anglais (Irlande), suédois, finnois, letton, lituanien, hongrois,
   slovène, croate, slovaque — sinon l’anglais. Ces huit traductions sont de Claude et n’ont pas été relues par
   un locuteur natif ; le métier et la région y sont posés entre parenthèses pour éviter les fautes de déclinaison.
-  Le site derrière le lien reste en anglais, et l’e-mail le dit.
+  Les liens de l’e-mail ouvrent la **page pro, son formulaire d’inscription et la page de désinscription dans la
+  même langue** (`?lang=hu` ; textes dans `src/i18n/extra/`, un fichier par langue, chargé à la demande, même liste
+  que `OUTREACH_LANG`). Le reste — menu, espace pro, e-mails après l’inscription — reste en anglais, et le formulaire
+  le dit. TypeScript refuse une langue à moitié traduite.
+
+- **Numéro de TVA vérifié dans VIES (en place).** À l’inscription et à la confirmation d’un compte préparé, l’API
+  interroge VIES, le registre européen des numéros de TVA (`vies.js`, sans clé). Trois réponses :
+  connu → inscrit, avec le nom sous lequel le numéro est enregistré (`vatCheck`) ; inconnu → **refusé hors de
+  Belgique** (`vat_not_found`), accepté et marqué « hors VIES » en Belgique (le numéro d’entreprise a déjà passé son
+  contrôle, et tout le monde n’est pas dans VIES) ; pas de réponse → accepté, et la question est reposée chaque jour
+  ouvrable par la tâche de relances (`recheckVat`). Un numéro étranger qui se révèle inconnu ne reçoit plus de
+  demandes et Youssef reçoit un e-mail ; il peut le valider à la main dans l’admin (onglet Pros, « TVA vérifiée »).
+  Limite connue : en Espagne, en Italie ou en Pologne, une entreprise réelle peut ne pas être inscrite aux échanges
+  intracommunautaires, donc absente de VIES ; elle doit s’y inscrire ou nous écrire.
 - **Prix par pays (en place).** Le prix du contact vaut un pourcentage du prix belge du secteur, arrondi à l’euro
   (`COUNTRY_PRICE_PCT` dans `catalog.js` et `sectors.ts`), en cinq paliers calés sur les niveaux de prix Eurostat 2025 :
   120 % (DK, IE, LU), 100 % (BE, SE, FI, NL, AT, DE, FR), 85 % (IT, EE, ES, CY, MT, SI, CZ, GR, PT),
   70 % (LV, LT, SK, HR, HU), 60 % (PL, RO, BG). La commission reste 5 % partout. `LEAD_PRICE_BY_COUNTRY` corrige un
   secteur dans un pays quand le palier ne convient pas. Grille de départ, à ajuster avec les premiers pros.
-- **Le reste des points 3 et 4** : TVA sur les ventes à des pros d’un autre pays (à voir avec le comptable et
-  Stripe Tax), pages secteur qui citent des règles belges, pages légales.
+- **TVA sur les ventes à des pros d’un autre pays — à décider avec le comptable.** Ce que fait le code : les deux
+  paiements (recharge, commission) passent par Stripe Checkout avec des prix hors TVA, la saisie du numéro de TVA du
+  client, et `automatic_tax` seulement si `STRIPE_AUTOMATIC_TAX=true`. Avec Stripe Tax activé et une immatriculation
+  belge déclarée dans Stripe, Stripe ajoute la TVA belge aux pros belges et applique l’**autoliquidation** (0 %,
+  mention sur la facture) à un pro d’un autre pays de l’UE qui saisit son numéro de TVA européen. Sans Stripe Tax,
+  aucune TVA n’est calculée pour personne. Questions pour le comptable : le régime de TVA de la société (franchise ou
+  non), l’activation de Stripe Tax, le relevé intracommunautaire des ventes autoliquidées. Rien n’a été changé dans
+  le code des paiements.
+- **Le reste des points 3 et 4** : pages secteur qui citent des règles belges, pages légales.
 
 Chaque pays reste un lancement :
 
@@ -186,7 +207,7 @@ Chaque pays reste un lancement :
 
 - **Prospection B2B** : uniquement adresses génériques d’entreprise, identité de l’expéditeur, désinscription en un
   clic, liste d’opposition permanente — appliqué dans le code (`prospects.js`). Pas de prospection de particuliers.
-- **Demandeurs** : consentement explicite à la transmission à 3 pros maximum (case du formulaire). On ne les relance pas.
+- **Demandeurs** : consentement explicite à la transmission à 3 pros maximum (case du formulaire). Un quatrième ou un cinquième pro ne reçoit la demande que si le client le demande lui-même, après avoir refusé un devis (« Demander un autre pro à la place », 2 fois au plus par demande) : la conversation avec le pro refusé se ferme, il n’y en a jamais plus de trois ouvertes. On ne les relance pas.
 - **Affirmations publiques** : les pages secteur et `/entreprises` citent la TVA à 6 % sur les pompes à chaleur, la
   déductibilité des voitures de société zéro émission, la pénurie de couvreurs, l’obligation de rénovation en
   Flandre (label E ou F), et des fourchettes de prix pour chaque marché. À revérifier à la source avant la

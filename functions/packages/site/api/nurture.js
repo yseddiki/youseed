@@ -1,6 +1,6 @@
 const { SECTORS, REMATCH_WINDOW_DAYS, leadPrice } = require('./catalog')
 const { respond, isWeekend } = require('./shared')
-const { createLinkToken, WELCOME_LINK_TTL_MS } = require('./partners')
+const { createLinkToken, recheckVat, WELCOME_LINK_TTL_MS } = require('./partners')
 const mail = require('./mail')
 
 /**
@@ -12,6 +12,9 @@ const mail = require('./mail')
  * 2. Wallet empty while requests of their sectors and provinces are waiting:
  *    the real number of waiting requests, at most every 14 days.
  * 3. A commission on an accepted quote is overdue: one reminder per deal.
+ *
+ * The same daily run asks VIES again about the company numbers it could not
+ * confirm when the pro signed up (see `recheckVat` in partners.js).
  */
 const ACTIVATION_AFTER_DAYS = 2
 const ACTIVATION_UNTIL_DAYS = 14
@@ -106,7 +109,9 @@ async function sendDue(db) {
     }
   }
 
-  return respond(200, { ok: true, activation, demand, commission, errors })
+  // Company numbers VIES could not answer for on the day of the sign-up: ask again (a few per run).
+  const vat = await recheckVat(db)
+  return respond(200, { ok: true, activation, demand, commission, vat, errors })
 }
 
 module.exports = { sendDue }

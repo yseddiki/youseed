@@ -91,7 +91,7 @@ docs/
 ## API (`/api/site/api`)
 
 Public : `POST /requests`, `POST /contact`, `POST /pros/signup`, `POST /pros/login`, `POST /pros/session`, `GET /pros/prefill` (pré-remplit l’inscription depuis le lien d’un e-mail de prospection), `POST /unsubscribe`,
-et la page privée du client (lien secret reçu par e-mail) : `GET /client/request`, `POST /client/messages`, `POST /client/quote`.
+et la page privée du client (lien secret reçu par e-mail) : `GET /client/request`, `POST /client/messages`, `POST /client/quote`, `POST /client/replace` (après un devis refusé : un autre pro à la place, 2 fois au plus).
 Pro connecté (`Bearer ysp_…`) : `GET /pros/me`, `POST /pros/settings`, `POST /pros/dispute`, `POST /pros/checkout`, `POST /pros/logout`, `POST /pros/confirm` (compte préparé à confirmer),
 `POST /pros/messages`, `POST /pros/quote`, `POST /pros/commission/checkout`.
 Agents (`Bearer ysk_…` ou `ADMIN_KEY`) : `GET /admin/overview` (`?country=be` pour un seul pays, `?sector=toiture` pour un seul marché ; par pays et par région : `clientSeeds`, `clientLeads`, `requestsOpen`, `requestsQuoted`, `prosContacted`, `prosTalking`, `partnersActive`), `GET /admin/insights` (cellules belges par défaut ; `?country=fr` ou `all` ; `open` = pays ouverts à la prospection), `GET /admin/insights`, `GET /admin/requests`,
