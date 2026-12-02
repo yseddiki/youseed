@@ -1,5 +1,5 @@
 const { ObjectId } = require('mongodb')
-const { SECTORS, REGIONS, COUNTRIES, PROSPECTING_COUNTRIES, CLIENT_SEGMENTS, countryOf } = require('./catalog')
+const { SECTORS, REGIONS, COUNTRIES, DEFAULT_COUNTRY, PROSPECTING, PROSPECTING_COUNTRIES, CLIENT_SEGMENTS, countryOf } = require('./catalog')
 const { ClientError, respond, str, clip, email, oneOf, randomToken, domainOf, startOfToday, isWeekend, throttle, clientIp } = require('./shared')
 const mail = require('./mail')
 
@@ -49,7 +49,10 @@ async function ingestOne(db, item) {
   const sector = oneOf(item.sector, Object.keys(SECTORS))
   const region = oneOf(item.region, Object.keys(REGIONS))
   // The site is open in every EU country; unsolicited e-mail only leaves where the local rules were checked.
-  if (!PROSPECTING_COUNTRIES.includes(countryOf(region))) return { email: address, result: 'rejected:country_closed_to_prospecting' }
+  const rule = PROSPECTING[countryOf(region)]
+  if (!rule) return { email: address, result: 'rejected:country_closed_to_prospecting' }
+  // Sole traders are natural persons there: only a company whose name shows its legal form is written to.
+  if (rule.legalForm && !rule.legalForm.test(String(item.company || ''))) return { email: address, result: 'rejected:legal_form_missing' }
   // 'pro' = a business we recruit as a supplier; 'client' = a syndic or company we invite to post requests.
   const audience = item.audience === 'client' ? 'client' : 'pro'
   const segment = audience === 'client' ? oneOf(item.segment, CLIENT_SEGMENTS) : ''
@@ -266,11 +269,12 @@ async function list(db, input) {
  */
 /**
  * GET /admin/insights?country= — demand, supply and pipeline per sector and region.
- * Without a country: only the countries open to prospecting (what the agents work on).
- * `country=all` or a country code widens or narrows it for the dashboard.
+ * Without a country: Belgium (what the Belgian agents work on). A country code
+ * gives that country, `country=all` every country (the dashboard). `open` lists
+ * the countries where prospecting e-mails may be sent.
  */
 async function insights(db, input = {}) {
-  const wanted = input.country === 'all' ? Object.keys(COUNTRIES) : COUNTRIES[input.country] ? [input.country] : PROSPECTING_COUNTRIES
+  const wanted = input.country === 'all' ? Object.keys(COUNTRIES) : COUNTRIES[input.country] ? [input.country] : [DEFAULT_COUNTRY]
   const since = new Date(Date.now() - 30 * 24 * 3600 * 1000)
   const [demand, waiting, partners, pipe] = await Promise.all([
     db.collection('requests').aggregate([{ $match: { createdAt: { $gte: since }, spam: { $ne: true } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),
@@ -291,7 +295,7 @@ async function insights(db, input = {}) {
     }
   }
   cells.sort((a, b) => b.gap - a.gap)
-  return respond(200, { ok: true, cells })
+  return respond(200, { ok: true, cells, open: PROSPECTING_COUNTRIES })
 }
 
 /**

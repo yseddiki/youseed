@@ -123,9 +123,24 @@ on peut y faire une demande et s’y inscrire comme pro (numéro de TVA au forma
 de premier niveau sous leur nom local ; un pro travaille dans un seul pays). Le site reste en français, néerlandais
 et anglais, l’anglais par défaut ailleurs. Ce qui n’est **pas** ouvert hors de Belgique :
 
-- **La prospection par e-mail.** `PROSPECTING_COUNTRIES` (dans `catalog.js`) ne contient que `be` : l’API refuse tout
-  prospect d’un autre pays et les agents ne voient que les cellules belges. Un pays s’y ajoute seulement après
-  vérification de ses règles (point 1 ci-dessous).
+- **La prospection par e-mail** n’est ouverte que là où la règle du pays le permet (`PROSPECTING` dans `catalog.js` ;
+  l’API refuse tout prospect d’un autre pays). Vérification du 2 décembre 2026, faite par Claude à partir de sources
+  publiques — ce n’est pas un avis juridique, à faire relire par un juriste avant de monter en volume :
+
+  | Pays | Prospection | Règle retenue | Source |
+  |---|---|---|---|
+  | Belgique | ouverte | Adresse impersonnelle d’une personne morale, désinscription | Code de droit économique XII.13, AR du 4 avril 2003 |
+  | France | ouverte | Professionnels : pas de consentement préalable si le message concerne leur métier ; information et opposition | CNIL, « Communications par voie électronique aux prospects et clients » (CPCE L.34-5) |
+  | Irlande | ouverte, sociétés seulement (Ltd, DAC, plc…) | Une entreprise peut être démarchée tant qu’elle ne s’y est pas opposée ; les personnes physiques exigent un consentement | S.I. 336/2011, règlement 13(4) ; DPC, affaire Viking Direct |
+  | Suède | ouverte, sociétés seulement (AB, HB, KB) | Le consentement préalable ne vise que les personnes physiques (donc aussi les entreprises individuelles) | Marknadsföringslagen (2008:486) §§ 19–20 |
+  | Finlande | ouverte, sociétés seulement (Oy, Ky, Ay…) | Une personne morale peut être démarchée tant qu’elle ne l’a pas interdit | Loi 917/2014 sur les services de communications électroniques, §§ 200 et 202 |
+  | Estonie, Lettonie, Lituanie, Luxembourg, Hongrie, Croatie, Slovénie, Slovaquie | fermée, à confirmer | Un guide indique un régime d’opposition pour les sociétés, mais aucun texte officiel n’a été relu | revexa.io, « Cold email rules by country » (source secondaire) |
+  | Portugal, Bulgarie | fermée | Opposition possible, mais il faut d’abord consulter le registre national des sociétés qui refusent : pas automatisé | Lei 41/2004 art. 13-A ; loi bulgare sur le commerce électronique art. 6 (source secondaire) |
+  | Allemagne, Autriche, Pays-Bas, Italie, Espagne, Danemark, Pologne, Tchéquie, Grèce, Roumanie, Chypre, Malte | fermée | Consentement préalable exigé, entreprises comprises | UWG § 7, TKG § 174, Telecommunicatiewet 11.7, Codice privacy 130, LSSI 21, Markedsføringsloven § 10, PKE 398… (sources secondaires) |
+
+  Dans les pays « sociétés seulement », l’API refuse un prospect dont le nom ne montre pas la forme juridique
+  (`rejected:legal_form_missing`). Les e-mails partent en français pour la France, en anglais pour l’Irlande, la
+  Suède et la Finlande. Un pays ne passe de « fermée » à « ouverte » qu’avec un texte officiel à l’appui.
 - **Prix par pays (en place).** Le prix du contact vaut un pourcentage du prix belge du secteur, arrondi à l’euro
   (`COUNTRY_PRICE_PCT` dans `catalog.js` et `sectors.ts`), en cinq paliers calés sur les niveaux de prix Eurostat 2025 :
   120 % (DK, IE, LU), 100 % (BE, SE, FI, NL, AT, DE, FR), 85 % (IT, EE, ES, CY, MT, SI, CZ, GR, PT),

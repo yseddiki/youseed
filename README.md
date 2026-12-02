@@ -94,7 +94,7 @@ Public : `POST /requests`, `POST /contact`, `POST /pros/signup`, `POST /pros/log
 et la page privée du client (lien secret reçu par e-mail) : `GET /client/request`, `POST /client/messages`, `POST /client/quote`.
 Pro connecté (`Bearer ysp_…`) : `GET /pros/me`, `POST /pros/settings`, `POST /pros/dispute`, `POST /pros/checkout`, `POST /pros/logout`, `POST /pros/confirm` (compte préparé à confirmer),
 `POST /pros/messages`, `POST /pros/quote`, `POST /pros/commission/checkout`.
-Agents (`Bearer ysk_…` ou `ADMIN_KEY`) : `GET /admin/overview` (`?country=be` pour un seul pays), `GET /admin/insights` (cellules belges par défaut ; `?country=fr` ou `all`), `GET /admin/insights`, `GET /admin/requests`,
+Agents (`Bearer ysk_…` ou `ADMIN_KEY`) : `GET /admin/overview` (`?country=be` pour un seul pays), `GET /admin/insights` (cellules belges par défaut ; `?country=fr` ou `all` ; `open` = pays ouverts à la prospection), `GET /admin/insights`, `GET /admin/requests`,
 `POST /admin/requests/ingest`, `POST /admin/requests/rematch`, `GET /admin/prospects`, `POST /admin/prospects/ingest`,
 `POST /admin/prospects/send-due`, `POST /admin/prospects/replied`, `POST /admin/suppressions`, `GET /admin/partners`, `POST /admin/partners/invite`,
 `POST /admin/nurture/send-due`, `POST /admin/report`, et le CRM : `GET /admin/crm/summary`, `/board`, `/contacts`,

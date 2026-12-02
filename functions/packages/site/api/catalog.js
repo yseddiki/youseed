@@ -143,11 +143,23 @@ const COUNTRIES = {
 const DEFAULT_COUNTRY = 'be'
 
 /**
- * Where prospecting e-mails may be sent. A country is added here only once its
- * own rules on unsolicited B2B e-mail have been checked (docs/strategie.md);
- * everywhere else the site is open, but nobody is written to first.
+ * Where prospecting e-mails may be sent, and under which extra condition.
+ * A country is listed only when its own law or its regulator says a company may
+ * be written to until it objects (table and sources: « Ouvrir un pays » in
+ * docs/strategie.md, checked on 2 December 2026). Everywhere else the site is
+ * open, but nobody is written to first.
+ *
+ * `legalForm`: where a sole trader counts as a natural person and needs prior
+ * consent, only companies are written to — the name must show their legal form.
  */
-const PROSPECTING_COUNTRIES = ['be']
+const PROSPECTING = {
+  be: {},
+  fr: {},
+  ie: { legalForm: /\b(ltd|limited|dac|plc|clg|uc|teoranta)\b/i },
+  se: { legalForm: /\b(ab|aktiebolag|hb|handelsbolag|kb|kommanditbolag)\b/i },
+  fi: { legalForm: /\b(oy|oyj|ab|abp|ky|ay|osk|osuuskunta)\b/i },
+}
+const PROSPECTING_COUNTRIES = Object.keys(PROSPECTING)
 
 /** Same function in src/data/sectors.ts: a region's slug is its country code plus its name, plain ASCII. */
 function slugOf(name) {
@@ -268,6 +280,7 @@ module.exports = {
   SECTORS,
   COUNTRIES,
   DEFAULT_COUNTRY,
+  PROSPECTING,
   PROSPECTING_COUNTRIES,
   leadPrice,
   countryOf,
