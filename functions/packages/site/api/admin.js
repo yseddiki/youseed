@@ -1,6 +1,6 @@
 const { ObjectId } = require('mongodb')
 const { ClientError, respond, str, hash, randomToken, bearer, safeEqual } = require('./shared')
-const { COUNTRIES, DEFAULT_COUNTRY } = require('./catalog')
+const { COUNTRIES, DEFAULT_COUNTRY, SECTORS } = require('./catalog')
 
 const AGENT_PREFIX = 'ysk_'
 /** Ledger entries that are money received: wallet top-ups and commissions paid. */
@@ -79,42 +79,95 @@ async function figures(db, country) {
   }
 }
 
-/** GET /admin/overview?country= — the figures (all countries, or one) and one line per country that has any activity. */
-async function overview(db, input = {}) {
-  const country = COUNTRIES[input.country] ? input.country : ''
-  const since = new Date(Date.now() - 30 * 24 * 3600 * 1000)
-  // Three grouped counts instead of one set of queries per country: there are 27 of them.
-  const byCountry = (collection, match) =>
-    db.collection(collection).aggregate([{ $match: match }, { $group: { _id: { $ifNull: ['$country', DEFAULT_COUNTRY] }, n: { $sum: 1 } } }]).toArray()
-  // Prospects also say how many e-mails left (`step`: 0, 1 or 2 per company) and who answered.
-  const sown = (key, match) =>
+/**
+ * What grows in each place — a country, or a region of one country.
+ *
+ * The client is the plant: a seed when we wrote and nobody answered, a shoot
+ * when they answered (a lead), a plant once their request is in, a flower when
+ * a pro's quote has reached them. The pros are the people who feed the plants:
+ * written to, talking with us, then active. Nothing is stored for this: every
+ * stage is counted from the prospects, the requests, their quotes and the pros.
+ */
+async function growth(db, { key, proKey, scope = {}, sector, since }) {
+  const of = sector ? { sector } : {}
+  const [prospects, requests, quoted, pros] = await Promise.all([
     db
       .collection('prospects')
-      .aggregate([{ $match: match }, { $group: { _id: key, n: { $sum: 1 }, mails: { $sum: { $ifNull: ['$step', 0] } }, talking: { $sum: { $cond: [{ $eq: ['$status', 'replied'] }, 1, 0] } } } }])
-      .toArray()
-  const [requests, pros, prospects] = await Promise.all([
-    byCountry('requests', { createdAt: { $gte: since }, spam: { $ne: true } }),
-    byCountry('partners', { status: 'active' }),
-    sown({ $ifNull: ['$country', DEFAULT_COUNTRY] }, {}),
+      .aggregate([
+        { $match: { ...scope, ...of } },
+        {
+          $group: {
+            _id: { place: key, client: { $eq: ['$audience', 'client'] } },
+            n: { $sum: 1 },
+            // contacted = first e-mail left; done = both left; neither got an answer.
+            sown: { $sum: { $cond: [{ $in: ['$status', ['contacted', 'done']] }, 1, 0] } },
+            talking: { $sum: { $cond: [{ $eq: ['$status', 'replied'] }, 1, 0] } },
+          },
+        },
+      ])
+      .toArray(),
+    db.collection('requests').aggregate([{ $match: { ...scope, ...of, createdAt: { $gte: since }, spam: { $ne: true } } }, { $project: { place: key } }]).toArray(),
+    // A quote sits on the match between a request and a pro; a request of the last 30 days was matched since then.
+    db.collection('matches').aggregate([{ $match: { createdAt: { $gte: since }, 'quote.at': { $exists: true } } }, { $group: { _id: '$requestId' } }]).toArray(),
+    db
+      .collection('partners')
+      .aggregate([{ $match: { ...scope, status: 'active', ...(sector ? { sectors: sector } : {}) } }, ...(proKey === '$regions' ? [{ $unwind: '$regions' }] : []), { $group: { _id: proKey, n: { $sum: 1 } } }])
+      .toArray(),
   ])
-  const row = (rows, code) => rows.find((r) => r._id === code) || { n: 0, mails: 0, talking: 0 }
-  const count = (rows, code) => row(rows, code).n
+  const places = new Map()
+  const at = (place) => {
+    if (!places.has(place)) places.set(place, nothingYet())
+    return places.get(place)
+  }
+  for (const p of prospects) {
+    const row = at(p._id.place)
+    row.prospects += p.n
+    if (p._id.client) {
+      row.clientSeeds += p.sown
+      row.clientLeads += p.talking
+    } else {
+      row.prosContacted += p.sown
+      row.prosTalking += p.talking
+    }
+  }
+  const withQuote = new Set(quoted.map((q) => String(q._id)))
+  for (const r of requests) {
+    const row = at(r.place)
+    row.requests30d += 1
+    if (withQuote.has(String(r._id))) row.requestsQuoted += 1
+    else row.requestsOpen += 1
+  }
+  for (const p of pros) at(p._id).partnersActive += p.n
+  return places
+}
+
+/**
+ * GET /admin/overview?country=&sector= — the figures (all countries, or one)
+ * and one line per country that has any activity. `sector` narrows the lines
+ * of the map (not the money figures) to one market.
+ */
+async function overview(db, input = {}) {
+  const country = COUNTRIES[input.country] ? input.country : ''
+  const sector = SECTORS[input.sector] ? input.sector : ''
+  const since = new Date(Date.now() - 30 * 24 * 3600 * 1000)
+  const land = { $ifNull: ['$country', DEFAULT_COUNTRY] }
+  const byCountry = await growth(db, { key: land, proKey: land, sector, since })
   const countries = Object.keys(COUNTRIES)
-    .map((code) => ({ code, requests30d: count(requests, code), partnersActive: count(pros, code), prospects: count(prospects, code), mails: row(prospects, code).mails, talking: row(prospects, code).talking }))
-    .filter((r) => r.code === country || r.requests30d || r.partnersActive || r.prospects)
-  // Inside the chosen country: the same two counts per region, for the map's close-up.
+    // A country is listed once something has started there: queued prospects alone are not on the map yet.
+    .filter((code) => code === country || Object.entries(byCountry.get(code) || {}).some(([k, n]) => k !== 'prospects' && n > 0))
+    .map((code) => ({ code, ...(byCountry.get(code) || (nothingYet())) }))
+  // Inside the chosen country: the same counts per region, for the map's close-up.
   let regions = []
   if (country) {
-    const scope = inCountry(country)
-    const [asked, served, seeded] = await Promise.all([
-      db.collection('requests').aggregate([{ $match: { ...scope, createdAt: { $gte: since }, spam: { $ne: true } } }, { $group: { _id: '$region', n: { $sum: 1 } } }]).toArray(),
-      db.collection('partners').aggregate([{ $match: { ...scope, status: 'active' } }, { $unwind: '$regions' }, { $group: { _id: '$regions', n: { $sum: 1 } } }]).toArray(),
-      sown('$region', scope),
-    ])
-    const slugs = new Set([...asked, ...served, ...seeded].map((r) => r._id))
-    regions = [...slugs].map((slug) => ({ slug, requests30d: count(asked, slug), partnersActive: count(served, slug), mails: row(seeded, slug).mails, talking: row(seeded, slug).talking }))
+    const byRegion = await growth(db, { key: '$region', proKey: '$regions', scope: inCountry(country), sector, since })
+    regions = [...byRegion].map(([slug, row]) => ({ slug, ...row }))
   }
-  return respond(200, { ok: true, country, stats: await figures(db, country), countries, regions })
+  return respond(200, { ok: true, country, sector, stats: await figures(db, country), countries, regions })
+}
+
+/** A country with nothing yet: every stage at zero. */
+function nothingYet() {
+  return { clientSeeds: 0, clientLeads: 0, requestsOpen: 0, requestsQuoted: 0, prosContacted: 0, prosTalking: 0, partnersActive: 0, requests30d: 0, prospects: 0 }
 }
 
 async function listKeys(db) {

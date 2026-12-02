@@ -68,6 +68,8 @@ Chaque secteur a une couleur de « sachet » tirée de la palette (voir `src/dat
 ## 7. Illustration et motion
 
 - Un seul motif : **la graine qui germe** — une graine pollen dans la terre (la demande), une tige encre, trois pousses dont chaque feuille porte l’étiquette d’un pro (indigo, éclosion, feuille). C’est le logo raconté. Utilisé dans le hero, les trois vignettes « Comment ça pousse », les e-mails (en version statique) et les visuels réseaux.
+- **Le plan, dans l’admin** (`src/pages/admin/growth.tsx`, une seule série de dessins pour la carte, les légendes et les tableaux) :
+  le client est la plante — **graine** (on lui a écrit, pas de réponse), **pousse** (il a répondu : un lead), **plante** (sa demande est déposée, elle attend un devis), **fleur** (le devis d’un pro lui est arrivé). Le pro est celui qui nourrit la plante — silhouette en pointillés (contacté), silhouette pleine claire (en discussion), **nourrisseur** au chapeau de paille (pro actif). Sur la carte, seuls ceux qui attendent une réponse de notre part (pousses, pros en discussion) respirent ; rien si `prefers-reduced-motion`.
 - Une seule animation au chargement : la graine tombe, la tige monte, les feuilles s’ouvrent, une fois. Désactivée si `prefers-reduced-motion`.
 - Photos : de vrais artisans au travail, lumière naturelle, jamais de banque d’images « poignée de main ».
 

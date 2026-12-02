@@ -75,7 +75,7 @@ api GET  /admin/crm/settings                           # agentReplies : draft | 
 ## Rapport et suivi (`rapport-hebdo.md`, Action GitHub)
 
 ```bash
-api GET  /admin/overview
+api GET  /admin/overview                       # ?country=be, ?sector=toiture ; par pays : graines, pousses, plantes, fleurs (clients) et pros contactés, en discussion, actifs
 api GET  /admin/crm/summary
 api GET  "/admin/crm/board?audience=pro"       # ou audience=client
 api GET  /admin/partners

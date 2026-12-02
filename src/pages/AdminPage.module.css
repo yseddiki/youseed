@@ -708,7 +708,7 @@ button.tile:hover {
   }
 }
 
-/* ── Dashboard: market switch, cash panel, funnel, countries ───────────── */
+/* ── Dashboard: market switch, cash panel, the plan, countries ───────────── */
 
 .market {
   display: flex;
@@ -864,27 +864,6 @@ button.tile:hover {
   margin-top: 0;
 }
 
-.funnel {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.funnel li {
-  display: grid;
-  grid-template-columns: 170px minmax(0, 1fr) 44px;
-  align-items: center;
-  gap: 12px;
-  font-size: 0.92rem;
-}
-
-.funnel strong {
-  font-family: var(--font-display);
-  text-align: right;
-}
 
 .bar {
   height: 14px;
@@ -900,13 +879,7 @@ button.tile:hover {
   background: var(--indigo);
 }
 
-.funnel li:nth-child(n + 3) .bar span {
-  background: var(--leaf);
-}
 
-.funnel li:last-child .bar span {
-  background: var(--pollen-deep);
-}
 
 .rowLink[data-selected='true'] td {
   background: var(--air);
@@ -925,12 +898,13 @@ button.tile:hover {
     grid-template-columns: 1fr;
   }
 
-  .funnel li {
-    grid-template-columns: 1fr 44px;
+  .journey li {
+    grid-template-columns: 26px minmax(0, 1fr) 40px;
   }
 
-  .funnel li > span:first-child {
-    grid-column: 1 / -1;
+  .journey li .bar {
+    grid-column: 2 / -1;
+    grid-row: 2;
   }
 }
 
@@ -963,7 +937,7 @@ button.tile:hover {
   overflow: hidden;
 }
 
-.map svg {
+.map > svg {
   display: block;
   width: 100%;
   height: auto;
@@ -1023,26 +997,8 @@ button.tile:hover {
   fill: var(--ink);
 }
 
-.mapStem {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
 
-.mapLeaf {
-  fill: var(--leaf);
-  stroke: var(--ink);
-  stroke-width: 1;
-}
 
-.mapCan {
-  fill: var(--indigo);
-  stroke: var(--ink);
-  stroke-width: 1.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 
 .mapLegend {
   display: flex;
@@ -1088,36 +1044,77 @@ button.tile:hover {
   flex-basis: 100%;
 }
 
-/* Seeds on the map: one handful per e-mail sent, sprouting where a pro answered. */
-.mapSeeds {
-  pointer-events: none;
+/*
+ * The pictures of the plan: the client from seed to flower, the pro from a
+ * silhouette to the farmer with the straw hat. Same drawing on the map, in the
+ * legends and in the tables.
+ */
+.glyph {
+  display: inline-block;
+  overflow: visible;
+  vertical-align: -0.28em;
+  flex: none;
 }
 
-.mapSeeds > ellipse {
-  fill: var(--pollen);
-  stroke: var(--ink);
-}
-
-.mapSprout path {
-  fill: none;
+.glyph [data-p] {
   stroke: var(--ink);
   stroke-width: 1.1;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.mapSprout path[data-leaf] {
+.glyph [data-p='seed'],
+.glyph [data-p='heart'],
+.glyph [data-p='hat'] {
+  fill: var(--pollen);
+}
+
+.glyph [data-p='stem'] {
+  fill: none;
+  stroke-width: 1.5;
+}
+
+.glyph [data-p='leaf'] {
   fill: var(--leaf);
+}
+
+.glyph [data-p='petal'] {
+  fill: var(--bloom);
   stroke-width: 0.8;
 }
 
-.mapSprout ellipse {
-  fill: var(--pollen);
-  stroke: var(--ink);
-  stroke-width: 0.9;
+/* Written to, no answer yet: only an outline. */
+.glyph [data-p='asked'] {
+  fill: var(--paper);
+  stroke: var(--ink-faint);
+  stroke-dasharray: 2 1.6;
 }
 
-/* A conversation is alive: the sprouting seed breathes. */
-.mapSprout {
+.glyph [data-p='talking'] {
+  fill: color-mix(in srgb, var(--indigo) 30%, var(--paper));
+}
+
+.glyph [data-p='farmer'] {
+  fill: var(--indigo);
+}
+
+.glyph [data-p='face'] {
+  fill: var(--paper);
+}
+
+.mapField {
+  pointer-events: none;
+}
+
+/* A label pushed away from its place keeps a thread to it. */
+.mapThread {
+  stroke: var(--ink);
+  fill: none;
+  pointer-events: none;
+}
+
+/* Someone answered and waits for us — a client's shoot, a pro in discussion: they breathe. */
+.mapAlive {
   transform-box: fill-box;
   transform-origin: 50% 100%;
   animation: mapBreathe 2.4s ease-in-out infinite;
@@ -1125,22 +1122,100 @@ button.tile:hover {
 
 @keyframes mapBreathe {
   50% {
-    scale: 1.25;
+    scale: 1.22;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mapSprout {
+  .mapAlive {
     animation: none;
   }
 }
 
-.mapSeedIcon {
-  fill: var(--pollen);
-  stroke: var(--ink);
-  stroke-width: 1.2;
+.mapStory {
+  flex: 1 1 100%;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  font-size: 0.9rem;
+  color: var(--ink);
 }
 
-.mapKey b {
-  color: var(--ink);
+.mapStory b {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  min-width: 5.2em;
+}
+
+.mapStory span {
+  font-weight: 700;
+}
+
+.mapStory span + span::before {
+  content: '→';
+  margin-right: 14px;
+  color: var(--ink-faint);
+  font-weight: 400;
+}
+
+.mapStory small {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+/* The two journeys of the dashboard: one line per stage, its picture, its bar, its count. */
+.journeyTitle {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin: 0 0 10px;
+  color: var(--ink-soft);
+}
+
+.journey {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.journey li {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1.1fr) minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+}
+
+.journey li > span:nth-child(2) small {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+.journey strong {
+  text-align: right;
+  font-family: var(--font-display);
+}
+
+.journey[data-line='client'] .bar span {
+  background: var(--leaf);
+}
+
+.stageHead {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.stageCell {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.stageCell[data-zero='true'] {
+  color: var(--ink-faint);
 }

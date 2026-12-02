@@ -1,6 +1,7 @@
 import { Suspense, lazy, useState } from 'react'
-import { COUNTRIES, REGIONS, euros } from '../../data/sectors'
+import { COUNTRIES, REGIONS, SECTORS, euros } from '../../data/sectors'
 import styles from '../AdminPage.module.css'
+import { CLIENT_STAGES, NOTHING, PRO_STAGES, StageIcon, type Growth } from './growth'
 import { countryName, regionName, sectorName, useAdmin, type PanelProps, type View } from './lib'
 
 // The map's outlines are heavy: they load only when the dashboard opens.
@@ -25,21 +26,25 @@ interface Overview {
   country: string
   stats: Figures
   /** Only the countries where something exists: requests, active pros or prospects. */
-  countries: { code: string; requests30d: number; partnersActive: number; prospects: number; mails: number; talking: number }[]
+  countries: ({ code: string; prospects: number } & Growth)[]
   /** Per region of the selected country. */
-  regions: { slug: string; requests30d: number; partnersActive: number; mails: number; talking: number }[]
+  regions: ({ slug: string } & Growth)[]
 }
 interface Summary {
   summary: { tasksOpen: number; tasksDue: number; drafts: number; replied: number; problems7d: number; sentToday: number }
 }
 interface Insights {
   cells: { sector: string; region: string; requests30d: number; waiting: number; activePartners: number; prospectsInPipe: number; gap: number }[]
+  /** Countries where prospecting e-mails may leave. */
+  open?: string[]
 }
 
 export function Dashboard(props: PanelProps) {
   // '' = every country together; a code narrows every figure of the screen to that market.
   const [country, setCountry] = useState('')
-  const { data, error } = useAdmin<Overview>(props, '/admin/overview', country ? { country } : undefined)
+  // '' = every market; a sector narrows the map and the two journeys (not the money) to that market.
+  const [sector, setSector] = useState('')
+  const { data, error } = useAdmin<Overview>(props, '/admin/overview', country || sector ? { ...(country ? { country } : {}), ...(sector ? { sector } : {}) } : undefined)
   const crm = useAdmin<Summary>(props, '/admin/crm/summary')
   const insights = useAdmin<Insights>(props, '/admin/insights', { country: country || 'all' })
   if (error) return <p className="notice notice-error">{error}</p>
@@ -57,18 +62,15 @@ export function Dashboard(props: PanelProps) {
       ]
     : []
 
-  const p = s.prospects
-  const contacted = Object.entries(p).reduce((sum, [status, n]) => (status === 'queued' ? sum : sum + n), 0)
-  // From a cold e-mail to a signed quote: where the market narrows.
-  const funnel: [string, number][] = [
-    ['Prospects contactés', contacted],
-    ['Ont répondu', (p.replied ?? 0) + (p.converted ?? 0)],
-    ['Pros actifs', s.partnersActive],
-    ['Demandes (30 j)', s.requests30d],
-    ['Contacts vendus (30 j)', s.matches30d],
-    ['Devis acceptés (30 j)', s.deals30d],
+  // The plan in numbers: the client from seed to flower, the pro from a first e-mail to the one who feeds the plants.
+  const total = (country ? data.countries.filter((row) => row.code === country) : data.countries).reduce<Growth>(
+    (sum, row) => Object.fromEntries(Object.keys(NOTHING).map((k) => [k, sum[k as keyof Growth] + row[k as keyof Growth]])) as unknown as Growth,
+    NOTHING,
+  )
+  const journeys = [
+    { line: 'client', title: 'Le client : de la graine à la fleur', stages: CLIENT_STAGES },
+    { line: 'pro', title: 'Le pro : du premier e-mail au nourrisseur', stages: PRO_STAGES },
   ]
-  const widest = Math.max(1, ...funnel.map(([, n]) => n))
 
   const regions = new Set(REGIONS.filter((r) => !country || r.country === country).map((r) => r.slug))
   const cells = (insights.data?.cells ?? []).filter((cell) => regions.has(cell.region)).slice(0, 12)
@@ -87,6 +89,16 @@ export function Dashboard(props: PanelProps) {
                   {item.name.fr}
                 </option>
               ))}
+          </select>
+        </label>
+        <label className={styles.marketPick}>
+          <select value={sector} onChange={(e) => setSector(e.target.value)} aria-label="Secteur">
+            <option value="">Tous les secteurs</option>
+            {SECTORS.map((item) => (
+              <option key={item.slug} value={item.slug}>
+                {item.short.fr}
+              </option>
+            ))}
           </select>
         </label>
         <span className="muted">30 derniers jours{c ? ` · ${c.sentToday} e-mail${c.sentToday > 1 ? 's' : ''} parti${c.sentToday > 1 ? 's' : ''} aujourd’hui` : ''}</span>
@@ -150,19 +162,31 @@ export function Dashboard(props: PanelProps) {
       )}
 
       <div className={styles.split}>
-        <section className={styles.panel} aria-labelledby="dash-funnel">
-          <h2 id="dash-funnel">Du premier e-mail au devis signé</h2>
-          <ol className={styles.funnel}>
-            {funnel.map(([label, value]) => (
-              <li key={label}>
-                <span>{label}</span>
-                <span className={styles.bar}>
-                  <span style={{ width: `${Math.max(value > 0 ? 3 : 0, (value / widest) * 100)}%` }} />
-                </span>
-                <strong>{value}</strong>
-              </li>
-            ))}
-          </ol>
+        <section className={styles.panel} aria-labelledby="dash-plan">
+          <h2 id="dash-plan">Le plan{sector ? ` — ${sectorName(sector)}` : ''}</h2>
+          {journeys.map((journey) => {
+            const widest = Math.max(1, ...journey.stages.map((st) => total[st.field]))
+            return (
+              <div key={journey.line}>
+                <h3 className={styles.journeyTitle}>{journey.title}</h3>
+                <ol className={styles.journey} data-line={journey.line}>
+                  {journey.stages.map((st) => (
+                    <li key={st.stage}>
+                      <StageIcon stage={st.stage} size={24} />
+                      <span>
+                        {st.label}
+                        <small>{st.hint}</small>
+                      </span>
+                      <span className={styles.bar}>
+                        <span style={{ width: `${Math.max(total[st.field] > 0 ? 3 : 0, (total[st.field] / widest) * 100)}%` }} />
+                      </span>
+                      <strong>{total[st.field]}</strong>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )
+          })}
         </section>
 
         <section className={styles.panel} aria-labelledby="dash-countries">
@@ -171,10 +195,11 @@ export function Dashboard(props: PanelProps) {
             <thead>
               <tr>
                 <th>Pays</th>
-                <th>E-mails envoyés</th>
-                <th>Réponses</th>
-                <th>Pros actifs</th>
-                <th>Demandes 30 j</th>
+                {[...CLIENT_STAGES, ...PRO_STAGES].map((st) => (
+                  <th key={st.stage} className={styles.stageHead} title={`${st.label} : ${st.hint}`}>
+                    <StageIcon stage={st.stage} size={20} title={`${st.label} : ${st.hint}`} />
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -183,15 +208,19 @@ export function Dashboard(props: PanelProps) {
                   <td>
                     <span className={styles.code}>{row.code.toUpperCase()}</span> {countryName(row.code)}
                   </td>
-                  <td>{row.mails}</td>
-                  <td>{row.talking}</td>
-                  <td>{row.partnersActive}</td>
-                  <td>{row.requests30d}</td>
+                  {[...CLIENT_STAGES, ...PRO_STAGES].map((st) => (
+                    <td key={st.stage} className={styles.stageCell} data-zero={row[st.field] === 0}>
+                      {row[st.field]}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="muted">Seuls les pays où il se passe quelque chose sont listés. Le site est ouvert dans les {COUNTRIES.length} pays ; la prospection par e-mail ne part qu’en Belgique tant que les règles des autres pays ne sont pas vérifiées.</p>
+          <p className="muted">
+            Seuls les pays où il se passe quelque chose sont listés. Le site est ouvert dans les {COUNTRIES.length} pays ; la prospection par e-mail part dans {insights.data?.open?.length ?? '…'} d’entre eux
+            {insights.data?.open ? ` (${insights.data.open.map((code) => code.toUpperCase()).join(', ')})` : ''}, là où la loi du pays le permet.
+          </p>
         </section>
       </div>
 
