@@ -17,6 +17,7 @@ FR/NL/EN, fonctions DigitalOcean (Node 22, CommonJS), MongoDB managé, SendGrid,
 | Client accepte un devis → coordonnées échangées, commission due, autres pros prévenus | `threads.js` `clientQuote` | Non |
 | Pro paie la commission (Stripe Checkout) → le webhook la marque payée ; impayée après 14 jours : plus de nouvelles demandes, un rappel | `threads.js` + `shop/webhook` + `nurture.js` | Seulement pour annuler une commission |
 | Pro s’inscrit → lien d’activation → 2 contacts offerts → reçoit aussitôt les demandes en attente | `partners.js` | Non |
+| Prospect répond oui → compte préparé avec ses données (`invited`, inactif) → un e-mail → il vérifie, complète, accepte les conditions → actif | `partners.js` `invite` / `confirm` | Non (en mode brouillon, l’agent répond avec le lien d’inscription) |
 | Pro recharge son solde (Stripe Checkout, facture) → webhook crédite → demandes en attente relancées | `partners.js` + `shop/webhook` | Non |
 | Faux contact signalé sous 7 jours → recrédité (quota 20 %/mois) | `partners.js` `dispute` | Seulement au-delà du quota |
 | Prospection : l’agent trouve des entreprises là où il manque des pros, l’API envoie 2 e-mails max | `docs/agents/prospection.md` + `prospects.js` | Non |
@@ -91,11 +92,11 @@ docs/
 
 Public : `POST /requests`, `POST /contact`, `POST /pros/signup`, `POST /pros/login`, `POST /pros/session`, `GET /pros/prefill` (pré-remplit l’inscription depuis le lien d’un e-mail de prospection), `POST /unsubscribe`,
 et la page privée du client (lien secret reçu par e-mail) : `GET /client/request`, `POST /client/messages`, `POST /client/quote`.
-Pro connecté (`Bearer ysp_…`) : `GET /pros/me`, `POST /pros/settings`, `POST /pros/dispute`, `POST /pros/checkout`, `POST /pros/logout`,
+Pro connecté (`Bearer ysp_…`) : `GET /pros/me`, `POST /pros/settings`, `POST /pros/dispute`, `POST /pros/checkout`, `POST /pros/logout`, `POST /pros/confirm` (compte préparé à confirmer),
 `POST /pros/messages`, `POST /pros/quote`, `POST /pros/commission/checkout`.
 Agents (`Bearer ysk_…` ou `ADMIN_KEY`) : `GET /admin/overview`, `GET /admin/insights`, `GET /admin/requests`,
 `POST /admin/requests/ingest`, `POST /admin/requests/rematch`, `GET /admin/prospects`, `POST /admin/prospects/ingest`,
-`POST /admin/prospects/send-due`, `POST /admin/prospects/replied`, `POST /admin/suppressions`, `GET /admin/partners`,
+`POST /admin/prospects/send-due`, `POST /admin/prospects/replied`, `POST /admin/suppressions`, `GET /admin/partners`, `POST /admin/partners/invite`,
 `POST /admin/nurture/send-due`, `POST /admin/report`, et le CRM : `GET /admin/crm/summary`, `/board`, `/contacts`,
 `/contact`, `/tasks`, `/emails`, `/settings` ; `POST /admin/crm/contacts`, `/notes`, `/tasks`, `/tasks/done`,
 `/emails` (brouillon, ou envoi si les garde-fous de `agentHold` passent).

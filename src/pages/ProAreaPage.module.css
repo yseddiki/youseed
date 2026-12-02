@@ -339,3 +339,11 @@ p.contact {
     margin-left: 0;
   }
 }
+
+/* Prepared account to confirm: same rhythm as the sign-up form. */
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 820px;
+}

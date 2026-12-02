@@ -14,6 +14,13 @@ const SESSION_KEY = 'youseed-pro'
 const REFRESH_MS = 60_000
 
 interface Partner {
+  /** 'invited' = prepared for a prospect who said yes; inactive until they confirm it. */
+  status?: 'active' | 'invited'
+  contactName?: string
+  phone?: string
+  website?: string
+  city?: string
+  vat?: string
   company: string
   sectors: string[]
   regions: string[]
@@ -103,6 +110,127 @@ export function ProAreaPage() {
   }
 
   return session ? <Dashboard session={session} onExpired={logout} paid={params.get('paid') === '1'} /> : <Login initialError={linkError} />
+}
+
+/** A prepared account (the pro said yes by e-mail): check, complete, accept the terms — then it is active. */
+function Confirm({ partner, session, onDone }: { partner: Partner; session: string; onDone: () => void }) {
+  const { t, tr, locale } = useI18n()
+  const [sectors, setSectors] = useState<string[]>(partner.sectors)
+  const [regions, setRegions] = useState<string[]>(partner.regions)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  function toggle(list: string[], value: string, setter: (v: string[]) => void) {
+    setter(list.includes(value) ? list.filter((v) => v !== value) : [...list, value])
+  }
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+    if (!sectors.length || !regions.length) return setError(t.errors.invalid_choice)
+    const data = new FormData(event.currentTarget)
+    setBusy(true)
+    try {
+      await apiPost(
+        '/pros/confirm',
+        {
+          company: data.get('company'),
+          contactName: data.get('contactName'),
+          vat: data.get('vat'),
+          phone: data.get('phone'),
+          site: data.get('site'),
+          city: data.get('city'),
+          sectors,
+          regions,
+          terms: data.get('terms') === 'on',
+        },
+        session,
+      )
+      onDone()
+    } catch (err) {
+      setBusy(false)
+      setError(errorText(err, t.errors, t.common.genericError))
+    }
+  }
+
+  return (
+    <div className={`wrap ${form.page}`}>
+      <form className={`${form.card} ${styles.confirm}`} onSubmit={onSubmit}>
+        <div>
+          <h1 className={styles.loginTitle}>{t.proArea.confirmTitle}</h1>
+          <p className="muted">{t.proArea.confirmLead}</p>
+        </div>
+        <div className={form.row}>
+          <label className="field">
+            <span>{t.prosPage.company}</span>
+            <input name="company" className="input" required maxLength={160} autoComplete="organization" defaultValue={partner.company} />
+          </label>
+          <label className="field">
+            <span>{t.prosPage.vat}</span>
+            <input name="vat" className="input" required maxLength={20} placeholder={t.prosPage.vatPlaceholder} defaultValue={partner.vat} />
+          </label>
+        </div>
+        <div className={form.row}>
+          <label className="field">
+            <span>{t.prosPage.contactName}</span>
+            <input name="contactName" className="input" required maxLength={120} autoComplete="name" defaultValue={partner.contactName} />
+          </label>
+          <label className="field">
+            <span>{t.prosPage.phone}</span>
+            <input name="phone" type="tel" className="input" required maxLength={25} autoComplete="tel" defaultValue={partner.phone} />
+          </label>
+        </div>
+        <div className={form.row}>
+          <label className="field">
+            <span>{t.prosPage.city}</span>
+            <input name="city" className="input" maxLength={80} autoComplete="address-level2" defaultValue={partner.city} />
+          </label>
+          <label className="field">
+            <span>
+              {t.prosPage.site} <small>({t.common.optional})</small>
+            </span>
+            <input name="site" className="input" maxLength={200} inputMode="url" defaultValue={partner.website} />
+          </label>
+        </div>
+        <fieldset>
+          <legend className="legend">{t.prosPage.sectors}</legend>
+          <div className="chips">
+            {SECTORS.map((s) => (
+              <label key={s.slug} className="chip">
+                <input type="checkbox" checked={sectors.includes(s.slug)} onChange={() => toggle(sectors, s.slug, setSectors)} />
+                {tr(s.short)}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend className="legend">{t.prosPage.regions}</legend>
+          <div className="chips">
+            {REGIONS.map((r) => (
+              <label key={r.slug} className="chip">
+                <input type="checkbox" checked={regions.includes(r.slug)} onChange={() => toggle(regions, r.slug, setRegions)} />
+                {tr(r.name)}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <label className="check">
+          <input type="checkbox" name="terms" required />
+          <span>{t.prosPage.terms(commissionLabel(locale))}</span>
+        </label>
+        {error && (
+          <p className="notice notice-error" role="alert">
+            {error}
+          </p>
+        )}
+        <div>
+          <button type="submit" className="btn btn-pollen" disabled={busy}>
+            {busy ? t.common.sending : t.proArea.confirmSubmit}
+          </button>
+        </div>
+      </form>
+    </div>
+  )
 }
 
 function Login({ initialError }: { initialError: string }) {
@@ -245,6 +373,8 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
       </div>
     )
   }
+
+  if (me.partner.status === 'invited') return <Confirm partner={me.partner} session={session} onDone={load} />
 
   const { partner, leads } = me
   const commissionDue = partner.commissionDueCents ?? 0

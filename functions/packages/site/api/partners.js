@@ -23,12 +23,8 @@ async function sendLink(db, partner, { welcome }) {
   await mail.partnerLink(partner, token, { welcome })
 }
 
-/** POST /pros/signup */
-async function signup(db, input, headers) {
-  if (typeof input.website_hp === 'string' && input.website_hp.trim()) return respond(200, { ok: true })
-  await throttle(db, `signup:${clientIp(headers)}`, 5)
-
-  const address = email(input.email)
+/** What a pro declares when signing up or confirming a prepared account: zone, company number, phone, accepted terms. */
+function declared(input) {
   // The pro's country follows from the regions served; its rules validate the company number.
   const regions = listOf(input.regions, Object.keys(REGIONS), { min: 1 })
   const country = countryOf(regions[0])
@@ -37,6 +33,16 @@ async function signup(db, input, headers) {
   const phone = str(input.phone, 25, { required: true })
   if (!PHONE_RE.test(phone)) throw new ClientError(400, 'invalid_phone')
   mustConfirm(input.terms)
+  return { regions, country, vat, phone }
+}
+
+/** POST /pros/signup */
+async function signup(db, input, headers) {
+  if (typeof input.website_hp === 'string' && input.website_hp.trim()) return respond(200, { ok: true })
+  await throttle(db, `signup:${clientIp(headers)}`, 5)
+
+  const address = email(input.email)
+  const { regions, country, vat, phone } = declared(input)
 
   const existing = await db.collection('partners').findOne({ email: address })
   if (existing) {
@@ -78,6 +84,111 @@ async function signup(db, input, headers) {
   }
   await sendLink(db, partner, { welcome: true })
   return respond(200, { ok: true })
+}
+
+/**
+ * POST /admin/partners/invite { email } — a prospect answered yes. Their account
+ * is prepared from what prospecting already knows (company, sector, zone, city,
+ * site) and one e-mail lets them check it, complete it and switch it on.
+ *
+ * Until they confirm, the account is `invited`: no request is sent to it and
+ * nothing is owed — there is no company number and no accepted terms yet.
+ * For an agent this e-mail is one of its replies: crm.agentHold decides.
+ */
+async function invite(db, input, actor) {
+  const address = email(input.email)
+  const prospect = await db.collection('prospects').findOne({ email: address, audience: { $ne: 'client' } })
+  if (!prospect) throw new ClientError(404, 'unknown_prospect')
+  if (prospect.status === 'unsubscribed' || (await require('./prospects').isSuppressed(db, address))) throw new ClientError(400, 'suppressed')
+
+  const partners = db.collection('partners')
+  let partner = await partners.findOne({ email: address })
+  if (partner && partner.status !== 'invited') return respond(200, { ok: true, status: 'exists' })
+
+  const by = (actor && actor.by) || 'admin'
+  if (by !== 'admin') {
+    const held = await require('./crm').agentHold(db, address)
+    if (held) return respond(200, { ok: true, status: 'held', held })
+  }
+
+  const now = new Date()
+  if (!partner) {
+    const website = prospect.website || ''
+    partner = {
+      company: prospect.company,
+      contactName: '',
+      vat: '',
+      email: address,
+      domain: companyDomain(address, website),
+      phone: '',
+      website,
+      city: prospect.city || '',
+      sectors: [prospect.sector],
+      regions: [prospect.region],
+      country: countryOf(prospect.region),
+      locale: locale(prospect.locale),
+      status: 'invited',
+      paused: false,
+      freeLeads: 0,
+      balanceCents: 0,
+      leadsReceived: 0,
+      lastLeadAt: null,
+      termsAcceptedAt: null,
+      ref: 'invite',
+      invitedBy: by,
+      createdAt: now,
+      updatedAt: now,
+    }
+    partner._id = (await partners.insertOne(partner)).insertedId
+    // The prospecting sequence stops here: from now on this company is talked to as a pro.
+    await db.collection('prospects').updateOne({ _id: prospect._id }, { $set: { status: 'replied', nextSendAt: null, repliedAt: prospect.repliedAt || now, partnerId: partner._id } })
+  }
+  const token = await createLinkToken(db, partner, WELCOME_LINK_TTL_MS)
+  await mail.partnerInvite(partner, token, { by })
+  return respond(200, { ok: true, status: 'sent' })
+}
+
+/**
+ * POST /pros/confirm — the invited pro checks the prepared account, completes it
+ * (company number, phone, contact) and accepts the terms: only then is it active.
+ */
+async function confirm(db, input, headers) {
+  const partner = await requirePro(db, headers, { invited: true })
+  if (partner.status !== 'invited') return respond(200, { ok: true, partner: partnerShape(partner) })
+
+  const { regions, country, vat, phone } = declared(input)
+  const website = str(input.site, 200)
+  const now = new Date()
+  const updated = await db.collection('partners').findOneAndUpdate(
+    { _id: partner._id, status: 'invited' },
+    {
+      $set: {
+        company: str(input.company, 160, { required: true }),
+        contactName: str(input.contactName, 120, { required: true }),
+        vat: COUNTRIES[country].normalizeVat(vat),
+        phone,
+        website,
+        domain: companyDomain(partner.email, website),
+        city: str(input.city, 80),
+        sectors: listOf(input.sectors, Object.keys(SECTORS), { min: 1 }),
+        regions,
+        country,
+        status: 'active',
+        termsAcceptedAt: now,
+        activatedAt: now,
+        updatedAt: now,
+      },
+      $inc: { freeLeads: WELCOME_LEADS },
+    },
+    { returnDocument: 'after' },
+  )
+  if (!updated) return respond(200, { ok: true, partner: partnerShape(await db.collection('partners').findOne({ _id: partner._id })) })
+
+  await db.collection('ledger').insertOne({ partnerId: updated._id, kind: 'welcome', deltaCents: 0, freeLeads: WELCOME_LEADS, at: now })
+  await db.collection('prospects').updateOne({ partnerId: updated._id }, { $set: { status: 'converted', convertedAt: now } })
+  // Requests that were waiting for a pro like this one get served right away.
+  await rematchOpen(db, { sector: { $in: updated.sectors }, region: { $in: updated.regions } })
+  return respond(200, { ok: true, partner: partnerShape(updated) })
 }
 
 /** POST /pros/login { email } — always answers ok, so addresses can't be probed. */
@@ -122,12 +233,13 @@ async function session(db, input, headers) {
   return respond(200, { ok: true, session: sessionToken })
 }
 
-async function requirePro(db, headers) {
+/** `invited: true` also lets in a pro whose prepared account isn't confirmed yet (only to read and confirm it). */
+async function requirePro(db, headers, { invited = false } = {}) {
   const token = bearer(headers)
   if (!token.startsWith(SESSION_PREFIX)) throw new ClientError(401, 'unauthorized')
   const found = await db.collection('pro_tokens').findOne({ hash: hash(token), kind: 'session', expiresAt: { $gt: new Date() } })
   if (!found) throw new ClientError(401, 'unauthorized')
-  const partner = await db.collection('partners').findOne({ _id: found.partnerId, status: 'active' })
+  const partner = await db.collection('partners').findOne({ _id: found.partnerId, status: invited ? { $in: ['active', 'invited'] } : 'active' })
   if (!partner) throw new ClientError(401, 'unauthorized')
   return partner
 }
@@ -164,7 +276,7 @@ function partnerShape(p) {
 
 /** GET /pros/me — dashboard: wallet, contacts received, history. */
 async function me(db, _input, headers) {
-  const partner = await requirePro(db, headers)
+  const partner = await requirePro(db, headers, { invited: true })
   const matches = await db
     .collection('matches')
     .aggregate([
@@ -320,4 +432,4 @@ async function adminUpdate(db, input) {
   return respond(200, { ok: true })
 }
 
-module.exports = { signup, login, session, logout, me, settings, dispute, checkout, adminList, adminUpdate, requirePro, companyDomain, createLinkToken, WELCOME_LINK_TTL_MS }
+module.exports = { signup, invite, confirm, login, session, logout, me, settings, dispute, checkout, adminList, adminUpdate, requirePro, companyDomain, createLinkToken, WELCOME_LINK_TTL_MS }

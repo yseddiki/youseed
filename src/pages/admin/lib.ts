@@ -111,7 +111,7 @@ export const PROSPECT_STATUS: Record<string, string> = {
   error: 'erreur d’envoi',
 }
 
-export const PARTNER_STATUS: Record<string, string> = { active: 'actif', pending: 'à activer', banned: 'suspendu' }
+export const PARTNER_STATUS: Record<string, string> = { active: 'actif', pending: 'à activer', invited: 'invité, à confirmer', banned: 'suspendu' }
 
 export const EMAIL_STATUS: Record<string, string> = {
   draft: 'Brouillon',

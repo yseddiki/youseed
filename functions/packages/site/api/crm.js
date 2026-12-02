@@ -104,7 +104,7 @@ function unified() {
                 $switch: {
                   branches: [
                     { case: { $eq: ['$status', 'banned'] }, then: 'lost' },
-                    { case: { $eq: ['$status', 'pending'] }, then: 'signed_up' },
+                    { case: { $in: ['$status', ['pending', 'invited']] }, then: 'signed_up' },
                     { case: { $gt: [or({ $first: '$topups.paid' }, 0), 0] }, then: 'customer' },
                   ],
                   default: 'active',
@@ -269,7 +269,7 @@ function emailRule({ prospect, partner, requests, crmContact, suppression }) {
 }
 
 function stageOf({ prospect, partner, crmContact }, paidCents) {
-  if (partner) return partner.status === 'banned' ? 'lost' : partner.status === 'pending' ? 'signed_up' : paidCents > 0 ? 'customer' : 'active'
+  if (partner) return partner.status === 'banned' ? 'lost' : ['pending', 'invited'].includes(partner.status) ? 'signed_up' : paidCents > 0 ? 'customer' : 'active'
   if (prospect) return PROSPECT_STAGE[prospect.status] || 'lost'
   if (crmContact) return crmContact.stage || 'new'
   return 'request'
@@ -484,7 +484,8 @@ async function agentHold(db, to) {
   if ((await getSettings(db)).agentReplies !== 'auto') return 'approval_required'
   const month = new Date(Date.now() - 30 * 24 * 3600 * 1000)
   if (!(await db.collection('crm_notes').findOne({ email: to, kind: 'inbound', at: { $gte: month } }))) return 'no_inbound_message'
-  const fromAgents = { category: 'personal', by: { $ne: 'admin' }, status: { $in: SENT } }
+  // An invitation to confirm a prepared account (partners.invite) counts as a reply.
+  const fromAgents = { category: { $in: ['personal', 'pro-invite'] }, by: { $ne: 'admin' }, status: { $in: SENT } }
   const day = new Date(Date.now() - 24 * 3600 * 1000)
   if (await db.collection('emails').findOne({ ...fromAgents, to, createdAt: { $gte: day } })) return 'one_reply_per_day'
   const cap = Number(process.env.AGENT_REPLY_DAILY_CAP || 15)
@@ -700,5 +701,6 @@ module.exports = {
   report,
   contactForm,
   emailRule,
+  agentHold,
   relations,
 }

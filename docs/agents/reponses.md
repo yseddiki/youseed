@@ -26,6 +26,10 @@ Base : `https://youseed.eu/api/site/api` — en-têtes `Authorization: Bearer $Y
 - `POST /admin/suppressions` → `{ "email", "wholeDomain": true }` quand quelqu’un ne veut plus être contacté
   (`wholeDomain: false` si l’adresse est un webmail : gmail, outlook, skynet…).
 - `POST /admin/crm/tasks` → `{ "email", "label", "title", "dueAt" }` : ce que Youssef doit faire lui-même.
+- `POST /admin/partners/invite` → `{ "email" }` : le prospect a dit oui. L’API prépare son compte avec ce qu’on sait
+  déjà (société, secteur, zone, ville, site) et lui envoie un seul e-mail avec le lien pour vérifier, compléter et
+  activer. Le compte reste inactif tant qu’il n’a pas confirmé. Réponse : `"status": "sent"`, `"held"` (avec la
+  raison) ou `"exists"` (il a déjà un compte).
 - `POST /admin/crm/emails` → `{ "to", "subject", "body", "send": true }` : la réponse. L’API répond
   `"status": "sent"` ou `"status": "draft"` avec `"held"` (la raison). Par défaut tout reste en brouillon : Youssef
   relit et envoie depuis `/admin` → E-mails → À valider.
@@ -45,7 +49,8 @@ Commence par `GET /admin/crm/contact?email=<expéditeur>` pour savoir à qui tu 
 | Ce que dit le message | Ce que tu fais |
 |---|---|
 | « Ne plus me contacter », « pas intéressé », plainte | `POST /admin/suppressions`. Aucune réponse. |
-| Prospect intéressé ou qui pose une question | Note `inbound` (résumé en une phrase + la question, citée), puis une réponse (§ 4). |
+| Prospect pro qui dit oui (« je veux essayer », « inscrivez-moi », « ok ») | Note `inbound`, puis `POST /admin/partners/invite`. `sent` : c’est sa réponse, n’écris rien d’autre. `held` ou `exists` : une réponse courte (§ 4) avec le lien `https://youseed.eu/pros`. |
+| Prospect intéressé qui pose une question | Note `inbound` (résumé en une phrase + la question, citée), puis une réponse (§ 4). |
 | Pro inscrit : question sur son compte, une demande reçue, une facture | Note `inbound`, puis une réponse si elle se trouve dans le repo. Argent (remboursement, litige, geste commercial) : une tâche pour Youssef, tu ne promets rien. |
 | Demandeur qui écrit au sujet de sa demande | Note `inbound` et une tâche pour Youssef. Pas de réponse automatique : on ne relance pas les particuliers. |
 | Message du formulaire du site (objet « Contact site : … ») | Il est déjà dans le CRM avec sa tâche : ne recrée rien. Prépare la réponse à l’adresse du demandeur (champ Reply-To). |
@@ -59,13 +64,13 @@ Commence par `GET /admin/crm/contact?email=<expéditeur>` pour savoir à qui tu 
 
 `POST /admin/crm/emails` avec `"send": true`. Règles de rédaction :
 
-- Réponds à la question posée, en 120 mots au plus, dans la langue du message (FR, NL ou EN).
+- Simple et clair : réponds à la question posée en 3 à 5 phrases courtes (80 mots au plus), dans la langue du message (FR, NL ou EN). Une idée par phrase, pas de jargon.
 - Vouvoiement pour les pros, les entreprises et les communes ; tutoiement pour un particulier.
 - Seulement des faits présents dans le repo : prix du contact par secteur, 2 premiers contacts offerts, commission sur le devis accepté (`COMMISSION_BP` dans `src/data/sectors.ts`, 500 = 5 % HTVA), coordonnées échangées seulement à l’acceptation, 3 pros au
   maximum par demande, demande hors sujet ou client muet signalés sous 7 jours et recrédités, pas d’abonnement.
 - Jamais de promesse de volume (« vous recevrez X demandes »), de remise, de remboursement ou de délai.
 - Un seul lien, vers la page utile : `https://youseed.eu/pros` (inscription), `/espace-pro`, `/demande`, `/entreprises`.
-- Objet : `Re: ` + l’objet reçu. Signature : `Youssef Seddiki` puis `YouSeed`.
+- Objet : `Re: ` + l’objet reçu. Signature : `Youssef — Project Lead chez YouSeed` (`bij YouSeed` en NL, `at YouSeed` en EN). Jamais d’adresse postale ni de numéro d’entreprise.
 
 Si l’API refuse :
 - `prospection_rules` : ce prospect n’a pas de message reçu enregistré. Ajoute la note `inbound` seulement s’il a

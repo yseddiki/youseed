@@ -147,14 +147,11 @@ ${htmlBlocks}
 }
 
 /**
- * Who writes, at the bottom of every e-mail: company, enterprise number, contact
- * and a link to the legal notice. The street address is left out on purpose —
- * it stays on /mentions-legales, which the link opens.
+ * The bottom of every e-mail, kept to one line: the name and the legal notice.
+ * Company, enterprise number and address are on /mentions-legales, not here.
  */
 function legalLine() {
-  const full = process.env.COMPANY_LEGAL || 'YouSeed — Belgique'
-  const withoutStreet = full.replace(/,[^—]*?(?=,\s*BE\s?\d)/, '')
-  return `${withoutStreet} — ${siteUrl('/mentions-legales')}`
+  return `YouSeed — ${siteUrl('/mentions-legales')}`
 }
 
 function sectorName(slug, locale) {
@@ -318,6 +315,41 @@ function partnerLead(partner, request, match) {
     blocks: [T.intro, { rows: requestRows(request, locale) }, request.description, { button: [T.cta, pageUrl('/espace-pro', locale)] }, { small }],
   })
   return send({ to: partner.email, subject: T.subject, html, text, category: 'lead' })
+}
+
+/**
+ * A prospect said yes: their account is prepared, one link to check it and
+ * switch it on. The body carries a sign-in link, so it is never kept in the
+ * journal (no `keepBody`) and no copy leaves.
+ */
+function partnerInvite(partner, token, { by }) {
+  const locale = partner.locale
+  const url = pageUrl(`/espace-pro?t=${encodeURIComponent(token)}`, locale)
+  const T = {
+    fr: {
+      subject: 'Votre compte YouSeed est prêt',
+      title: `Votre compte est prêt, ${partner.company}`,
+      body: 'Merci pour votre réponse. Nous avons préparé votre compte avec ce que votre site indique : société, secteur, zone. Vérifiez, corrigez si besoin, ajoutez votre numéro d’entreprise et votre téléphone : le compte s’active aussitôt. Vos 2 premiers contacts sont offerts.',
+      cta: 'Vérifier et activer mon compte',
+      small: 'Lien valable 7 jours. Tant que vous n’avez pas confirmé, le compte reste inactif.',
+    },
+    nl: {
+      subject: 'Uw YouSeed-account staat klaar',
+      title: `Uw account staat klaar, ${partner.company}`,
+      body: 'Bedankt voor uw antwoord. We hebben uw account voorbereid met wat op uw website staat: bedrijf, sector, regio. Controleer, pas aan waar nodig, voeg uw ondernemingsnummer en telefoonnummer toe: het account is meteen actief. Uw eerste 2 contacten zijn gratis.',
+      cta: 'Mijn account controleren en activeren',
+      small: 'Link 7 dagen geldig. Zolang u niet bevestigt, blijft het account inactief.',
+    },
+    en: {
+      subject: 'Your YouSeed account is ready',
+      title: `Your account is ready, ${partner.company}`,
+      body: 'Thank you for your reply. We prepared your account with what your website says: company, sector, area. Check it, correct what needs it, add your company number and phone: the account is active right away. Your first 2 contacts are free.',
+      cta: 'Check and activate my account',
+      small: 'Link valid for 7 days. Until you confirm, the account stays inactive.',
+    },
+  }[locale]
+  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, url] }, { small: T.small }] })
+  return send({ to: partner.email, subject: T.subject, html, text, category: 'pro-invite', by })
 }
 
 function partnerLink(partner, token, { welcome }) {
@@ -804,6 +836,7 @@ module.exports = {
   requesterUpdate,
   partnerLead,
   partnerLink,
+  partnerInvite,
   partnerLowBalance,
   partnerActivationReminder,
   partnerWaitingDemand,

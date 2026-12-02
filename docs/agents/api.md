@@ -79,6 +79,7 @@ api GET  /admin/overview
 api GET  /admin/crm/summary
 api GET  "/admin/crm/board?audience=pro"       # ou audience=client
 api GET  /admin/partners
+api POST /admin/partners/invite '{"email":"info@exemple.be"}'   # prospect qui a dit oui : compte préparé + lien pour confirmer
 api POST /admin/report '{"subject":"Rapport de la semaine","body":"Paragraphe 1\n\nParagraphe 2"}'
 api POST /admin/requests/rematch '{}'          # Action GitHub, 2 fois par jour
 api POST /admin/nurture/send-due '{}'          # Action GitHub, jours ouvrables

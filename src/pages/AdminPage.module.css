@@ -270,7 +270,8 @@ button.tile:hover {
 
 .pill[data-status='partial'],
 .pill[data-status='contacted'],
-.pill[data-status='pending'] {
+.pill[data-status='pending'],
+.pill[data-status='invited'] {
   background: var(--pollen);
 }
 

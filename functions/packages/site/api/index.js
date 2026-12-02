@@ -30,6 +30,8 @@ const PRO_ROUTES = {
   'POST /pros/dispute': (db, input, headers) => partners.dispute(db, input, headers),
   'POST /pros/checkout': (db, input, headers) => partners.checkout(db, input, headers),
   'POST /pros/logout': (db, input, headers) => partners.logout(db, input, headers),
+  // A prospect who said yes gets a prepared account; this is where they complete and activate it.
+  'POST /pros/confirm': (db, input, headers) => partners.confirm(db, input, headers),
   // Conversation with the client, quote, and the commission once a quote is accepted.
   'POST /pros/messages': async (db, input, headers) => threads.proMessage(db, await partners.requirePro(db, headers), input),
   'POST /pros/quote': async (db, input, headers) => threads.proQuote(db, await partners.requirePro(db, headers), input),
@@ -49,6 +51,7 @@ const AGENT_ROUTES = {
   'POST /admin/prospects/replied': (db, input) => prospects.markReplied(db, input),
   'POST /admin/suppressions': (db, input) => prospects.suppress(db, input),
   'GET /admin/partners': (db) => partners.adminList(db),
+  'POST /admin/partners/invite': (db, input, actor) => partners.invite(db, input, actor),
   'POST /admin/nurture/send-due': (db) => nurture.sendDue(db),
   'POST /admin/report': (db, input, actor) => crm.report(db, input, actor),
   // CRM: reading, notes, tasks, and e-mails that an agent can only draft unless
