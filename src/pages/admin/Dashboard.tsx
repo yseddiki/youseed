@@ -1,7 +1,10 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { COUNTRIES, REGIONS, euros } from '../../data/sectors'
 import styles from '../AdminPage.module.css'
 import { countryName, regionName, sectorName, useAdmin, type PanelProps, type View } from './lib'
+
+// The map's outlines are heavy: they load only when the dashboard opens.
+const EuropeMap = lazy(() => import('./EuropeMap'))
 
 interface Figures {
   requests30d: number
@@ -23,6 +26,8 @@ interface Overview {
   stats: Figures
   /** Only the countries where something exists: requests, active pros or prospects. */
   countries: { code: string; requests30d: number; partnersActive: number; prospects: number }[]
+  /** Per region of the selected country. */
+  regions: { slug: string; requests30d: number; partnersActive: number }[]
 }
 interface Summary {
   summary: { tasksOpen: number; tasksDue: number; drafts: number; replied: number; problems7d: number; sentToday: number }
@@ -86,6 +91,10 @@ export function Dashboard(props: PanelProps) {
         </label>
         <span className="muted">30 derniers jours{c ? ` · ${c.sentToday} e-mail${c.sentToday > 1 ? 's' : ''} parti${c.sentToday > 1 ? 's' : ''} aujourd’hui` : ''}</span>
       </div>
+
+      <Suspense fallback={<p className="muted">Chargement de la carte…</p>}>
+        <EuropeMap countries={Object.fromEntries(data.countries.map((row) => [row.code, row]))} regions={Object.fromEntries((data.regions ?? []).map((row) => [row.slug, row]))} selected={country} onSelect={setCountry} />
+      </Suspense>
 
       <div className={styles.lead}>
         <div className={styles.cash}>

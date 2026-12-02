@@ -952,3 +952,130 @@ button.tile:hover {
   padding: 4px 6px;
   max-width: 62vw;
 }
+
+/* ── The white map: where plants (requests) and watering cans (pros) are, and where nothing grows ── */
+
+.map {
+  margin: 0;
+  background: color-mix(in srgb, var(--indigo) 7%, var(--air));
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-packet);
+  overflow: hidden;
+}
+
+.map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 640px;
+}
+
+.mapContext {
+  fill: color-mix(in srgb, var(--ink) 6%, var(--air));
+  stroke: none;
+}
+
+.mapCountry {
+  fill: var(--paper);
+  stroke: var(--ink-faint);
+  stroke-linejoin: round;
+  cursor: pointer;
+}
+
+.mapCountry:hover {
+  stroke: var(--ink);
+}
+
+.mapCountry[data-state='thirsty'] {
+  fill: color-mix(in srgb, var(--bloom) 55%, var(--paper));
+}
+
+.mapCountry[data-state='ready'] {
+  fill: color-mix(in srgb, var(--indigo) 22%, var(--paper));
+}
+
+.mapCountry[data-state='growing'] {
+  fill: color-mix(in srgb, var(--leaf) 30%, var(--paper));
+}
+
+.mapCountry[data-selected='true'] {
+  stroke: var(--ink);
+}
+
+.mapMarker {
+  pointer-events: none;
+}
+
+.mapMarker rect {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.mapMarker text {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.mapStem {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.mapLeaf {
+  fill: var(--leaf);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.mapCan {
+  fill: var(--indigo);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mapLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 12px 18px;
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+  font-size: 0.9rem;
+}
+
+.mapLegend span[data-state]::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 7px;
+  vertical-align: -2px;
+  border-radius: 4px;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+}
+
+.mapLegend span[data-state='thirsty']::before {
+  background: color-mix(in srgb, var(--bloom) 55%, var(--paper));
+}
+
+.mapLegend span[data-state='ready']::before {
+  background: color-mix(in srgb, var(--indigo) 22%, var(--paper));
+}
+
+.mapLegend span[data-state='growing']::before {
+  background: color-mix(in srgb, var(--leaf) 30%, var(--paper));
+}
+
+.mapKey {
+  color: var(--ink-faint);
+  flex-basis: 100%;
+}

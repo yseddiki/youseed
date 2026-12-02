@@ -95,7 +95,18 @@ async function overview(db, input = {}) {
   const countries = Object.keys(COUNTRIES)
     .map((code) => ({ code, requests30d: count(requests, code), partnersActive: count(pros, code), prospects: count(prospects, code) }))
     .filter((row) => row.code === country || row.requests30d || row.partnersActive || row.prospects)
-  return respond(200, { ok: true, country, stats: await figures(db, country), countries })
+  // Inside the chosen country: the same two counts per region, for the map's close-up.
+  let regions = []
+  if (country) {
+    const scope = inCountry(country)
+    const [asked, served] = await Promise.all([
+      db.collection('requests').aggregate([{ $match: { ...scope, createdAt: { $gte: since }, spam: { $ne: true } } }, { $group: { _id: '$region', n: { $sum: 1 } } }]).toArray(),
+      db.collection('partners').aggregate([{ $match: { ...scope, status: 'active' } }, { $unwind: '$regions' }, { $group: { _id: '$regions', n: { $sum: 1 } } }]).toArray(),
+    ])
+    const slugs = new Set([...asked, ...served].map((row) => row._id))
+    regions = [...slugs].map((slug) => ({ slug, requests30d: count(asked, slug), partnersActive: count(served, slug) }))
+  }
+  return respond(200, { ok: true, country, stats: await figures(db, country), countries, regions })
 }
 
 async function listKeys(db) {
