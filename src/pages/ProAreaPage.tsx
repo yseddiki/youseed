@@ -16,6 +16,8 @@ const REFRESH_MS = 60_000
 interface Partner {
   /** Company number and phone are there: quotes can be sent. */
   profileComplete?: boolean
+  /** Marks given by clients who accepted one of this pro's quotes. */
+  rating?: { average: number; count: number } | null
   contactName?: string
   phone?: string
   website?: string
@@ -40,6 +42,8 @@ interface Lead {
   paidWith: 'free' | 'wallet'
   status: 'sent' | 'refunded' | 'disputed'
   disputable: boolean
+  /** The client's mark once the job was theirs. */
+  review?: { rating: number; text: string } | null
   request: {
     source: 'site' | 'tender'
     sector: string
@@ -319,7 +323,10 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
   return (
     <div className={`wrap ${form.page} ${styles.dash}`}>
       <div className={styles.head}>
-        <h1>{t.proArea.hello(partner.company)}</h1>
+        <div>
+          <h1>{t.proArea.hello(partner.company)}</h1>
+          {partner.rating && <p className="muted">★ {t.proArea.ratingLine(partner.rating.average.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), partner.rating.count)}</p>}
+        </div>
         <button type="button" className="btn btn-ghost btn-small" onClick={onExpired}>
           {t.proArea.logout}
         </button>
@@ -550,6 +557,12 @@ function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onPayCo
           <div className={styles.threadBody}>
             <Messages messages={thread.messages} me="pro" labels={labels} />
             {thread.quote && <QuoteCard quote={thread.quote} title={p.quoteTitle} exclVat={p.exclVat} status={p.quoteStatus[thread.quote.status]} />}
+            {lead.review && (
+              <p className="notice notice-ok">
+                <strong>★ {p.reviewFrom(lead.review.rating)}</strong>
+                {lead.review.text && <> — {lead.review.text}</>}
+              </p>
+            )}
             {open && <Composer label={p.messageLabel} placeholder={p.messagePlaceholder} send={p.send} disabled={busy} onSend={onMessage} />}
             {open && (canQuote ? <QuoteForm replacing={Boolean(thread.quote)} busy={busy} onQuote={onQuote} /> : <p className="muted">{p.profileNeeded}</p>)}
           </div>

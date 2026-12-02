@@ -261,3 +261,60 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* What earlier clients thought of a pro, next to the name. */
+.rating {
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.rating > span {
+  color: var(--pollen);
+  -webkit-text-stroke: 1px var(--ink);
+}
+
+/* The client's own mark, once the job is theirs. */
+.review {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-packet);
+  background: var(--paper);
+}
+
+.review h4 {
+  margin: 0;
+}
+
+.review p {
+  margin: 0;
+}
+
+.stars {
+  display: flex;
+  gap: 4px;
+}
+
+.stars button {
+  font-size: 1.9rem;
+  line-height: 1;
+  padding: 2px 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--line);
+  -webkit-text-stroke: 1.5px var(--ink);
+}
+
+.stars button[data-on='true'] {
+  color: var(--pollen);
+}
+
+.stars button:focus-visible {
+  outline: 3px solid var(--indigo);
+  outline-offset: 2px;
+  border-radius: 6px;
+}

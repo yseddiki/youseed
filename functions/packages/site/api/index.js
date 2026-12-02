@@ -22,6 +22,8 @@ const PUBLIC_ROUTES = {
   'POST /client/quote': (db, input) => threads.clientQuote(db, input),
   // After declining a quote: the client asks for another pro in that pro's place.
   'POST /client/replace': (db, input) => threads.clientReplace(db, input),
+  // After the job: the client's mark for the pro they chose.
+  'POST /client/review': (db, input) => threads.clientReview(db, input),
   'POST /sendgrid/events': (db, input) => prospects.sendgridEvents(db, input),
 }
 

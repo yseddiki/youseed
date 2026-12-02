@@ -236,6 +236,17 @@ function longDate(value, locale) {
 
 // Request received, pros already found (or not yet). The client never gets a
 // pro's phone or e-mail here: they talk on the private page.
+/**
+ * How a requester is addressed. A private person is on first-name terms
+ * (« tu », « je »); a company, a property manager, a municipality or an
+ * association is addressed formally (« vous », « u ») — see BRAND.md, § voice.
+ * English has one form.
+ */
+function voice(request) {
+  const locale = request.locale
+  return request.requesterType && request.requesterType !== 'particulier' && (locale === 'fr' || locale === 'nl') ? `${locale}Pro` : locale
+}
+
 function requesterUpdate(request, partners, { first }) {
   const locale = request.locale
   const list = partners.map((p) => `• ${p.company}${p.city ? ` (${p.city})` : ''}`).join('\n')
@@ -261,6 +272,26 @@ function requesterUpdate(request, partners, { first }) {
       keep: 'Bewaar deze e-mail: deze link is je sleutel om je aanvraag te volgen.',
       recap: 'Je aanvraag',
     },
+    frPro: {
+      subject: partners.length ? `${partners.length} pro${many ? 's' : ''} pour votre demande — ${sectorName(request.sector, 'fr')}` : 'Demande bien reçue — nous cherchons vos pros',
+      title: partners.length ? (first ? 'C’est parti : vos pros arrivent' : 'Un pro de plus pour votre demande') : 'Demande bien reçue',
+      found: `Bonjour ${request.name},\n\n${many ? 'Ces professionnels ont' : 'Ce professionnel a'} reçu votre demande. Les messages et les devis arrivent sur votre page privée, en général sous 24 h :`,
+      none: `Bonjour ${request.name},\n\nVotre demande est enregistrée. Nous cherchons en ce moment les meilleurs pros de votre région : vous recevrez un e-mail dès qu’un professionnel la reçoit.`,
+      tip: 'Votre téléphone et votre e-mail restent cachés : vous ne les donnez qu’au professionnel dont vous acceptez le devis. Comparez à votre rythme, le service est gratuit pour vous.',
+      cta: 'Ouvrir ma page',
+      keep: 'Gardez cet e-mail : ce lien est votre clé pour suivre votre demande.',
+      recap: 'Votre demande',
+    },
+    nlPro: {
+      subject: partners.length ? `${partners.length} vakman${many ? 'nen' : ''} voor uw aanvraag — ${sectorName(request.sector, 'nl')}` : 'Aanvraag ontvangen — we zoeken uw vakmannen',
+      title: partners.length ? (first ? 'We zijn vertrokken: uw vakmannen komen eraan' : 'Nog een vakman voor uw aanvraag') : 'Aanvraag ontvangen',
+      found: `Dag ${request.name},\n\n${many ? 'Deze vakmensen hebben' : 'Deze vakman heeft'} uw aanvraag ontvangen. Berichten en offertes komen op uw privépagina, meestal binnen 24 uur:`,
+      none: `Dag ${request.name},\n\nUw aanvraag is geregistreerd. We zoeken nu de beste vakmensen in uw regio: u krijgt een e-mail zodra een vakman ze ontvangt.`,
+      tip: 'Uw telefoonnummer en e-mailadres blijven verborgen: u geeft ze alleen aan de vakman van wie u de offerte aanvaardt. Vergelijk rustig, de dienst is gratis voor u.',
+      cta: 'Mijn pagina openen',
+      keep: 'Bewaar deze e-mail: deze link is uw sleutel om uw aanvraag te volgen.',
+      recap: 'Uw aanvraag',
+    },
     en: {
       subject: partners.length ? `${partners.length} pro${many ? 's' : ''} for your request — ${sectorName(request.sector, 'en')}` : 'Request received — we’re finding your pros',
       title: partners.length ? (first ? 'You’re all set: your pros are on their way' : 'One more pro for your request') : 'Request received',
@@ -271,7 +302,7 @@ function requesterUpdate(request, partners, { first }) {
       keep: 'Keep this email: the link is your key to follow your request.',
       recap: 'Your request',
     },
-  }[locale]
+  }[voice(request)]
   const blocks = partners.length ? [T.found, list, T.tip] : [T.none]
   blocks.push({ button: [T.cta, clientPage(request)] }, { small: `${T.keep}\n${T.recap} : ${request.description}` })
   const { html, text } = compose({ title: T.title, blocks })
@@ -899,6 +930,20 @@ function threadToClient(request, partner, { text: message, amountCents }) {
       cta: quote ? 'De offerte bekijken' : 'Antwoorden op mijn pagina',
       small: 'Antwoord niet op deze e-mail: schrijf op je pagina. Je telefoonnummer en e-mailadres blijven verborgen zolang je geen offerte aanvaard hebt.',
     },
+    frPro: {
+      subject: quote ? `Devis de ${partner.company} : ${amount}` : `${partner.company} vous a écrit`,
+      title: quote ? `${partner.company} vous envoie un devis` : `Message de ${partner.company}`,
+      amount: 'Montant HTVA',
+      cta: quote ? 'Voir le devis' : 'Répondre sur ma page',
+      small: 'Ne répondez pas à cet e-mail : écrivez sur votre page. Votre téléphone et votre e-mail restent cachés tant que vous n’avez pas accepté un devis.',
+    },
+    nlPro: {
+      subject: quote ? `Offerte van ${partner.company}: ${amount}` : `${partner.company} heeft u geschreven`,
+      title: quote ? `${partner.company} stuurt u een offerte` : `Bericht van ${partner.company}`,
+      amount: 'Bedrag excl. btw',
+      cta: quote ? 'De offerte bekijken' : 'Antwoorden op mijn pagina',
+      small: 'Antwoord niet op deze e-mail: schrijf op uw pagina. Uw telefoonnummer en e-mailadres blijven verborgen zolang u geen offerte aanvaard hebt.',
+    },
     en: {
       subject: quote ? `Quote from ${partner.company}: ${amount}` : `${partner.company} wrote to you`,
       title: quote ? `${partner.company} sent you a quote` : `Message from ${partner.company}`,
@@ -906,7 +951,7 @@ function threadToClient(request, partner, { text: message, amountCents }) {
       cta: quote ? 'View the quote' : 'Reply on my page',
       small: 'Don’t reply to this email: write on your page. Your phone number and email stay hidden until you accept a quote.',
     },
-  }[locale]
+  }[voice(request)]
   const blocks = quote ? [{ rows: [[T.amount, amount]] }, message] : [message]
   blocks.push({ button: [T.cta, clientPage(request)] }, { small: T.small })
   const { html, text } = compose({ title: T.title, blocks })
@@ -989,24 +1034,38 @@ function dealToClient(request, partner, match) {
       subject: `Tu as choisi ${partner.company}`,
       body: `Bonjour ${request.name},\n\nTu as accepté le devis de ${partner.company} (${amount} HTVA). Voici ses coordonnées pour signer le contrat et planifier les travaux ; ce professionnel a reçu les tiennes.`,
       labels: ['Entreprise', 'Contact', 'Téléphone', 'E-mail', 'Site', 'N° d’entreprise'],
-      contract: 'Le contrat se signe directement avec ce professionnel : YouSeed n’en est pas partie. Les autres professionnels ont été prévenus.',
+      contract: 'Le contrat se signe directement avec ce professionnel : YouSeed n’en est pas partie. Les autres professionnels ont été prévenus. Une fois le travail fait, reviens sur ta page lui donner une note : elle aide les prochains clients.',
       cta: 'Ouvrir ma page',
     },
     nl: {
       subject: `Je koos ${partner.company}`,
       body: `Hallo ${request.name},\n\nJe hebt de offerte van ${partner.company} aanvaard (${amount} excl. btw). Dit zijn de contactgegevens om het contract te tekenen en de werken te plannen; deze vakman heeft de jouwe ontvangen.`,
       labels: ['Bedrijf', 'Contact', 'Telefoon', 'E-mail', 'Website', 'Ondernemingsnummer'],
-      contract: 'Het contract sluit je rechtstreeks met deze vakman: YouSeed is er geen partij in. De andere vakmensen zijn verwittigd.',
+      contract: 'Het contract sluit je rechtstreeks met deze vakman: YouSeed is er geen partij in. De andere vakmensen zijn verwittigd. Geef hem op je pagina een score zodra het werk klaar is: ze helpt de volgende klanten.',
+      cta: 'Mijn pagina openen',
+    },
+    frPro: {
+      subject: `Vous avez choisi ${partner.company}`,
+      body: `Bonjour ${request.name},\n\nVous avez accepté le devis de ${partner.company} (${amount} HTVA). Voici ses coordonnées pour signer le contrat et planifier les travaux ; ce professionnel a reçu les vôtres.`,
+      labels: ['Entreprise', 'Contact', 'Téléphone', 'E-mail', 'Site', 'N° d’entreprise'],
+      contract: 'Le contrat se signe directement avec ce professionnel : YouSeed n’en est pas partie. Les autres professionnels ont été prévenus. Une fois le travail fait, vous pouvez lui donner une note sur votre page : elle aide les prochains clients.',
+      cta: 'Ouvrir ma page',
+    },
+    nlPro: {
+      subject: `U koos ${partner.company}`,
+      body: `Dag ${request.name},\n\nU hebt de offerte van ${partner.company} aanvaard (${amount} excl. btw). Dit zijn de contactgegevens om het contract te tekenen en de werken te plannen; deze vakman heeft de uwe ontvangen.`,
+      labels: ['Bedrijf', 'Contact', 'Telefoon', 'E-mail', 'Website', 'Ondernemingsnummer'],
+      contract: 'Het contract sluit u rechtstreeks met deze vakman: YouSeed is er geen partij in. De andere vakmensen zijn verwittigd. Zodra het werk klaar is, kunt u hem op uw pagina een score geven: ze helpt de volgende klanten.',
       cta: 'Mijn pagina openen',
     },
     en: {
       subject: `You chose ${partner.company}`,
       body: `Hi ${request.name},\n\nYou accepted the quote from ${partner.company} (${amount} excl. VAT). Here are their contact details to sign the contract and plan the work; they have received yours.`,
       labels: ['Company', 'Contact', 'Phone', 'Email', 'Website', 'Company number'],
-      contract: 'You sign the contract directly with this professional: YouSeed is not a party to it. The other professionals have been told.',
+      contract: 'You sign the contract directly with this professional: YouSeed is not a party to it. The other professionals have been told. Once the work is done, you can rate them on your page: it helps the next clients.',
       cta: 'Open my page',
     },
-  }[locale]
+  }[voice(request)]
   const values = [partner.company, partner.contactName, partner.phone, partner.email, partner.website, partner.vat]
   const { html, text } = compose({ title: T.subject, blocks: [T.body, { rows: T.labels.map((label, i) => [label, values[i]]) }, T.contract, { button: [T.cta, clientPage(request)] }] })
   return send({ to: request.email, subject: T.subject, html, text, category: 'deal' })

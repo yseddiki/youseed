@@ -188,6 +188,20 @@ async function loadForClient(db, input) {
   return { request, match, partner, state: clientState(match, request) }
 }
 
+/**
+ * The marks clients gave each pro: how many, and their average out of 5. Only
+ * a client who accepted a quote here can give one (clientReview), so every
+ * mark comes from a real job. Counted from the matches, never stored apart.
+ */
+async function ratingsOf(db, partnerIds) {
+  if (!partnerIds.length) return new Map()
+  const rows = await db
+    .collection('matches')
+    .aggregate([{ $match: { partnerId: { $in: partnerIds }, 'review.rating': { $gte: 1 } } }, { $group: { _id: '$partnerId', count: { $sum: 1 }, sum: { $sum: '$review.rating' } } }])
+    .toArray()
+  return new Map(rows.map((row) => [String(row._id), { count: row.count, average: Math.round((row.sum / row.count) * 10) / 10 }]))
+}
+
 /** GET /client/request?t= — the client's page: the request and one conversation per pro. */
 async function clientView(db, input) {
   const request = await requestOf(db, input)
@@ -196,6 +210,7 @@ async function clientView(db, input) {
     .aggregate([{ $match: { requestId: request._id } }, { $sort: { createdAt: 1 } }, { $lookup: { from: 'partners', localField: 'partnerId', foreignField: '_id', as: 'p' } }, { $set: { p: { $first: '$p' } } }])
     .toArray()
   const byMatch = await messagesOf(db, matches.map((m) => m._id))
+  const ratings = await ratingsOf(db, matches.map((m) => m.partnerId))
   return respond(200, {
     ok: true,
     request: {
@@ -206,6 +221,8 @@ async function clientView(db, input) {
       postalCode: request.postalCode,
       createdAt: request.createdAt,
       decided: Boolean(request.dealMatchId),
+      // A company, a property manager or a municipality is addressed formally (« vous », « u »).
+      formal: Boolean(request.requesterType && request.requesterType !== 'particulier'),
       // How many more times the client may swap a declined pro for another one.
       replacementsLeft: Math.max(0, MAX_REPLACEMENTS_PER_REQUEST - (request.replacements || 0)),
     },
@@ -217,6 +234,10 @@ async function clientView(db, input) {
           matchId: String(m._id),
           company: m.p.company,
           city: m.p.city || '',
+          // What earlier clients thought of this pro (null while nobody has rated them).
+          rating: ratings.get(String(m.partnerId)) || null,
+          // The client's own mark, once the quote is accepted: given once.
+          review: m.review ? { rating: m.review.rating, text: m.review.text || '' } : null,
           thread: { state, messages: byMatch.get(String(m._id)) || [], quote: quoteShape(m.quote) },
           contact: state === 'accepted' ? { company: m.p.company, contactName: m.p.contactName, phone: m.p.phone, email: m.p.email, website: m.p.website || '', vat: m.p.vat } : null,
         }
@@ -282,6 +303,23 @@ async function clientQuote(db, input) {
 
   await notify(mail.quoteDecisionToPro(partner, request, won, { accepted: true }), 'deal')
   await notify(mail.dealToClient(request, partner, won), 'deal')
+  return respond(200, { ok: true })
+}
+
+/**
+ * POST /client/review { t, matchId, rating (1–5), text? } — the client rates
+ * the pro whose quote they accepted. Once per job, by the person who gave it:
+ * that is what makes the average shown to the next clients worth reading.
+ * The comment goes to the pro and to the admin; only the mark is public.
+ */
+async function clientReview(db, input) {
+  const { match, state } = await loadForClient(db, input)
+  if (state !== 'accepted') throw new ClientError(400, 'no_deal')
+  const rating = Number(input.rating)
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new ClientError(400, 'invalid_rating')
+  const text = typeof input.text === 'string' && input.text.trim() ? maskContacts(str(input.text, 600)).text : ''
+  const saved = await db.collection('matches').findOneAndUpdate({ _id: match._id, review: { $exists: false } }, { $set: { review: { rating, text, at: new Date() } } })
+  if (!saved) throw new ClientError(400, 'already_reviewed')
   return respond(200, { ok: true })
 }
 
@@ -418,6 +456,8 @@ module.exports = {
   clientMessage,
   clientQuote,
   clientReplace,
+  clientReview,
+  ratingsOf,
   commissionCheckout,
   commissionBlocked,
   notBlockedFilter,

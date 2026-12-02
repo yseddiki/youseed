@@ -387,9 +387,11 @@ async function me(db, _input, headers) {
   const threadOf = await threads.proThreads(db, leads)
   return respond(200, {
     ok: true,
-    partner: partnerShape(partner),
+    partner: { ...partnerShape(partner), rating: (await threads.ratingsOf(db, [partner._id])).get(String(partner._id)) || null },
     leads: leads.map((m) => ({
       matchId: String(m._id),
+      // What the client said once the job was theirs (mark out of 5, and a word for the pro).
+      review: m.review ? { rating: m.review.rating, text: m.review.text || '', at: m.review.at } : null,
       at: m.createdAt,
       priceCents: m.priceCents,
       paidWith: m.paidWith,

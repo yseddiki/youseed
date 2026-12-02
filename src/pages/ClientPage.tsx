@@ -4,6 +4,7 @@ import { Composer, Messages, QuoteCard, type ThreadLabels } from '../components/
 import { formatWhen, type Quote, type ThreadMessage } from '../components/thread/types'
 import { REGIONS, findSector } from '../data/sectors'
 import { ApiError, apiGet, apiPost, errorText } from '../lib/api'
+import { formalClientArea, type Dictionary } from '../i18n/dictionary'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
 import form from './FormPage.module.css'
@@ -13,13 +14,17 @@ interface Pro {
   matchId: string
   company: string
   city: string
+  /** Marks given by earlier clients of this pro. */
+  rating: { average: number; count: number } | null
+  /** The client's own mark for the pro they chose. */
+  review: { rating: number; text: string } | null
   thread: { state: 'open' | 'accepted' | 'closed'; messages: ThreadMessage[]; quote: Quote | null }
   /** Only for the pro whose quote was accepted. */
   contact: { company: string; contactName: string; phone: string; email: string; website: string; vat: string } | null
 }
 
 interface ClientData {
-  request: { title: string; description: string; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; replacementsLeft: number }
+  request: { title: string; description: string; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; formal: boolean; replacementsLeft: number }
   pros: Pro[]
 }
 
@@ -95,7 +100,8 @@ export function ClientPage() {
     setNotice('')
     try {
       const { replaced } = await apiPost<{ replaced: boolean }>('/client/replace', { t: token, matchId })
-      setNotice(replaced ? t.clientArea.replaced : t.clientArea.replaceLater)
+      const said = data?.request.formal ? formalClientArea[locale] : t.clientArea
+      setNotice(replaced ? said.replaced : said.replaceLater)
       load()
       return true
     } catch (err) {
@@ -140,6 +146,8 @@ export function ClientPage() {
   }
 
   const { request, pros } = data
+  // A company, a property manager or a municipality reads the same page, addressed formally.
+  const c = request.formal ? formalClientArea[locale] : t.clientArea
   const quotes = pros.filter((p) => p.thread.quote).length
   const pending = pros.filter((p) => p.thread.state === 'open' && p.thread.quote?.status === 'pending').length
   // Four moments, ticked as they happen; the sentence under them says what is expected of the client now.
@@ -148,7 +156,7 @@ export function ClientPage() {
   const reached = [true, pros.length > 0, quotes > 0, request.decided]
   const counts = ['', pros.length ? `${Math.min(3, request.decided ? pros.length : talking)}/3` : '', quotes ? String(quotes) : '', '']
   const current = reached.lastIndexOf(true)
-  const now = request.decided ? t.clientArea.nowDecided : pending > 0 ? t.clientArea.nowQuotes(pending) : talking > 0 ? t.clientArea.nowWaiting(talking) : t.clientArea.nowSearching
+  const now = request.decided ? c.nowDecided : pending > 0 ? c.nowQuotes(pending) : talking > 0 ? c.nowWaiting(talking) : c.nowSearching
   const sector = findSector(request.sector)
   const region = REGIONS.find((r) => r.slug === request.region)
 
@@ -156,8 +164,8 @@ export function ClientPage() {
     <div className={`wrap ${form.page}`}>
      <div className={styles.page}>
       <header className={styles.head}>
-        <h1>{t.clientArea.title}</h1>
-        <p className="lead">{t.clientArea.lead}</p>
+        <h1>{c.title}</h1>
+        <p className="lead">{c.lead}</p>
       </header>
 
       <section className={styles.recap} aria-label={request.title}>
@@ -168,9 +176,9 @@ export function ClientPage() {
         {request.description !== request.title && <p className={styles.recapText}>{request.description}</p>}
       </section>
 
-      <section className={styles.journey} aria-label={t.clientArea.journeyLabel}>
+      <section className={styles.journey} aria-label={c.journeyLabel}>
         <ol className={styles.track}>
-          {t.clientArea.journey.map((label, i) => (
+          {c.journey.map((label, i) => (
             <li key={label} className={styles.stage} data-done={reached[i]} aria-current={i === current ? 'step' : undefined}>
               <span className={styles.mark} aria-hidden="true">
                 {reached[i] ? '✓' : i + 1}
@@ -183,7 +191,7 @@ export function ClientPage() {
           ))}
         </ol>
         <div className={styles.now} role="status">
-          <strong>{t.clientArea.nowTitle}</strong>
+          <strong>{c.nowTitle}</strong>
           <p>{now}</p>
         </div>
       </section>
@@ -198,15 +206,16 @@ export function ClientPage() {
           {notice}
         </p>
       )}
-      {request.decided && <p className="notice notice-ok">{t.clientArea.decidedNote}</p>}
+      {request.decided && <p className="notice notice-ok">{c.decidedNote}</p>}
 
       {pros.length === 0 ? null : (
         <section className={styles.pros} aria-labelledby="client-pros">
-          <h2 id="client-pros">{t.clientArea.prosTitle}</h2>
+          <h2 id="client-pros">{c.prosTitle}</h2>
           {pros.map((pro) => (
             <ProBlock
               key={pro.matchId}
               pro={pro}
+              c={c}
               busy={busy}
               confirming={confirming === pro.matchId}
               onConfirm={(open) => setConfirming(open ? pro.matchId : null)}
@@ -217,6 +226,7 @@ export function ClientPage() {
                 return ok
               }}
               onReplace={request.replacementsLeft > 0 && !request.decided ? () => replace(pro.matchId) : undefined}
+              onReview={(rating, text) => post('/client/review', { matchId: pro.matchId, rating, text })}
             />
           ))}
         </section>
@@ -228,6 +238,8 @@ export function ClientPage() {
 
 interface ProBlockProps {
   pro: Pro
+  /** The page's texts, in the voice this client is addressed in. */
+  c: Dictionary['clientArea']
   busy: boolean
   confirming: boolean
   onConfirm: (open: boolean) => void
@@ -235,12 +247,14 @@ interface ProBlockProps {
   onDecide: (accept: boolean) => Promise<boolean>
   /** Set while the client may still swap this pro for another one (after declining their quote). */
   onReplace?: () => Promise<boolean>
+  onReview: (rating: number, text: string) => Promise<boolean>
 }
 
-function ProBlock({ pro, busy, confirming, onConfirm, onMessage, onDecide, onReplace }: ProBlockProps) {
-  const { t } = useI18n()
+function ProBlock({ pro, c, busy, confirming, onConfirm, onMessage, onDecide, onReplace, onReview }: ProBlockProps) {
+  const { locale } = useI18n()
+  const [stars, setStars] = useState(0)
+  const [word, setWord] = useState('')
   const [replacing, setReplacing] = useState(false)
-  const c = t.clientArea
   const { thread, contact } = pro
   const quote = thread.quote
   const open = thread.state === 'open'
@@ -252,6 +266,11 @@ function ProBlock({ pro, busy, confirming, onConfirm, onMessage, onDecide, onRep
       <div className={styles.proHead}>
         <h3>{pro.company}</h3>
         {pro.city && <span className="muted">{pro.city}</span>}
+        {pro.rating && (
+          <span className={styles.rating} title={c.ratingHint}>
+            <span aria-hidden="true">★</span> {c.rating(pro.rating.average.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), pro.rating.count)}
+          </span>
+        )}
         {thread.state !== 'open' && (
           <span className={styles.state} data-state={thread.state}>
             {c.states[thread.state]}
@@ -304,6 +323,39 @@ function ProBlock({ pro, busy, confirming, onConfirm, onMessage, onDecide, onRep
           </dl>
         </div>
       )}
+
+      {/* The job is theirs: once it is done, a mark for the next clients — given once. */}
+      {thread.state === 'accepted' &&
+        (pro.review ? (
+          <p className="notice notice-ok">{c.reviewDone(pro.review.rating)}</p>
+        ) : (
+          <form
+            className={styles.review}
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (stars) void onReview(stars, word.trim())
+            }}
+          >
+            <h4>{c.reviewTitle}</h4>
+            <p className="muted">{c.reviewLead}</p>
+            <div className={styles.stars} role="radiogroup" aria-label={c.reviewTitle}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button key={n} type="button" role="radio" aria-checked={stars === n} aria-label={c.reviewStar(n)} data-on={n <= stars} onClick={() => setStars(n)}>
+                  ★
+                </button>
+              ))}
+            </div>
+            <label className="field">
+              <span className="visually-hidden">{c.reviewPlaceholder}</span>
+              <textarea className="input" maxLength={600} value={word} placeholder={c.reviewPlaceholder} onChange={(e) => setWord(e.target.value)} />
+            </label>
+            <div>
+              <button type="submit" className="btn btn-ink btn-small" disabled={busy || !stars}>
+                {c.reviewSend}
+              </button>
+            </div>
+          </form>
+        ))}
 
       <Messages messages={thread.messages} me="client" labels={labels} />
 

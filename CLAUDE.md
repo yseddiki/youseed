@@ -13,6 +13,8 @@
 - Nouvelle page publique : route dans `App.tsx`, `useSeo`, entrée dans `public/sitemap.xml`.
 - Nouveau pays : voir « Ouvrir un pays » dans `docs/strategie.md` avant de toucher au catalogue.
 - Langues de la page pro (`src/i18n/extra/`, une par fichier) : même liste que `OUTREACH_LANG` dans `catalog.js`. Tout texte ajouté à `prosPage`, `common`, `unsubscribe` ou aux erreurs du formulaire d'inscription doit l'être aussi dans ces huit fichiers (TypeScript refuse la build sinon).
+- Ton : un particulier est tutoyé ; une entreprise, un syndic, une commune ou une association est vouvoyé partout (e-mails : `voice()` dans `mail.js` ; page du client : `formalClientArea`). Tout nouveau texte adressé à un demandeur existe dans les deux voix en français et en néerlandais.
+- Avis : seul le client qui a accepté un devis note ce pro, une fois (`threads.clientReview`). La note est publique, le commentaire va au pro et à l'admin. On ne relance jamais un client pour obtenir un avis.
 - Trois pros au plus à la fois par demande : c'est ce à quoi le client consent. Un pro de plus ne vient que sur son clic (`threads.clientReplace`), jamais automatiquement.
 - Devenir pro doit rester un clic pour une entreprise qu'on a contactée (`partners.activateRef`, lien de l'e-mail) : ne pas remettre de formulaire entre le clic et l'espace pro. Numéro d'entreprise et téléphone se demandent avec le premier devis (`/pros/profile`).
 - Le numéro de TVA passe par VIES (`vies.js`). Ne pas transformer « VIES ne répond pas » en refus, ni « inconnu de VIES » en acceptation hors de Belgique.
