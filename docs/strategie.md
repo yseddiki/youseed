@@ -126,8 +126,11 @@ et anglais, l’anglais par défaut ailleurs. Ce qui n’est **pas** ouvert hors
 - **La prospection par e-mail.** `PROSPECTING_COUNTRIES` (dans `catalog.js`) ne contient que `be` : l’API refuse tout
   prospect d’un autre pays et les agents ne voient que les cellules belges. Un pays s’y ajoute seulement après
   vérification de ses règles (point 1 ci-dessous).
-- **Les prix par pays.** Youssef veut un prix par pays : `LEAD_PRICE_BY_COUNTRY` (dans `catalog.js`) est prêt mais
-  vide, donc le prix belge s’applique partout en attendant sa grille. Les pages publiques affichent les prix belges.
+- **Prix par pays (en place).** Le prix du contact vaut un pourcentage du prix belge du secteur, arrondi à l’euro
+  (`COUNTRY_PRICE_PCT` dans `catalog.js` et `sectors.ts`), en cinq paliers calés sur les niveaux de prix Eurostat 2025 :
+  120 % (DK, IE, LU), 100 % (BE, SE, FI, NL, AT, DE, FR), 85 % (IT, EE, ES, CY, MT, SI, CZ, GR, PT),
+  70 % (LV, LT, SK, HR, HU), 60 % (PL, RO, BG). La commission reste 5 % partout. `LEAD_PRICE_BY_COUNTRY` corrige un
+  secteur dans un pays quand le palier ne convient pas. Grille de départ, à ajuster avec les premiers pros.
 - **Le reste des points 3 et 4** : TVA sur les ventes à des pros d’un autre pays (à voir avec le comptable et
   Stripe Tax), pages secteur qui citent des règles belges, pages légales.
 

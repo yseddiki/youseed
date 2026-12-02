@@ -5,7 +5,7 @@ import { GrowStory } from '../components/home/GrowStory'
 import { Hero } from '../components/home/Hero'
 import { SectorPacket } from '../components/home/SectorPacket'
 import { SITE_URL } from '../data/company'
-import { SECTORS, commissionLabel, euros } from '../data/sectors'
+import { SECTORS, commissionLabel, euros, guessCountry, leadPriceFor } from '../data/sectors'
 import { useI18n } from '../i18n/useI18n'
 import { faqJsonLd, useSeo } from '../lib/seo'
 import styles from './HomePage.module.css'
@@ -19,7 +19,9 @@ const AUDIENCES = [
 
 export function HomePage() {
   const { t, tr, locale } = useI18n()
-  const cheapest = Math.min(...SECTORS.map((s) => s.leadPriceCents))
+  // Prices follow the visitor's country (the full list per country is on the pros page).
+  const country = guessCountry()
+  const cheapest = Math.min(...SECTORS.map((s) => leadPriceFor(s, country)))
 
   useSeo({
     title: t.meta.title,
@@ -120,7 +122,7 @@ export function HomePage() {
               <div key={s.slug} className={styles.price}>
                 <dt>{tr(s.short)}</dt>
                 <dd>
-                  <strong>{euros(s.leadPriceCents, locale)}</strong> {t.prosBand.perLead}
+                  <strong>{euros(leadPriceFor(s, country), locale)}</strong> {t.prosBand.perLead}
                 </dd>
               </div>
             ))}

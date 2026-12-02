@@ -216,13 +216,25 @@ function countryOf(region) {
 }
 
 /**
- * Price of a contact: the sector's price, unless a country has its own.
- * LEAD_PRICE_BY_COUNTRY = { fr: { toiture: 4500 }, … } in cents.
+ * Price of a contact per country, in percent of the Belgian price of the sector
+ * and rounded to the euro. Five steps that follow Eurostat's 2025 price levels
+ * for household consumption (EU = 100: Denmark 140, Belgium 116, Italy 97,
+ * Latvia 83, Bulgaria 63). The commission rate is the same everywhere.
+ * Same table in src/data/sectors.ts. LEAD_PRICE_BY_COUNTRY overrides one
+ * sector in one country when the step is not right: { fr: { toiture: 4500 } }.
  */
+const COUNTRY_PRICE_PCT = {
+  dk: 120, ie: 120, lu: 120,
+  be: 100, se: 100, fi: 100, nl: 100, at: 100, de: 100, fr: 100,
+  it: 85, ee: 85, es: 85, cy: 85, mt: 85, si: 85, cz: 85, gr: 85, pt: 85,
+  lv: 70, lt: 70, sk: 70, hr: 70, hu: 70,
+  pl: 60, ro: 60, bg: 60,
+}
 const LEAD_PRICE_BY_COUNTRY = {}
 function leadPrice(sector, country) {
   const own = LEAD_PRICE_BY_COUNTRY[country]
-  return (own && own[sector]) || SECTORS[sector].leadPriceCents
+  if (own && own[sector]) return own[sector]
+  return Math.round((SECTORS[sector].leadPriceCents * (COUNTRY_PRICE_PCT[country] || 100)) / 10000) * 100
 }
 
 /** Demand-side prospection targets. */

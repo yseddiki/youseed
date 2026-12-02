@@ -815,6 +815,22 @@ export const MAX_PROS_PER_REQUEST = 3
  * Commission on a quote the client accepts through YouSeed, in basis points of
  * its amount excl. VAT (500 = 5 %). Keep in sync with catalog.js.
  */
+/**
+ * Price of a contact per country, in percent of the Belgian price of the sector
+ * and rounded to the euro (five steps that follow Eurostat's 2025 price levels).
+ * Same table as COUNTRY_PRICE_PCT in functions/packages/site/api/catalog.js.
+ */
+const COUNTRY_PRICE_PCT: Record<CountryCode, number> = {
+  dk: 120, ie: 120, lu: 120,
+  be: 100, se: 100, fi: 100, nl: 100, at: 100, de: 100, fr: 100,
+  it: 85, ee: 85, es: 85, cy: 85, mt: 85, si: 85, cz: 85, gr: 85, pt: 85,
+  lv: 70, lt: 70, sk: 70, hr: 70, hu: 70,
+  pl: 60, ro: 60, bg: 60,
+}
+export function leadPriceFor(sector: Sector, country: CountryCode): number {
+  return Math.round((sector.leadPriceCents * (COUNTRY_PRICE_PCT[country] ?? 100)) / 10000) * 100
+}
+
 export const COMMISSION_BP = 500
 
 /** Days a pro has to pay a commission before new requests stop arriving. */

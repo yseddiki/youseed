@@ -149,3 +149,9 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* The price list follows the country: the same picker as in the sign-up form below. */
+.priceCountry {
+  max-width: 320px;
+  margin: 14px 0 6px;
+}

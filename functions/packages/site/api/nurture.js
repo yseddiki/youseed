@@ -1,4 +1,4 @@
-const { SECTORS, REMATCH_WINDOW_DAYS } = require('./catalog')
+const { SECTORS, REMATCH_WINDOW_DAYS, leadPrice } = require('./catalog')
 const { respond, isWeekend } = require('./shared')
 const { createLinkToken, WELCOME_LINK_TTL_MS } = require('./partners')
 const mail = require('./mail')
@@ -20,7 +20,7 @@ const MAX_PER_RUN = 30
 const DAY = 24 * 3600 * 1000
 
 function cheapestPrice(partner) {
-  return Math.min(...(partner.sectors || []).map((s) => (SECTORS[s] ? SECTORS[s].leadPriceCents : Infinity)), Infinity)
+  return Math.min(...(partner.sectors || []).map((s) => (SECTORS[s] ? leadPrice(s, partner.country) : Infinity)), Infinity)
 }
 
 /** Open requests this pro could receive right now if the wallet allowed it. */

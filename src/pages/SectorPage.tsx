@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ClosingCta } from '../components/common/ClosingCta'
 import { Faq } from '../components/common/Faq'
 import { Steps } from '../components/common/Steps'
-import { COUNTRIES, euros, findSector, type Sector } from '../data/sectors'
+import { COUNTRIES, euros, findSector, guessCountry, leadPriceFor, type Sector } from '../data/sectors'
 import { useI18n } from '../i18n/useI18n'
 import { faqJsonLd, useSeo } from '../lib/seo'
 import { NotFoundPage } from './NotFoundPage'
@@ -108,7 +108,7 @@ function SectorView({ sector }: { sector: Sector }) {
               <p className="lead">
                 {t.sectorPage.price}
                 {locale === 'fr' ? ' : ' : ': '}
-                <strong>{euros(sector.leadPriceCents, locale)}</strong>
+                <strong>{euros(leadPriceFor(sector, guessCountry()), locale)}</strong>
               </p>
             </div>
             <Link to={`/pros?s=${sector.slug}#signup`} className="btn btn-ink">

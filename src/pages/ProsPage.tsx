@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CountrySelect } from '../components/common/CountrySelect'
-import { COMMISSION_DUE_DAYS, PACKS, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, guessCountry, regionsOf, type CountryCode } from '../data/sectors'
+import { COMMISSION_DUE_DAYS, PACKS, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, guessCountry, leadPriceFor, regionsOf, type CountryCode } from '../data/sectors'
 import { apiGet, apiPost, errorText } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
 import { Faq } from '../components/common/Faq'
@@ -122,12 +122,22 @@ export function ProsPage() {
         <div className={`wrap ${styles.pricing}`}>
           <div>
             <h2 id="pros-price">{t.prosPage.priceTitle}</h2>
+            <div className={styles.priceCountry}>
+              <CountrySelect
+                value={country}
+                onChange={(next) => {
+                  setCountry(next)
+                  const only = regionsOf(next)
+                  setRegions(only.length === 1 ? [only[0].slug] : [])
+                }}
+              />
+            </div>
             <table className={styles.table}>
               <tbody>
                 {SECTORS.map((s) => (
                   <tr key={s.slug}>
                     <th scope="row">{tr(s.name)}</th>
-                    <td>{euros(s.leadPriceCents, locale)}</td>
+                    <td>{euros(leadPriceFor(s, country), locale)}</td>
                   </tr>
                 ))}
                 <tr>
