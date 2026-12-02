@@ -54,9 +54,12 @@ async function send({ to, subject, text, html, replyTo, headers, category, fromE
       return (await db.collection('emails').insertOne(row)).insertedId
     }))
   const mark = (set) => (id ? journal((db) => db.collection('emails').updateOne({ _id: id }, { $set: set })) : null)
-  // Blind copy for Youssef. Same rule as the journal: never an e-mail whose body
-  // carries a login link (no `keepBody`), and not the notices already sent to him.
-  const copy = keepBody && category !== 'internal' ? (await journal(copyAddress)) || '' : ''
+  // Youssef gets a copy of everything, except the notices already sent to him.
+  // E-mails that may be kept (`keepBody`) are copied as they are, in blind copy.
+  // The others carry a private link (sign-in, client page): he gets a separate
+  // copy with the link masked, so a copy can never open somebody's account.
+  const copyTo = category !== 'internal' ? (await journal(copyAddress)) || '' : ''
+  const copy = keepBody ? copyTo : ''
 
   sgMail.setApiKey(apiKey)
   try {
@@ -78,6 +81,13 @@ async function send({ to, subject, text, html, replyTo, headers, category, fromE
     throw err
   }
   await mark({ status: 'sent', from: sender, sentAt: new Date() })
+
+  if (copyTo && !keepBody && copyTo !== String(to).toLowerCase()) {
+    const mask = (s) => String(s || '').replace(/([?&](?:amp;)?t=)[^\s"'<>&)]+/g, '$1(lien-masqué)')
+    await sgMail
+      .send({ to: copyTo, from: { email: sender, name: fromName || 'YouSeed' }, subject: `[Copie → ${to}] ${subject}`, text: mask(text), html: mask(html), categories: ['copy'] })
+      .catch((err) => console.error('copy failed', err && err.message))
+  }
 }
 
 /**
@@ -320,7 +330,7 @@ function partnerLead(partner, request, match) {
 /**
  * A prospect said yes: their account is prepared, one link to check it and
  * switch it on. The body carries a sign-in link, so it is never kept in the
- * journal (no `keepBody`) and no copy leaves.
+ * journal (no `keepBody`); Youssef's copy has the link masked.
  */
 function partnerInvite(partner, token, { by }) {
   const locale = partner.locale
