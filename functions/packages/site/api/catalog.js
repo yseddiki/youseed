@@ -147,10 +147,12 @@ const DEFAULT_COUNTRY = 'be'
  * A country is listed only when its own law or its regulator says a company may
  * be written to until it objects (table and sources: « Ouvrir un pays » in
  * docs/strategie.md, checked on 2 December 2026). Everywhere else the site is
- * open, but nobody is written to first.
+ * open, but nobody is written to first — not even to ask for a consent.
  *
  * `legalForm`: where a sole trader counts as a natural person and needs prior
  * consent, only companies are written to — the name must show their legal form.
+ * Forms written in capitals are matched as such, so that a plain word of the
+ * language (« sa », « as », « ab ») never passes for one.
  */
 const PROSPECTING = {
   be: {},
@@ -158,7 +160,27 @@ const PROSPECTING = {
   ie: { legalForm: /\b(ltd|limited|dac|plc|clg|uc|teoranta)\b/i },
   se: { legalForm: /\b(ab|aktiebolag|hb|handelsbolag|kb|kommanditbolag)\b/i },
   fi: { legalForm: /\b(oy|oyj|ab|abp|ky|ay|osk|osuuskunta)\b/i },
+  // S.à r.l., SARL-S, S.A., SAS, SCA, SECS, SNC — not the « entreprise individuelle ».
+  lu: { legalForm: /(^|[\s,(])(S\.?\s?[àa]\s?r\.?\s?l\.?(-S)?|S[àa]rl(-S)?|SARL(-S)?|S\.?A\.?(\.?S\.?)?|SCA|SECS|SCS|SNC)(?=$|[\s,).])/ },
+  // SIA, AS — not the « individuālais komersants » (IK).
+  lv: { legalForm: /(^|[\s,("„«])(SIA|AS|A\/S)(?=$|[\s,)."“”»])/ },
+  // UAB, AB, MB — not the « individuali veikla ».
+  lt: { legalForm: /(^|[\s,("„«])(UAB|AB|MB)(?=$|[\s,)."“”»])/ },
+  // Kft., Zrt., Nyrt., Bt., Kkt. — not the « egyéni vállalkozó » (e.v.).
+  hu: { legalForm: /(^|[\s,(])(kft|zrt|nyrt|bt|kkt)\.?(?=$|[\s,)])/i },
+  // d.o.o., d.d., d.n.o., k.d. — not the « samostojni podjetnik » (s.p.).
+  si: { legalForm: /(^|[\s,(])(d\.\s?o\.\s?o\.?|d\.\s?d\.?|d\.\s?n\.\s?o\.?|k\.\s?d\.?)(?=$|[\s,)])/i },
+  // d.o.o., j.d.o.o., d.d., j.t.d., k.d. — not the « obrt ».
+  hr: { legalForm: /(^|[\s,(])(j\.\s?d\.\s?o\.\s?o\.?|d\.\s?o\.\s?o\.?|d\.\s?d\.?|j\.\s?t\.\s?d\.?|k\.\s?d\.?)(?=$|[\s,)])/i },
+  // Slovakia: the published contact details of a legal person or of a sole trader — no legal form to check.
+  sk: {},
 }
+/**
+ * Language of the first e-mail to a company, where it is not one of the site's
+ * three: the country's own language. Everything behind the link (the site, the
+ * pro's page) stays in the region's `lang`. Absent = the region's `lang`.
+ */
+const OUTREACH_LANG = { se: 'sv', fi: 'fi', lv: 'lv', lt: 'lt', hu: 'hu', si: 'sl', sk: 'sk', hr: 'hr' }
 const PROSPECTING_COUNTRIES = Object.keys(PROSPECTING)
 
 /** Same function in src/data/sectors.ts: a region's slug is its country code plus its name, plain ASCII. */
@@ -197,7 +219,7 @@ const REGIONS = {
   'west-vlaanderen': { country: 'be', lang: 'nl', name: { fr: 'Flandre occidentale', nl: 'West-Vlaanderen', en: 'West Flanders' } },
   ...local('fr', 'fr', ['Auvergne-Rhône-Alpes', 'Bourgogne-Franche-Comté', 'Bretagne', 'Centre-Val de Loire', 'Corse', 'Grand Est', 'Hauts-de-France', 'Île-de-France', 'Normandie', 'Nouvelle-Aquitaine', 'Occitanie', 'Pays de la Loire', 'Provence-Alpes-Côte d’Azur', 'Outre-mer']),
   ...local('nl', 'nl', ['Drenthe', 'Flevoland', 'Friesland', 'Gelderland', 'Groningen', 'Limburg', 'Noord-Brabant', 'Noord-Holland', 'Overijssel', 'Utrecht', 'Zeeland', 'Zuid-Holland']),
-  ...local('lu', 'fr', ['Grand-Duché de Luxembourg']),
+  ...local('lu', 'fr', ['Luxembourg']),
   ...local('de', 'en', ['Baden-Württemberg', 'Bayern', 'Berlin', 'Brandenburg', 'Bremen', 'Hamburg', 'Hessen', 'Mecklenburg-Vorpommern', 'Niedersachsen', 'Nordrhein-Westfalen', 'Rheinland-Pfalz', 'Saarland', 'Sachsen', 'Sachsen-Anhalt', 'Schleswig-Holstein', 'Thüringen']),
   ...local('at', 'en', ['Burgenland', 'Kärnten', 'Niederösterreich', 'Oberösterreich', 'Salzburg', 'Steiermark', 'Tirol', 'Vorarlberg', 'Wien']),
   ...local('it', 'en', ['Abruzzo', 'Basilicata', 'Calabria', 'Campania', 'Emilia-Romagna', 'Friuli-Venezia Giulia', 'Lazio', 'Liguria', 'Lombardia', 'Marche', 'Molise', 'Piemonte', 'Puglia', 'Sardegna', 'Sicilia', 'Toscana', 'Trentino-Alto Adige', 'Umbria', 'Valle d’Aosta', 'Veneto']),
@@ -282,6 +304,7 @@ module.exports = {
   DEFAULT_COUNTRY,
   PROSPECTING,
   PROSPECTING_COUNTRIES,
+  OUTREACH_LANG,
   leadPrice,
   countryOf,
   REGIONS,

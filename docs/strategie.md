@@ -134,13 +134,33 @@ et anglais, l’anglais par défaut ailleurs. Ce qui n’est **pas** ouvert hors
   | Irlande | ouverte, sociétés seulement (Ltd, DAC, plc…) | Une entreprise peut être démarchée tant qu’elle ne s’y est pas opposée ; les personnes physiques exigent un consentement | S.I. 336/2011, règlement 13(4) ; DPC, affaire Viking Direct |
   | Suède | ouverte, sociétés seulement (AB, HB, KB) | Le consentement préalable ne vise que les personnes physiques (donc aussi les entreprises individuelles) | Marknadsföringslagen (2008:486) §§ 19–20 |
   | Finlande | ouverte, sociétés seulement (Oy, Ky, Ay…) | Une personne morale peut être démarchée tant qu’elle ne l’a pas interdit | Loi 917/2014 sur les services de communications électroniques, §§ 200 et 202 |
-  | Estonie, Lettonie, Lituanie, Luxembourg, Hongrie, Croatie, Slovénie, Slovaquie | fermée, à confirmer | Un guide indique un régime d’opposition pour les sociétés, mais aucun texte officiel n’a été relu | revexa.io, « Cold email rules by country » (source secondaire) |
+  | Luxembourg | ouverte, sociétés seulement (S.à r.l., S.A., SAS…) | L’interdiction sans consentement ne protège que les abonnés personnes physiques | Loi du 30 mai 2005 (vie privée et communications électroniques), art. 11(5) — texte CNPD |
+  | Lettonie | ouverte, sociétés seulement (SIA, AS) | Le consentement préalable ne vise que les personnes physiques | Loi sur les services de la société de l’information (ISSL), art. 9(6) — likumi.lv |
+  | Lituanie | ouverte, sociétés seulement (UAB, AB, MB) | Depuis le 22 avril 2026, pas de consentement préalable pour une personne morale ; désinscription obligatoire | VDAI, questions-réponses du 19 mai 2026 |
+  | Hongrie | ouverte, sociétés seulement (Kft., Zrt., Bt.…) | Le consentement préalable vise le destinataire « personne physique » | Loi XLVIII de 2008 (Grt.), 6. § (1) — njt.jog.gov.hu |
+  | Slovénie | ouverte, sociétés seulement (d.o.o., d.d.…) | Les paragraphes sur le consentement s’appliquent aux abonnés personnes physiques | ZEKom-2, art. 226 |
+  | Croatie | ouverte, sociétés seulement (d.o.o., j.d.o.o., d.d.…) | Les paragraphes 1 et 2 (consentement) ne s’appliquent pas aux communications vers les personnes morales | Zakon o elektroničkim komunikacijama (NN 76/22, 14/24, 45/26), art. 50(4) — relu dans le texte consolidé |
+  | Slovaquie | ouverte, sociétés et indépendants | Pas de consentement pour les coordonnées **publiées** d’une personne morale ou d’un entrepreneur individuel | Zákon 452/2021 Z. z., § 116 ods. 15 — slov-lex.sk, version en vigueur du 18 août 2026 |
+  | Estonie | fermée, à confirmer | Plusieurs guides disent « opposition » pour les personnes morales (§ 103¹), mais le texte officiel (riigiteataja.ee) n’a pas pu être relu | zoominfo, deleteme (sources secondaires) |
   | Portugal, Bulgarie | fermée | Opposition possible, mais il faut d’abord consulter le registre national des sociétés qui refusent : pas automatisé | Lei 41/2004 art. 13-A ; loi bulgare sur le commerce électronique art. 6 (source secondaire) |
   | Allemagne, Autriche, Pays-Bas, Italie, Espagne, Danemark, Pologne, Tchéquie, Grèce, Roumanie, Chypre, Malte | fermée | Consentement préalable exigé, entreprises comprises | UWG § 7, TKG § 174, Telecommunicatiewet 11.7, Codice privacy 130, LSSI 21, Markedsføringsloven § 10, PKE 398… (sources secondaires) |
 
-  Dans les pays « sociétés seulement », l’API refuse un prospect dont le nom ne montre pas la forme juridique
-  (`rejected:legal_form_missing`). Les e-mails partent en français pour la France, en anglais pour l’Irlande, la
-  Suède et la Finlande. Un pays ne passe de « fermée » à « ouverte » qu’avec un texte officiel à l’appui.
+  Règle de Youssef (2 décembre 2026) : un pays est ouvert dès qu’un texte officiel montre que la loi n’interdit pas
+  d’écrire à une société ; il reste fermé quand la loi l’interdit (amendes à la clé) ou quand le texte n’a pas pu
+  être relu. Dans les pays « sociétés seulement », l’API refuse un prospect dont le nom ne montre pas la forme
+  juridique (`rejected:legal_form_missing`).
+
+  **Dans un pays fermé, on ne demande pas non plus le consentement par e-mail** : un message dont le seul but est
+  d’obtenir l’accord pour de la publicité est lui-même traité comme de la prospection (au Royaume-Uni, l’ICO a
+  sanctionné Honda et Flybe pour cela en mars 2017, sous la même directive européenne). Le consentement s’obtient
+  autrement : formulaire du site, publicité en ligne ou réseaux sociaux qui amènent le pro à s’inscrire lui-même,
+  téléphone là où le pays l’autorise pour les entreprises, courrier postal, salons, partenaires locaux.
+
+  **Langue du premier e-mail** (`OUTREACH_LANG` dans `catalog.js`, textes dans `mail.js`) : la langue du pays quand
+  on l’a — français (France, Luxembourg), anglais (Irlande), suédois, finnois, letton, lituanien, hongrois,
+  slovène, croate, slovaque — sinon l’anglais. Ces huit traductions sont de Claude et n’ont pas été relues par
+  un locuteur natif ; le métier et la région y sont posés entre parenthèses pour éviter les fautes de déclinaison.
+  Le site derrière le lien reste en anglais, et l’e-mail le dit.
 - **Prix par pays (en place).** Le prix du contact vaut un pourcentage du prix belge du secteur, arrondi à l’euro
   (`COUNTRY_PRICE_PCT` dans `catalog.js` et `sectors.ts`), en cinq paliers calés sur les niveaux de prix Eurostat 2025 :
   120 % (DK, IE, LU), 100 % (BE, SE, FI, NL, AT, DE, FR), 85 % (IT, EE, ES, CY, MT, SI, CZ, GR, PT),

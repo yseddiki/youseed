@@ -30,31 +30,50 @@ Base : `https://youseed.eu/api/site/api` — en-têtes `Authorization: Bearer $Y
 
 ## 2. Volume : peu, et réparti
 
-Pour **chaque pays ouvert** (hors Belgique) : **2 cellules par jour, 15 entreprises au maximum par cellule**. Pas plus,
-même s’il reste du temps : on ouvre des marchés, on n’arrose pas un pays.
+- **France** : 2 cellules par jour, 15 entreprises au maximum par cellule.
+- **Chacun des autres pays ouverts** : 1 cellule par jour, 10 entreprises au maximum.
 
-Choix des 2 cellules d’un pays : `GET /admin/insights?country=<code>`, puis les plus grands `gap`. À égalité (pays
+Pas plus, même s’il reste du temps : on ouvre des marchés, on n’arrose pas un pays. Si le temps manque, fais les pays
+dans l’ordre de `open` un jour, dans l’ordre inverse le lendemain, et dis dans le rapport ceux que tu n’as pas faits.
+
+Choix de la cellule d’un pays : `GET /admin/insights?country=<code>`, puis le plus grand `gap`. À égalité (pays
 encore vide), fais tourner : un secteur différent chaque jour dans l’ordre de `src/data/sectors.ts`, et les régions
-les plus peuplées d’abord (Île-de-France, Auvergne-Rhône-Alpes, Hauts-de-France… ; Leinster ; Svealand ; Helsinki-Uusimaa).
-Ne reprends pas une cellule qui a déjà 15 prospects en cours (`prospectsInPipe`).
+les plus peuplées d’abord (Île-de-France, Auvergne-Rhône-Alpes, Hauts-de-France… ; Leinster ; Svealand ;
+Helsinki-Uusimaa ; Budapest ; Zahodna Slovenija ; Grad Zagreb ; Bratislavský). Ne reprends pas une cellule qui a déjà
+15 prospects en cours (`prospectsInPipe`).
 
 ## 3. Qui on a le droit d’écrire, pays par pays
 
 Dans tous les pays : **uniquement l’adresse générique** publiée par l’entreprise sur son propre site (info@,
-contact@, hello@, kontakt@, asiakaspalvelu@…), jamais une adresse nominative, jamais une adresse Gmail ou Outlook.
-Une entreprise active dans le métier de la cellule et dans la région de la cellule. Pas de grands groupes, pas de
-plateformes concurrentes. `source` = l’URL où tu as trouvé l’adresse.
+contact@, hello@, kontakt@, asiakaspalvelu@, iroda@, biuras@, birojs@, pisarna@, ured@…), jamais une adresse
+nominative, jamais une adresse Gmail ou Outlook. Une entreprise active dans le métier de la cellule et dans la région
+de la cellule. Pas de grands groupes, pas de plateformes concurrentes. `source` = l’URL où tu as trouvé l’adresse.
 
 - **France (`fr-…`)** : entreprises et artisans, parce que le message concerne leur métier. Le nom tel qu’il figure
   sur le site.
-- **Irlande (`ie-…`)** : **sociétés seulement**. Le nom doit porter la forme juridique lue sur le site ou dans ses
-  mentions : Ltd, Limited, DAC, plc. Un artisan à son compte (sole trader) est une personne physique : on ne lui écrit pas.
-- **Suède (`se-…`)** : **sociétés seulement** : AB (aktiebolag), HB, KB. Pas d’« enskild firma ».
-- **Finlande (`fi-…`)** : **sociétés seulement** : Oy, Oyj, Ab, Ky, Ay, osuuskunta. Pas de « toiminimi » (Tmi).
+- **Slovaquie (`sk-…`)** : sociétés (s.r.o., a.s.) et indépendants (živnostník), à l’adresse publiée sur leur site.
+- **Sociétés seulement** dans tous les autres pays : un artisan à son compte y est une personne physique, on ne lui
+  écrit pas. Le nom doit porter la forme juridique lue sur le site ou dans ses mentions légales :
 
-Mets la forme juridique dans `company` (« Nordic Roofing AB ») : l’API refuse le prospect sinon
-(`rejected:legal_form_missing`). Si tu ne trouves pas la forme juridique, passe à l’entreprise suivante — ne l’invente
-jamais. Un prospect d’un pays fermé est refusé (`rejected:country_closed_to_prospecting`) : n’insiste pas.
+  | Pays | Formes acceptées | À ne pas prendre |
+  |---|---|---|
+  | Irlande (`ie-…`) | Ltd, Limited, DAC, plc | sole trader |
+  | Suède (`se-…`) | AB (aktiebolag), HB, KB | enskild firma |
+  | Finlande (`fi-…`) | Oy, Oyj, Ab, Ky, Ay, osuuskunta | toiminimi (Tmi) |
+  | Luxembourg (`lu`) | S.à r.l., SARL-S, S.A., SAS, SCA, SNC | entreprise individuelle |
+  | Lettonie (`lv`) | SIA, AS | IK (individuālais komersants), pašnodarbinātais |
+  | Lituanie (`lt`) | UAB, AB, MB | individuali veikla |
+  | Hongrie (`hu-…`) | Kft., Zrt., Nyrt., Bt., Kkt. | e.v. (egyéni vállalkozó) |
+  | Slovénie (`si-…`) | d.o.o., d.d., d.n.o., k.d. | s.p. (samostojni podjetnik) |
+  | Croatie (`hr-…`) | d.o.o., j.d.o.o., d.d. | obrt |
+
+Écris la forme juridique dans `company`, comme sur le site (« Nordic Roofing AB », « SIA Jumiķis », « Tető Mester
+Kft. ») : l’API refuse le prospect sinon (`rejected:legal_form_missing`). Si tu ne trouves pas la forme juridique,
+passe à l’entreprise suivante — ne l’invente jamais. Un prospect d’un pays fermé est refusé
+(`rejected:country_closed_to_prospecting`) : n’insiste pas, et **n’écris à personne pour « demander son accord »** :
+dans ces pays, cette demande est elle-même interdite.
+
+L’e-mail part dans la langue du pays (ou en anglais) : c’est l’API qui choisit, tu n’as rien à traduire.
 
 ## 4. Ne pas reprendre ce qui est déjà en cours
 

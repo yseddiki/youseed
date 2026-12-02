@@ -64,7 +64,7 @@ Commence par `GET /admin/crm/contact?email=<expéditeur>` pour savoir à qui tu 
 
 `POST /admin/crm/emails` avec `"send": true`. Règles de rédaction :
 
-- Simple et clair : réponds à la question posée en 3 à 5 phrases courtes (80 mots au plus), dans la langue du message (FR, NL ou EN). Une idée par phrase, pas de jargon.
+- Simple et clair : réponds à la question posée en 3 à 5 phrases courtes (80 mots au plus), dans la langue du message (français, néerlandais, anglais, ou la langue du pays si le pro a écrit en suédois, finnois, letton, lituanien, hongrois, slovène, croate ou slovaque ; en cas de doute, en anglais). Une idée par phrase, pas de jargon.
 - Vouvoiement pour les pros, les entreprises et les communes ; tutoiement pour un particulier.
 - Seulement des faits présents dans le repo : prix du contact par secteur, 2 premiers contacts offerts, commission sur le devis accepté (`COMMISSION_BP` dans `src/data/sectors.ts`, 500 = 5 % HTVA), coordonnées échangées seulement à l’acceptation, 3 pros au
   maximum par demande, demande hors sujet ou client muet signalés sous 7 jours et recrédités, pas d’abonnement.

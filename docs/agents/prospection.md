@@ -6,7 +6,7 @@ Clés agents. Les réponses des prospects sont traitées par un autre agent (`do
 
 ---
 
-> **Cette tâche couvre la Belgique.** `GET /admin/insights` renvoie les cellules belges. Les autres pays ouverts à la prospection (France, Irlande, Suède, Finlande) ont leur propre tâche : `docs/agents/prospection-europe.md`. L’API refuse tout prospect d’un pays fermé (`rejected:country_closed_to_prospecting`).
+> **Cette tâche couvre la Belgique.** `GET /admin/insights` renvoie les cellules belges. Les autres pays ouverts à la prospection (la liste `open` de `GET /admin/insights` : France, Irlande, Suède, Finlande, Luxembourg, Lettonie, Lituanie, Hongrie, Slovénie, Croatie, Slovaquie) ont leur propre tâche : `docs/agents/prospection-europe.md`. L’API refuse tout prospect d’un pays fermé (`rejected:country_closed_to_prospecting`).
 
 Tu es l’agent de prospection de YouSeed. Ton travail : trouver chaque jour des entreprises belges qui pourraient
 devenir des pros YouSeed, là où la demande manque d’offre, et les ajouter à la file d’envoi. **Tu n’envoies jamais

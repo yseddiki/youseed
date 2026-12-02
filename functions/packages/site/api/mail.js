@@ -1,5 +1,5 @@
 const sgMail = require('@sendgrid/mail')
-const { SECTORS, REGIONS, COMMISSION_BP } = require('./catalog')
+const { SECTORS, REGIONS, COMMISSION_BP, OUTREACH_LANG } = require('./catalog')
 const { siteUrl } = require('./shared')
 const { getDb } = require('./db')
 
@@ -410,19 +410,130 @@ function partnerLowBalance(partner) {
 }
 
 /**
+ * Trades in the languages we only write the first e-mail in (the site itself
+ * is in French, Dutch and English). `trade` reads after « field: », `short`
+ * goes in the subject. Written by Claude, not yet reread by a native speaker.
+ */
+const OUTREACH_TRADES = {
+  sv: {
+    'pompe-a-chaleur': ['värmepumpar och energirenovering', 'värmepumpar'],
+    'bornes-de-recharge': ['laddstationer för elbilar', 'laddstationer'],
+    toiture: ['takarbeten', 'takarbeten'],
+    'panneaux-solaires': ['solceller och batterier', 'solceller'],
+    chassis: ['fönster och dörrar', 'fönster och dörrar'],
+    'isolation-facade': ['isolering och fasadarbeten', 'isolering och fasad'],
+    nettoyage: ['kontors- och fastighetsstädning', 'städning'],
+    jardin: ['trädgårds- och grönyteskötsel', 'trädgård'],
+    traiteur: ['catering och företagsfrukostar', 'catering'],
+  },
+  fi: {
+    'pompe-a-chaleur': ['lämpöpumput ja energiaremontit', 'lämpöpumput'],
+    'bornes-de-recharge': ['sähköautojen latauspisteet', 'latauspisteet'],
+    toiture: ['kattotyöt', 'kattotyöt'],
+    'panneaux-solaires': ['aurinkopaneelit ja akut', 'aurinkopaneelit'],
+    chassis: ['ikkunat ja ovet', 'ikkunat ja ovet'],
+    'isolation-facade': ['eristys- ja julkisivutyöt', 'eristys ja julkisivu'],
+    nettoyage: ['toimisto- ja kiinteistösiivous', 'siivous'],
+    jardin: ['piha- ja viheralueiden hoito', 'piha ja viheralueet'],
+    traiteur: ['catering ja yritysaamiaiset', 'catering'],
+  },
+  lv: {
+    'pompe-a-chaleur': ['siltumsūkņi un energoefektīva renovācija', 'siltumsūkņi'],
+    'bornes-de-recharge': ['elektromobiļu uzlādes stacijas', 'uzlādes stacijas'],
+    toiture: ['jumta darbi', 'jumta darbi'],
+    'panneaux-solaires': ['saules paneļi un akumulatori', 'saules paneļi'],
+    chassis: ['logi un durvis', 'logi un durvis'],
+    'isolation-facade': ['siltināšana un fasādes darbi', 'siltināšana un fasāde'],
+    nettoyage: ['biroju un ēku uzkopšana', 'uzkopšana'],
+    jardin: ['dārzu un zaļo zonu kopšana', 'dārzs un apzaļumošana'],
+    traiteur: ['ēdināšana un uzņēmumu brokastis', 'ēdināšana'],
+  },
+  lt: {
+    'pompe-a-chaleur': ['šilumos siurbliai ir energinė renovacija', 'šilumos siurbliai'],
+    'bornes-de-recharge': ['elektromobilių įkrovimo stotelės', 'įkrovimo stotelės'],
+    toiture: ['stogų darbai', 'stogų darbai'],
+    'panneaux-solaires': ['saulės elektrinės ir baterijos', 'saulės elektrinės'],
+    chassis: ['langai ir durys', 'langai ir durys'],
+    'isolation-facade': ['šiltinimas ir fasadų darbai', 'šiltinimas ir fasadai'],
+    nettoyage: ['biurų ir pastatų valymas', 'valymas'],
+    jardin: ['sodų ir želdynų priežiūra', 'sodas ir želdynai'],
+    traiteur: ['maitinimo paslaugos ir įmonių pusryčiai', 'maitinimas'],
+  },
+  hu: {
+    'pompe-a-chaleur': ['hőszivattyúk és energetikai felújítás', 'hőszivattyú'],
+    'bornes-de-recharge': ['elektromosautó-töltők', 'elektromosautó-töltő'],
+    toiture: ['tetőfedés', 'tetőfedés'],
+    'panneaux-solaires': ['napelemek és akkumulátorok', 'napelem'],
+    chassis: ['ablakok és ajtók', 'nyílászárók'],
+    'isolation-facade': ['szigetelés és homlokzati munkák', 'szigetelés és homlokzat'],
+    nettoyage: ['iroda- és épülettakarítás', 'takarítás'],
+    jardin: ['kertépítés és zöldterület-gondozás', 'kert és zöldterület'],
+    traiteur: ['catering és céges reggeli', 'catering'],
+  },
+  sk: {
+    'pompe-a-chaleur': ['tepelné čerpadlá a energetická obnova', 'tepelné čerpadlá'],
+    'bornes-de-recharge': ['nabíjacie stanice pre elektromobily', 'nabíjacie stanice'],
+    toiture: ['strešné práce', 'strešné práce'],
+    'panneaux-solaires': ['solárne panely a batérie', 'solárne panely'],
+    chassis: ['okná a dvere', 'okná a dvere'],
+    'isolation-facade': ['zateplenie a fasádne práce', 'zateplenie a fasáda'],
+    nettoyage: ['upratovanie kancelárií a budov', 'upratovanie'],
+    jardin: ['údržba záhrad a zelene', 'záhrada a zeleň'],
+    traiteur: ['catering a firemné raňajky', 'catering'],
+  },
+  hr: {
+    'pompe-a-chaleur': ['dizalice topline i energetska obnova', 'dizalice topline'],
+    'bornes-de-recharge': ['punionice za električna vozila', 'punionice'],
+    toiture: ['krovopokrivački radovi', 'krovopokrivački radovi'],
+    'panneaux-solaires': ['solarni paneli i baterije', 'solarni paneli'],
+    chassis: ['prozori i vrata', 'prozori i vrata'],
+    'isolation-facade': ['izolacija i fasaderski radovi', 'izolacija i fasada'],
+    nettoyage: ['čišćenje ureda i zgrada', 'čišćenje'],
+    jardin: ['uređenje vrtova i zelenih površina', 'vrt i zelene površine'],
+    traiteur: ['catering i poslovni doručci', 'catering'],
+  },
+  sl: {
+    'pompe-a-chaleur': ['toplotne črpalke in energetska prenova', 'toplotne črpalke'],
+    'bornes-de-recharge': ['polnilnice za električna vozila', 'polnilnice'],
+    toiture: ['krovska dela', 'krovska dela'],
+    'panneaux-solaires': ['sončne elektrarne in baterije', 'sončne elektrarne'],
+    chassis: ['okna in vrata', 'okna in vrata'],
+    'isolation-facade': ['izolacija in fasaderska dela', 'izolacija in fasada'],
+    nettoyage: ['čiščenje pisarn in stavb', 'čiščenje'],
+    jardin: ['urejanje vrtov in zelenih površin', 'vrt in zelene površine'],
+    traiteur: ['catering in poslovni zajtrki', 'catering'],
+  },
+}
+
+/** The language a prospect is first written to in: the country's own where we have it, else the region's site language. */
+function outreachLang(prospect) {
+  const own = OUTREACH_LANG[prospect.country || (REGIONS[prospect.region] || {}).country]
+  return own && OUTREACH_TRADES[own] ? own : prospect.locale
+}
+
+/**
  * B2B prospection e-mail. Sent only to generic company addresses, always with
  * sender identity and a one-click unsubscribe (Belgian Code of Economic Law,
- * art. XII.13 and Royal Decree of 4 April 2003).
+ * art. XII.13 and Royal Decree of 4 April 2003; the other countries and their
+ * texts are listed under « Ouvrir un pays » in docs/strategie.md).
+ *
+ * Written in the country's language where we have it. In the languages with
+ * cases, the trade and the region stand on their own (« field: … », in
+ * brackets) so that a name is never declined wrongly. The links open the site
+ * in the region's `lang`, and the e-mail says so.
  */
 function prospectOutreach(prospect, { step, demand }) {
   const locale = prospect.locale
-  const sector = SECTORS[prospect.sector] ? SECTORS[prospect.sector].trade[locale] : prospect.sector
-  const short = SECTORS[prospect.sector] ? SECTORS[prospect.sector].short[locale] : prospect.sector
+  const lang = outreachLang(prospect)
+  const own = OUTREACH_TRADES[lang] && OUTREACH_TRADES[lang][prospect.sector]
+  const sector = own ? own[0] : SECTORS[prospect.sector] ? SECTORS[prospect.sector].trade[locale] : prospect.sector
+  const short = own ? own[1] : SECTORS[prospect.sector] ? SECTORS[prospect.sector].short[locale] : prospect.sector
   const region = regionName(prospect.region, locale)
   const unsubscribe = pageUrl(`/desinscription?t=${encodeURIComponent(prospect.unsubToken)}`, locale)
   // RFC 8058 one-click: mail clients POST straight to the API, no page involved.
   const oneClick = siteUrl(`/api/site/api/unsubscribe?t=${encodeURIComponent(prospect.unsubToken)}`)
   const signup = pageUrl(`/pros?s=${encodeURIComponent(prospect.sector)}&r=${encodeURIComponent(prospect.region)}&ref=${encodeURIComponent(prospect.unsubToken.slice(0, 12))}`, locale)
+  const rate = `${COMMISSION_BP / 100}`.replace('.', ',')
   const T = {
     fr: {
       subject: step === 0 ? `Demandes ${short} à ${region}` : `Relance : ${short} à ${region}`,
@@ -457,8 +568,106 @@ function prospectOutreach(prospect, { step, demand }) {
       sign: 'Youssef — Project Lead at YouSeed',
       unsub: `You’re receiving this because ${prospect.email} is published on your company website. Stop receiving our emails: ${unsubscribe}`,
     },
-  }[locale]
+    sv: {
+      subject: step === 0 ? `Förfrågningar: ${short} – ${region}` : `Uppföljning: ${short} – ${region}`,
+      title: step === 0 ? `Förfrågningar nära er: ${sector}` : 'En kort uppföljning',
+      hello: `Hej ${prospect.company},`,
+      body0: `YouSeed tar emot förfrågningar från privatpersoner, företag och kommuner som söker ett företag att anlita (område: ${sector}). ${demand > 0 ? `Antal förfrågningar den här månaden i regionen (${region}): ${demand}.` : `Vi öppnar en ny region (${region}) och söker några pålitliga företag.`}`,
+      body1: `Så fungerar det: ni får de förfrågningar som matchar era tjänster och ert område, ni pratar med kunden och skickar er offert via YouSeed. Inget abonnemang: ni betalar för varje kontakt ni får (de 2 första är gratis) och en provision på ${rate} % endast om kunden accepterar er offert.`,
+      bodyF: `Jag återkommer om förfrågningarna (${sector}, ${region}). Registreringen tar två minuter och era 2 första kontakter är gratis.`,
+      site: 'Vår webbplats är på engelska.',
+      cta: 'Ta emot förfrågningar',
+      sign: 'Youssef — Project Lead, YouSeed',
+      unsub: `Ni får det här meddelandet eftersom adressen ${prospect.email} är publicerad på ert företags webbplats. Sluta få våra e-postmeddelanden: ${unsubscribe}`,
+    },
+    fi: {
+      subject: step === 0 ? `Tarjouspyyntöjä: ${short} – ${region}` : `Muistutus: ${short} – ${region}`,
+      title: step === 0 ? `Tarjouspyyntöjä lähellänne: ${sector}` : 'Lyhyt muistutus',
+      hello: `Hei ${prospect.company},`,
+      body0: `YouSeed vastaanottaa tarjouspyyntöjä yksityishenkilöiltä, yrityksiltä ja kunnilta, jotka etsivät ammattilaista (ala: ${sector}). ${demand > 0 ? `Tarjouspyyntöjä tässä kuussa alueella (${region}): ${demand}.` : `Olemme avaamassa uutta aluetta (${region}) ja etsimme muutamaa luotettavaa yritystä.`}`,
+      body1: `Näin se toimii: saatte palveluihinne ja toiminta-alueeseenne sopivat tarjouspyynnöt, keskustelette asiakkaan kanssa ja lähetätte tarjouksenne YouSeedissä. Ei kuukausimaksua: maksatte jokaisesta saamastanne yhteydenotosta (2 ensimmäistä ovat ilmaisia) ja ${rate} %:n välityspalkkion vain, jos asiakas hyväksyy tarjouksenne.`,
+      bodyF: `Palaan vielä tarjouspyyntöihin (${sector}, ${region}). Rekisteröityminen vie kaksi minuuttia, ja 2 ensimmäistä yhteydenottoa ovat ilmaisia.`,
+      site: 'Sivustomme on englanninkielinen.',
+      cta: 'Vastaanota tarjouspyyntöjä',
+      sign: 'Youssef — Project Lead, YouSeed',
+      unsub: `Saatte tämän viestin, koska osoite ${prospect.email} on julkaistu yrityksenne verkkosivuilla. Lopeta viestiemme vastaanottaminen: ${unsubscribe}`,
+    },
+    lv: {
+      subject: step === 0 ? `Pieprasījumi: ${short} – ${region}` : `Atgādinājums: ${short} – ${region}`,
+      title: step === 0 ? `Pieprasījumi jūsu tuvumā: ${sector}` : 'Īss atgādinājums',
+      hello: `Labdien, ${prospect.company} komanda!`,
+      body0: `YouSeed saņem pieprasījumus no privātpersonām, uzņēmumiem un pašvaldībām, kas meklē profesionāli (nozare: ${sector}). ${demand > 0 ? `Šomēnes saņemto pieprasījumu skaits reģionā (${region}): ${demand}.` : `Mēs atveram jaunu reģionu (${region}) un meklējam dažus uzticamus uzņēmumus.`}`,
+      body1: `Kā tas darbojas: jūs saņemat pieprasījumus, kas atbilst jūsu pakalpojumiem un darbības zonai, sazināties ar klientu un nosūtāt piedāvājumu platformā YouSeed. Bez abonementa: jūs maksājat par katru saņemto kontaktu (pirmie 2 ir bez maksas) un ${rate} % komisiju tikai tad, ja klients pieņem jūsu piedāvājumu.`,
+      bodyF: `Atgriežos pie pieprasījumiem (${sector}, ${region}). Reģistrācija aizņem divas minūtes, un pirmie 2 kontakti ir bez maksas.`,
+      site: 'Mūsu vietne ir angļu valodā.',
+      cta: 'Saņemt pieprasījumus',
+      sign: 'Youssef — Project Lead, YouSeed',
+      unsub: `Jūs saņemat šo ziņu, jo adrese ${prospect.email} ir publicēta jūsu uzņēmuma tīmekļa vietnē. Vairs nesaņemt mūsu e-pastus: ${unsubscribe}`,
+    },
+    lt: {
+      subject: step === 0 ? `Užklausos: ${short} – ${region}` : `Priminimas: ${short} – ${region}`,
+      title: step === 0 ? `Užklausos netoli jūsų: ${sector}` : 'Trumpas priminimas',
+      hello: `Laba diena, ${prospect.company} komanda,`,
+      body0: `YouSeed gauna užklausas iš privačių asmenų, įmonių ir savivaldybių, ieškančių specialisto (sritis: ${sector}). ${demand > 0 ? `Šį mėnesį gautų užklausų skaičius regione (${region}): ${demand}.` : `Atveriame naują regioną (${region}) ir ieškome kelių patikimų įmonių.`}`,
+      body1: `Kaip tai veikia: gaunate užklausas, atitinkančias jūsų paslaugas ir veiklos zoną, bendraujate su klientu ir siunčiate pasiūlymą per YouSeed. Jokio abonemento: mokate už kiekvieną gautą kontaktą (pirmieji 2 nemokami) ir ${rate} % komisinį mokestį tik tuo atveju, jei klientas priima jūsų pasiūlymą.`,
+      bodyF: `Grįžtu dėl užklausų (${sector}, ${region}). Registracija trunka dvi minutes, o pirmieji 2 kontaktai nemokami.`,
+      site: 'Mūsų svetainė yra anglų kalba.',
+      cta: 'Gauti užklausas',
+      sign: 'Youssef — Project Lead, YouSeed',
+      unsub: `Šį laišką gaunate, nes adresas ${prospect.email} paskelbtas jūsų įmonės svetainėje. Nebegauti mūsų laiškų: ${unsubscribe}`,
+    },
+    hu: {
+      subject: step === 0 ? `Ajánlatkérések: ${short} – ${region}` : `Emlékeztető: ${short} – ${region}`,
+      title: step === 0 ? `Ajánlatkérések az Önök közelében: ${sector}` : 'Rövid emlékeztető',
+      hello: `Tisztelt ${prospect.company} csapata!`,
+      body0: `A YouSeed magánszemélyektől, vállalatoktól és önkormányzatoktól kap ajánlatkéréseket, akik szakembert keresnek (terület: ${sector}). ${demand > 0 ? `Ebben a hónapban beérkezett ajánlatkérések száma a régióban (${region}): ${demand}.` : `Most nyitunk egy új régiót (${region}), és néhány megbízható vállalkozást keresünk.`}`,
+      body1: `Így működik: Önök megkapják a szolgáltatásaiknak és működési területüknek megfelelő ajánlatkéréseket, egyeztetnek az ügyféllel, és a YouSeeden küldik el az árajánlatukat. Nincs előfizetés: minden kapott kapcsolatfelvételért fizetnek (az első 2 ingyenes), ${rate}%-os jutalékot pedig csak akkor, ha az ügyfél elfogadja az árajánlatukat.`,
+      bodyF: `Visszatérek az ajánlatkérésekre (${sector}, ${region}). A regisztráció két perc, és az első 2 kapcsolatfelvétel ingyenes.`,
+      site: 'Weboldalunk angol nyelvű.',
+      cta: 'Ajánlatkérések fogadása',
+      sign: 'Youssef — Project Lead, YouSeed',
+      unsub: `Ezt az üzenetet azért kapják, mert a(z) ${prospect.email} cím szerepel a cégük honlapján. Leiratkozás az e-mailjeinkről: ${unsubscribe}`,
+    },
+    sk: {
+      subject: step === 0 ? `Dopyty: ${short} – ${region}` : `Pripomienka: ${short} – ${region}`,
+      title: step === 0 ? `Dopyty vo vašom okolí: ${sector}` : 'Krátka pripomienka',
+      hello: `Dobrý deň, tím ${prospect.company},`,
+      body0: `YouSeed dostáva dopyty od jednotlivcov, firiem a obcí, ktorí hľadajú odborníka (oblasť: ${sector}). ${demand > 0 ? `Počet dopytov tento mesiac v regióne (${region}): ${demand}.` : `Otvárame nový región (${region}) a hľadáme niekoľko spoľahlivých firiem.`}`,
+      body1: `Ako to funguje: dostanete dopyty, ktoré zodpovedajú vašim službám a oblasti pôsobenia, dohodnete sa so zákazníkom a cenovú ponuku mu pošlete cez YouSeed. Žiadne predplatné: platíte za každý prijatý kontakt (prvé 2 sú zadarmo) a ${rate} % províziu iba vtedy, ak zákazník vašu ponuku prijme.`,
+      bodyF: `Vraciam sa k dopytom (${sector}, ${region}). Registrácia trvá dve minúty a prvé 2 kontakty sú zadarmo.`,
+      site: 'Naša stránka je v angličtine.',
+      cta: 'Dostávať dopyty',
+      sign: 'Youssef — Project Lead, YouSeed',
+      unsub: `Túto správu ste dostali, pretože adresa ${prospect.email} je zverejnená na webovej stránke vašej firmy. Odhlásiť sa z našich e-mailov: ${unsubscribe}`,
+    },
+    hr: {
+      subject: step === 0 ? `Upiti: ${short} – ${region}` : `Podsjetnik: ${short} – ${region}`,
+      title: step === 0 ? `Upiti u vašoj blizini: ${sector}` : 'Kratak podsjetnik',
+      hello: `Poštovani tim tvrtke ${prospect.company},`,
+      body0: `YouSeed prima upite privatnih osoba, tvrtki i općina koje traže stručnjaka (područje: ${sector}). ${demand > 0 ? `Broj upita ovog mjeseca u regiji (${region}): ${demand}.` : `Otvaramo novu regiju (${region}) i tražimo nekoliko pouzdanih tvrtki.`}`,
+      body1: `Kako funkcionira: primate upite koji odgovaraju vašim uslugama i području rada, dogovarate se s klijentom i šaljete mu ponudu putem YouSeeda. Bez pretplate: plaćate svaki primljeni kontakt (prva 2 su besplatna) i proviziju od ${rate} % samo ako klijent prihvati vašu ponudu.`,
+      bodyF: `Javljam se ponovno u vezi s upitima (${sector}, ${region}). Registracija traje dvije minute, a prva 2 kontakta su besplatna.`,
+      site: 'Naša stranica je na engleskom jeziku.',
+      cta: 'Primajte upite',
+      sign: 'Youssef — Project Lead, YouSeed',
+      unsub: `Ovu poruku primate jer je adresa ${prospect.email} objavljena na internetskoj stranici vaše tvrtke. Odjava s naših e-poruka: ${unsubscribe}`,
+    },
+    sl: {
+      subject: step === 0 ? `Povpraševanja: ${short} – ${region}` : `Opomnik: ${short} – ${region}`,
+      title: step === 0 ? `Povpraševanja v vaši bližini: ${sector}` : 'Kratek opomnik',
+      hello: `Pozdravljeni, ekipa ${prospect.company},`,
+      body0: `YouSeed prejema povpraševanja posameznikov, podjetij in občin, ki iščejo strokovnjaka (področje: ${sector}). ${demand > 0 ? `Število povpraševanj ta mesec v regiji (${region}): ${demand}.` : `Odpiramo novo regijo (${region}) in iščemo nekaj zanesljivih podjetij.`}`,
+      body1: `Kako deluje: prejmete povpraševanja, ki ustrezajo vašim storitvam in območju, se pogovorite s stranko in ji ponudbo pošljete prek YouSeed. Brez naročnine: plačate za vsak prejeti kontakt (prva 2 sta brezplačna) in ${rate}-odstotno provizijo samo, če stranka sprejme vašo ponudbo.`,
+      bodyF: `Vračam se k povpraševanjem (${sector}, ${region}). Registracija traja dve minuti, prva 2 kontakta pa sta brezplačna.`,
+      site: 'Naša spletna stran je v angleščini.',
+      cta: 'Prejemajte povpraševanja',
+      sign: 'Youssef — Project Lead, YouSeed',
+      unsub: `To sporočilo ste prejeli, ker je naslov ${prospect.email} objavljen na spletni strani vašega podjetja. Odjava od naših e-poštnih sporočil: ${unsubscribe}`,
+    },
+  }[lang]
   const blocks = step === 0 ? [T.hello, T.body0, T.body1] : [T.hello, T.bodyF]
+  // The page behind the button is not in the reader's language: say it before they click.
+  if (T.site) blocks.push(T.site)
   blocks.push({ button: [T.cta, signup] }, T.sign)
   const { html, text } = compose({ title: T.title, blocks, footer: `${legalLine()}\n${T.unsub}` })
   return sendProspection(prospect, T.subject, html, text, oneClick)
