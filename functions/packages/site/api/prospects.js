@@ -1,5 +1,5 @@
 const { ObjectId } = require('mongodb')
-const { SECTORS, REGIONS, CLIENT_SEGMENTS, countryOf } = require('./catalog')
+const { SECTORS, REGIONS, COUNTRIES, PROSPECTING_COUNTRIES, CLIENT_SEGMENTS, countryOf } = require('./catalog')
 const { ClientError, respond, str, clip, email, oneOf, randomToken, domainOf, startOfToday, isWeekend, throttle, clientIp } = require('./shared')
 const mail = require('./mail')
 
@@ -48,6 +48,8 @@ async function ingestOne(db, item) {
   const domain = domainOf(address)
   const sector = oneOf(item.sector, Object.keys(SECTORS))
   const region = oneOf(item.region, Object.keys(REGIONS))
+  // The site is open in every EU country; unsolicited e-mail only leaves where the local rules were checked.
+  if (!PROSPECTING_COUNTRIES.includes(countryOf(region))) return { email: address, result: 'rejected:country_closed_to_prospecting' }
   // 'pro' = a business we recruit as a supplier; 'client' = a syndic or company we invite to post requests.
   const audience = item.audience === 'client' ? 'client' : 'pro'
   const segment = audience === 'client' ? oneOf(item.segment, CLIENT_SEGMENTS) : ''
@@ -262,7 +264,13 @@ async function list(db, input) {
  * demand of the last 30 days, requests still waiting for pros, active pros,
  * prospects in the pipe. `gap` ranks the cells the agent should work on first.
  */
-async function insights(db) {
+/**
+ * GET /admin/insights?country= — demand, supply and pipeline per sector and region.
+ * Without a country: only the countries open to prospecting (what the agents work on).
+ * `country=all` or a country code widens or narrows it for the dashboard.
+ */
+async function insights(db, input = {}) {
+  const wanted = input.country === 'all' ? Object.keys(COUNTRIES) : COUNTRIES[input.country] ? [input.country] : PROSPECTING_COUNTRIES
   const since = new Date(Date.now() - 30 * 24 * 3600 * 1000)
   const [demand, waiting, partners, pipe] = await Promise.all([
     db.collection('requests').aggregate([{ $match: { createdAt: { $gte: since }, spam: { $ne: true } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),
@@ -273,7 +281,7 @@ async function insights(db) {
   const get = (rows, s, r) => (rows.find((x) => x._id.s === s && x._id.r === r) || { n: 0 }).n
   const cells = []
   for (const s of Object.keys(SECTORS)) {
-    for (const r of Object.keys(REGIONS)) {
+    for (const r of Object.keys(REGIONS).filter((slug) => wanted.includes(REGIONS[slug].country))) {
       const cell = { sector: s, region: r, requests30d: get(demand, s, r), waiting: get(waiting, s, r), activePartners: get(partners, s, r), prospectsInPipe: get(pipe, s, r) }
       // Supply gap: at least 5 active pros per cell; waiting requests weigh most.
       cell.gap = cell.waiting * 5 + cell.requests30d * 2 + Math.max(0, 5 - cell.activePartners) * 3 - cell.prospectsInPipe

@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ClosingCta } from '../components/common/ClosingCta'
 import { Faq } from '../components/common/Faq'
 import { Steps } from '../components/common/Steps'
-import { REGIONS, euros, findSector, type Sector } from '../data/sectors'
+import { COUNTRIES, euros, findSector, type Sector } from '../data/sectors'
 import { useI18n } from '../i18n/useI18n'
 import { faqJsonLd, useSeo } from '../lib/seo'
 import { NotFoundPage } from './NotFoundPage'
@@ -84,8 +84,8 @@ function SectorView({ sector }: { sector: Sector }) {
           <h2 id="sector-coverage">{t.sectorPage.coverageTitle}</h2>
           <p className={`lead ${styles.coverageLead}`}>{t.sectorPage.coverageLead}</p>
           <ul className={styles.regions}>
-            {REGIONS.map((r) => (
-              <li key={r.slug}>{tr(r.name)}</li>
+            {COUNTRIES.map((c) => (
+              <li key={c.code}>{tr(c.name)}</li>
             ))}
           </ul>
         </div>

@@ -82,15 +82,25 @@ const SECTORS = {
 }
 
 /**
- * Countries YouSeed is open in. Belgium first; opening another one means adding
- * an entry here, its regions below, and the same in src/data/sectors.ts — see
- * « Ouvrir un pays » in docs/strategie.md (the prospection rules differ per country).
+ * Countries YouSeed is open in: the 27 of the European Union. Belgium came
+ * first and is the only one with its provinces named in three languages; the
+ * others carry their regions under their local name. Keep in sync with
+ * src/data/sectors.ts — see « Ouvrir un pays » in docs/strategie.md.
+ *
+ * Company number as typed by a pro, spaces and dots removed, upper-cased.
+ * Outside Belgium only the format of the VAT number is checked (VIES layout).
  */
+const eu = (name, prefix, vat, postal) => ({
+  name,
+  validVat: (value) => new RegExp(`^(?:${prefix})?(?:${vat})$`).test(value),
+  normalizeVat: (value) => `${prefix}${value.replace(new RegExp(`^${prefix}`), '')}`,
+  postal: new RegExp(`^(?:${postal})$`, 'i'),
+})
+
 const COUNTRIES = {
   be: {
     name: { fr: 'Belgique', nl: 'België', en: 'Belgium' },
     /**
-     * Company number as typed by a pro, spaces and dots removed, upper-cased.
      * Belgian enterprise number: 10 digits starting with 0 or 1 (the leading 0
      * is often dropped), the last two being 97 − (first eight mod 97).
      */
@@ -103,12 +113,63 @@ const COUNTRIES = {
     normalizeVat: (vat) => `BE${vat.replace(/^BE/, '').padStart(10, '0')}`,
     postal: /^\d{4}$/,
   },
+  fr: eu({ fr: 'France', nl: 'Frankrijk', en: 'France' }, 'FR', '[A-HJ-NP-Z0-9]{2}\\d{9}', '\\d{5}'),
+  nl: eu({ fr: 'Pays-Bas', nl: 'Nederland', en: 'Netherlands' }, 'NL', '\\d{9}B\\d{2}', '\\d{4}\\s?[A-Z]{2}'),
+  lu: eu({ fr: 'Luxembourg', nl: 'Luxemburg', en: 'Luxembourg' }, 'LU', '\\d{8}', '\\d{4}'),
+  de: eu({ fr: 'Allemagne', nl: 'Duitsland', en: 'Germany' }, 'DE', '\\d{9}', '\\d{5}'),
+  at: eu({ fr: 'Autriche', nl: 'Oostenrijk', en: 'Austria' }, 'AT', 'U\\d{8}', '\\d{4}'),
+  it: eu({ fr: 'Italie', nl: 'Italië', en: 'Italy' }, 'IT', '\\d{11}', '\\d{5}'),
+  es: eu({ fr: 'Espagne', nl: 'Spanje', en: 'Spain' }, 'ES', '[A-Z0-9]\\d{7}[A-Z0-9]', '\\d{5}'),
+  pt: eu({ fr: 'Portugal', nl: 'Portugal', en: 'Portugal' }, 'PT', '\\d{9}', '\\d{4}(?:-\\d{3})?'),
+  ie: eu({ fr: 'Irlande', nl: 'Ierland', en: 'Ireland' }, 'IE', '\\d[A-Z0-9+*]\\d{5}[A-Z]{1,2}', '[A-Z]\\d[\\dW]\\s?[A-Z\\d]{4}'),
+  dk: eu({ fr: 'Danemark', nl: 'Denemarken', en: 'Denmark' }, 'DK', '\\d{8}', '\\d{4}'),
+  se: eu({ fr: 'Suède', nl: 'Zweden', en: 'Sweden' }, 'SE', '\\d{12}', '\\d{3}\\s?\\d{2}'),
+  fi: eu({ fr: 'Finlande', nl: 'Finland', en: 'Finland' }, 'FI', '\\d{8}', '\\d{5}'),
+  pl: eu({ fr: 'Pologne', nl: 'Polen', en: 'Poland' }, 'PL', '\\d{10}', '\\d{2}-\\d{3}'),
+  cz: eu({ fr: 'Tchéquie', nl: 'Tsjechië', en: 'Czechia' }, 'CZ', '\\d{8,10}', '\\d{3}\\s?\\d{2}'),
+  sk: eu({ fr: 'Slovaquie', nl: 'Slowakije', en: 'Slovakia' }, 'SK', '\\d{10}', '\\d{3}\\s?\\d{2}'),
+  hu: eu({ fr: 'Hongrie', nl: 'Hongarije', en: 'Hungary' }, 'HU', '\\d{8}', '\\d{4}'),
+  ro: eu({ fr: 'Roumanie', nl: 'Roemenië', en: 'Romania' }, 'RO', '\\d{2,10}', '\\d{6}'),
+  bg: eu({ fr: 'Bulgarie', nl: 'Bulgarije', en: 'Bulgaria' }, 'BG', '\\d{9,10}', '\\d{4}'),
+  gr: eu({ fr: 'Grèce', nl: 'Griekenland', en: 'Greece' }, 'EL', '\\d{9}', '\\d{3}\\s?\\d{2}'),
+  hr: eu({ fr: 'Croatie', nl: 'Kroatië', en: 'Croatia' }, 'HR', '\\d{11}', '\\d{5}'),
+  si: eu({ fr: 'Slovénie', nl: 'Slovenië', en: 'Slovenia' }, 'SI', '\\d{8}', '\\d{4}'),
+  ee: eu({ fr: 'Estonie', nl: 'Estland', en: 'Estonia' }, 'EE', '\\d{9}', '\\d{5}'),
+  lv: eu({ fr: 'Lettonie', nl: 'Letland', en: 'Latvia' }, 'LV', '\\d{11}', '(?:LV-)?\\d{4}'),
+  lt: eu({ fr: 'Lituanie', nl: 'Litouwen', en: 'Lithuania' }, 'LT', '(?:\\d{9}|\\d{12})', '(?:LT-)?\\d{5}'),
+  cy: eu({ fr: 'Chypre', nl: 'Cyprus', en: 'Cyprus' }, 'CY', '\\d{8}[A-Z]', '\\d{4}'),
+  mt: eu({ fr: 'Malte', nl: 'Malta', en: 'Malta' }, 'MT', '\\d{8}', '[A-Z]{3}\\s?\\d{4}'),
 }
 const DEFAULT_COUNTRY = 'be'
 
 /**
- * `lang` = language used to write to businesses in that region.
- * Slugs are unique across countries (prefix them when a second country opens).
+ * Where prospecting e-mails may be sent. A country is added here only once its
+ * own rules on unsolicited B2B e-mail have been checked (docs/strategie.md);
+ * everywhere else the site is open, but nobody is written to first.
+ */
+const PROSPECTING_COUNTRIES = ['be']
+
+/** Same function in src/data/sectors.ts: a region's slug is its country code plus its name, plain ASCII. */
+function slugOf(name) {
+  const plain = { ł: 'l', Ł: 'l', ø: 'o', Ø: 'o', æ: 'ae', Æ: 'ae', ß: 'ss', đ: 'd', Đ: 'd' }
+  return name
+    .replace(/[łŁøØæÆßđĐ]/g, (ch) => plain[ch])
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}
+
+/** A country's regions under their local name; a country with a single region uses its code as slug. */
+function local(country, lang, names) {
+  return Object.fromEntries(names.map((name) => [names.length === 1 ? country : `${country}-${slugOf(name)}`, { country, lang, name: { fr: name, nl: name, en: name } }]))
+}
+
+/**
+ * `lang` = language used to write to businesses in that region (English where
+ * the site has no local language). Slugs are unique across countries: Belgium
+ * keeps its historical ones, every other region is prefixed with its country.
  */
 const REGIONS = {
   bruxelles: { country: 'be', lang: 'fr', name: { fr: 'Bruxelles', nl: 'Brussel', en: 'Brussels' } },
@@ -122,10 +183,46 @@ const REGIONS = {
   limburg: { country: 'be', lang: 'nl', name: { fr: 'Limbourg', nl: 'Limburg', en: 'Limburg' } },
   'oost-vlaanderen': { country: 'be', lang: 'nl', name: { fr: 'Flandre orientale', nl: 'Oost-Vlaanderen', en: 'East Flanders' } },
   'west-vlaanderen': { country: 'be', lang: 'nl', name: { fr: 'Flandre occidentale', nl: 'West-Vlaanderen', en: 'West Flanders' } },
+  ...local('fr', 'fr', ['Auvergne-Rhône-Alpes', 'Bourgogne-Franche-Comté', 'Bretagne', 'Centre-Val de Loire', 'Corse', 'Grand Est', 'Hauts-de-France', 'Île-de-France', 'Normandie', 'Nouvelle-Aquitaine', 'Occitanie', 'Pays de la Loire', 'Provence-Alpes-Côte d’Azur', 'Outre-mer']),
+  ...local('nl', 'nl', ['Drenthe', 'Flevoland', 'Friesland', 'Gelderland', 'Groningen', 'Limburg', 'Noord-Brabant', 'Noord-Holland', 'Overijssel', 'Utrecht', 'Zeeland', 'Zuid-Holland']),
+  ...local('lu', 'fr', ['Grand-Duché de Luxembourg']),
+  ...local('de', 'en', ['Baden-Württemberg', 'Bayern', 'Berlin', 'Brandenburg', 'Bremen', 'Hamburg', 'Hessen', 'Mecklenburg-Vorpommern', 'Niedersachsen', 'Nordrhein-Westfalen', 'Rheinland-Pfalz', 'Saarland', 'Sachsen', 'Sachsen-Anhalt', 'Schleswig-Holstein', 'Thüringen']),
+  ...local('at', 'en', ['Burgenland', 'Kärnten', 'Niederösterreich', 'Oberösterreich', 'Salzburg', 'Steiermark', 'Tirol', 'Vorarlberg', 'Wien']),
+  ...local('it', 'en', ['Abruzzo', 'Basilicata', 'Calabria', 'Campania', 'Emilia-Romagna', 'Friuli-Venezia Giulia', 'Lazio', 'Liguria', 'Lombardia', 'Marche', 'Molise', 'Piemonte', 'Puglia', 'Sardegna', 'Sicilia', 'Toscana', 'Trentino-Alto Adige', 'Umbria', 'Valle d’Aosta', 'Veneto']),
+  ...local('es', 'en', ['Andalucía', 'Aragón', 'Asturias', 'Illes Balears', 'Canarias', 'Cantabria', 'Castilla-La Mancha', 'Castilla y León', 'Cataluña', 'Comunidad Valenciana', 'Extremadura', 'Galicia', 'La Rioja', 'Comunidad de Madrid', 'Región de Murcia', 'Navarra', 'País Vasco']),
+  ...local('pt', 'en', ['Norte', 'Centro', 'Lisboa', 'Alentejo', 'Algarve', 'Açores', 'Madeira']),
+  ...local('ie', 'en', ['Connacht', 'Leinster', 'Munster', 'Ulster (Cavan, Donegal, Monaghan)']),
+  ...local('dk', 'en', ['Hovedstaden', 'Sjælland', 'Syddanmark', 'Midtjylland', 'Nordjylland']),
+  ...local('se', 'en', ['Götaland', 'Svealand', 'Norrland']),
+  ...local('fi', 'en', ['Helsinki-Uusimaa', 'Etelä-Suomi', 'Länsi-Suomi', 'Pohjois- ja Itä-Suomi', 'Åland']),
+  ...local('pl', 'en', ['Dolnośląskie', 'Kujawsko-Pomorskie', 'Lubelskie', 'Lubuskie', 'Łódzkie', 'Małopolskie', 'Mazowieckie', 'Opolskie', 'Podkarpackie', 'Podlaskie', 'Pomorskie', 'Śląskie', 'Świętokrzyskie', 'Warmińsko-Mazurskie', 'Wielkopolskie', 'Zachodniopomorskie']),
+  ...local('cz', 'en', ['Praha', 'Středočeský', 'Jihočeský', 'Plzeňský', 'Karlovarský', 'Ústecký', 'Liberecký', 'Královéhradecký', 'Pardubický', 'Vysočina', 'Jihomoravský', 'Olomoucký', 'Zlínský', 'Moravskoslezský']),
+  ...local('sk', 'en', ['Bratislavský', 'Trnavský', 'Trenčiansky', 'Nitriansky', 'Žilinský', 'Banskobystrický', 'Prešovský', 'Košický']),
+  ...local('hu', 'en', ['Budapest', 'Pest', 'Közép-Dunántúl', 'Nyugat-Dunántúl', 'Dél-Dunántúl', 'Észak-Magyarország', 'Észak-Alföld', 'Dél-Alföld']),
+  ...local('ro', 'en', ['Nord-Est', 'Sud-Est', 'Sud-Muntenia', 'Sud-Vest Oltenia', 'Vest', 'Nord-Vest', 'Centru', 'București-Ilfov']),
+  ...local('bg', 'en', ['Severozapaden', 'Severen tsentralen', 'Severoiztochen', 'Yugoiztochen', 'Yugozapaden', 'Yuzhen tsentralen']),
+  ...local('gr', 'en', ['Attica', 'Central Greece', 'Central Macedonia', 'Crete', 'Eastern Macedonia and Thrace', 'Epirus', 'Ionian Islands', 'North Aegean', 'Peloponnese', 'South Aegean', 'Thessaly', 'Western Greece', 'Western Macedonia']),
+  ...local('hr', 'en', ['Panonska Hrvatska', 'Jadranska Hrvatska', 'Grad Zagreb', 'Sjeverna Hrvatska']),
+  ...local('si', 'en', ['Vzhodna Slovenija', 'Zahodna Slovenija']),
+  ...local('ee', 'en', ['Eesti']),
+  ...local('lv', 'en', ['Latvija']),
+  ...local('lt', 'en', ['Lietuva']),
+  ...local('cy', 'en', ['Cyprus']),
+  ...local('mt', 'en', ['Malta']),
 }
 
 function countryOf(region) {
   return (REGIONS[region] && REGIONS[region].country) || DEFAULT_COUNTRY
+}
+
+/**
+ * Price of a contact: the sector's price, unless a country has its own.
+ * LEAD_PRICE_BY_COUNTRY = { fr: { toiture: 4500 }, … } in cents.
+ */
+const LEAD_PRICE_BY_COUNTRY = {}
+function leadPrice(sector, country) {
+  const own = LEAD_PRICE_BY_COUNTRY[country]
+  return (own && own[sector]) || SECTORS[sector].leadPriceCents
 }
 
 /** Demand-side prospection targets. */
@@ -159,6 +256,8 @@ module.exports = {
   SECTORS,
   COUNTRIES,
   DEFAULT_COUNTRY,
+  PROSPECTING_COUNTRIES,
+  leadPrice,
   countryOf,
   REGIONS,
   REQUESTER_TYPES,

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { REGIONS, REQUESTER_TYPES, SECTORS, TIMINGS, findSector, type RequesterType, type Timing } from '../data/sectors'
+import { CountrySelect } from '../components/common/CountrySelect'
+import { REQUESTER_TYPES, SECTORS, TIMINGS, findSector, guessCountry, regionsOf, type CountryCode, type RequesterType, type Timing } from '../data/sectors'
 import { apiPost, errorText } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
@@ -33,6 +34,8 @@ export function RequestPage() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'error'>('idle')
   const [error, setError] = useState('')
   const [matched, setMatched] = useState<number | null>(null)
+  // Only narrows the list of regions: the request itself carries its region.
+  const [country, setCountry] = useState<CountryCode>(guessCountry)
   const [form, setForm] = useState<Form>(() => {
     const type = params.get('type')
     // The home page hands over the sector and the need already picked there.
@@ -211,6 +214,14 @@ export function RequestPage() {
 
           {step === 2 && (
             <>
+              <CountrySelect
+                value={country}
+                onChange={(next) => {
+                  setCountry(next)
+                  const only = regionsOf(next)
+                  setForm((f) => ({ ...f, region: only.length === 1 ? only[0].slug : '', postalCode: '' }))
+                }}
+              />
               <div className={styles.row}>
                 <label className="field">
                   <span>{t.request.region}</span>
@@ -218,7 +229,7 @@ export function RequestPage() {
                     <option value="" disabled>
                       {t.request.regionPlaceholder}
                     </option>
-                    {REGIONS.map((r) => (
+                    {regionsOf(country).map((r) => (
                       <option key={r.slug} value={r.slug}>
                         {tr(r.name)}
                       </option>
@@ -229,7 +240,7 @@ export function RequestPage() {
                   <span>
                     {t.request.postalCode} <small>({t.common.optional})</small>
                   </span>
-                  <input className="input" inputMode="numeric" pattern="\d{4}" maxLength={4} autoComplete="postal-code" value={form.postalCode} onChange={(e) => set('postalCode', e.target.value.replace(/\D/g, ''))} />
+                  <input className="input" maxLength={10} autoComplete="postal-code" value={form.postalCode} onChange={(e) => set('postalCode', e.target.value.toUpperCase())} />
                 </label>
               </div>
               <fieldset>

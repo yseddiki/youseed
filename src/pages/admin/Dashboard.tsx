@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { COUNTRIES, REGIONS, euros } from '../../data/sectors'
 import styles from '../AdminPage.module.css'
-import { regionName, sectorName, useAdmin, type PanelProps, type View } from './lib'
+import { countryName, regionName, sectorName, useAdmin, type PanelProps, type View } from './lib'
 
 interface Figures {
   requests30d: number
@@ -21,7 +21,8 @@ interface Figures {
 interface Overview {
   country: string
   stats: Figures
-  countries: { code: string; requests30d: number; partnersActive: number; matches30d: number; deals30d: number; revenue30dCents: number }[]
+  /** Only the countries where something exists: requests, active pros or prospects. */
+  countries: { code: string; requests30d: number; partnersActive: number; prospects: number }[]
 }
 interface Summary {
   summary: { tasksOpen: number; tasksDue: number; drafts: number; replied: number; problems7d: number; sentToday: number }
@@ -30,14 +31,12 @@ interface Insights {
   cells: { sector: string; region: string; requests30d: number; waiting: number; activePartners: number; prospectsInPipe: number; gap: number }[]
 }
 
-const countryName = (code: string) => COUNTRIES.find((c) => c.code === code)?.name.fr ?? code.toUpperCase()
-
 export function Dashboard(props: PanelProps) {
   // '' = every country together; a code narrows every figure of the screen to that market.
   const [country, setCountry] = useState('')
   const { data, error } = useAdmin<Overview>(props, '/admin/overview', country ? { country } : undefined)
   const crm = useAdmin<Summary>(props, '/admin/crm/summary')
-  const insights = useAdmin<Insights>(props, '/admin/insights')
+  const insights = useAdmin<Insights>(props, '/admin/insights', { country: country || 'all' })
   if (error) return <p className="notice notice-error">{error}</p>
   if (!data) return <p className="muted">Chargement…</p>
   const s = data.stats
@@ -72,16 +71,19 @@ export function Dashboard(props: PanelProps) {
   return (
     <div className={styles.stack}>
       <div className={styles.market}>
-        <div className={styles.segment} role="group" aria-label="Marché">
-          <button className={styles.segmentItem} aria-pressed={country === ''} onClick={() => setCountry('')}>
-            <span className={styles.code}>EU</span> Tous les pays
-          </button>
-          {COUNTRIES.map((item) => (
-            <button key={item.code} className={styles.segmentItem} aria-pressed={country === item.code} onClick={() => setCountry(item.code)}>
-              <span className={styles.code}>{item.code.toUpperCase()}</span> {item.name.fr}
-            </button>
-          ))}
-        </div>
+        <label className={styles.marketPick}>
+          <span className={styles.code}>{country ? country.toUpperCase() : 'EU'}</span>
+          <select value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Marché">
+            <option value="">Union européenne — les {COUNTRIES.length} pays</option>
+            {[...COUNTRIES]
+              .sort((a, b) => a.name.fr.localeCompare(b.name.fr, 'fr'))
+              .map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.name.fr}
+                </option>
+              ))}
+          </select>
+        </label>
         <span className="muted">30 derniers jours{c ? ` · ${c.sentToday} e-mail${c.sentToday > 1 ? 's' : ''} parti${c.sentToday > 1 ? 's' : ''} aujourd’hui` : ''}</span>
       </div>
 
@@ -160,10 +162,9 @@ export function Dashboard(props: PanelProps) {
             <thead>
               <tr>
                 <th>Pays</th>
-                <th>Demandes</th>
+                <th>Demandes 30 j</th>
                 <th>Pros actifs</th>
-                <th>Contacts</th>
-                <th>Encaissé</th>
+                <th>Prospects</th>
               </tr>
             </thead>
             <tbody>
@@ -174,13 +175,12 @@ export function Dashboard(props: PanelProps) {
                   </td>
                   <td>{row.requests30d}</td>
                   <td>{row.partnersActive}</td>
-                  <td>{row.matches30d}</td>
-                  <td>{euros(row.revenue30dCents, 'fr')}</td>
+                  <td>{row.prospects}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="muted">Un pays s’ajoute dans le catalogue (voir « Ouvrir un pays » dans la stratégie) : il apparaît ici tout seul.</p>
+          <p className="muted">Seuls les pays où il se passe quelque chose sont listés. Le site est ouvert dans les {COUNTRIES.length} pays ; la prospection par e-mail ne part qu’en Belgique tant que les règles des autres pays ne sont pas vérifiées.</p>
         </section>
       </div>
 

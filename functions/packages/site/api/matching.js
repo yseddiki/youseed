@@ -1,4 +1,4 @@
-const { SECTORS, MAX_PROS_PER_REQUEST, REMATCH_WINDOW_DAYS } = require('./catalog')
+const { SECTORS, MAX_PROS_PER_REQUEST, REMATCH_WINDOW_DAYS, leadPrice, countryOf } = require('./catalog')
 const mail = require('./mail')
 const { notBlockedFilter } = require('./threads')
 
@@ -16,7 +16,8 @@ async function matchRequest(db, request) {
   // The client already chose a pro for this request: nobody else should pay for it.
   if (need <= 0 || request.dealMatchId) return []
 
-  const price = SECTORS[request.sector].leadPriceCents
+  // The sector's price, or the country's own when it has one.
+  const price = leadPrice(request.sector, request.country || countryOf(request.region))
   const candidates = await partners
     .find({
       status: 'active',
@@ -114,7 +115,7 @@ async function matchRequest(db, request) {
 }
 
 function cheapestPrice(partner) {
-  const prices = (partner.sectors || []).map((s) => (SECTORS[s] ? SECTORS[s].leadPriceCents : Infinity))
+  const prices = (partner.sectors || []).map((s) => (SECTORS[s] ? leadPrice(s, partner.country) : Infinity))
   return Math.min(...prices, Infinity)
 }
 

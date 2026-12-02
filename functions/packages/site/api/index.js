@@ -41,7 +41,7 @@ const PRO_ROUTES = {
 // Automation: reachable with ADMIN_KEY or an agent key.
 const AGENT_ROUTES = {
   'GET /admin/overview': (db, input) => admin.overview(db, input),
-  'GET /admin/insights': (db) => prospects.insights(db),
+  'GET /admin/insights': (db, input) => prospects.insights(db, input),
   'GET /admin/requests': (db, input) => requests.list(db, input),
   'POST /admin/requests/ingest': (db, input) => requests.ingestTender(db, input),
   'POST /admin/requests/rematch': (db) => requests.rematch(db),

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { COMMISSION_DUE_DAYS, PACKS, REGIONS, SECTORS, commissionLabel, euros, findSector } from '../data/sectors'
+import { CountrySelect } from '../components/common/CountrySelect'
+import { COMMISSION_DUE_DAYS, PACKS, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, guessCountry, regionsOf, type CountryCode } from '../data/sectors'
 import { apiGet, apiPost, errorText } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
 import { Faq } from '../components/common/Faq'
@@ -22,6 +23,12 @@ export function ProsPage() {
     const r = params.get('r')
     return r && REGIONS.some((x) => x.slug === r) ? [r] : []
   })
+  // A pro works in one country: it decides the regions offered and how the company number is checked.
+  const [country, setCountry] = useState<CountryCode>(() => {
+    const r = params.get('r')
+    return r && REGIONS.some((x) => x.slug === r) ? countryOfRegion(r) : guessCountry()
+  })
+  const zone = regionsOf(country)
   const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle')
   const [error, setError] = useState('')
   const [known, setKnown] = useState<Prefill | null>(null)
@@ -35,7 +42,10 @@ export function ProsPage() {
         if (cancelled || !prefill) return
         setKnown(prefill)
         if (findSector(prefill.sector)) setSectors((list) => (list.length ? list : [prefill.sector]))
-        if (REGIONS.some((x) => x.slug === prefill.region)) setRegions((list) => (list.length ? list : [prefill.region]))
+        if (REGIONS.some((x) => x.slug === prefill.region)) {
+          setCountry(countryOfRegion(prefill.region))
+          setRegions((list) => (list.length ? list : [prefill.region]))
+        }
       })
       .catch(() => {
         // The form simply stays empty.
@@ -217,18 +227,26 @@ export function ProsPage() {
                     ))}
                   </div>
                 </fieldset>
+                <CountrySelect
+                  value={country}
+                  onChange={(next) => {
+                    setCountry(next)
+                    const only = regionsOf(next)
+                    setRegions(only.length === 1 ? [only[0].slug] : [])
+                  }}
+                />
                 <fieldset>
                   <legend className="legend">{t.prosPage.regions}</legend>
                   <div className="chips">
                     <label className="chip">
                       <input
                         type="checkbox"
-                        checked={regions.length === REGIONS.length}
-                        onChange={(e) => setRegions(e.target.checked ? REGIONS.map((r) => r.slug) : [])}
+                        checked={regions.length === zone.length}
+                        onChange={(e) => setRegions(e.target.checked ? zone.map((r) => r.slug) : [])}
                       />
                       {t.prosPage.allRegions}
                     </label>
-                    {REGIONS.map((r) => (
+                    {zone.map((r) => (
                       <label key={r.slug} className="chip">
                         <input type="checkbox" checked={regions.includes(r.slug)} onChange={() => toggle(regions, r.slug, setRegions)} />
                         {tr(r.name)}

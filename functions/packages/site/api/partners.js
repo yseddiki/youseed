@@ -28,6 +28,8 @@ function declared(input) {
   // The pro's country follows from the regions served; its rules validate the company number.
   const regions = listOf(input.regions, Object.keys(REGIONS), { min: 1 })
   const country = countryOf(regions[0])
+  // One account, one country: its company number and its zone go together.
+  if (regions.some((r) => countryOf(r) !== country)) throw new ClientError(400, 'one_country')
   const vat = str(input.vat, 20, { required: true }).replace(/[\s.]/g, '').toUpperCase()
   if (!COUNTRIES[country].validVat(vat)) throw new ClientError(400, 'invalid_vat')
   const phone = str(input.phone, 25, { required: true })
@@ -331,7 +333,11 @@ async function settings(db, input, headers) {
   const set = { updatedAt: new Date() }
   if (typeof input.paused === 'boolean') set.paused = input.paused
   if (Array.isArray(input.sectors)) set.sectors = listOf(input.sectors, Object.keys(SECTORS), { min: 1 })
-  if (Array.isArray(input.regions)) set.regions = listOf(input.regions, Object.keys(REGIONS), { min: 1 })
+  if (Array.isArray(input.regions)) {
+    set.regions = listOf(input.regions, Object.keys(REGIONS), { min: 1 })
+    // The zone stays inside the country the account was opened in.
+    if (set.regions.some((r) => countryOf(r) !== (partner.country || countryOf(partner.regions[0])))) throw new ClientError(400, 'one_country')
+  }
   if (typeof input.phone === 'string') {
     const phone = str(input.phone, 25, { required: true })
     if (!PHONE_RE.test(phone)) throw new ClientError(400, 'invalid_phone')

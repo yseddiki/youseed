@@ -678,11 +678,39 @@ export function findSector(slug: string | undefined): Sector | undefined {
 }
 
 /**
- * Countries YouSeed is open in — Belgium first. Keep in sync with COUNTRIES in
- * functions/packages/site/api/catalog.js; « Ouvrir un pays » in docs/strategie.md
- * lists everything a new country needs.
+ * Countries YouSeed is open in: the 27 of the European Union, Belgium first.
+ * Keep in sync with COUNTRIES in functions/packages/site/api/catalog.js;
+ * « Ouvrir un pays » in docs/strategie.md says what each country still needs.
  */
-export const COUNTRIES = [{ code: 'be', name: { fr: 'Belgique', nl: 'België', en: 'Belgium' } }] as const
+export const COUNTRIES = [
+  { code: 'be', name: { fr: 'Belgique', nl: 'België', en: 'Belgium' } },
+  { code: 'fr', name: { fr: 'France', nl: 'Frankrijk', en: 'France' } },
+  { code: 'nl', name: { fr: 'Pays-Bas', nl: 'Nederland', en: 'Netherlands' } },
+  { code: 'lu', name: { fr: 'Luxembourg', nl: 'Luxemburg', en: 'Luxembourg' } },
+  { code: 'de', name: { fr: 'Allemagne', nl: 'Duitsland', en: 'Germany' } },
+  { code: 'at', name: { fr: 'Autriche', nl: 'Oostenrijk', en: 'Austria' } },
+  { code: 'it', name: { fr: 'Italie', nl: 'Italië', en: 'Italy' } },
+  { code: 'es', name: { fr: 'Espagne', nl: 'Spanje', en: 'Spain' } },
+  { code: 'pt', name: { fr: 'Portugal', nl: 'Portugal', en: 'Portugal' } },
+  { code: 'ie', name: { fr: 'Irlande', nl: 'Ierland', en: 'Ireland' } },
+  { code: 'dk', name: { fr: 'Danemark', nl: 'Denemarken', en: 'Denmark' } },
+  { code: 'se', name: { fr: 'Suède', nl: 'Zweden', en: 'Sweden' } },
+  { code: 'fi', name: { fr: 'Finlande', nl: 'Finland', en: 'Finland' } },
+  { code: 'pl', name: { fr: 'Pologne', nl: 'Polen', en: 'Poland' } },
+  { code: 'cz', name: { fr: 'Tchéquie', nl: 'Tsjechië', en: 'Czechia' } },
+  { code: 'sk', name: { fr: 'Slovaquie', nl: 'Slowakije', en: 'Slovakia' } },
+  { code: 'hu', name: { fr: 'Hongrie', nl: 'Hongarije', en: 'Hungary' } },
+  { code: 'ro', name: { fr: 'Roumanie', nl: 'Roemenië', en: 'Romania' } },
+  { code: 'bg', name: { fr: 'Bulgarie', nl: 'Bulgarije', en: 'Bulgaria' } },
+  { code: 'gr', name: { fr: 'Grèce', nl: 'Griekenland', en: 'Greece' } },
+  { code: 'hr', name: { fr: 'Croatie', nl: 'Kroatië', en: 'Croatia' } },
+  { code: 'si', name: { fr: 'Slovénie', nl: 'Slovenië', en: 'Slovenia' } },
+  { code: 'ee', name: { fr: 'Estonie', nl: 'Estland', en: 'Estonia' } },
+  { code: 'lv', name: { fr: 'Lettonie', nl: 'Letland', en: 'Latvia' } },
+  { code: 'lt', name: { fr: 'Lituanie', nl: 'Litouwen', en: 'Lithuania' } },
+  { code: 'cy', name: { fr: 'Chypre', nl: 'Cyprus', en: 'Cyprus' } },
+  { code: 'mt', name: { fr: 'Malte', nl: 'Malta', en: 'Malta' } },
+] as const
 export type CountryCode = (typeof COUNTRIES)[number]['code']
 export const DEFAULT_COUNTRY: CountryCode = 'be'
 
@@ -692,7 +720,24 @@ export interface Region {
   name: Localized
 }
 
-/** Slugs are unique across countries (prefix them when a second country opens). */
+/** Same function in catalog.js: a region's slug is its country code plus its name, plain ASCII. */
+function slugOf(name: string): string {
+  const plain: Record<string, string> = { ł: 'l', Ł: 'l', ø: 'o', Ø: 'o', æ: 'ae', Æ: 'ae', ß: 'ss', đ: 'd', Đ: 'd' }
+  return name
+    .replace(/[łŁøØæÆßđĐ]/g, (ch) => plain[ch])
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}
+
+/** A country's regions under their local name; a country with a single region uses its code as slug. */
+function local(country: CountryCode, names: string[]): Region[] {
+  return names.map((name) => ({ slug: names.length === 1 ? country : `${country}-${slugOf(name)}`, country, name: { fr: name, nl: name, en: name } }))
+}
+
+/** Slugs are unique across countries: Belgium keeps its historical ones, the others are prefixed. */
 export const REGIONS: Region[] = [
   { slug: 'bruxelles', country: 'be', name: { fr: 'Bruxelles', nl: 'Brussel', en: 'Brussels' } },
   { slug: 'brabant-wallon', country: 'be', name: { fr: 'Brabant wallon', nl: 'Waals-Brabant', en: 'Walloon Brabant' } },
@@ -705,7 +750,47 @@ export const REGIONS: Region[] = [
   { slug: 'limburg', country: 'be', name: { fr: 'Limbourg', nl: 'Limburg', en: 'Limburg' } },
   { slug: 'oost-vlaanderen', country: 'be', name: { fr: 'Flandre orientale', nl: 'Oost-Vlaanderen', en: 'East Flanders' } },
   { slug: 'west-vlaanderen', country: 'be', name: { fr: 'Flandre occidentale', nl: 'West-Vlaanderen', en: 'West Flanders' } },
+  ...local('fr', ['Auvergne-Rhône-Alpes', 'Bourgogne-Franche-Comté', 'Bretagne', 'Centre-Val de Loire', 'Corse', 'Grand Est', 'Hauts-de-France', 'Île-de-France', 'Normandie', 'Nouvelle-Aquitaine', 'Occitanie', 'Pays de la Loire', 'Provence-Alpes-Côte d’Azur', 'Outre-mer']),
+  ...local('nl', ['Drenthe', 'Flevoland', 'Friesland', 'Gelderland', 'Groningen', 'Limburg', 'Noord-Brabant', 'Noord-Holland', 'Overijssel', 'Utrecht', 'Zeeland', 'Zuid-Holland']),
+  ...local('lu', ['Grand-Duché de Luxembourg']),
+  ...local('de', ['Baden-Württemberg', 'Bayern', 'Berlin', 'Brandenburg', 'Bremen', 'Hamburg', 'Hessen', 'Mecklenburg-Vorpommern', 'Niedersachsen', 'Nordrhein-Westfalen', 'Rheinland-Pfalz', 'Saarland', 'Sachsen', 'Sachsen-Anhalt', 'Schleswig-Holstein', 'Thüringen']),
+  ...local('at', ['Burgenland', 'Kärnten', 'Niederösterreich', 'Oberösterreich', 'Salzburg', 'Steiermark', 'Tirol', 'Vorarlberg', 'Wien']),
+  ...local('it', ['Abruzzo', 'Basilicata', 'Calabria', 'Campania', 'Emilia-Romagna', 'Friuli-Venezia Giulia', 'Lazio', 'Liguria', 'Lombardia', 'Marche', 'Molise', 'Piemonte', 'Puglia', 'Sardegna', 'Sicilia', 'Toscana', 'Trentino-Alto Adige', 'Umbria', 'Valle d’Aosta', 'Veneto']),
+  ...local('es', ['Andalucía', 'Aragón', 'Asturias', 'Illes Balears', 'Canarias', 'Cantabria', 'Castilla-La Mancha', 'Castilla y León', 'Cataluña', 'Comunidad Valenciana', 'Extremadura', 'Galicia', 'La Rioja', 'Comunidad de Madrid', 'Región de Murcia', 'Navarra', 'País Vasco']),
+  ...local('pt', ['Norte', 'Centro', 'Lisboa', 'Alentejo', 'Algarve', 'Açores', 'Madeira']),
+  ...local('ie', ['Connacht', 'Leinster', 'Munster', 'Ulster (Cavan, Donegal, Monaghan)']),
+  ...local('dk', ['Hovedstaden', 'Sjælland', 'Syddanmark', 'Midtjylland', 'Nordjylland']),
+  ...local('se', ['Götaland', 'Svealand', 'Norrland']),
+  ...local('fi', ['Helsinki-Uusimaa', 'Etelä-Suomi', 'Länsi-Suomi', 'Pohjois- ja Itä-Suomi', 'Åland']),
+  ...local('pl', ['Dolnośląskie', 'Kujawsko-Pomorskie', 'Lubelskie', 'Lubuskie', 'Łódzkie', 'Małopolskie', 'Mazowieckie', 'Opolskie', 'Podkarpackie', 'Podlaskie', 'Pomorskie', 'Śląskie', 'Świętokrzyskie', 'Warmińsko-Mazurskie', 'Wielkopolskie', 'Zachodniopomorskie']),
+  ...local('cz', ['Praha', 'Středočeský', 'Jihočeský', 'Plzeňský', 'Karlovarský', 'Ústecký', 'Liberecký', 'Královéhradecký', 'Pardubický', 'Vysočina', 'Jihomoravský', 'Olomoucký', 'Zlínský', 'Moravskoslezský']),
+  ...local('sk', ['Bratislavský', 'Trnavský', 'Trenčiansky', 'Nitriansky', 'Žilinský', 'Banskobystrický', 'Prešovský', 'Košický']),
+  ...local('hu', ['Budapest', 'Pest', 'Közép-Dunántúl', 'Nyugat-Dunántúl', 'Dél-Dunántúl', 'Észak-Magyarország', 'Észak-Alföld', 'Dél-Alföld']),
+  ...local('ro', ['Nord-Est', 'Sud-Est', 'Sud-Muntenia', 'Sud-Vest Oltenia', 'Vest', 'Nord-Vest', 'Centru', 'București-Ilfov']),
+  ...local('bg', ['Severozapaden', 'Severen tsentralen', 'Severoiztochen', 'Yugoiztochen', 'Yugozapaden', 'Yuzhen tsentralen']),
+  ...local('gr', ['Attica', 'Central Greece', 'Central Macedonia', 'Crete', 'Eastern Macedonia and Thrace', 'Epirus', 'Ionian Islands', 'North Aegean', 'Peloponnese', 'South Aegean', 'Thessaly', 'Western Greece', 'Western Macedonia']),
+  ...local('hr', ['Panonska Hrvatska', 'Jadranska Hrvatska', 'Grad Zagreb', 'Sjeverna Hrvatska']),
+  ...local('si', ['Vzhodna Slovenija', 'Zahodna Slovenija']),
+  ...local('ee', ['Eesti']),
+  ...local('lv', ['Latvija']),
+  ...local('lt', ['Lietuva']),
+  ...local('cy', ['Cyprus']),
+  ...local('mt', ['Malta']),
 ]
+
+export const regionsOf = (country: string): Region[] => REGIONS.filter((r) => r.country === country)
+export const countryOfRegion = (slug: string | undefined): CountryCode => REGIONS.find((r) => r.slug === slug)?.country ?? DEFAULT_COUNTRY
+
+/** The visitor's likely country, from the browser's language tags (fr-FR → France); Belgium otherwise. */
+export function guessCountry(): CountryCode {
+  const tags = typeof navigator === 'undefined' ? [] : navigator.languages?.length ? navigator.languages : [navigator.language]
+  for (const tag of tags) {
+    const region = (tag.split('-')[1] ?? '').toLowerCase()
+    const found = COUNTRIES.find((c) => c.code === (region === 'el' ? 'gr' : region))
+    if (found) return found.code
+  }
+  return DEFAULT_COUNTRY
+}
 
 export const REQUESTER_TYPES = ['particulier', 'entreprise', 'public', 'association'] as const
 export type RequesterType = (typeof REQUESTER_TYPES)[number]

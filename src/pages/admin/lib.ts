@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { REGIONS, SECTORS } from '../../data/sectors'
+import { COUNTRIES, REGIONS, SECTORS } from '../../data/sectors'
 import { ApiError, apiGet, apiPost } from '../../lib/api'
 
 // Internal tool: French only, not translated (see CLAUDE.md).
@@ -175,6 +175,15 @@ export function errorLabel(err: unknown): string {
 
 export const sectorName = (slug: string) => SECTORS.find((s) => s.slug === slug)?.short.fr ?? slug
 export const regionName = (slug: string) => REGIONS.find((r) => r.slug === slug)?.name.fr ?? slug
+export const countryName = (code: string) => COUNTRIES.find((c) => c.code === code)?.name.fr ?? code.toUpperCase()
+
+/** A pro's zone in words: the whole country when every region of it is ticked. */
+export function zoneLabel(regions: string[]): string {
+  const country = REGIONS.find((r) => r.slug === regions[0])?.country
+  const all = country ? REGIONS.filter((r) => r.country === country) : []
+  if (country && all.length > 1 && regions.length === all.length) return `Tout le pays (${countryName(country)})`
+  return regions.map(regionName).join(', ')
+}
 
 const DATE_TIME = new Intl.DateTimeFormat('fr-BE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 const DAY = new Intl.DateTimeFormat('fr-BE', { day: 'numeric', month: 'short', year: 'numeric' })

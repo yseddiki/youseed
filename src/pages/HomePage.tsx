@@ -33,7 +33,7 @@ export function HomePage() {
         url: SITE_URL,
         logo: `${SITE_URL}/logo-mark.svg`,
         description: t.meta.description,
-        areaServed: { '@type': 'Country', name: 'Belgium' },
+        areaServed: { '@type': 'Place', name: 'European Union' },
       },
       faqJsonLd(t.faq.items),
     ],

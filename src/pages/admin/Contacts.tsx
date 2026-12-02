@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { REGIONS, SECTORS } from '../../data/sectors'
+import { COUNTRIES, REGIONS, SECTORS } from '../../data/sectors'
 import styles from '../AdminPage.module.css'
 import { StagePill } from './bits'
-import { KIND_LABEL, STAGE_LABEL, day, regionName, sectorName, useAdmin, type ContactRow, type PanelProps } from './lib'
+import { KIND_LABEL, STAGE_LABEL, day, sectorName, useAdmin, zoneLabel, type ContactRow, type PanelProps } from './lib'
 
 interface Page {
   contacts: ContactRow[]
@@ -79,11 +79,15 @@ export function Contacts(props: PanelProps) {
           ))}
         </select>
         <select className="input" value={region} onChange={(e) => filter(setRegion)(e.target.value)} aria-label="Province">
-          <option value="">Toutes les provinces</option>
-          {REGIONS.map((r) => (
-            <option key={r.slug} value={r.slug}>
-              {r.name.fr}
-            </option>
+          <option value="">Toutes les régions</option>
+          {COUNTRIES.map((c) => (
+            <optgroup key={c.code} label={c.name.fr}>
+              {REGIONS.filter((r) => r.country === c.code).map((r) => (
+                <option key={r.slug} value={r.slug}>
+                  {r.name.fr}
+                </option>
+              ))}
+            </optgroup>
           ))}
         </select>
         <button className="btn btn-ink btn-small" onClick={() => setAdding((v) => !v)}>
@@ -141,7 +145,7 @@ export function Contacts(props: PanelProps) {
                   <td>
                     {c.sectors.map(sectorName).join(', ') || '—'}
                     <br />
-                    <span className="muted">{c.regions.length === REGIONS.length ? 'Toute la Belgique' : c.regions.map(regionName).join(', ')}</span>
+                    <span className="muted">{zoneLabel(c.regions)}</span>
                   </td>
                   <td>{day(c.at)}</td>
                 </tr>

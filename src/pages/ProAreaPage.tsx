@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Composer, Messages, QuoteCard, type ThreadLabels } from '../components/thread/Thread'
 import { dateLocale, type Quote, type ThreadMessage } from '../components/thread/types'
-import { PACKS, REGIONS, SECTORS, commissionLabel, euros, findSector } from '../data/sectors'
+import { CountrySelect } from '../components/common/CountrySelect'
+import { PACKS, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, regionsOf, type CountryCode } from '../data/sectors'
 import { ApiError, apiGet, apiPost, errorText, store } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
@@ -117,6 +118,7 @@ function Confirm({ partner, session, onDone }: { partner: Partner; session: stri
   const { t, tr, locale } = useI18n()
   const [sectors, setSectors] = useState<string[]>(partner.sectors)
   const [regions, setRegions] = useState<string[]>(partner.regions)
+  const [country, setCountry] = useState<CountryCode>(() => countryOfRegion(partner.regions[0]))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -203,10 +205,18 @@ function Confirm({ partner, session, onDone }: { partner: Partner; session: stri
             ))}
           </div>
         </fieldset>
+        <CountrySelect
+          value={country}
+          onChange={(next) => {
+            setCountry(next)
+            const only = regionsOf(next)
+            setRegions(only.length === 1 ? [only[0].slug] : [])
+          }}
+        />
         <fieldset>
           <legend className="legend">{t.prosPage.regions}</legend>
           <div className="chips">
-            {REGIONS.map((r) => (
+            {regionsOf(country).map((r) => (
               <label key={r.slug} className="chip">
                 <input type="checkbox" checked={regions.includes(r.slug)} onChange={() => toggle(regions, r.slug, setRegions)} />
                 {tr(r.name)}
@@ -475,7 +485,7 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
         <fieldset>
           <legend className="legend">{t.prosPage.regions}</legend>
           <div className="chips">
-            {REGIONS.map((r) => (
+            {regionsOf(countryOfRegion(partner.regions[0])).map((r) => (
               <label key={r.slug} className="chip">
                 <input type="checkbox" checked={regions.includes(r.slug)} onChange={() => toggle(regions, r.slug, setRegions)} />
                 {tr(r.name)}

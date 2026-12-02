@@ -118,7 +118,20 @@ tête du tableau de bord : tâches, e-mails à valider, prospects qui ont répon
 
 ## Ouvrir un pays
 
-La Belgique d’abord. Le code est prêt à recevoir un deuxième pays, mais chaque pays est un lancement :
+**État au 2 décembre 2026 — décision de Youssef : toute l’Union européenne.** Les 27 pays sont dans le catalogue :
+on peut y faire une demande et s’y inscrire comme pro (numéro de TVA au format du pays, code postal du pays, régions
+de premier niveau sous leur nom local ; un pro travaille dans un seul pays). Le site reste en français, néerlandais
+et anglais, l’anglais par défaut ailleurs. Ce qui n’est **pas** ouvert hors de Belgique :
+
+- **La prospection par e-mail.** `PROSPECTING_COUNTRIES` (dans `catalog.js`) ne contient que `be` : l’API refuse tout
+  prospect d’un autre pays et les agents ne voient que les cellules belges. Un pays s’y ajoute seulement après
+  vérification de ses règles (point 1 ci-dessous).
+- **Les prix par pays.** Youssef veut un prix par pays : `LEAD_PRICE_BY_COUNTRY` (dans `catalog.js`) est prêt mais
+  vide, donc le prix belge s’applique partout en attendant sa grille. Les pages publiques affichent les prix belges.
+- **Le reste des points 3 et 4** : TVA sur les ventes à des pros d’un autre pays (à voir avec le comptable et
+  Stripe Tax), pages secteur qui citent des règles belges, pages légales.
+
+Chaque pays reste un lancement :
 
 1. **Règles de prospection** : ce qui est permis en Belgique (personne morale, adresse générique, désinscription)
    ne l’est pas forcément ailleurs. Faire vérifier les règles locales avant d’y envoyer un seul e-mail, et adapter

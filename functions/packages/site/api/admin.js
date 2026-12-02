@@ -79,14 +79,22 @@ async function figures(db, country) {
   }
 }
 
-/** GET /admin/overview?country= — the figures (all countries, or one) and one line per country to compare them. */
+/** GET /admin/overview?country= — the figures (all countries, or one) and one line per country that has any activity. */
 async function overview(db, input = {}) {
   const country = COUNTRIES[input.country] ? input.country : ''
-  const countries = []
-  for (const code of Object.keys(COUNTRIES)) {
-    const f = await figures(db, code)
-    countries.push({ code, requests30d: f.requests30d, partnersActive: f.partnersActive, matches30d: f.matches30d, deals30d: f.deals30d, revenue30dCents: f.revenue30dCents })
-  }
+  const since = new Date(Date.now() - 30 * 24 * 3600 * 1000)
+  // Three grouped counts instead of one set of queries per country: there are 27 of them.
+  const byCountry = (collection, match) =>
+    db.collection(collection).aggregate([{ $match: match }, { $group: { _id: { $ifNull: ['$country', DEFAULT_COUNTRY] }, n: { $sum: 1 } } }]).toArray()
+  const [requests, pros, prospects] = await Promise.all([
+    byCountry('requests', { createdAt: { $gte: since }, spam: { $ne: true } }),
+    byCountry('partners', { status: 'active' }),
+    byCountry('prospects', {}),
+  ])
+  const count = (rows, code) => (rows.find((row) => row._id === code) || { n: 0 }).n
+  const countries = Object.keys(COUNTRIES)
+    .map((code) => ({ code, requests30d: count(requests, code), partnersActive: count(pros, code), prospects: count(prospects, code) }))
+    .filter((row) => row.code === country || row.requests30d || row.partnersActive || row.prospects)
   return respond(200, { ok: true, country, stats: await figures(db, country), countries })
 }
 

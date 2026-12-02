@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { REGIONS, euros } from '../../data/sectors'
+import { euros } from '../../data/sectors'
 import styles from '../AdminPage.module.css'
-import { PARTNER_STATUS, PROSPECT_STATUS, date, regionName, sectorName, useAdmin, type PanelProps } from './lib'
+import { PARTNER_STATUS, PROSPECT_STATUS, date, regionName, sectorName, useAdmin, zoneLabel, type PanelProps } from './lib'
 
 // The day-to-day screens: requests, pros (the only place a balance is touched by hand), prospection queue, disputes.
 
@@ -120,7 +120,7 @@ export function Partners(props: PanelProps) {
               <td>
                 {p.sectors.map(sectorName).join(', ')}
                 <br />
-                <span className="muted">{p.regions.length === REGIONS.length ? 'Toute la Belgique' : p.regions.map(regionName).join(', ')}</span>
+                <span className="muted">{zoneLabel(p.regions)}</span>
               </td>
               <td>
                 {euros(p.balanceCents, 'fr')}

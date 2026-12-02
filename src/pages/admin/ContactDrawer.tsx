@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react'
-import { REGIONS, euros } from '../../data/sectors'
+import { euros } from '../../data/sectors'
 import styles from '../AdminPage.module.css'
 import { EmailPill, StagePill } from './bits'
-import { EMAIL_BLOCKED, EMAIL_CATEGORY, KIND_LABEL, PARTNER_STATUS, PROSPECT_STATUS, author, date, day, regionName, sectorName, useAdmin, type Task } from './lib'
+import { EMAIL_BLOCKED, EMAIL_CATEGORY, KIND_LABEL, PARTNER_STATUS, PROSPECT_STATUS, author, date, day, regionName, sectorName, useAdmin, zoneLabel, type Task } from './lib'
 
 interface TimelineEvent {
   at: string
@@ -187,7 +187,7 @@ export function ContactDrawer({ email, adminKey, onExpired, onClose, onChanged }
               {c.regions.length > 0 && (
                 <>
                   <dt>Zone</dt>
-                  <dd>{c.regions.length === REGIONS.length ? 'Toute la Belgique' : c.regions.map(regionName).join(', ')}</dd>
+                  <dd>{zoneLabel(c.regions)}</dd>
                 </>
               )}
               {partner && (
