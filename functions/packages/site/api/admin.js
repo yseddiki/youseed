@@ -86,25 +86,33 @@ async function overview(db, input = {}) {
   // Three grouped counts instead of one set of queries per country: there are 27 of them.
   const byCountry = (collection, match) =>
     db.collection(collection).aggregate([{ $match: match }, { $group: { _id: { $ifNull: ['$country', DEFAULT_COUNTRY] }, n: { $sum: 1 } } }]).toArray()
+  // Prospects also say how many e-mails left (`step`: 0, 1 or 2 per company) and who answered.
+  const sown = (key, match) =>
+    db
+      .collection('prospects')
+      .aggregate([{ $match: match }, { $group: { _id: key, n: { $sum: 1 }, mails: { $sum: { $ifNull: ['$step', 0] } }, talking: { $sum: { $cond: [{ $eq: ['$status', 'replied'] }, 1, 0] } } } }])
+      .toArray()
   const [requests, pros, prospects] = await Promise.all([
     byCountry('requests', { createdAt: { $gte: since }, spam: { $ne: true } }),
     byCountry('partners', { status: 'active' }),
-    byCountry('prospects', {}),
+    sown({ $ifNull: ['$country', DEFAULT_COUNTRY] }, {}),
   ])
-  const count = (rows, code) => (rows.find((row) => row._id === code) || { n: 0 }).n
+  const row = (rows, code) => rows.find((r) => r._id === code) || { n: 0, mails: 0, talking: 0 }
+  const count = (rows, code) => row(rows, code).n
   const countries = Object.keys(COUNTRIES)
-    .map((code) => ({ code, requests30d: count(requests, code), partnersActive: count(pros, code), prospects: count(prospects, code) }))
-    .filter((row) => row.code === country || row.requests30d || row.partnersActive || row.prospects)
+    .map((code) => ({ code, requests30d: count(requests, code), partnersActive: count(pros, code), prospects: count(prospects, code), mails: row(prospects, code).mails, talking: row(prospects, code).talking }))
+    .filter((r) => r.code === country || r.requests30d || r.partnersActive || r.prospects)
   // Inside the chosen country: the same two counts per region, for the map's close-up.
   let regions = []
   if (country) {
     const scope = inCountry(country)
-    const [asked, served] = await Promise.all([
+    const [asked, served, seeded] = await Promise.all([
       db.collection('requests').aggregate([{ $match: { ...scope, createdAt: { $gte: since }, spam: { $ne: true } } }, { $group: { _id: '$region', n: { $sum: 1 } } }]).toArray(),
       db.collection('partners').aggregate([{ $match: { ...scope, status: 'active' } }, { $unwind: '$regions' }, { $group: { _id: '$regions', n: { $sum: 1 } } }]).toArray(),
+      sown('$region', scope),
     ])
-    const slugs = new Set([...asked, ...served].map((row) => row._id))
-    regions = [...slugs].map((slug) => ({ slug, requests30d: count(asked, slug), partnersActive: count(served, slug) }))
+    const slugs = new Set([...asked, ...served, ...seeded].map((r) => r._id))
+    regions = [...slugs].map((slug) => ({ slug, requests30d: count(asked, slug), partnersActive: count(served, slug), mails: row(seeded, slug).mails, talking: row(seeded, slug).talking }))
   }
   return respond(200, { ok: true, country, stats: await figures(db, country), countries, regions })
 }

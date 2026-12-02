@@ -986,6 +986,10 @@ button.tile:hover {
   stroke: var(--ink);
 }
 
+.mapCountry[data-state='sown'] {
+  fill: color-mix(in srgb, var(--pollen) 34%, var(--paper));
+}
+
 .mapCountry[data-state='thirsty'] {
   fill: color-mix(in srgb, var(--bloom) 55%, var(--paper));
 }
@@ -1063,6 +1067,10 @@ button.tile:hover {
   background: var(--paper);
 }
 
+.mapLegend span[data-state='sown']::before {
+  background: color-mix(in srgb, var(--pollen) 34%, var(--paper));
+}
+
 .mapLegend span[data-state='thirsty']::before {
   background: color-mix(in srgb, var(--bloom) 55%, var(--paper));
 }
@@ -1078,4 +1086,61 @@ button.tile:hover {
 .mapKey {
   color: var(--ink-faint);
   flex-basis: 100%;
+}
+
+/* Seeds on the map: one handful per e-mail sent, sprouting where a pro answered. */
+.mapSeeds {
+  pointer-events: none;
+}
+
+.mapSeeds > ellipse {
+  fill: var(--pollen);
+  stroke: var(--ink);
+}
+
+.mapSprout path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.mapSprout path[data-leaf] {
+  fill: var(--leaf);
+  stroke-width: 0.8;
+}
+
+.mapSprout ellipse {
+  fill: var(--pollen);
+  stroke: var(--ink);
+  stroke-width: 0.9;
+}
+
+/* A conversation is alive: the sprouting seed breathes. */
+.mapSprout {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: mapBreathe 2.4s ease-in-out infinite;
+}
+
+@keyframes mapBreathe {
+  50% {
+    scale: 1.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mapSprout {
+    animation: none;
+  }
+}
+
+.mapSeedIcon {
+  fill: var(--pollen);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+
+.mapKey b {
+  color: var(--ink);
 }

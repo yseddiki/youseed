@@ -25,9 +25,9 @@ interface Overview {
   country: string
   stats: Figures
   /** Only the countries where something exists: requests, active pros or prospects. */
-  countries: { code: string; requests30d: number; partnersActive: number; prospects: number }[]
+  countries: { code: string; requests30d: number; partnersActive: number; prospects: number; mails: number; talking: number }[]
   /** Per region of the selected country. */
-  regions: { slug: string; requests30d: number; partnersActive: number }[]
+  regions: { slug: string; requests30d: number; partnersActive: number; mails: number; talking: number }[]
 }
 interface Summary {
   summary: { tasksOpen: number; tasksDue: number; drafts: number; replied: number; problems7d: number; sentToday: number }
@@ -171,9 +171,10 @@ export function Dashboard(props: PanelProps) {
             <thead>
               <tr>
                 <th>Pays</th>
-                <th>Demandes 30 j</th>
+                <th>E-mails envoyés</th>
+                <th>Réponses</th>
                 <th>Pros actifs</th>
-                <th>Prospects</th>
+                <th>Demandes 30 j</th>
               </tr>
             </thead>
             <tbody>
@@ -182,9 +183,10 @@ export function Dashboard(props: PanelProps) {
                   <td>
                     <span className={styles.code}>{row.code.toUpperCase()}</span> {countryName(row.code)}
                   </td>
-                  <td>{row.requests30d}</td>
+                  <td>{row.mails}</td>
+                  <td>{row.talking}</td>
                   <td>{row.partnersActive}</td>
-                  <td>{row.prospects}</td>
+                  <td>{row.requests30d}</td>
                 </tr>
               ))}
             </tbody>
