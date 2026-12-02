@@ -146,8 +146,15 @@ ${htmlBlocks}
   return { html, text }
 }
 
+/**
+ * Who writes, at the bottom of every e-mail: company, enterprise number, contact
+ * and a link to the legal notice. The street address is left out on purpose —
+ * it stays on /mentions-legales, which the link opens.
+ */
 function legalLine() {
-  return process.env.COMPANY_LEGAL || 'YouSeed — Belgique'
+  const full = process.env.COMPANY_LEGAL || 'YouSeed — Belgique'
+  const withoutStreet = full.replace(/,[^—]*?(?=,\s*BE\s?\d)/, '')
+  return `${withoutStreet} — ${siteUrl('/mentions-legales')}`
 }
 
 function sectorName(slug, locale) {
@@ -383,7 +390,7 @@ function prospectOutreach(prospect, { step, demand }) {
       body1: `Le principe : vous recevez les demandes qui correspondent à vos services et à votre zone, vous échangez avec le client et lui envoyez votre devis sur YouSeed. Pas d’abonnement : vous payez le contact reçu (les 2 premiers sont offerts) et une commission de ${commissionRate('fr')} seulement si le client accepte votre devis.`,
       bodyF: `Je reviens vers vous au sujet des demandes en ${sector} à ${region}. L’inscription prend deux minutes et vos 2 premiers contacts sont offerts.`,
       cta: 'Recevoir les demandes',
-      sign: 'Youssef — fondateur de YouSeed',
+      sign: 'Youssef — Project Lead chez YouSeed',
       unsub: `Vous recevez ce message parce que l’adresse ${prospect.email} est publiée sur le site de votre entreprise. Ne plus recevoir nos e-mails : ${unsubscribe}`,
     },
     nl: {
@@ -394,7 +401,7 @@ function prospectOutreach(prospect, { step, demand }) {
       body1: `Het principe: u ontvangt de aanvragen die bij uw diensten en zone passen, u overlegt met de klant en bezorgt uw offerte via YouSeed. Geen abonnement: u betaalt het ontvangen contact (de eerste 2 zijn gratis) en een commissie van ${commissionRate('nl')} alleen als de klant uw offerte aanvaardt.`,
       bodyF: `Ik kom terug op de aanvragen voor ${sector} in ${region}. Inschrijven duurt twee minuten en uw eerste 2 contacten zijn gratis.`,
       cta: 'Aanvragen ontvangen',
-      sign: 'Youssef — oprichter van YouSeed',
+      sign: 'Youssef — Project Lead bij YouSeed',
       unsub: `U ontvangt dit bericht omdat het adres ${prospect.email} op de website van uw bedrijf staat. Geen e-mails meer ontvangen: ${unsubscribe}`,
     },
     en: {
@@ -405,7 +412,7 @@ function prospectOutreach(prospect, { step, demand }) {
       body1: `How it works: you receive the requests that match your services and area, talk to the client and send your quote on YouSeed. No subscription: you pay for each contact received (the first 2 are free) and a ${commissionRate('en')} commission only if the client accepts your quote.`,
       bodyF: `Following up about ${sector} requests in ${region}. Signing up takes two minutes and your first 2 contacts are free.`,
       cta: 'Get the requests',
-      sign: 'Youssef — founder of YouSeed',
+      sign: 'Youssef — Project Lead at YouSeed',
       unsub: `You’re receiving this because ${prospect.email} is published on your company website. Stop receiving our emails: ${unsubscribe}`,
     },
   }[locale]
@@ -463,7 +470,7 @@ function clientOutreach(prospect, { step }) {
       body1: 'C’est gratuit pour vous, sans engagement : ce sont les professionnels qui paient le service.',
       bodyF: syndic ? 'Je me permets de revenir vers vous : le prochain chantier de l’une de vos copropriétés peut être décrit en deux minutes, et trois devis suivent.' : 'Je me permets de revenir vers vous : décrire votre projet prend deux minutes, et trois devis suivent.',
       cta: 'Décrire un chantier',
-      sign: 'Youssef — fondateur de YouSeed',
+      sign: 'Youssef — Project Lead chez YouSeed',
       unsub: `Vous recevez ce message parce que l’adresse ${prospect.email} est publiée sur le site de votre entreprise. Ne plus recevoir nos e-mails : ${unsubscribe}`,
     },
     nl: {
@@ -476,7 +483,7 @@ function clientOutreach(prospect, { step }) {
       body1: 'Gratis en vrijblijvend voor u: de vakmensen betalen de dienst.',
       bodyF: syndic ? 'Ik kom even terug: de volgende werf van een van uw gebouwen beschrijft u in twee minuten, en drie offertes volgen.' : 'Ik kom even terug: uw project beschrijven duurt twee minuten, en drie offertes volgen.',
       cta: 'Een werf beschrijven',
-      sign: 'Youssef — oprichter van YouSeed',
+      sign: 'Youssef — Project Lead bij YouSeed',
       unsub: `U ontvangt dit bericht omdat het adres ${prospect.email} op de website van uw bedrijf staat. Geen e-mails meer ontvangen: ${unsubscribe}`,
     },
     en: {
@@ -489,7 +496,7 @@ function clientOutreach(prospect, { step }) {
       body1: 'Free for you, no commitment: the professionals pay for the service.',
       bodyF: syndic ? 'Following up: the next job in one of your buildings takes two minutes to describe, and three quotes follow.' : 'Following up: describing your project takes two minutes, and three quotes follow.',
       cta: 'Describe a job',
-      sign: 'Youssef — founder of YouSeed',
+      sign: 'Youssef — Project Lead at YouSeed',
       unsub: `You’re receiving this because ${prospect.email} is published on your company website. Stop receiving our emails: ${unsubscribe}`,
     },
   }[locale]
