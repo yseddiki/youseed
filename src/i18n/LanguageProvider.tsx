@@ -29,30 +29,39 @@ function remember(locale: Lang) {
  * 3. the browser's preferred language when we speak it;
  * 4. French.
  *
- * The languages of the pro page alone (Swedish, Hungarian…) only come from a
- * link that asks for them: the rest of the site would be in English anyway.
+ * A language of the pro page alone (Swedish, German…) counts too: the visitor
+ * then reads the English site, with the pro page in their own language.
+ *
+ * `chosen` tells a decision (1, 2) from a guess (3, 4): a page written for one
+ * country may replace a guess with that country's language, never a decision.
  */
-function detectLocale(): Lang {
+function detectLocale(): { lang: Lang; chosen: boolean } {
   const fromUrl = new URLSearchParams(window.location.search).get(URL_PARAM)
   if (isLocale(fromUrl) || isExtraLang(fromUrl)) {
     remember(fromUrl)
-    return fromUrl
+    return { lang: fromUrl, chosen: true }
   }
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
-    if (isLocale(stored) || isExtraLang(stored)) return stored
+    if (isLocale(stored) || isExtraLang(stored)) return { lang: stored, chosen: true }
   } catch {
     // Fall through to the browser language.
   }
   for (const tag of navigator.languages ?? [navigator.language]) {
     const base = String(tag).slice(0, 2).toLowerCase()
-    if (isLocale(base)) return base
+    if (isLocale(base) || isExtraLang(base)) return { lang: base, chosen: false }
   }
-  return DEFAULT_LOCALE
+  return { lang: DEFAULT_LOCALE, chosen: false }
 }
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>(detectLocale)
+  const [detected] = useState(detectLocale)
+  const [own, setLang] = useState<Lang>(detected.lang)
+  const [chosen, setChosen] = useState(detected.chosen)
+  // The language of the country a page is written for (/pros/de/…), while that page is open.
+  const [pageLang, setPageLang] = useState<Lang | null>(null)
+  const lang: Lang = !chosen && pageLang ? pageLang : own
+  const suggestLang = useCallback((next: string | null) => setPageLang(next && (isLocale(next) || isExtraLang(next)) ? next : null), [])
   // An extra language rides on the English site: its own pages replace the English ones once loaded.
   const locale: Locale = isLocale(lang) ? lang : 'en'
   const [extra, setExtra] = useState<{ lang: ExtraLang; pages: ProPages } | null>(null)
@@ -77,6 +86,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const setLocale = useCallback((next: Locale) => {
     setLang(next)
+    setChosen(true)
     remember(next)
     // A stale ?lang= would win again on reload: drop it once the visitor chooses.
     const url = new URL(window.location.href)
@@ -94,12 +104,13 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       locale,
       lang,
       setLocale,
+      suggestLang,
       t: pages ? { ...base, common: pages.common, seo: { ...base.seo, ...pages.seo }, prosPage: pages.prosPage, unsubscribe: pages.unsubscribe, errors: { ...base.errors, ...pages.errors } } : base,
       tr,
       sectorText: (sector, kind) => pages?.sectors[sector.slug]?.[kind] ?? tr(sector[kind]),
       englishNote: pages?.englishNote ?? '',
     }
-  }, [locale, lang, extra, setLocale])
+  }, [locale, lang, extra, setLocale, suggestLang])
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
 }

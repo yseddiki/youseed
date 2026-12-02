@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CountrySelect } from '../components/common/CountrySelect'
-import { COMMISSION_DUE_DAYS, PACKS, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, guessCountry, leadPriceFor, regionsOf, type CountryCode } from '../data/sectors'
+import { COMMISSION_DUE_DAYS, COUNTRIES, PACKS, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, guessCountry, leadPriceFor, regionsOf, type CountryCode } from '../data/sectors'
 import { apiGet, apiPost, errorText, store } from '../lib/api'
+import { COUNTRY_LANG } from '../i18n/extra/types'
 import { useI18n } from '../i18n/useI18n'
 import { Faq } from '../components/common/Faq'
 import { faqJsonLd, useSeo } from '../lib/seo'
@@ -13,11 +14,15 @@ import styles from './ProsPage.module.css'
 type Prefill = { company: string; email: string; city: string; site: string; sector: string; region: string }
 
 export function ProsPage() {
-  const { t, tr, locale, lang, sectorText, englishNote } = useI18n()
+  const { t, tr, locale, lang, sectorText, englishNote, suggestLang } = useI18n()
   const [params] = useSearchParams()
   const navigate = useNavigate()
+  // /pros/de/toiture: the page of one country, and of one trade in it.
+  const route = useParams()
+  const land = COUNTRIES.find((c) => c.code === route.country)
+  const trade = findSector(route.sector)
   const [sectors, setSectors] = useState<string[]>(() => {
-    const s = findSector(params.get('s') ?? undefined)
+    const s = trade ?? findSector(params.get('s') ?? undefined)
     return s ? [s.slug] : []
   })
   const [regions, setRegions] = useState<string[]>(() => {
@@ -27,8 +32,25 @@ export function ProsPage() {
   // A pro works in one country: it decides the regions offered and how the company number is checked.
   const [country, setCountry] = useState<CountryCode>(() => {
     const r = params.get('r')
-    return r && REGIONS.some((x) => x.slug === r) ? countryOfRegion(r) : guessCountry()
+    return land ? land.code : r && REGIONS.some((x) => x.slug === r) ? countryOfRegion(r) : guessCountry()
   })
+
+  // A country's page reads in that country's language, unless the visitor chose another one.
+  useEffect(() => {
+    if (!land) return
+    suggestLang(COUNTRY_LANG[land.code] ?? (land.code === 'be' ? null : 'en'))
+    return () => suggestLang(null)
+  }, [land, suggestLang])
+
+  let named: Intl.DisplayNames | null = null
+  try {
+    named = new Intl.DisplayNames([lang], { type: 'region' })
+  } catch {
+    named = null
+  }
+  const countryLabel = (c: (typeof COUNTRIES)[number]) => (lang === 'fr' || lang === 'nl' || lang === 'en' ? tr(c.name) : (named?.of(c.code.toUpperCase()) ?? tr(c.name)))
+  // « Roofing · Germany »: said above the title, and in the page's title for search engines.
+  const place = land ? [trade ? sectorText(trade, 'name') : '', countryLabel(land)].filter(Boolean).join(' · ') : ''
   const zone = regionsOf(country)
   const [status, setStatus] = useState<'idle' | 'sending' | 'done'>('idle')
   const [error, setError] = useState('')
@@ -58,7 +80,14 @@ export function ProsPage() {
 
   const proFaq = t.prosPage.faq(commissionLabel(locale), COMMISSION_DUE_DAYS)
 
-  useSeo({ title: t.seo.pros.title, description: t.seo.pros.description, path: '/pros', jsonLd: [faqJsonLd(proFaq)] })
+  useSeo({
+    title: place ? `${place} — ${t.seo.pros.title}` : t.seo.pros.title,
+    description: t.seo.pros.description,
+    path: land ? `/pros/${land.code}${trade ? `/${trade.slug}` : ''}` : '/pros',
+    // A country's page has one language: no French/Dutch/English alternates to announce.
+    translated: !land,
+    jsonLd: [faqJsonLd(proFaq)],
+  })
 
   function toggle(list: string[], value: string, setter: (v: string[]) => void) {
     setter(list.includes(value) ? list.filter((v) => v !== value) : [...list, value])
@@ -140,6 +169,7 @@ export function ProsPage() {
             </>
           ) : (
             <>
+              {place && <p className={styles.place}>{place}</p>}
               <h1 className={styles.title}>{t.prosPage.title}</h1>
               <p className="lead">{t.prosPage.lead}</p>
               <a href="#signup" className="btn btn-pollen">
@@ -314,6 +344,37 @@ export function ProsPage() {
           </div>
         </div>
       </section>
+      {/* One page per country, and per trade in a country: how a pro abroad finds YouSeed. */}
+      <nav className={styles.section} aria-label={t.common.country}>
+        <div className="wrap">
+          {land && (
+            <>
+              <h2>{t.prosPage.sectors}</h2>
+              <ul className={styles.places}>
+                {SECTORS.map((s) => (
+                  <li key={s.slug}>
+                    <Link to={`/pros/${land.code}/${s.slug}`} aria-current={trade?.slug === s.slug ? 'page' : undefined}>
+                      {sectorText(s, 'name')}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <h2>{t.common.country}</h2>
+          <ul className={styles.places}>
+            {[...COUNTRIES]
+              .sort((a, b) => countryLabel(a).localeCompare(countryLabel(b), lang))
+              .map((c) => (
+                <li key={c.code}>
+                  <Link to={`/pros/${c.code}${trade ? `/${trade.slug}` : ''}`} aria-current={land?.code === c.code ? 'page' : undefined}>
+                    {countryLabel(c)}
+                  </Link>
+                </li>
+              ))}
+          </ul>
+        </div>
+      </nav>
     </>
   )
 }

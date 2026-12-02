@@ -32,6 +32,9 @@ function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/demande" element={<RequestPage />} />
           <Route path="/pros" element={<ProsPage />} />
+          {/* The same page, written for one country and one trade: what a pro abroad finds when searching. */}
+          <Route path="/pros/:country" element={<ProsPage />} />
+          <Route path="/pros/:country/:sector" element={<ProsPage />} />
           <Route path="/secteurs/:slug" element={<SectorPage />} />
           <Route path="/entreprises" element={<BusinessPage />} />
           <Route path="/a-propos" element={<AboutPage />} />

@@ -181,6 +181,8 @@ const PROSPECTING = {
  * pro's page) stays in the region's `lang`. Absent = the region's `lang`.
  */
 const OUTREACH_LANG = { se: 'sv', fi: 'fi', lv: 'lv', lt: 'lt', hu: 'hu', si: 'sl', sk: 'sk', hr: 'hr' }
+/** Every language the pro page exists in beyond the site's three (src/i18n/extra): a pro's account remembers which one they read. */
+const PAGE_LANGS = [...Object.values(OUTREACH_LANG), 'de', 'es', 'it', 'pl']
 const PROSPECTING_COUNTRIES = Object.keys(PROSPECTING)
 
 /** Same function in src/data/sectors.ts: a region's slug is its country code plus its name, plain ASCII. */
@@ -307,6 +309,7 @@ module.exports = {
   PROSPECTING,
   PROSPECTING_COUNTRIES,
   OUTREACH_LANG,
+  PAGE_LANGS,
   leadPrice,
   countryOf,
   REGIONS,

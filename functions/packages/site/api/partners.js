@@ -1,5 +1,5 @@
 const { ObjectId } = require('mongodb')
-const { SECTORS, REGIONS, COUNTRIES, DEFAULT_COUNTRY, OUTREACH_LANG, countryOf, PACKS, WELCOME_LEADS, DISPUTE_WINDOW_DAYS } = require('./catalog')
+const { SECTORS, REGIONS, COUNTRIES, DEFAULT_COUNTRY, OUTREACH_LANG, PAGE_LANGS, countryOf, PACKS, WELCOME_LEADS, DISPUTE_WINDOW_DAYS } = require('./catalog')
 const { ClientError, respond, str, email, listOf, mustConfirm, locale, hash, randomToken, bearer, clientIp, throttle, companyDomain, siteUrl } = require('./shared')
 const { rematchOpen, refundContact } = require('./matching')
 const threads = require('./threads')
@@ -132,7 +132,7 @@ async function signup(db, input, headers) {
     country,
     locale: locale(input.locale),
     // The language the pro read the sign-up page in, when it is not one of the site's three (kept for later e-mails).
-    lang: Object.values(OUTREACH_LANG).includes(input.lang) ? input.lang : '',
+    lang: PAGE_LANGS.includes(input.lang) ? input.lang : '',
     status: 'pending',
     paused: false,
     freeLeads: 0,

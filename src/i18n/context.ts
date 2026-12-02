@@ -9,6 +9,8 @@ export interface LanguageContextValue {
   /** What the visitor reads: the locale, or one of the languages the pro page also speaks. */
   lang: Locale | ExtraLang
   setLocale: (locale: Locale) => void
+  /** A page written for one country proposes its language (null when the page closes); ignored once the visitor has chosen one. */
+  suggestLang: (lang: string | null) => void
   t: Dictionary
   tr: (value: Translatable) => string
   /** A sector's name in the visitor's language (`name` in full, `short` for a chip). */

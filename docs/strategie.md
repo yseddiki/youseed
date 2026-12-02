@@ -166,6 +166,14 @@ les huit langues de la prospection (voir plus bas). Ce qui n’est **pas** ouver
   que `OUTREACH_LANG`). Le reste — menu, espace pro, e-mails après l’inscription — reste en anglais, et le formulaire
   le dit. TypeScript refuse une langue à moitié traduite.
 
+- **Pays fermés à la prospection : que les pros nous trouvent (en place).** Là où la loi interdit d’écrire en premier,
+  chaque pays a sa page pro (`/pros/de`) et chaque métier la sienne dans chaque pays (`/pros/de/toiture`) : 270 pages,
+  toutes dans le sitemap et reliées entre elles en bas de la page pro. Elles s’affichent dans la langue du pays quand
+  on l’a : en plus des huit langues de la prospection, l’**allemand** (Allemagne, Autriche), l’**espagnol**,
+  l’**italien** et le **polonais** ; l’anglais ailleurs (Tchéquie, Grèce, Roumanie, Danemark, Portugal, Bulgarie,
+  Estonie). Traductions de Claude, non relues par un natif. Le site est une application rendue dans le navigateur :
+  Google sait la lire, mais l’indexation prend des semaines et dépend aussi de liens venus d’autres sites.
+
 - **Numéro de TVA vérifié dans VIES (en place).** À l’inscription et à la confirmation d’un compte préparé, l’API
   interroge VIES, le registre européen des numéros de TVA (`vies.js`, sans clé). Trois réponses :
   connu → inscrit, avec le nom sous lequel le numéro est enregistré (`vatCheck`) ; inconnu → **refusé hors de
