@@ -62,6 +62,11 @@ const lv: ProPages = {
     submit: 'Izveidot kontu',
     doneTitle: 'Pārbaudiet e-pastu',
     doneBody: 'Mēs nosūtījām jums aktivizācijas saiti. Viens klikšķis, un jūsu nozaru pieprasījumi sāks pienākt.',
+    readyTitle: (company) => `${company}: jūsu konts ir gatavs`,
+    readyLead: 'Mēs to sagatavojām ar to, kas norādīts jūsu vietnē. Viens klikšķis to aktivizē, nekas nav jāaizpilda: pirmie 2 kontakti ir bez maksas.',
+    activate: 'Aktivizēt kontu',
+    readyTerms: (rate) => `Aktivizējot kontu, jūs piekrītat noteikumiem uzņēmumiem: par katru saņemto kontaktu tiek ieturēta nozares cena, un par katru piedāvājumu, ko klients pieņem platformā YouSeed, jāmaksā komisija ${rate} no summas bez PVN.`,
+    readyOther: 'Tas nav jūsu uzņēmums, vai vēlaties reģistrēties paši? Veidlapa ir zemāk.',
   },
   unsubscribe: { title: 'Atteikšanās', working: 'Mirkli…', done: 'Gatavs: uz šo adresi vairs netiks sūtīti YouSeed e-pasti uzņēmumiem.' },
   errors: {

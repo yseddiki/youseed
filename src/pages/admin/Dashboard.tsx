@@ -39,6 +39,74 @@ interface Insights {
   open?: string[]
 }
 
+/** What a place is short of, in three words — the answer to « where is YouSeed missing? ». */
+function verdict(row: Growth): { label: string; tone: 'bloom' | 'indigo' | 'leaf' | 'pollen' | 'none'; rank: number } {
+  const asking = row.requests30d + row.clientLeads
+  if (asking > 0 && row.partnersActive === 0) return { label: 'Il manque des pros', tone: 'bloom', rank: 0 }
+  if (row.partnersActive > 0 && asking === 0) return { label: 'Il manque des demandes', tone: 'indigo', rank: 1 }
+  if (row.partnersActive > 0) return { label: 'Ça tourne', tone: 'leaf', rank: 2 }
+  if (row.prosContacted || row.prosTalking || row.clientSeeds) return { label: 'Semé, on attend', tone: 'pollen', rank: 3 }
+  return { label: 'Rien encore', tone: 'none', rank: 4 }
+}
+
+/**
+ * Inside one country: every region, with those who ask on one side and those
+ * who supply on the other, and what is missing. The regions short of pros come
+ * first — that is where a client is waiting.
+ */
+function Balance({ country, rows, sector }: { country: string; rows: ({ slug: string } & Growth)[]; sector: string }) {
+  const bySlug = new Map(rows.map((row) => [row.slug, row]))
+  const lines = REGIONS.filter((r) => r.country === country)
+    .map((r) => {
+      const row = bySlug.get(r.slug) ?? NOTHING
+      return { slug: r.slug, row, verdict: verdict(row) }
+    })
+    .sort((a, b) => a.verdict.rank - b.verdict.rank || b.row.requests30d - a.row.requests30d || regionName(a.slug).localeCompare(regionName(b.slug), 'fr'))
+  const small = (n: number, one: string, many: string) => (n > 0 ? `${n} ${n > 1 ? many : one}` : '')
+  return (
+    <section className={styles.panel} aria-labelledby="dash-balance">
+      <h2 id="dash-balance">
+        {countryName(country)} : qui demande, qui fournit{sector ? ` — ${sectorName(sector)}` : ''}
+      </h2>
+      <table className={styles.table}>
+        <thead>
+          <tr>
+            <th>Région</th>
+            <th>Ceux qui demandent</th>
+            <th>Les fournisseurs</th>
+            <th>Ce qu’il manque</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lines.map(({ slug, row, verdict: v }) => (
+            <tr key={slug}>
+              <td>{regionName(slug)}</td>
+              <td>
+                <StageIcon stage={row.requestsQuoted > 0 ? 'flower' : 'plant'} size={18} /> <strong>{row.requests30d}</strong> demande{row.requests30d > 1 ? 's' : ''}
+                <span className="muted">{[small(row.requestsQuoted, 'avec devis', 'avec devis'), small(row.clientLeads, 'a répondu', 'ont répondu'), small(row.clientSeeds, 'contacté', 'contactés')].filter(Boolean).map((text) => ` · ${text}`)}</span>
+              </td>
+              <td>
+                <StageIcon stage="farmer" size={18} /> <strong>{row.partnersActive}</strong> pro{row.partnersActive > 1 ? 's' : ''} actif{row.partnersActive > 1 ? 's' : ''}
+                <span className="muted">{[small(row.prosTalking, 'en discussion', 'en discussion'), small(row.prosContacted, 'contacté', 'contactés')].filter(Boolean).map((text) => ` · ${text}`)}</span>
+              </td>
+              <td>
+                {v.tone === 'none' ? (
+                  <span className="muted">{v.label}</span>
+                ) : (
+                  <span className={styles.pill} data-tone={v.tone}>
+                    {v.label}
+                  </span>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="muted">Demandes des 30 derniers jours. « Il manque des pros » : quelqu’un demande et personne ne peut répondre — c’est là que la prospection doit aller en premier.</p>
+    </section>
+  )
+}
+
 export function Dashboard(props: PanelProps) {
   // '' = every country together; a code narrows every figure of the screen to that market.
   const [country, setCountry] = useState('')
@@ -107,6 +175,8 @@ export function Dashboard(props: PanelProps) {
       <Suspense fallback={<p className="muted">Chargement de la carte…</p>}>
         <EuropeMap countries={Object.fromEntries(data.countries.map((row) => [row.code, row]))} regions={Object.fromEntries((data.regions ?? []).map((row) => [row.slug, row]))} selected={country} onSelect={setCountry} />
       </Suspense>
+
+      {country && <Balance country={country} rows={data.regions ?? []} sector={sector} />}
 
       <div className={styles.lead}>
         <div className={styles.cash}>
@@ -200,6 +270,7 @@ export function Dashboard(props: PanelProps) {
                     <StageIcon stage={st.stage} size={20} title={`${st.label} : ${st.hint}`} />
                   </th>
                 ))}
+                <th>Ce qu’il manque</th>
               </tr>
             </thead>
             <tbody>
@@ -213,6 +284,11 @@ export function Dashboard(props: PanelProps) {
                       {row[st.field]}
                     </td>
                   ))}
+                  <td>
+                    <span className={styles.pill} data-tone={verdict(row).tone === 'none' ? undefined : verdict(row).tone}>
+                      {verdict(row).label}
+                    </span>
+                  </td>
                 </tr>
               ))}
             </tbody>

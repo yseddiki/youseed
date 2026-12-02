@@ -62,6 +62,11 @@ const sv: ProPages = {
     submit: 'Skapa mitt konto',
     doneTitle: 'Titta i er inkorg',
     doneBody: 'Vi har skickat en aktiveringslänk. Ett klick, så börjar förfrågningar inom era branscher komma.',
+    readyTitle: (company) => `${company}: ert konto är klart`,
+    readyLead: 'Vi har förberett det med det som står på er webbplats. Ett klick aktiverar det, inget att fylla i: era 2 första kontakter är gratis.',
+    activate: 'Aktivera mitt konto',
+    readyTerms: (rate) => `Genom att aktivera kontot godkänner ni villkoren för företag: varje mottagen kontakt debiteras till branschens pris, och en provision på ${rate} ska betalas på beloppet exkl. moms för varje offert som en kund accepterar på YouSeed.`,
+    readyOther: 'Är det inte ert företag, eller vill ni hellre registrera er själva? Formuläret finns längre ned.',
   },
   unsubscribe: { title: 'Avregistrering', working: 'Ett ögonblick…', done: 'Klart: den här adressen får inte längre någon e-post från YouSeed till företag.' },
   errors: {

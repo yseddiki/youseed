@@ -17,7 +17,7 @@ FR/NL/EN, fonctions DigitalOcean (Node 22, CommonJS), MongoDB managé, SendGrid,
 | Client accepte un devis → coordonnées échangées, commission due, autres pros prévenus | `threads.js` `clientQuote` | Non |
 | Pro paie la commission (Stripe Checkout) → le webhook la marque payée ; impayée après 14 jours : plus de nouvelles demandes, un rappel | `threads.js` + `shop/webhook` + `nurture.js` | Seulement pour annuler une commission |
 | Pro s’inscrit → lien d’activation → 2 contacts offerts → reçoit aussitôt les demandes en attente | `partners.js` | Non |
-| Prospect répond oui → compte préparé avec ses données (`invited`, inactif) → un e-mail → il vérifie, complète, accepte les conditions → actif | `partners.js` `invite` / `confirm` | Non (en mode brouillon, l’agent répond avec le lien d’inscription) |
+| Prospect répond oui → compte préparé avec ses données (`invited`, inactif) → un e-mail → **un clic l’active** (rien à remplir ; numéro d’entreprise et téléphone demandés avec le premier devis). Même chose depuis le bouton du premier e-mail (`POST /pros/activate`). | `partners.js` `invite` / `activateRef` / `profile` | Non (en mode brouillon, l’agent répond avec le lien d’inscription) |
 | Pro recharge son solde (Stripe Checkout, facture) → webhook crédite → demandes en attente relancées | `partners.js` + `shop/webhook` | Non |
 | Faux contact signalé sous 7 jours → recrédité (quota 20 %/mois) | `partners.js` `dispute` | Seulement au-delà du quota |
 | Prospection : l’agent trouve des entreprises là où il manque des pros, l’API envoie 2 e-mails max | `docs/agents/prospection.md` + `prospects.js` | Non |
@@ -92,7 +92,7 @@ docs/
 
 Public : `POST /requests`, `POST /contact`, `POST /pros/signup`, `POST /pros/login`, `POST /pros/session`, `GET /pros/prefill` (pré-remplit l’inscription depuis le lien d’un e-mail de prospection), `POST /unsubscribe`,
 et la page privée du client (lien secret reçu par e-mail) : `GET /client/request`, `POST /client/messages`, `POST /client/quote`, `POST /client/replace` (après un devis refusé : un autre pro à la place, 2 fois au plus).
-Pro connecté (`Bearer ysp_…`) : `GET /pros/me`, `POST /pros/settings`, `POST /pros/dispute`, `POST /pros/checkout`, `POST /pros/logout`, `POST /pros/confirm` (compte préparé à confirmer),
+Pro connecté (`Bearer ysp_…`) : `GET /pros/me`, `POST /pros/settings`, `POST /pros/dispute`, `POST /pros/checkout`, `POST /pros/logout`, `POST /pros/profile` (numéro d’entreprise et téléphone, avant le premier devis) ; sans session : `POST /pros/activate` (lien personnel de l’e-mail de prospection : un clic, compte actif),
 `POST /pros/messages`, `POST /pros/quote`, `POST /pros/commission/checkout`.
 Agents (`Bearer ysk_…` ou `ADMIN_KEY`) : `GET /admin/overview` (`?country=be` pour un seul pays, `?sector=toiture` pour un seul marché ; par pays et par région : `clientSeeds`, `clientLeads`, `requestsOpen`, `requestsQuoted`, `prosContacted`, `prosTalking`, `partnersActive`), `GET /admin/insights` (cellules belges par défaut ; `?country=fr` ou `all` ; `open` = pays ouverts à la prospection), `GET /admin/insights`, `GET /admin/requests`,
 `POST /admin/requests/ingest`, `POST /admin/requests/rematch`, `GET /admin/prospects`, `POST /admin/prospects/ingest`,

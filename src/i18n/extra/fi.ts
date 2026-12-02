@@ -62,6 +62,11 @@ const fi: ProPages = {
     submit: 'Luo tili',
     doneTitle: 'Tarkistakaa sähköpostinne',
     doneBody: 'Lähetimme teille aktivointilinkin. Yksi napsautus, ja alanne tarjouspyyntöjä alkaa saapua.',
+    readyTitle: (company) => `${company}: tilinne on valmis`,
+    readyLead: 'Valmistelimme sen verkkosivujenne tietojen perusteella. Yksi napsautus aktivoi sen, mitään ei tarvitse täyttää: 2 ensimmäistä yhteydenottoa ovat ilmaisia.',
+    activate: 'Aktivoi tili',
+    readyTerms: (rate) => `Aktivoimalla tilin hyväksytte yrityksiä koskevat ehdot: jokaisesta saadusta yhteydenotosta veloitetaan alan hinta, ja jokaisesta tarjouksesta, jonka asiakas hyväksyy YouSeedissä, maksetaan välityspalkkio (${rate}) arvonlisäverottomasta summasta.`,
+    readyOther: 'Eikö tämä ole teidän yrityksenne, tai haluatteko rekisteröityä itse? Lomake on alempana.',
   },
   unsubscribe: { title: 'Peruutus', working: 'Hetkinen…', done: 'Valmis: tähän osoitteeseen ei enää lähetetä YouSeedin yrityksille suunnattuja viestejä.' },
   errors: {

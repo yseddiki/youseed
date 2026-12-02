@@ -155,3 +155,16 @@
   max-width: 320px;
   margin: 14px 0 6px;
 }
+
+/* Arrived from our e-mail: the account is ready, the facts we know sit under the title. */
+.readyFacts {
+  font-weight: 700;
+  margin: 0 0 20px;
+}
+
+.readyTerms {
+  max-width: 62ch;
+  margin: 16px 0 0;
+  font-size: 0.86rem;
+  opacity: 0.85;
+}

@@ -27,8 +27,9 @@ Base : `https://youseed.eu/api/site/api` — en-têtes `Authorization: Bearer $Y
   (`wholeDomain: false` si l’adresse est un webmail : gmail, outlook, skynet…).
 - `POST /admin/crm/tasks` → `{ "email", "label", "title", "dueAt" }` : ce que Youssef doit faire lui-même.
 - `POST /admin/partners/invite` → `{ "email" }` : le prospect a dit oui. L’API prépare son compte avec ce qu’on sait
-  déjà (société, secteur, zone, ville, site) et lui envoie un seul e-mail avec le lien pour vérifier, compléter et
-  activer. Le compte reste inactif tant qu’il n’a pas confirmé. Réponse : `"status": "sent"`, `"held"` (avec la
+  déjà (société, secteur, zone, ville, site) et lui envoie un seul e-mail dont le bouton active le compte
+  en un clic : il n’a rien à remplir, et tu ne lui demandes ni numéro d’entreprise ni téléphone. Le compte reste
+  inactif tant qu’il n’a pas cliqué ; s’il ne clique pas, un seul rappel part tout seul deux jours plus tard. Réponse : `"status": "sent"`, `"held"` (avec la
   raison) ou `"exists"` (il a déjà un compte).
 - `POST /admin/crm/emails` → `{ "to", "subject", "body", "send": true }` : la réponse. L’API répond
   `"status": "sent"` ou `"status": "draft"` avec `"held"` (la raison). Par défaut tout reste en brouillon : Youssef

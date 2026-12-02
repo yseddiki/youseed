@@ -8,7 +8,8 @@ const mail = require('./mail')
  * rules of prospects.js) and never to requesters (the site promises nobody
  * chases them).
  *
- * 1. Signed up but not activated after 2 days: one reminder with a fresh link, once.
+ * 1. Signed up — or said yes by e-mail and got a prepared account — but did not
+ *    click the link after 2 days: one reminder with a fresh link, once.
  * 2. Wallet empty while requests of their sectors and provinces are waiting:
  *    the real number of waiting requests, at most every 14 days.
  * 3. A commission on an accepted quote is overdue: one reminder per deal.
@@ -50,12 +51,12 @@ async function sendDue(db) {
   let errors = 0
 
   const pending = await partners
-    .find({ status: 'pending', activationReminderAt: null, createdAt: { $lte: new Date(now - ACTIVATION_AFTER_DAYS * DAY), $gte: new Date(now - ACTIVATION_UNTIL_DAYS * DAY) } })
+    .find({ status: { $in: ['pending', 'invited'] }, activationReminderAt: null, createdAt: { $lte: new Date(now - ACTIVATION_AFTER_DAYS * DAY), $gte: new Date(now - ACTIVATION_UNTIL_DAYS * DAY) } })
     .limit(MAX_PER_RUN)
     .toArray()
   for (const partner of pending) {
     // Claim first: two runs at the same time never remind the same pro twice.
-    const claimed = await partners.findOneAndUpdate({ _id: partner._id, status: 'pending', activationReminderAt: null }, { $set: { activationReminderAt: now } })
+    const claimed = await partners.findOneAndUpdate({ _id: partner._id, status: { $in: ['pending', 'invited'] }, activationReminderAt: null }, { $set: { activationReminderAt: now } })
     if (!claimed) continue
     try {
       await mail.partnerActivationReminder(partner, await createLinkToken(db, partner, WELCOME_LINK_TTL_MS))

@@ -33,8 +33,9 @@ function declared(input) {
   if (regions.some((r) => countryOf(r) !== country)) throw new ClientError(400, 'one_country')
   const vat = str(input.vat, 20, { required: true }).replace(/[\s.]/g, '').toUpperCase()
   if (!COUNTRIES[country].validVat(vat)) throw new ClientError(400, 'invalid_vat')
-  const phone = str(input.phone, 25, { required: true })
-  if (!PHONE_RE.test(phone)) throw new ClientError(400, 'invalid_phone')
+  // The phone is asked later, with the first quote: fewer fields, fewer people giving up here.
+  const phone = str(input.phone, 25)
+  if (phone && !PHONE_RE.test(phone)) throw new ClientError(400, 'invalid_phone')
   mustConfirm(input.terms)
   return { regions, country, vat, phone }
 }
@@ -118,7 +119,7 @@ async function signup(db, input, headers) {
   const now = new Date()
   const partner = {
     company: str(input.company, 160, { required: true }),
-    contactName: str(input.contactName, 120, { required: true }),
+    contactName: str(input.contactName, 120),
     vat: COUNTRIES[country].normalizeVat(vat),
     vatCheck,
     email: address,
@@ -153,13 +154,100 @@ async function signup(db, input, headers) {
   return respond(200, { ok: true })
 }
 
+/** The account of a company we wrote to, built from what prospecting already knows: nothing for them to type. */
+function prepared(prospect, extra) {
+  const website = prospect.website || ''
+  const now = new Date()
+  const country = countryOf(prospect.region)
+  return {
+    company: prospect.company,
+    contactName: '',
+    vat: '',
+    email: prospect.email,
+    domain: companyDomain(prospect.email, website),
+    phone: '',
+    website,
+    city: prospect.city || '',
+    sectors: [prospect.sector],
+    regions: [prospect.region],
+    country,
+    locale: locale(prospect.locale),
+    lang: OUTREACH_LANG[country] || '',
+    paused: false,
+    freeLeads: 0,
+    balanceCents: 0,
+    leadsReceived: 0,
+    lastLeadAt: null,
+    termsAcceptedAt: null,
+    createdAt: now,
+    updatedAt: now,
+    ...extra,
+  }
+}
+
+/**
+ * Switches an account on: the click on the personal link is the confirmation of
+ * the address and the acceptance of the terms the e-mail spells out. Welcome
+ * contacts are added once, and requests that were waiting are served right away.
+ */
+async function switchOn(db, partner) {
+  const now = new Date()
+  const partners = db.collection('partners')
+  const updated = await partners.findOneAndUpdate(
+    { _id: partner._id, status: { $in: ['pending', 'invited'] } },
+    { $set: { status: 'active', activatedAt: now, updatedAt: now, termsAcceptedAt: partner.termsAcceptedAt || now }, $inc: { freeLeads: WELCOME_LEADS } },
+    { returnDocument: 'after' },
+  )
+  if (!updated) return partners.findOne({ _id: partner._id })
+  await db.collection('ledger').insertOne({ partnerId: updated._id, kind: 'welcome', deltaCents: 0, freeLeads: WELCOME_LEADS, at: now })
+  await db.collection('prospects').updateOne({ partnerId: updated._id }, { $set: { status: 'converted', convertedAt: now, nextSendAt: null } })
+  await rematchOpen(db, { sector: { $in: updated.sectors }, region: { $in: updated.regions } })
+  return updated
+}
+
+async function openSession(db, partner) {
+  const sessionToken = randomToken(SESSION_PREFIX)
+  await db.collection('pro_tokens').insertOne({ hash: hash(sessionToken), kind: 'session', partnerId: partner._id, expiresAt: new Date(Date.now() + SESSION_TTL_MS) })
+  return sessionToken
+}
+
+/**
+ * POST /pros/activate { ref } — the button of a prospecting e-mail, one click
+ * further: the company's account exists and is on, and the pro is signed in.
+ * `ref` is the personal part of the link we sent to their own address, so
+ * whoever holds it reads that mailbox — the same proof as an activation link.
+ * It only ever opens an account that is not active yet: afterwards, signing in
+ * goes through a link sent to the mailbox, like for everyone.
+ */
+async function activateRef(db, input, headers) {
+  await throttle(db, `activate:${clientIp(headers)}`, 10)
+  const ref = str(input.ref, 20)
+  if (!/^[A-Za-z0-9_-]{12}$/.test(ref)) throw new ClientError(400, 'link_expired')
+  const prospect = await db.collection('prospects').findOne({ unsubToken: { $regex: `^${ref}` }, audience: { $ne: 'client' } })
+  if (!prospect || prospect.status === 'unsubscribed' || (await require('./prospects').isSuppressed(db, prospect.email))) throw new ClientError(400, 'link_expired')
+  const partners = db.collection('partners')
+  let partner = await partners.findOne({ email: prospect.email })
+  if (partner && !['pending', 'invited'].includes(partner.status)) {
+    if (partner.status === 'active') await sendLink(db, partner, { welcome: false })
+    return respond(200, { ok: true, status: 'login' })
+  }
+  if (!partner) {
+    partner = prepared(prospect, { status: 'pending', ref: 'link' })
+    partner._id = (await partners.insertOne(partner)).insertedId
+    await db.collection('prospects').updateOne({ _id: prospect._id }, { $set: { partnerId: partner._id } })
+  }
+  partner = await switchOn(db, partner)
+  return respond(200, { ok: true, status: 'active', session: await openSession(db, partner) })
+}
+
 /**
  * POST /admin/partners/invite { email } — a prospect answered yes. Their account
  * is prepared from what prospecting already knows (company, sector, zone, city,
- * site) and one e-mail lets them check it, complete it and switch it on.
+ * site) and one e-mail carries the link that switches it on: one click, nothing
+ * to fill in. The company number and the phone are asked with the first quote.
  *
- * Until they confirm, the account is `invited`: no request is sent to it and
- * nothing is owed — there is no company number and no accepted terms yet.
+ * Until that click, the account is `invited`: no request is sent to it and
+ * nothing is owed — the terms are accepted by the click, not before.
  * For an agent this e-mail is one of its replies: crm.agentHold decides.
  */
 async function invite(db, input, actor) {
@@ -181,31 +269,7 @@ async function invite(db, input, actor) {
   const now = new Date()
   if (!partner) {
     const website = prospect.website || ''
-    partner = {
-      company: prospect.company,
-      contactName: '',
-      vat: '',
-      email: address,
-      domain: companyDomain(address, website),
-      phone: '',
-      website,
-      city: prospect.city || '',
-      sectors: [prospect.sector],
-      regions: [prospect.region],
-      country: countryOf(prospect.region),
-      locale: locale(prospect.locale),
-      status: 'invited',
-      paused: false,
-      freeLeads: 0,
-      balanceCents: 0,
-      leadsReceived: 0,
-      lastLeadAt: null,
-      termsAcceptedAt: null,
-      ref: 'invite',
-      invitedBy: by,
-      createdAt: now,
-      updatedAt: now,
-    }
+    partner = prepared(prospect, { status: 'invited', ref: 'invite', invitedBy: by })
     partner._id = (await partners.insertOne(partner)).insertedId
     // The prospecting sequence stops here: from now on this company is talked to as a pro.
     await db.collection('prospects').updateOne({ _id: prospect._id }, { $set: { status: 'replied', nextSendAt: null, repliedAt: prospect.repliedAt || now, partnerId: partner._id } })
@@ -216,47 +280,22 @@ async function invite(db, input, actor) {
 }
 
 /**
- * POST /pros/confirm — the invited pro checks the prepared account, completes it
- * (company number, phone, contact) and accepts the terms: only then is it active.
+ * POST /pros/profile { vat, phone, contactName? } — what an account opened in
+ * one click still lacks, asked when it first matters: before the first quote.
+ * The company number goes through the same checks as at sign-up (format, VIES).
  */
-async function confirm(db, input, headers) {
-  const partner = await requirePro(db, headers, { invited: true })
-  if (partner.status !== 'invited') return respond(200, { ok: true, partner: partnerShape(partner) })
-
-  const { regions, country, vat, phone } = declared(input)
+async function profile(db, input, headers) {
+  const partner = await requirePro(db, headers)
+  const country = partner.country || countryOf(partner.regions[0])
+  const vat = str(input.vat, 20, { required: true }).replace(/[\s.]/g, '').toUpperCase()
+  if (!COUNTRIES[country].validVat(vat)) throw new ClientError(400, 'invalid_vat')
+  const phone = str(input.phone, 25, { required: true })
+  if (!PHONE_RE.test(phone)) throw new ClientError(400, 'invalid_phone')
   const vatCheck = await vatCheckOf(country, vat)
-  const website = str(input.site, 200)
-  const now = new Date()
-  const updated = await db.collection('partners').findOneAndUpdate(
-    { _id: partner._id, status: 'invited' },
-    {
-      $set: {
-        company: str(input.company, 160, { required: true }),
-        contactName: str(input.contactName, 120, { required: true }),
-        vat: COUNTRIES[country].normalizeVat(vat),
-        vatCheck,
-        phone,
-        website,
-        domain: companyDomain(partner.email, website),
-        city: str(input.city, 80),
-        sectors: listOf(input.sectors, Object.keys(SECTORS), { min: 1 }),
-        regions,
-        country,
-        status: 'active',
-        termsAcceptedAt: now,
-        activatedAt: now,
-        updatedAt: now,
-      },
-      $inc: { freeLeads: WELCOME_LEADS },
-    },
-    { returnDocument: 'after' },
-  )
-  if (!updated) return respond(200, { ok: true, partner: partnerShape(await db.collection('partners').findOne({ _id: partner._id })) })
-
-  await db.collection('ledger').insertOne({ partnerId: updated._id, kind: 'welcome', deltaCents: 0, freeLeads: WELCOME_LEADS, at: now })
-  await db.collection('prospects').updateOne({ partnerId: updated._id }, { $set: { status: 'converted', convertedAt: now } })
-  // Requests that were waiting for a pro like this one get served right away.
-  await rematchOpen(db, { sector: { $in: updated.sectors }, region: { $in: updated.regions } })
+  const set = { vat: COUNTRIES[country].normalizeVat(vat), vatCheck, phone, updatedAt: new Date() }
+  const contactName = str(input.contactName, 120)
+  if (contactName) set.contactName = contactName
+  const updated = await db.collection('partners').findOneAndUpdate({ _id: partner._id }, { $set: set }, { returnDocument: 'after' })
   return respond(200, { ok: true, partner: partnerShape(updated) })
 }
 
@@ -280,26 +319,9 @@ async function session(db, input, headers) {
   let partner = await partners.findOne({ _id: link.partnerId, status: { $ne: 'banned' } })
   if (!partner) throw new ClientError(400, 'link_expired')
 
-  if (partner.status === 'pending') {
-    const now = new Date()
-    partner = await partners.findOneAndUpdate(
-      { _id: partner._id, status: 'pending' },
-      { $set: { status: 'active', activatedAt: now, updatedAt: now }, $inc: { freeLeads: WELCOME_LEADS } },
-      { returnDocument: 'after' },
-    ) || (await partners.findOne({ _id: link.partnerId }))
-    await db.collection('ledger').insertOne({ partnerId: partner._id, kind: 'welcome', deltaCents: 0, freeLeads: WELCOME_LEADS, at: now })
-    // Requests that were waiting for a pro like this one get served right away.
-    await rematchOpen(db, { sector: { $in: partner.sectors }, region: { $in: partner.regions } })
-  }
-
-  const sessionToken = randomToken(SESSION_PREFIX)
-  await db.collection('pro_tokens').insertOne({
-    hash: hash(sessionToken),
-    kind: 'session',
-    partnerId: partner._id,
-    expiresAt: new Date(Date.now() + SESSION_TTL_MS),
-  })
-  return respond(200, { ok: true, session: sessionToken })
+  // First click on the link: the account is on (signed up on the site, or prepared after a « yes » by e-mail).
+  if (partner.status === 'pending' || partner.status === 'invited') partner = await switchOn(db, partner)
+  return respond(200, { ok: true, session: await openSession(db, partner) })
 }
 
 /** `invited: true` also lets in a pro whose prepared account isn't confirmed yet (only to read and confirm it). */
@@ -330,6 +352,8 @@ function partnerShape(p) {
     vat: p.vat,
     /** What VIES said about the number: valid, unlisted (Belgian, not in VIES), unknown (no answer yet) or invalid. */
     vatCheck: p.vatCheck ? { state: p.vatCheck.state, name: p.vatCheck.name || '' } : null,
+    /** Company number and phone are there: the pro can send quotes. */
+    profileComplete: Boolean(p.vat && p.phone),
     sectors: p.sectors,
     regions: p.regions,
     status: p.status,
@@ -512,4 +536,4 @@ async function adminUpdate(db, input) {
   return respond(200, { ok: true })
 }
 
-module.exports = { signup, recheckVat, invite, confirm, login, session, logout, me, settings, dispute, checkout, adminList, adminUpdate, requirePro, companyDomain, createLinkToken, WELCOME_LINK_TTL_MS }
+module.exports = { signup, recheckVat, invite, activateRef, profile, login, session, logout, me, settings, dispute, checkout, adminList, adminUpdate, requirePro, companyDomain, createLinkToken, WELCOME_LINK_TTL_MS }

@@ -2,8 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Composer, Messages, QuoteCard, type ThreadLabels } from '../components/thread/Thread'
 import { dateLocale, type Quote, type ThreadMessage } from '../components/thread/types'
-import { CountrySelect } from '../components/common/CountrySelect'
-import { PACKS, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, regionsOf, type CountryCode } from '../data/sectors'
+import { PACKS, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, regionsOf } from '../data/sectors'
 import { ApiError, apiGet, apiPost, errorText, store } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
@@ -15,8 +14,8 @@ const SESSION_KEY = 'youseed-pro'
 const REFRESH_MS = 60_000
 
 interface Partner {
-  /** 'invited' = prepared for a prospect who said yes; inactive until they confirm it. */
-  status?: 'active' | 'invited'
+  /** Company number and phone are there: quotes can be sent. */
+  profileComplete?: boolean
   contactName?: string
   phone?: string
   website?: string
@@ -113,133 +112,64 @@ export function ProAreaPage() {
   return session ? <Dashboard session={session} onExpired={logout} paid={params.get('paid') === '1'} /> : <Login initialError={linkError} />
 }
 
-/** A prepared account (the pro said yes by e-mail): check, complete, accept the terms — then it is active. */
-function Confirm({ partner, session, onDone }: { partner: Partner; session: string; onDone: () => void }) {
-  const { t, tr, locale } = useI18n()
-  const [sectors, setSectors] = useState<string[]>(partner.sectors)
-  const [regions, setRegions] = useState<string[]>(partner.regions)
-  const [country, setCountry] = useState<CountryCode>(() => countryOfRegion(partner.regions[0]))
+/**
+ * What an account opened in one click still lacks. Asked here, when it first
+ * matters: the client receives the company number and the phone with the quote
+ * they accept.
+ */
+function Profile({ partner, session, onDone }: { partner: Partner; session: string; onDone: () => void }) {
+  const { t } = useI18n()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  function toggle(list: string[], value: string, setter: (v: string[]) => void) {
-    setter(list.includes(value) ? list.filter((v) => v !== value) : [...list, value])
-  }
-
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setError('')
-    if (!sectors.length || !regions.length) return setError(t.errors.invalid_choice)
     const data = new FormData(event.currentTarget)
     setBusy(true)
+    setError('')
     try {
-      await apiPost(
-        '/pros/confirm',
-        {
-          company: data.get('company'),
-          contactName: data.get('contactName'),
-          vat: data.get('vat'),
-          phone: data.get('phone'),
-          site: data.get('site'),
-          city: data.get('city'),
-          sectors,
-          regions,
-          terms: data.get('terms') === 'on',
-        },
-        session,
-      )
+      await apiPost('/pros/profile', { vat: data.get('vat'), phone: data.get('phone'), contactName: data.get('contactName') }, session)
       onDone()
     } catch (err) {
-      setBusy(false)
       setError(errorText(err, t.errors, t.common.genericError))
+    } finally {
+      setBusy(false)
     }
   }
 
   return (
-    <div className={`wrap ${form.page}`}>
-      <form className={`${form.card} ${styles.confirm}`} onSubmit={onSubmit}>
-        <div>
-          <h1 className={styles.loginTitle}>{t.proArea.confirmTitle}</h1>
-          <p className="muted">{t.proArea.confirmLead}</p>
-        </div>
-        <div className={form.row}>
-          <label className="field">
-            <span>{t.prosPage.company}</span>
-            <input name="company" className="input" required maxLength={160} autoComplete="organization" defaultValue={partner.company} />
-          </label>
-          <label className="field">
-            <span>{t.prosPage.vat}</span>
-            <input name="vat" className="input" required maxLength={20} placeholder={t.prosPage.vatPlaceholder} defaultValue={partner.vat} />
-          </label>
-        </div>
-        <div className={form.row}>
-          <label className="field">
-            <span>{t.prosPage.contactName}</span>
-            <input name="contactName" className="input" required maxLength={120} autoComplete="name" defaultValue={partner.contactName} />
-          </label>
-          <label className="field">
-            <span>{t.prosPage.phone}</span>
-            <input name="phone" type="tel" className="input" required maxLength={25} autoComplete="tel" defaultValue={partner.phone} />
-          </label>
-        </div>
-        <div className={form.row}>
-          <label className="field">
-            <span>{t.prosPage.city}</span>
-            <input name="city" className="input" maxLength={80} autoComplete="address-level2" defaultValue={partner.city} />
-          </label>
-          <label className="field">
-            <span>
-              {t.prosPage.site} <small>({t.common.optional})</small>
-            </span>
-            <input name="site" className="input" maxLength={200} inputMode="url" defaultValue={partner.website} />
-          </label>
-        </div>
-        <fieldset>
-          <legend className="legend">{t.prosPage.sectors}</legend>
-          <div className="chips">
-            {SECTORS.map((s) => (
-              <label key={s.slug} className="chip">
-                <input type="checkbox" checked={sectors.includes(s.slug)} onChange={() => toggle(sectors, s.slug, setSectors)} />
-                {tr(s.short)}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <CountrySelect
-          value={country}
-          onChange={(next) => {
-            setCountry(next)
-            const only = regionsOf(next)
-            setRegions(only.length === 1 ? [only[0].slug] : [])
-          }}
-        />
-        <fieldset>
-          <legend className="legend">{t.prosPage.regions}</legend>
-          <div className="chips">
-            {regionsOf(country).map((r) => (
-              <label key={r.slug} className="chip">
-                <input type="checkbox" checked={regions.includes(r.slug)} onChange={() => toggle(regions, r.slug, setRegions)} />
-                {tr(r.name)}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <label className="check">
-          <input type="checkbox" name="terms" required />
-          <span>{t.prosPage.terms(commissionLabel(locale))}</span>
+    <form className={`${form.card} ${styles.profile}`} onSubmit={onSubmit}>
+      <div>
+        <h2>{t.proArea.confirmTitle}</h2>
+        <p className="muted">{t.proArea.confirmLead}</p>
+      </div>
+      <div className={form.row}>
+        <label className="field">
+          <span>{t.prosPage.vat}</span>
+          <input name="vat" className="input" required maxLength={20} placeholder={t.prosPage.vatPlaceholder} defaultValue={partner.vat} />
         </label>
-        {error && (
-          <p className="notice notice-error" role="alert">
-            {error}
-          </p>
-        )}
-        <div>
-          <button type="submit" className="btn btn-pollen" disabled={busy}>
-            {busy ? t.common.sending : t.proArea.confirmSubmit}
-          </button>
-        </div>
-      </form>
-    </div>
+        <label className="field">
+          <span>{t.prosPage.phone}</span>
+          <input name="phone" type="tel" className="input" required maxLength={25} autoComplete="tel" defaultValue={partner.phone} />
+        </label>
+      </div>
+      <label className="field">
+        <span>
+          {t.prosPage.contactName} <small>({t.common.optional})</small>
+        </span>
+        <input name="contactName" className="input" maxLength={120} autoComplete="name" defaultValue={partner.contactName} />
+      </label>
+      {error && (
+        <p className="notice notice-error" role="alert">
+          {error}
+        </p>
+      )}
+      <div>
+        <button type="submit" className="btn btn-ink" disabled={busy}>
+          {busy ? t.common.sending : t.proArea.confirmSubmit}
+        </button>
+      </div>
+    </form>
   )
 }
 
@@ -384,8 +314,6 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
     )
   }
 
-  if (me.partner.status === 'invited') return <Confirm partner={me.partner} session={session} onDone={load} />
-
   const { partner, leads } = me
   const commissionDue = partner.commissionDueCents ?? 0
   return (
@@ -398,6 +326,7 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
       </div>
 
       {paid && <p className="notice notice-ok">{t.proArea.paidThanks}</p>}
+      {partner.profileComplete === false && <Profile partner={partner} session={session} onDone={load} />}
       {partner.commissionBlocked && (
         <p className="notice notice-error" role="alert">
           {t.proArea.commissionBlocked}
@@ -459,6 +388,7 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
                 key={lead.matchId}
                 lead={lead}
                 busy={busy}
+                canQuote={partner.profileComplete !== false}
                 onDispute={(reason) => post('/pros/dispute', { matchId: lead.matchId, reason })}
                 onMessage={(text) => post('/pros/messages', { matchId: lead.matchId, text })}
                 onQuote={(amount, description) => post('/pros/quote', { matchId: lead.matchId, amount, description })}
@@ -509,6 +439,8 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
 }
 
 interface LeadCardProps {
+  /** False while the company number or the phone is missing. */
+  canQuote: boolean
   lead: Lead
   busy: boolean
   onDispute: (reason: DisputeReason) => void
@@ -517,7 +449,7 @@ interface LeadCardProps {
   onPayCommission: () => void
 }
 
-function LeadCard({ lead, busy, onDispute, onMessage, onQuote, onPayCommission }: LeadCardProps) {
+function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onPayCommission }: LeadCardProps) {
   const { t, tr, locale } = useI18n()
   const p = t.proArea
   const r = lead.request
@@ -619,7 +551,7 @@ function LeadCard({ lead, busy, onDispute, onMessage, onQuote, onPayCommission }
             <Messages messages={thread.messages} me="pro" labels={labels} />
             {thread.quote && <QuoteCard quote={thread.quote} title={p.quoteTitle} exclVat={p.exclVat} status={p.quoteStatus[thread.quote.status]} />}
             {open && <Composer label={p.messageLabel} placeholder={p.messagePlaceholder} send={p.send} disabled={busy} onSend={onMessage} />}
-            {open && <QuoteForm replacing={Boolean(thread.quote)} busy={busy} onQuote={onQuote} />}
+            {open && (canQuote ? <QuoteForm replacing={Boolean(thread.quote)} busy={busy} onQuote={onQuote} /> : <p className="muted">{p.profileNeeded}</p>)}
           </div>
         </details>
       )}

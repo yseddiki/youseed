@@ -33,7 +33,8 @@ const PRO_ROUTES = {
   'POST /pros/checkout': (db, input, headers) => partners.checkout(db, input, headers),
   'POST /pros/logout': (db, input, headers) => partners.logout(db, input, headers),
   // A prospect who said yes gets a prepared account; this is where they complete and activate it.
-  'POST /pros/confirm': (db, input, headers) => partners.confirm(db, input, headers),
+  'POST /pros/activate': (db, input, headers) => partners.activateRef(db, input, headers),
+  'POST /pros/profile': (db, input, headers) => partners.profile(db, input, headers),
   // Conversation with the client, quote, and the commission once a quote is accepted.
   'POST /pros/messages': async (db, input, headers) => threads.proMessage(db, await partners.requirePro(db, headers), input),
   'POST /pros/quote': async (db, input, headers) => threads.proQuote(db, await partners.requirePro(db, headers), input),

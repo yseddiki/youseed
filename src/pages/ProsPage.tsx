@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { CountrySelect } from '../components/common/CountrySelect'
 import { COMMISSION_DUE_DAYS, PACKS, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, guessCountry, leadPriceFor, regionsOf, type CountryCode } from '../data/sectors'
-import { apiGet, apiPost, errorText } from '../lib/api'
+import { apiGet, apiPost, errorText, store } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
 import { Faq } from '../components/common/Faq'
 import { faqJsonLd, useSeo } from '../lib/seo'
@@ -15,6 +15,7 @@ type Prefill = { company: string; email: string; city: string; site: string; sec
 export function ProsPage() {
   const { t, tr, locale, lang, sectorText, englishNote } = useI18n()
   const [params] = useSearchParams()
+  const navigate = useNavigate()
   const [sectors, setSectors] = useState<string[]>(() => {
     const s = findSector(params.get('s') ?? undefined)
     return s ? [s.slug] : []
@@ -63,6 +64,28 @@ export function ProsPage() {
     setter(list.includes(value) ? list.filter((v) => v !== value) : [...list, value])
   }
 
+  /**
+   * The company opened its own link from our e-mail: its account is prepared.
+   * One click switches it on and signs the pro in — no form, no second e-mail.
+   */
+  async function activate() {
+    setError('')
+    setStatus('sending')
+    try {
+      const res = await apiPost<{ status: 'active' | 'login'; session?: string }>('/pros/activate', { ref })
+      if (res.session) {
+        store.set('youseed-pro', res.session)
+        navigate('/espace-pro')
+        return
+      }
+      // Already a pro: a sign-in link has just gone to their mailbox.
+      setStatus('done')
+    } catch (err) {
+      setStatus('idle')
+      setError(errorText(err, t.errors, t.common.genericError))
+    }
+  }
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError('')
@@ -72,12 +95,8 @@ export function ProsPage() {
     try {
       await apiPost('/pros/signup', {
         company: data.get('company'),
-        contactName: data.get('contactName'),
         vat: data.get('vat'),
         email: data.get('email'),
-        phone: data.get('phone'),
-        site: data.get('site'),
-        city: data.get('city'),
         sectors,
         regions,
         terms: data.get('terms') === 'on',
@@ -98,11 +117,36 @@ export function ProsPage() {
     <>
       <section className={styles.intro}>
         <div className="wrap">
-          <h1 className={styles.title}>{t.prosPage.title}</h1>
-          <p className="lead">{t.prosPage.lead}</p>
-          <a href="#signup" className="btn btn-pollen">
-            {t.prosPage.signupTitle}
-          </a>
+          {known && status !== 'done' ? (
+            <>
+              <h1 className={styles.title}>{t.prosPage.readyTitle(known.company)}</h1>
+              <p className="lead">{t.prosPage.readyLead}</p>
+              <p className={styles.readyFacts}>{[findSector(known.sector) ? sectorText(findSector(known.sector)!, 'name') : '', REGIONS.find((r) => r.slug === known.region) ? tr(REGIONS.find((r) => r.slug === known.region)!.name) : '', known.email].filter(Boolean).join(' · ')}</p>
+              <button type="button" className="btn btn-pollen" disabled={status === 'sending'} onClick={activate}>
+                {status === 'sending' ? t.common.sending : t.prosPage.activate}
+              </button>
+              {error && (
+                <p className="notice notice-error" role="alert">
+                  {error}
+                </p>
+              )}
+              <p className={styles.readyTerms}>{t.prosPage.readyTerms(commissionLabel(locale))}</p>
+              <p className={styles.readyTerms}>{t.prosPage.readyOther}</p>
+            </>
+          ) : known ? (
+            <>
+              <h1 className={styles.title}>{t.prosPage.doneTitle}</h1>
+              <p className="lead">{t.prosPage.doneBody}</p>
+            </>
+          ) : (
+            <>
+              <h1 className={styles.title}>{t.prosPage.title}</h1>
+              <p className="lead">{t.prosPage.lead}</p>
+              <a href="#signup" className="btn btn-pollen">
+                {t.prosPage.signupTitle}
+              </a>
+            </>
+          )}
         </div>
       </section>
 
@@ -203,31 +247,9 @@ export function ProsPage() {
                     <input name="vat" className="input" required maxLength={20} placeholder={t.prosPage.vatPlaceholder} />
                   </label>
                 </div>
-                <div className={form.row}>
-                  <label className="field">
-                    <span>{t.prosPage.contactName}</span>
-                    <input name="contactName" className="input" required maxLength={120} autoComplete="name" />
-                  </label>
-                  <label className="field">
-                    <span>{t.prosPage.city}</span>
-                    <input name="city" className="input" maxLength={80} autoComplete="address-level2" defaultValue={known?.city} />
-                  </label>
-                </div>
-                <div className={form.row}>
-                  <label className="field">
-                    <span>{t.prosPage.email}</span>
-                    <input name="email" type="email" className="input" required maxLength={254} autoComplete="email" defaultValue={known?.email} />
-                  </label>
-                  <label className="field">
-                    <span>{t.prosPage.phone}</span>
-                    <input name="phone" type="tel" className="input" required maxLength={25} autoComplete="tel" />
-                  </label>
-                </div>
                 <label className="field">
-                  <span>
-                    {t.prosPage.site} <small>({t.common.optional})</small>
-                  </span>
-                  <input name="site" className="input" maxLength={200} inputMode="url" defaultValue={known?.site} />
+                  <span>{t.prosPage.email}</span>
+                  <input name="email" type="email" className="input" required maxLength={254} autoComplete="email" defaultValue={known?.email} />
                 </label>
                 <fieldset>
                   <legend className="legend">{t.prosPage.sectors}</legend>

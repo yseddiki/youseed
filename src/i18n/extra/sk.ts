@@ -62,6 +62,11 @@ const sk: ProPages = {
     submit: 'Vytvoriť účet',
     doneTitle: 'Skontrolujte si e-mail',
     doneBody: 'Poslali sme vám aktivačný odkaz. Jedno kliknutie a dopyty z vašich oblastí začnú prichádzať.',
+    readyTitle: (company) => `${company}: váš účet je pripravený`,
+    readyLead: 'Pripravili sme ho podľa údajov z vašej webovej stránky. Aktivujete ho jedným kliknutím, nič netreba vypĺňať: prvé 2 kontakty sú zadarmo.',
+    activate: 'Aktivovať účet',
+    readyTerms: (rate) => `Aktiváciou účtu súhlasíte s podmienkami pre firmy: každý prijatý kontakt sa účtuje za cenu danej oblasti a zo sumy bez DPH každej ponuky, ktorú zákazník prijme na YouSeed, sa platí provízia ${rate}.`,
+    readyOther: 'Nie je to vaša firma, alebo sa chcete radšej zaregistrovať sami? Formulár je nižšie.',
   },
   unsubscribe: { title: 'Odhlásenie', working: 'Chvíľu…', done: 'Hotovo: na túto adresu už YouSeed nebude posielať e-maily pre firmy.' },
   errors: {

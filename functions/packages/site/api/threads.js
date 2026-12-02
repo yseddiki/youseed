@@ -141,6 +141,8 @@ async function proMessage(db, partner, input) {
 async function proQuote(db, partner, input) {
   const { match, request, state } = await loadForPro(db, partner, input)
   if (state !== 'open') throw new ClientError(400, 'thread_closed')
+  // A quote commits the company: its number and a phone the client can call must be there by now.
+  if (!partner.vat || !partner.phone) throw new ClientError(400, 'profile_incomplete')
   await throttle(db, `quote:${match._id}`, 6)
   const amountCents = Math.round(Number(input.amount) * 100)
   if (!Number.isFinite(amountCents) || amountCents < MIN_QUOTE_CENTS || amountCents > MAX_QUOTE_CENTS) throw new ClientError(400, 'invalid_amount')

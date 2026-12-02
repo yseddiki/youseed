@@ -62,6 +62,11 @@ const hu: ProPages = {
     submit: 'Fiók létrehozása',
     doneTitle: 'Nézze meg a postafiókját',
     doneBody: 'Küldtünk egy aktiváló linket. Egy kattintás, és érkezni kezdenek a szakterületeik ajánlatkérései.',
+    readyTitle: (company) => `${company}: a fiókjuk elkészült`,
+    readyLead: 'A honlapjukon szereplő adatokkal készítettük elő. Egy kattintással aktiválható, semmit sem kell kitölteni: az első 2 kapcsolatfelvétel ingyenes.',
+    activate: 'Fiók aktiválása',
+    readyTerms: (rate) => `A fiók aktiválásával elfogadják a vállalkozásokra vonatkozó feltételeket: minden kapott kapcsolatfelvételért a szakterület díját számítjuk fel, és minden olyan árajánlat után, amelyet az ügyfél a YouSeeden elfogad, jutalék fizetendő: az áfa nélküli összeg után ${rate}.`,
+    readyOther: 'Ez nem az Önök cége, vagy inkább maguk regisztrálnának? Az űrlap lejjebb található.',
   },
   unsubscribe: { title: 'Leiratkozás', working: 'Egy pillanat…', done: 'Kész: erre a címre a YouSeed többé nem küld vállalkozásoknak szóló e-mailt.' },
   errors: {

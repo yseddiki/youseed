@@ -62,6 +62,11 @@ const lt: ProPages = {
     submit: 'Sukurti paskyrą',
     doneTitle: 'Patikrinkite el. paštą',
     doneBody: 'Išsiuntėme jums aktyvavimo nuorodą. Vienas paspaudimas, ir jūsų sričių užklausos pradės ateiti.',
+    readyTitle: (company) => `${company}: jūsų paskyra paruošta`,
+    readyLead: 'Paruošėme ją pagal tai, kas nurodyta jūsų svetainėje. Vienas paspaudimas ją aktyvuoja, nieko pildyti nereikia: pirmieji 2 kontaktai nemokami.',
+    activate: 'Aktyvuoti paskyrą',
+    readyTerms: (rate) => `Aktyvuodami paskyrą sutinkate su sąlygomis įmonėms: už kiekvieną gautą kontaktą nuskaičiuojama srities kaina, o už kiekvieną pasiūlymą, kurį klientas priima per YouSeed, mokamas ${rate} komisinis mokestis nuo sumos be PVM.`,
+    readyOther: 'Tai ne jūsų įmonė, o gal norite registruotis patys? Forma yra žemiau.',
   },
   unsubscribe: { title: 'Atsisakymas', working: 'Akimirką…', done: 'Atlikta: šiuo adresu YouSeed laiškai įmonėms nebebus siunčiami.' },
   errors: {

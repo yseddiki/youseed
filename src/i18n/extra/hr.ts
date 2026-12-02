@@ -62,6 +62,11 @@ const hr: ProPages = {
     submit: 'Izradi račun',
     doneTitle: 'Provjerite e-poštu',
     doneBody: 'Poslali smo vam poveznicu za aktivaciju. Jedan klik i upiti iz vaših područja počinju stizati.',
+    readyTitle: (company) => `${company}: vaš je račun spreman`,
+    readyLead: 'Pripremili smo ga s podacima s vaše internetske stranice. Aktivirate ga jednim klikom, bez ispunjavanja: prva 2 kontakta su besplatna.',
+    activate: 'Aktiviraj račun',
+    readyTerms: (rate) => `Aktivacijom računa prihvaćate uvjete za tvrtke: svaki primljeni kontakt naplaćuje se po cijeni područja, a na iznos bez PDV-a svake ponude koju klijent prihvati na YouSeedu plaća se provizija od ${rate}.`,
+    readyOther: 'Nije vaša tvrtka ili se radije želite sami registrirati? Obrazac je niže.',
   },
   unsubscribe: { title: 'Odjava', working: 'Trenutak…', done: 'Gotovo: na ovu adresu YouSeed više neće slati poruke za tvrtke.' },
   errors: {
