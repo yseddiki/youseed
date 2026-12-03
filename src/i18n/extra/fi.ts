@@ -92,6 +92,7 @@ const fi: ProPages = {
     nettoyage: { name: 'Toimisto- & kiinteistösiivous', short: 'Siivous' },
     jardin: { name: 'Pihat & viheralueet', short: 'Piha' },
     traiteur: { name: 'Catering & yritysaamiaiset', short: 'Catering' },
+    'developpement-web': { name: 'Verkkosivut & web-kehitys', short: 'Verkkosivut' },
   },
   englishNote: 'Aktivointiviesti, tilinne ja muu sivusto ovat englanniksi.',
 }

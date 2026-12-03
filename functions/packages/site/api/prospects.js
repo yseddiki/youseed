@@ -1,5 +1,5 @@
 const { ObjectId } = require('mongodb')
-const { SECTORS, REGIONS, COUNTRIES, DEFAULT_COUNTRY, PROSPECTING, PROSPECTING_COUNTRIES, CLIENT_SEGMENTS, countryOf } = require('./catalog')
+const { SECTORS, REGIONS, COUNTRIES, DEFAULT_COUNTRY, PROSPECTING, PROSPECTING_COUNTRIES, CLIENT_SEGMENTS, countryOf, REMATCH_WINDOW_DAYS } = require('./catalog')
 const { ClientError, respond, str, clip, email, oneOf, randomToken, domainOf, startOfToday, isWeekend, throttle, clientIp } = require('./shared')
 const mail = require('./mail')
 
@@ -93,11 +93,25 @@ async function ingestOne(db, item) {
  * POST /admin/prospects/send-due — sends the e-mails that are due, within the
  * daily cap. Called every weekday morning by the GitHub Action (or the agent).
  */
+/**
+ * How many prospecting e-mails may leave today. A sending domain earns its
+ * reputation slowly: 40 a day during the first week of prospecting, then twice
+ * as many each week, never above PROSPECT_DAILY_CAP. Sending more, sooner, is
+ * how a new domain lands in spam — for the clients' e-mails too.
+ */
+const WARMUP_START = 40
+async function dailyCap(db) {
+  const ceiling = Number(process.env.PROSPECT_DAILY_CAP || 40)
+  const [first] = await db.collection('prospects').find({ step: { $gte: 1 } }).sort({ createdAt: 1 }).limit(1).toArray()
+  const weeks = first ? Math.floor((Date.now() - new Date(first.createdAt).getTime()) / (7 * 24 * 3600 * 1000)) : 0
+  return Math.min(ceiling, WARMUP_START * 2 ** Math.min(weeks, 10))
+}
+
 async function sendDue(db) {
   if (isWeekend()) return respond(200, { ok: true, sent: 0, skipped: 'weekend' })
 
-  const cap = Number(process.env.PROSPECT_DAILY_CAP || 40)
   const prospects = db.collection('prospects')
+  const cap = await dailyCap(db)
   const sentToday = await prospects.countDocuments({ lastSentAt: { $gte: startOfToday() } })
   const budget = Math.max(0, cap - sentToday)
   if (!budget) return respond(200, { ok: true, sent: 0, skipped: 'daily_cap' })
@@ -110,10 +124,13 @@ async function sendDue(db) {
 
   const since = new Date(Date.now() - 30 * 24 * 3600 * 1000)
   const demandCache = new Map()
+  /** Requests of the month in that sector and region, and how many of them still have no pro at all. */
   async function demand(sector, region) {
     const key = `${sector}|${region}`
     if (!demandCache.has(key)) {
-      demandCache.set(key, await db.collection('requests').countDocuments({ sector, region, spam: { $ne: true }, createdAt: { $gte: since } }))
+      const requests = db.collection('requests')
+      const cell = { sector, region, spam: { $ne: true }, createdAt: { $gte: since } }
+      demandCache.set(key, { month: await requests.countDocuments(cell), waiting: await requests.countDocuments({ ...cell, status: 'waiting', createdAt: { $gte: new Date(Date.now() - REMATCH_WINDOW_DAYS * 24 * 3600 * 1000) } }) })
     }
     return demandCache.get(key)
   }
@@ -127,7 +144,10 @@ async function sendDue(db) {
     }
     try {
       if (p.audience === 'client') await mail.clientOutreach(p, { step: p.step })
-      else await mail.prospectOutreach(p, { step: p.step, demand: await demand(p.sector, p.region) })
+      else {
+        const found = await demand(p.sector, p.region)
+        await mail.prospectOutreach(p, { step: p.step, demand: found.month, waiting: found.waiting })
+      }
       const now = new Date()
       await prospects.updateOne(
         { _id: p._id },
@@ -323,4 +343,4 @@ async function prefill(db, input, headers) {
   })
 }
 
-module.exports = { ingest, sendDue, unsubscribe, prefill, sendgridEvents, markReplied, suppress, list, insights, isGeneric, isSuppressed }
+module.exports = { ingest, sendDue, dailyCap, unsubscribe, prefill, sendgridEvents, markReplied, suppress, list, insights, isGeneric, isSuppressed }

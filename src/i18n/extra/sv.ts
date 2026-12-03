@@ -92,6 +92,7 @@ const sv: ProPages = {
     nettoyage: { name: 'Kontors- & fastighetsstädning', short: 'Städning' },
     jardin: { name: 'Trädgård & grönytor', short: 'Trädgård' },
     traiteur: { name: 'Catering & företagsfrukost', short: 'Catering' },
+    'developpement-web': { name: 'Webbplatser & webbutveckling', short: 'Webbplats' },
   },
   englishNote: 'Aktiveringsmejlet, ert konto och resten av webbplatsen är på engelska.',
 }

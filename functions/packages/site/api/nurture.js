@@ -1,12 +1,12 @@
-const { SECTORS, REMATCH_WINDOW_DAYS, leadPrice } = require('./catalog')
+const { SECTORS, REMATCH_WINDOW_DAYS, PROSPECTING, leadPrice, countryOf } = require('./catalog')
 const { respond, isWeekend } = require('./shared')
 const { createLinkToken, recheckVat, WELCOME_LINK_TTL_MS } = require('./partners')
 const mail = require('./mail')
 
 /**
  * Service reminders to registered pros — never to prospects (those follow the
- * rules of prospects.js) and never to requesters (the site promises nobody
- * chases them).
+ * rules of prospects.js). Requesters are never chased; the one e-mail they can
+ * get from here is the honest « no pro yet » notice promised when they asked.
  *
  * 1. Signed up — or said yes by e-mail and got a prepared account — but did not
  *    click the link after 2 days: one reminder with a fresh link, once.
@@ -18,6 +18,8 @@ const mail = require('./mail')
  * confirm when the pro signed up (see `recheckVat` in partners.js).
  */
 const ACTIVATION_AFTER_DAYS = 2
+/** A client whose request has reached no pro is told so after this many days. */
+const NO_PRO_AFTER_DAYS = 2
 const ACTIVATION_UNTIL_DAYS = 14
 const DEMAND_EVERY_DAYS = 14
 const MAX_PER_RUN = 30
@@ -110,9 +112,28 @@ async function sendDue(db) {
     }
   }
 
+  // A request without any pro after two days: the client is told plainly, once (promised in the first e-mail).
+  let noPro = 0
+  const requests = db.collection('requests')
+  const stale = await requests
+    .find({ status: 'waiting', spam: { $ne: true }, source: { $ne: 'tender' }, email: { $nin: ['', null] }, noProNoticeAt: null, createdAt: { $lte: new Date(now - NO_PRO_AFTER_DAYS * DAY), $gte: new Date(now - REMATCH_WINDOW_DAYS * DAY) } })
+    .limit(MAX_PER_RUN)
+    .toArray()
+  for (const request of stale) {
+    const claimed = await requests.findOneAndUpdate({ _id: request._id, status: 'waiting', noProNoticeAt: null }, { $set: { noProNoticeAt: now } })
+    if (!claimed) continue
+    try {
+      await mail.requesterNoPro(request, { until: new Date(new Date(request.createdAt).getTime() + REMATCH_WINDOW_DAYS * DAY), reaching: Boolean(PROSPECTING[request.country || countryOf(request.region)]) })
+      noPro += 1
+    } catch (err) {
+      console.error('no-pro notice failed', err && err.message)
+      errors += 1
+    }
+  }
+
   // Company numbers VIES could not answer for on the day of the sign-up: ask again (a few per run).
   const vat = await recheckVat(db)
-  return respond(200, { ok: true, activation, demand, commission, vat, errors })
+  return respond(200, { ok: true, activation, demand, commission, noPro, vat, errors })
 }
 
 module.exports = { sendDue }

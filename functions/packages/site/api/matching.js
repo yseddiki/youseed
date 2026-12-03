@@ -1,4 +1,4 @@
-const { SECTORS, MAX_PROS_PER_REQUEST, REMATCH_WINDOW_DAYS, leadPrice, countryOf } = require('./catalog')
+const { SECTORS, MAX_PROS_PER_REQUEST, REMATCH_WINDOW_DAYS, DEFAULT_COUNTRY, leadPrice, countryOf } = require('./catalog')
 const mail = require('./mail')
 const { notBlockedFilter } = require('./threads')
 
@@ -23,22 +23,30 @@ async function matchRequest(db, request) {
 
   // The sector's price, or the country's own when it has one.
   const price = leadPrice(request.sector, request.country || countryOf(request.region))
-  const candidates = await partners
-    .find({
-      status: 'active',
-      paused: { $ne: true },
-      // A foreign company number VIES does not know: no requests until it is corrected or checked by hand.
-      'vatCheck.state': { $ne: 'invalid' },
-      sectors: request.sector,
-      regions: request.region,
-      _id: { $nin: already.map((m) => m.partnerId) },
-      email: { $ne: request.email || '' },
-      // Can pay for the contact, and has no commission overdue.
-      $and: [{ $or: [{ freeLeads: { $gt: 0 } }, { balanceCents: { $gte: price } }] }, notBlockedFilter()],
-    })
-    .sort({ lastLeadAt: 1, createdAt: 1 })
-    .limit(need * 3)
-    .toArray()
+  // Work done at a distance (a website): the client's region does not matter, their country comes first.
+  const remote = Boolean(SECTORS[request.sector] && SECTORS[request.sector].remote)
+  const country = request.country || countryOf(request.region)
+  const able = {
+    status: 'active',
+    paused: { $ne: true },
+    // A foreign company number VIES does not know: no requests until it is corrected or checked by hand.
+    'vatCheck.state': { $ne: 'invalid' },
+    sectors: request.sector,
+    _id: { $nin: already.map((m) => m.partnerId) },
+    email: { $ne: request.email || '' },
+  }
+  // Can pay for the contact, and has no commission overdue.
+  const solvent = [{ $or: [{ freeLeads: { $gt: 0 } }, { balanceCents: { $gte: price } }] }, notBlockedFilter()]
+  const inCountry = { $or: [{ country }, ...(country === DEFAULT_COUNTRY ? [{ country: { $exists: false } }] : [])] }
+  const pick = (where) =>
+    partners
+      .find({ ...able, ...where })
+      .sort({ lastLeadAt: 1, createdAt: 1 })
+      .limit(need * 3)
+      .toArray()
+  let candidates = await pick(remote ? { $and: [...solvent, inCountry] } : { regions: request.region, $and: solvent })
+  // Nobody in the client's country for remote work: the request goes to pros elsewhere in Europe.
+  if (remote && candidates.length === 0 && active.length === 0) candidates = await pick({ $and: solvent })
 
   const won = []
   for (const candidate of candidates) {
@@ -142,6 +150,13 @@ async function refundContact(db, partnerId, match, reason) {
   }
 }
 
+/** The waiting requests a pro could take: those of their sectors and regions, and remote work whatever the region. */
+function openFor(partner) {
+  const remote = (partner.sectors || []).filter((slug) => SECTORS[slug] && SECTORS[slug].remote)
+  const local = { sector: { $in: partner.sectors || [] }, region: { $in: partner.regions || [] } }
+  return remote.length ? { $or: [local, { sector: { $in: remote } }] } : local
+}
+
 /** Offers still-open recent requests to pros who joined or topped up since. */
 async function rematchOpen(db, filter = {}) {
   const since = new Date(Date.now() - REMATCH_WINDOW_DAYS * 24 * 3600 * 1000)
@@ -156,4 +171,4 @@ async function rematchOpen(db, filter = {}) {
   return { checked: open.length, contacts }
 }
 
-module.exports = { matchRequest, rematchOpen, refundContact }
+module.exports = { matchRequest, rematchOpen, refundContact, openFor }

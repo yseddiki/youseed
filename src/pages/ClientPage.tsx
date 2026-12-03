@@ -14,6 +14,8 @@ interface Pro {
   matchId: string
   company: string
   city: string
+  /** The pro's company number exists (checked in VIES). */
+  verified: boolean
   /** Marks given by earlier clients of this pro. */
   rating: { average: number; count: number } | null
   /** The client's own mark for the pro they chose. */
@@ -266,6 +268,11 @@ function ProBlock({ pro, c, busy, confirming, onConfirm, onMessage, onDecide, on
       <div className={styles.proHead}>
         <h3>{pro.company}</h3>
         {pro.city && <span className="muted">{pro.city}</span>}
+        {pro.verified && (
+          <span className={styles.verified} title={c.verifiedHint}>
+            ✓ {c.verified}
+          </span>
+        )}
         {pro.rating && (
           <span className={styles.rating} title={c.ratingHint}>
             <span aria-hidden="true">★</span> {c.rating(pro.rating.average.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), pro.rating.count)}

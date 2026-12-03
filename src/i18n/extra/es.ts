@@ -83,6 +83,7 @@ const es: ProPages = {
     'nettoyage': { name: 'Limpieza de oficinas y edificios', short: 'Limpieza' },
     'jardin': { name: 'Jardines y zonas verdes', short: 'Jardín' },
     'traiteur': { name: 'Catering y desayunos de empresa', short: 'Catering' },
+    'developpement-web': { name: 'Sitios web y desarrollo', short: 'Sitio web' },
   },
   englishNote: 'El correo de activación, su cuenta y el resto del sitio están en inglés.',
 }

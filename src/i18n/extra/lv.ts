@@ -92,6 +92,7 @@ const lv: ProPages = {
     nettoyage: { name: 'Biroju & ēku uzkopšana', short: 'Uzkopšana' },
     jardin: { name: 'Dārzi & zaļās zonas', short: 'Dārzs' },
     traiteur: { name: 'Ēdināšana & uzņēmumu brokastis', short: 'Ēdināšana' },
+    'developpement-web': { name: 'Tīmekļa vietnes & izstrāde', short: 'Tīmekļa vietne' },
   },
   englishNote: 'Aktivizācijas e-pasts, jūsu konts un pārējā vietne ir angļu valodā.',
 }

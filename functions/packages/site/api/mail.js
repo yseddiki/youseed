@@ -256,7 +256,7 @@ function requesterUpdate(request, partners, { first }) {
       subject: partners.length ? `${partners.length} pro${many ? 's' : ''} pour ta demande — ${sectorName(request.sector, 'fr')}` : 'Demande bien reçue — on cherche tes pros',
       title: partners.length ? (first ? 'C’est parti : tes pros arrivent' : 'Un pro de plus pour ta demande') : 'Demande bien reçue',
       found: `Bonjour ${request.name},\n\n${many ? 'Ces professionnels ont' : 'Ce professionnel a'} reçu ta demande. Les messages et les devis arrivent sur ta page privée, en général sous 24 h :`,
-      none: `Bonjour ${request.name},\n\nTa demande est enregistrée. Nous cherchons en ce moment les meilleurs pros de ta région : tu recevras un e-mail dès qu’un professionnel la reçoit.`,
+      none: `Bonjour ${request.name},\n\nTa demande est enregistrée. Nous cherchons en ce moment les meilleurs pros de ta région : tu recevras un e-mail dès qu’un professionnel la reçoit. Si personne n’est disponible dans les 48 heures, nous te le dirons franchement.`,
       tip: 'Ton téléphone et ton e-mail restent cachés : tu ne les donnes qu’au professionnel dont tu acceptes le devis. Compare calmement, le service est gratuit pour toi.',
       cta: 'Ouvrir ma page',
       keep: 'Garde cet e-mail : ce lien est ta clé pour suivre ta demande.',
@@ -266,7 +266,7 @@ function requesterUpdate(request, partners, { first }) {
       subject: partners.length ? `${partners.length} vakman${many ? 'nen' : ''} voor je aanvraag — ${sectorName(request.sector, 'nl')}` : 'Aanvraag ontvangen — we zoeken je vakmannen',
       title: partners.length ? (first ? 'We zijn vertrokken: je vakmannen komen eraan' : 'Nog een vakman voor je aanvraag') : 'Aanvraag ontvangen',
       found: `Hallo ${request.name},\n\n${many ? 'Deze vakmensen hebben' : 'Deze vakman heeft'} je aanvraag ontvangen. Berichten en offertes komen op je privépagina, meestal binnen 24 uur:`,
-      none: `Hallo ${request.name},\n\nJe aanvraag is geregistreerd. We zoeken nu de beste vakmensen in je regio: je krijgt een e-mail zodra een vakman ze ontvangt.`,
+      none: `Hallo ${request.name},\n\nJe aanvraag is geregistreerd. We zoeken nu de beste vakmensen in je regio: je krijgt een e-mail zodra een vakman ze ontvangt. Is er binnen 48 uur niemand beschikbaar, dan zeggen we je dat eerlijk.`,
       tip: 'Je telefoonnummer en e-mailadres blijven verborgen: je geeft ze alleen aan de vakman van wie je de offerte aanvaardt. Vergelijk rustig, de dienst is gratis voor jou.',
       cta: 'Mijn pagina openen',
       keep: 'Bewaar deze e-mail: deze link is je sleutel om je aanvraag te volgen.',
@@ -276,7 +276,7 @@ function requesterUpdate(request, partners, { first }) {
       subject: partners.length ? `${partners.length} pro${many ? 's' : ''} pour votre demande — ${sectorName(request.sector, 'fr')}` : 'Demande bien reçue — nous cherchons vos pros',
       title: partners.length ? (first ? 'C’est parti : vos pros arrivent' : 'Un pro de plus pour votre demande') : 'Demande bien reçue',
       found: `Bonjour ${request.name},\n\n${many ? 'Ces professionnels ont' : 'Ce professionnel a'} reçu votre demande. Les messages et les devis arrivent sur votre page privée, en général sous 24 h :`,
-      none: `Bonjour ${request.name},\n\nVotre demande est enregistrée. Nous cherchons en ce moment les meilleurs pros de votre région : vous recevrez un e-mail dès qu’un professionnel la reçoit.`,
+      none: `Bonjour ${request.name},\n\nVotre demande est enregistrée. Nous cherchons en ce moment les meilleurs pros de votre région : vous recevrez un e-mail dès qu’un professionnel la reçoit. Si personne n’est disponible dans les 48 heures, nous vous le dirons franchement.`,
       tip: 'Votre téléphone et votre e-mail restent cachés : vous ne les donnez qu’au professionnel dont vous acceptez le devis. Comparez à votre rythme, le service est gratuit pour vous.',
       cta: 'Ouvrir ma page',
       keep: 'Gardez cet e-mail : ce lien est votre clé pour suivre votre demande.',
@@ -286,7 +286,7 @@ function requesterUpdate(request, partners, { first }) {
       subject: partners.length ? `${partners.length} vakman${many ? 'nen' : ''} voor uw aanvraag — ${sectorName(request.sector, 'nl')}` : 'Aanvraag ontvangen — we zoeken uw vakmannen',
       title: partners.length ? (first ? 'We zijn vertrokken: uw vakmannen komen eraan' : 'Nog een vakman voor uw aanvraag') : 'Aanvraag ontvangen',
       found: `Dag ${request.name},\n\n${many ? 'Deze vakmensen hebben' : 'Deze vakman heeft'} uw aanvraag ontvangen. Berichten en offertes komen op uw privépagina, meestal binnen 24 uur:`,
-      none: `Dag ${request.name},\n\nUw aanvraag is geregistreerd. We zoeken nu de beste vakmensen in uw regio: u krijgt een e-mail zodra een vakman ze ontvangt.`,
+      none: `Dag ${request.name},\n\nUw aanvraag is geregistreerd. We zoeken nu de beste vakmensen in uw regio: u krijgt een e-mail zodra een vakman ze ontvangt. Is er binnen 48 uur niemand beschikbaar, dan zeggen we u dat eerlijk.`,
       tip: 'Uw telefoonnummer en e-mailadres blijven verborgen: u geeft ze alleen aan de vakman van wie u de offerte aanvaardt. Vergelijk rustig, de dienst is gratis voor u.',
       cta: 'Mijn pagina openen',
       keep: 'Bewaar deze e-mail: deze link is uw sleutel om uw aanvraag te volgen.',
@@ -296,7 +296,7 @@ function requesterUpdate(request, partners, { first }) {
       subject: partners.length ? `${partners.length} pro${many ? 's' : ''} for your request — ${sectorName(request.sector, 'en')}` : 'Request received — we’re finding your pros',
       title: partners.length ? (first ? 'You’re all set: your pros are on their way' : 'One more pro for your request') : 'Request received',
       found: `Hi ${request.name},\n\n${many ? 'These professionals have' : 'This professional has'} received your request. Messages and quotes arrive on your private page, usually within 24 hours:`,
-      none: `Hi ${request.name},\n\nYour request is saved. We’re now finding the best pros in your area: you’ll get an email as soon as one receives it.`,
+      none: `Hi ${request.name},\n\nYour request is saved. We’re now finding the best pros in your area: you’ll get an email as soon as one receives it. If nobody is available within 48 hours, we will tell you plainly.`,
       tip: 'Your phone number and email stay hidden: you only share them with the professional whose quote you accept. Compare at your own pace, the service is free for you.',
       cta: 'Open my page',
       keep: 'Keep this email: the link is your key to follow your request.',
@@ -461,6 +461,7 @@ const OUTREACH_TRADES = {
     nettoyage: ['kontors- och fastighetsstädning', 'städning'],
     jardin: ['trädgårds- och grönyteskötsel', 'trädgård'],
     traiteur: ['catering och företagsfrukostar', 'catering'],
+    'developpement-web': ['webbplatser och webbutveckling', 'webbplatser'],
   },
   fi: {
     'pompe-a-chaleur': ['lämpöpumput ja energiaremontit', 'lämpöpumput'],
@@ -472,6 +473,7 @@ const OUTREACH_TRADES = {
     nettoyage: ['toimisto- ja kiinteistösiivous', 'siivous'],
     jardin: ['piha- ja viheralueiden hoito', 'piha ja viheralueet'],
     traiteur: ['catering ja yritysaamiaiset', 'catering'],
+    'developpement-web': ['verkkosivut ja web-kehitys', 'verkkosivut'],
   },
   lv: {
     'pompe-a-chaleur': ['siltumsūkņi un energoefektīva renovācija', 'siltumsūkņi'],
@@ -483,6 +485,7 @@ const OUTREACH_TRADES = {
     nettoyage: ['biroju un ēku uzkopšana', 'uzkopšana'],
     jardin: ['dārzu un zaļo zonu kopšana', 'dārzs un apzaļumošana'],
     traiteur: ['ēdināšana un uzņēmumu brokastis', 'ēdināšana'],
+    'developpement-web': ['tīmekļa vietņu izstrāde', 'tīmekļa vietnes'],
   },
   lt: {
     'pompe-a-chaleur': ['šilumos siurbliai ir energinė renovacija', 'šilumos siurbliai'],
@@ -494,6 +497,7 @@ const OUTREACH_TRADES = {
     nettoyage: ['biurų ir pastatų valymas', 'valymas'],
     jardin: ['sodų ir želdynų priežiūra', 'sodas ir želdynai'],
     traiteur: ['maitinimo paslaugos ir įmonių pusryčiai', 'maitinimas'],
+    'developpement-web': ['svetainių kūrimas', 'svetainės'],
   },
   hu: {
     'pompe-a-chaleur': ['hőszivattyúk és energetikai felújítás', 'hőszivattyú'],
@@ -505,6 +509,7 @@ const OUTREACH_TRADES = {
     nettoyage: ['iroda- és épülettakarítás', 'takarítás'],
     jardin: ['kertépítés és zöldterület-gondozás', 'kert és zöldterület'],
     traiteur: ['catering és céges reggeli', 'catering'],
+    'developpement-web': ['weboldalak és webfejlesztés', 'weboldal'],
   },
   sk: {
     'pompe-a-chaleur': ['tepelné čerpadlá a energetická obnova', 'tepelné čerpadlá'],
@@ -516,6 +521,7 @@ const OUTREACH_TRADES = {
     nettoyage: ['upratovanie kancelárií a budov', 'upratovanie'],
     jardin: ['údržba záhrad a zelene', 'záhrada a zeleň'],
     traiteur: ['catering a firemné raňajky', 'catering'],
+    'developpement-web': ['webové stránky a webový vývoj', 'webové stránky'],
   },
   hr: {
     'pompe-a-chaleur': ['dizalice topline i energetska obnova', 'dizalice topline'],
@@ -527,6 +533,7 @@ const OUTREACH_TRADES = {
     nettoyage: ['čišćenje ureda i zgrada', 'čišćenje'],
     jardin: ['uređenje vrtova i zelenih površina', 'vrt i zelene površine'],
     traiteur: ['catering i poslovni doručci', 'catering'],
+    'developpement-web': ['web stranice i web razvoj', 'web stranice'],
   },
   sl: {
     'pompe-a-chaleur': ['toplotne črpalke in energetska prenova', 'toplotne črpalke'],
@@ -538,6 +545,7 @@ const OUTREACH_TRADES = {
     nettoyage: ['čiščenje pisarn in stavb', 'čiščenje'],
     jardin: ['urejanje vrtov in zelenih površin', 'vrt in zelene površine'],
     traiteur: ['catering in poslovni zajtrki', 'catering'],
+    'developpement-web': ['spletne strani in spletni razvoj', 'spletne strani'],
   },
 }
 
@@ -558,7 +566,7 @@ function outreachLang(prospect) {
  * brackets) so that a name is never declined wrongly. The links open the pro
  * page and the unsubscribe page in that same language (src/i18n/extra).
  */
-function prospectOutreach(prospect, { step, demand }) {
+function prospectOutreach(prospect, { step, demand, waiting = 0 }) {
   const locale = prospect.locale
   const lang = outreachLang(prospect)
   const own = OUTREACH_TRADES[lang] && OUTREACH_TRADES[lang][prospect.sector]
@@ -694,6 +702,22 @@ function prospectOutreach(prospect, { step, demand }) {
       unsub: `To sporočilo ste prejeli, ker je naslov ${prospect.email} objavljen na spletni strani vašega podjetja. Odjava od naših e-poštnih sporočil: ${unsubscribe}`,
     },
   }[lang]
+  // A real client is waiting in this very sector and region, and no pro covers it: say so — it is the best reason to answer.
+  const W = {
+    fr: {
+      subject: `Un client attend un devis — ${short} à ${region}`,
+      body0: `YouSeed reçoit des demandes de particuliers, d’entreprises et de communes qui cherchent un professionnel en ${sector}. En ce moment, ${waiting > 1 ? `${waiting} clients attendent` : 'un client attend'} un devis à ${region}, et aucun professionnel inscrit ne couvre encore cette zone.`,
+    },
+    nl: {
+      subject: `Een klant wacht op een offerte — ${short} in ${region}`,
+      body0: `YouSeed ontvangt aanvragen van particulieren, bedrijven en gemeenten die een vakman zoeken voor ${sector}. Op dit moment ${waiting > 1 ? `wachten ${waiting} klanten` : 'wacht een klant'} op een offerte in ${region}, en nog geen enkele ingeschreven vakman bedient die regio.`,
+    },
+    en: {
+      subject: `A client is waiting for a quote — ${short} in ${region}`,
+      body0: `YouSeed receives requests from individuals, companies and municipalities looking for a ${sector} professional. Right now, ${waiting > 1 ? `${waiting} clients are` : 'a client is'} waiting for a quote in ${region}, and no registered professional covers that area yet.`,
+    },
+  }[lang]
+  if (step === 0 && waiting > 0 && W) Object.assign(T, W)
   const blocks = step === 0 ? [T.hello, T.body0, T.body1] : [T.hello, T.bodyF]
   blocks.push({ button: [T.cta, signup] }, T.sign)
   const { html, text } = compose({ title: T.title, blocks, footer: `${legalLine()}\n${T.unsub}` })
@@ -910,6 +934,53 @@ function ownerNotice({ subject, title, blocks, replyTo, by }) {
 // not to the other party. Their bodies hold a private link or contact details,
 // so none is kept in the journal.
 
+/**
+ * Two days and still no pro for a request: the client is told plainly, once —
+ * what was promised when the request was received. `reaching` is true where
+ * the law lets us write to local pros, so the sentence about it is only said
+ * where it is true.
+ */
+function requesterNoPro(request, { until, reaching }) {
+  const locale = request.locale
+  const day = new Date(until).toLocaleDateString(locale === 'nl' ? 'nl-BE' : locale === 'en' ? 'en-GB' : 'fr-BE', { day: 'numeric', month: 'long' })
+  const about = `${sectorName(request.sector, locale)}, ${regionName(request.region, locale)}`
+  const T = {
+    fr: {
+      subject: 'Ta demande : pas encore de pro disponible',
+      title: 'Pas encore de pro pour ta demande',
+      body: `Bonjour ${request.name},\n\nNous préférons te le dire franchement : aucun professionnel inscrit ne peut encore répondre à ta demande (${about}).${reaching ? ' Nous écrivons en ce moment à des professionnels de ta région en leur disant qu’un client attend.' : ''}\n\nTa demande reste ouverte jusqu’au ${day} : dès qu’un pro la reçoit, tu es prévenu par e-mail. Tu n’as rien à faire, et le service reste gratuit.`,
+      cta: 'Ouvrir ma page',
+    },
+    frPro: {
+      subject: 'Votre demande : pas encore de pro disponible',
+      title: 'Pas encore de pro pour votre demande',
+      body: `Bonjour ${request.name},\n\nNous préférons vous le dire franchement : aucun professionnel inscrit ne peut encore répondre à votre demande (${about}).${reaching ? ' Nous écrivons en ce moment à des professionnels de votre région en leur disant qu’un client attend.' : ''}\n\nVotre demande reste ouverte jusqu’au ${day} : dès qu’un professionnel la reçoit, vous êtes prévenu par e-mail. Vous n’avez rien à faire, et le service reste gratuit.`,
+      cta: 'Ouvrir ma page',
+    },
+    nl: {
+      subject: 'Je aanvraag: nog geen vakman beschikbaar',
+      title: 'Nog geen vakman voor je aanvraag',
+      body: `Hallo ${request.name},\n\nWe zeggen het je liever eerlijk: nog geen enkele ingeschreven vakman kan je aanvraag beantwoorden (${about}).${reaching ? ' We schrijven nu vakmensen uit je regio aan en zeggen hun dat er een klant wacht.' : ''}\n\nJe aanvraag blijft open tot ${day}: zodra een vakman ze ontvangt, krijg je een e-mail. Je hoeft niets te doen, en de dienst blijft gratis.`,
+      cta: 'Mijn pagina openen',
+    },
+    nlPro: {
+      subject: 'Uw aanvraag: nog geen vakman beschikbaar',
+      title: 'Nog geen vakman voor uw aanvraag',
+      body: `Dag ${request.name},\n\nWe zeggen het u liever eerlijk: nog geen enkele ingeschreven vakman kan uw aanvraag beantwoorden (${about}).${reaching ? ' We schrijven nu vakmensen uit uw regio aan en zeggen hun dat er een klant wacht.' : ''}\n\nUw aanvraag blijft open tot ${day}: zodra een vakman ze ontvangt, krijgt u een e-mail. U hoeft niets te doen, en de dienst blijft gratis.`,
+      cta: 'Mijn pagina openen',
+    },
+    en: {
+      subject: 'Your request: no pro available yet',
+      title: 'No pro for your request yet',
+      body: `Hi ${request.name},\n\nWe would rather tell you plainly: no registered professional can answer your request yet (${about}).${reaching ? ' We are writing to professionals in your area right now, telling them a client is waiting.' : ''}\n\nYour request stays open until ${day}: as soon as a pro receives it, you get an email. There is nothing for you to do, and the service stays free.`,
+      cta: 'Open my page',
+    },
+  }[voice(request)]
+  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, clientPage(request)] }] })
+  // The body carries the private link: not kept in the journal.
+  return send({ to: request.email, subject: T.subject, html, text, category: 'requester' })
+}
+
 /** The pro wrote, or sent a quote (`amountCents` set). */
 function threadToClient(request, partner, { text: message, amountCents }) {
   const locale = request.locale
@@ -1103,6 +1174,7 @@ function commissionReminder(partner, cents) {
 }
 
 module.exports = {
+  requesterNoPro,
   copyAddress,
   forgetCopyAddress,
   send,

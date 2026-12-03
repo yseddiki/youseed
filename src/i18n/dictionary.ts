@@ -389,6 +389,19 @@ const fr = {
         { q: 'Et pour une livraison chaque semaine ?', a: 'Indiquez la fréquence et le jour souhaités. Le devis porte sur le montant d’une année de livraisons : vous comparez des offres complètes.' },
       ],
     },
+    'developpement-web': {
+      why: 'Un site se commande rarement deux fois : le prix, les délais et ce qui est compris varient fortement d’un prestataire à l’autre. Trois devis sur le même projet montrent qui a compris votre besoin.',
+      steps: [
+        { title: 'Vous décrivez le projet', body: 'Type de site, nombre de pages, fonctions attendues (rendez-vous, paiement, espace client), textes et images déjà prêts ou non.' },
+        { title: 'Trois développeurs ou agences reçoivent votre demande', body: 'De votre pays d’abord. Le travail se fait à distance : s’il n’y a personne chez vous, la demande part ailleurs en Europe.' },
+        { title: 'Ils proposent un devis', body: 'Comparez ce qui est compris : design, rédaction, hébergement, maintenance, formation, et à qui appartient le code.' },
+      ],
+      faq: [
+        { q: 'Combien coûte un site web ?', a: 'Comptez en général de 1 500 à 4 000 € hors TVA pour un site vitrine et de 4 000 à 12 000 € pour une boutique en ligne ou une application simple. Le devis dépend surtout du nombre de pages et des fonctions.' },
+        { q: 'Le développeur doit-il être près de chez moi ?', a: 'Non : un site se fait à distance, par messages et appels vidéo. YouSeed cherche d’abord dans votre pays, puis en Europe.' },
+        { q: 'Qui possède le site à la fin ?', a: 'Demandez-le dans le devis : le code, le nom de domaine et les accès doivent vous revenir. C’est un point à comparer entre les trois offres.' },
+      ],
+    },
     'pompe-a-chaleur': {
       why: 'Depuis le 1er janvier 2026, la TVA sur les pompes \u00e0 chaleur est de 6 % pour les habitations priv\u00e9es, et les installateurs qualifi\u00e9s manquent : mieux vaut lancer ta demande t\u00f4t.',
       steps: [
@@ -562,6 +575,8 @@ const fr = {
     replaced: 'C’est fait : un autre pro vient de recevoir ta demande. Il apparaît dans la liste.',
     replaceLater: 'C’est noté. Aucun autre pro n’est disponible pour l’instant : dès qu’il y en a un, il reçoit ta demande et tu reçois un e-mail.',
     rating: (average: string, n: number) => `${average}/5 · ${n} avis`,
+    verified: 'Numéro de TVA vérifié',
+    verifiedHint: 'Le numéro d’entreprise de ce professionnel existe : il a été vérifié dans le registre européen VIES.',
     ratingHint: 'Note donnée par des clients qui ont accepté un devis de ce professionnel sur YouSeed.',
     reviewTitle: 'Ton avis sur ce professionnel',
     reviewLead: 'Une fois le travail fait, donne une note. Elle aide les prochains clients à choisir, et seuls ceux qui ont accepté un devis ici peuvent noter.',
@@ -1018,6 +1033,19 @@ const nl: Dictionary = {
         { q: 'En voor een wekelijkse levering?', a: 'Vermeld de gewenste frequentie en dag. De offerte gaat over het bedrag van een jaar leveringen: zo vergelijkt u volledige aanbiedingen.' },
       ],
     },
+    'developpement-web': {
+      why: 'Een website bestelt u zelden twee keer: prijs, termijn en wat inbegrepen is, lopen sterk uiteen. Drie offertes voor hetzelfde project tonen wie uw behoefte begrepen heeft.',
+      steps: [
+        { title: 'U beschrijft het project', body: 'Soort site, aantal pagina’s, verwachte functies (afspraken, betaling, klantenzone), teksten en beelden al klaar of niet.' },
+        { title: 'Drie ontwikkelaars of bureaus ontvangen uw aanvraag', body: 'Eerst uit uw land. Het werk gebeurt op afstand: is er niemand bij u, dan gaat de aanvraag elders in Europa.' },
+        { title: 'Ze bezorgen een offerte', body: 'Vergelijk wat inbegrepen is: design, teksten, hosting, onderhoud, opleiding, en van wie de code is.' },
+      ],
+      faq: [
+        { q: 'Wat kost een website?', a: 'Reken meestal op 1.500 tot 4.000 € excl. btw voor een bedrijfswebsite en 4.000 tot 12.000 € voor een webshop of een eenvoudige applicatie. De offerte hangt vooral af van het aantal pagina’s en de functies.' },
+        { q: 'Moet de ontwikkelaar in mijn buurt wonen?', a: 'Nee: een website wordt op afstand gemaakt, via berichten en videogesprekken. YouSeed zoekt eerst in uw land, daarna in Europa.' },
+        { q: 'Van wie is de site op het einde?', a: 'Vraag het in de offerte: de code, de domeinnaam en de toegangen horen bij u. Dat is een punt om tussen de drie offertes te vergelijken.' },
+      ],
+    },
     'pompe-a-chaleur': {
       why: 'Sinds 1 januari 2026 geldt 6 % btw op warmtepompen voor privéwoningen, en gekwalificeerde installateurs zijn schaars: je doet je aanvraag best vroeg.',
       steps: [
@@ -1191,6 +1219,8 @@ const nl: Dictionary = {
     replaced: 'Gedaan: een andere vakman heeft je aanvraag net ontvangen. Hij staat in de lijst.',
     replaceLater: 'Genoteerd. Er is nu geen andere vakman beschikbaar: zodra er een is, krijgt hij je aanvraag en krijg jij een e-mail.',
     rating: (average: string, n: number) => `${average}/5 · ${n} ${n > 1 ? 'beoordelingen' : 'beoordeling'}`,
+    verified: 'Btw-nummer gecontroleerd',
+    verifiedHint: 'Het ondernemingsnummer van deze vakman bestaat: het werd gecontroleerd in het Europese VIES-register.',
     ratingHint: 'Score van klanten die via YouSeed een offerte van deze vakman aanvaardden.',
     reviewTitle: 'Je beoordeling van deze vakman',
     reviewLead: 'Geef een score zodra het werk klaar is. Ze helpt de volgende klanten kiezen, en alleen wie hier een offerte aanvaardde kan beoordelen.',
@@ -1645,6 +1675,19 @@ const en: Dictionary = {
         { q: 'What about a weekly delivery?', a: 'Give the frequency and day you want. The quote covers one year of deliveries, so you compare complete offers.' },
       ],
     },
+    'developpement-web': {
+      why: 'You rarely order a website twice: price, timing and what is included vary widely. Three quotes on the same project show who understood what you need.',
+      steps: [
+        { title: 'You describe the project', body: 'Type of site, number of pages, features expected (booking, payment, client area), copy and images ready or not.' },
+        { title: 'Three developers or agencies receive your request', body: 'From your country first. The work is done remotely: if nobody is available there, the request goes elsewhere in Europe.' },
+        { title: 'They send a quote', body: 'Compare what is included: design, copywriting, hosting, maintenance, training, and who owns the code.' },
+      ],
+      faq: [
+        { q: 'How much does a website cost?', a: 'Usually €1,500 to €4,000 excl. VAT for a company website and €4,000 to €12,000 for an online shop or a simple application. The quote mostly depends on the number of pages and features.' },
+        { q: 'Does the developer have to be near me?', a: 'No: a website is built remotely, through messages and video calls. YouSeed looks in your country first, then across Europe.' },
+        { q: 'Who owns the site at the end?', a: 'Ask for it in the quote: the code, the domain name and the access should be yours. It is a point to compare between the three quotes.' },
+      ],
+    },
     'pompe-a-chaleur': {
       why: 'Since 1 January 2026, VAT on heat pumps is 6% for private homes, and qualified installers are scarce: better to send your request early.',
       steps: [
@@ -1818,6 +1861,8 @@ const en: Dictionary = {
     replaced: 'Done: another pro has just received your request. They are in the list.',
     replaceLater: 'Noted. No other pro is available right now: as soon as one is, they get your request and you get an email.',
     rating: (average: string, n: number) => `${average}/5 · ${n} review${n > 1 ? 's' : ''}`,
+    verified: 'VAT number verified',
+    verifiedHint: 'This professional’s company number exists: it was checked in the European VIES register.',
     ratingHint: 'Rating given by clients who accepted a quote from this professional on YouSeed.',
     reviewTitle: 'Your review of this professional',
     reviewLead: 'Once the work is done, give a rating. It helps the next clients choose, and only those who accepted a quote here can rate.',

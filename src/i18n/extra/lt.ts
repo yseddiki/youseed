@@ -92,6 +92,7 @@ const lt: ProPages = {
     nettoyage: { name: 'Biurų & pastatų valymas', short: 'Valymas' },
     jardin: { name: 'Sodai & želdynai', short: 'Sodas' },
     traiteur: { name: 'Maitinimas & įmonių pusryčiai', short: 'Maitinimas' },
+    'developpement-web': { name: 'Svetainės & programavimas', short: 'Svetainė' },
   },
   englishNote: 'Aktyvavimo laiškas, jūsų paskyra ir likusi svetainės dalis yra anglų kalba.',
 }

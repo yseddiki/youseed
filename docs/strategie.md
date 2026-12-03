@@ -64,6 +64,17 @@ Les fourchettes de prix viennent de comparateurs et de guides commerciaux belges
 l’isolation) : ce sont des ordres de grandeur, à revérifier avant la mise en ligne. Le prix du contact est une
 valeur de départ : pas de grille publique des concurrents trouvée.
 
+### Le 10e marché : développement web (décembre 2026)
+
+| Secteur | Ticket client | Prix du contact | Pourquoi |
+|---|---|---|---|
+| Sites web & applications | 1 500 – 12 000 € (site vitrine à boutique en ligne) | 25 € | Le métier de Youssef : il est le premier pro inscrit et connaît d’autres développeurs. Fourchette et prix du contact posés par défaut, à revoir avec les premiers devis |
+
+**Travail à distance** (`remote: true` dans les deux catalogues) : la province du client ne filtre pas. La demande
+va d’abord aux pros du **pays** du client ; s’il n’y en a aucun et que personne n’a encore reçu la demande, elle va
+aux pros inscrits **ailleurs en Europe**. Toujours trois pros au plus. Les autres marchés restent locaux : un
+couvreur de Gand ne reçoit pas un toit à Liège.
+
 **Contrats récurrents (nettoyage, jardin, traiteur)** : le devis déposé sur YouSeed porte sur **le montant d’une
 année de contrat** ; la commission de 5 % est due une fois, sur ce montant. Choix par défaut, à confirmer par
 Youssef. Ce que la plateforme ne fait pas encore : générer le contrat lui-même, ni suivre les renouvellements.
@@ -72,7 +83,15 @@ Youssef. Ce que la plateforme ne fait pas encore : générer le contrat lui-mêm
 marché chaque jour), ensuite les clients (l’agent clients n’écrit que là où des pros sont actifs). Un pro ne
 reçoit que les demandes des secteurs et provinces qu’il a cochés à l’inscription.
 
-**Feuille de route** (à ouvrir ensuite) : flocage & textile, événementiel/DJ, sécurité (alarmes, caméras), déménagement d’entreprise.
+**Quand aucun pro ne couvre encore la zone** (confiance avant le volume) : le client lit dès la confirmation qu’on
+lui répondra franchement sous 48 heures ; après deux jours sans pro, il reçoit **un** e-mail qui le dit, avec la date
+jusqu’à laquelle sa demande reste ouverte (`nurture.js`, `requesterNoPro`, jamais de second). De l’autre côté, le
+premier e-mail aux entreprises de cette cellule dit qu’un client attend un devis — seulement quand c’est vrai
+(`prospects.js`, demande en attente dans la cellule), et seulement dans un pays où la prospection est ouverte.
+Côté client, un pro dont le numéro d’entreprise est confirmé (VIES ou vérification à la main) porte la mention
+« Numéro d’entreprise vérifié ».
+
+**Feuille de route** (à ouvrir ensuite) : comptabilité, support informatique, traduction, flocage & textile, événementiel/DJ, sécurité (alarmes, caméras), déménagement d’entreprise.
 **Exclu volontairement** : la cybersécurité (décision de Youssef) et l’immobilier.
 Pour ouvrir un secteur : l’ajouter dans `src/data/sectors.ts` **et** `functions/packages/site/api/catalog.js`.
 
@@ -209,7 +228,8 @@ Chaque pays reste un lancement :
 3. **Marché** : prix du contact, secteurs porteurs, concurrents et fiscalité (TVA, Stripe Tax) sont à refaire
    pays par pays ; les textes des pages secteur citent des règles belges.
 4. **Langues et légal** : dictionnaire, modèles d’e-mails de `mail.js`, pages légales, identité de l’expéditeur.
-5. **Envoi** : garder le plafond quotidien bas au démarrage, comme pour la Belgique.
+5. **Envoi** : le plafond quotidien est commun à tous les pays et monte par paliers (`prospects.dailyCap` :
+   40 par jour la première semaine, le double chaque semaine, jamais plus que `PROSPECT_DAILY_CAP`).
 
 ## Le juridique, en court
 

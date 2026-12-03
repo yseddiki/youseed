@@ -589,7 +589,9 @@ async function readSettings(db) {
       personal: process.env.PROSPECT_FROM || process.env.SENDGRID_FROM || '',
       name: process.env.PROSPECT_FROM_NAME || 'Youssef — YouSeed',
       owner: mail.ownerAddress() || '',
-      prospectDailyCap: Number(process.env.PROSPECT_DAILY_CAP || 40),
+      // What may really leave today (the warm-up of a young sending domain), and the ceiling it grows towards.
+      prospectDailyCap: await require('./prospects').dailyCap(db),
+      prospectDailyCeiling: Number(process.env.PROSPECT_DAILY_CAP || 40),
       agentReplyDailyCap: Number(process.env.AGENT_REPLY_DAILY_CAP || 15),
     },
   })

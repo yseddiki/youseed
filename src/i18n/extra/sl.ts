@@ -92,6 +92,7 @@ const sl: ProPages = {
     nettoyage: { name: 'Čiščenje pisarn & stavb', short: 'Čiščenje' },
     jardin: { name: 'Vrtovi & zelene površine', short: 'Vrt' },
     traiteur: { name: 'Catering & poslovni zajtrki', short: 'Catering' },
+    'developpement-web': { name: 'Spletne strani & razvoj', short: 'Spletna stran' },
   },
   englishNote: 'Aktivacijsko sporočilo, vaš račun in preostali del spletne strani so v angleščini.',
 }

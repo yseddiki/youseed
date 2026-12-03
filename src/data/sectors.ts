@@ -10,6 +10,8 @@ export interface Sector {
   slug: string
   name: Localized
   short: Localized
+  /** The work is done at a distance: matched in the client's country first, then anywhere in Europe. */
+  remote?: boolean
   /** What the requester can pick (canonical keys, labels translated). */
   services: { key: string; label: Localized }[]
   example: Localized
@@ -670,6 +672,64 @@ export const SECTORS: Sector[] = [
     ],
     ticket: { fr: '8 – 15 € / personne', nl: '8 – 15 € / persoon', en: '€8 – 15 / person' },
     leadPriceCents: 1000,
+  },
+  {
+    slug: 'developpement-web',
+    packet: 'indigo',
+    // Done at a distance: the pro does not have to be in the client's region (see `remote` in catalog.js).
+    remote: true,
+    name: { fr: 'Sites web & développement', nl: 'Websites & webontwikkeling', en: 'Websites & web development' },
+    short: { fr: 'Site web', nl: 'Website', en: 'Website' },
+    services: [
+      { key: 'site-vitrine', label: { fr: 'Site vitrine', nl: 'Bedrijfswebsite', en: 'Company website' } },
+      { key: 'e-commerce', label: { fr: 'Boutique en ligne', nl: 'Webshop', en: 'Online shop' } },
+      { key: 'application', label: { fr: 'Application web sur mesure', nl: 'Webapplicatie op maat', en: 'Custom web application' } },
+      { key: 'refonte', label: { fr: 'Refonte d’un site existant', nl: 'Vernieuwing van een bestaande site', en: 'Redesign of an existing site' } },
+      { key: 'maintenance', label: { fr: 'Maintenance & corrections', nl: 'Onderhoud & fixes', en: 'Maintenance & fixes' } },
+      { key: 'seo', label: { fr: 'Référencement (SEO)', nl: 'Vindbaarheid (SEO)', en: 'Search optimisation (SEO)' } },
+      { key: 'app-mobile', label: { fr: 'Application mobile', nl: 'Mobiele app', en: 'Mobile app' } },
+    ],
+    example: {
+      fr: 'Site vitrine de 6 pages pour un cabinet de kinésithérapie à Namur, avec prise de rendez-vous en ligne',
+      nl: 'Website van 6 pagina’s voor een kinepraktijk in Gent, met online afspraken',
+      en: 'Six-page website for a physiotherapy practice in Namur, with online booking',
+    },
+    pitch: {
+      fr: 'Site vitrine, boutique en ligne, application sur mesure, refonte : des développeurs et des agences web qui vous envoient un devis clair. Le travail se fait à distance : s’il n’y a personne dans votre pays, la demande part ailleurs en Europe.',
+      nl: 'Bedrijfswebsite, webshop, applicatie op maat, vernieuwing: ontwikkelaars en webbureaus die u een duidelijke offerte bezorgen. Het werk gebeurt op afstand: is er niemand in uw land, dan gaat de aanvraag elders in Europa.',
+      en: 'Company website, online shop, custom application, redesign: developers and web agencies who send you a clear quote. The work is done remotely: if nobody is available in your country, the request goes elsewhere in Europe.',
+    },
+    questions: [
+      {
+        key: 'taille',
+        label: { fr: 'Taille du projet', nl: 'Omvang van het project', en: 'Size of the project' },
+        options: [
+          { key: 'petit', label: { fr: 'Quelques pages', nl: 'Enkele pagina’s', en: 'A few pages' } },
+          { key: 'moyen', label: { fr: '10 à 30 pages ou une boutique', nl: '10 tot 30 pagina’s of een webshop', en: '10 to 30 pages or a shop' } },
+          { key: 'grand', label: { fr: 'Plateforme ou application', nl: 'Platform of applicatie', en: 'Platform or application' } },
+        ],
+      },
+      {
+        key: 'contenu',
+        label: { fr: 'Textes et images', nl: 'Teksten en beelden', en: 'Copy and images' },
+        options: [
+          { key: 'prets', label: { fr: 'Déjà prêts', nl: 'Al klaar', en: 'Ready' } },
+          { key: 'mixte', label: { fr: 'En partie', nl: 'Gedeeltelijk', en: 'Partly' } },
+          { key: 'a-faire', label: { fr: 'À créer', nl: 'Nog te maken', en: 'To be created' } },
+        ],
+      },
+      {
+        key: 'existant',
+        label: { fr: 'Site actuel', nl: 'Huidige site', en: 'Current site' },
+        options: [
+          { key: 'aucun', label: { fr: 'Pas encore de site', nl: 'Nog geen site', en: 'No site yet' } },
+          { key: 'a-refaire', label: { fr: 'Un site à refaire', nl: 'Een site om te vernieuwen', en: 'A site to rebuild' } },
+          { key: 'a-ameliorer', label: { fr: 'Un site à améliorer', nl: 'Een site om te verbeteren', en: 'A site to improve' } },
+        ],
+      },
+    ],
+    ticket: { fr: '1 500 – 12 000 €', nl: '1.500 – 12.000 €', en: '€1,500 – 12,000' },
+    leadPriceCents: 2500,
   },
 ]
 

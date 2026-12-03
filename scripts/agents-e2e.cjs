@@ -65,7 +65,7 @@ async function run() {
   const insights = await call('GET', '/admin/insights', { key: AGENT })
   const sectors = [...new Set(insights.cells.map((c) => c.sector))]
   check('insights : une cellule par secteur × province', insights.ok && insights.cells.length === sectors.length * 11, insights.cells && insights.cells.length)
-  check('insights : les 9 marchés y sont', sectors.length === 9, sectors)
+  check('insights : les 10 marchés y sont', sectors.length === 10, sectors)
   check('insights : un marché vide a un gap positif', insights.cells.every((c) => c.gap > 0))
 
   const ingest = await call('POST', '/admin/prospects/ingest', {

@@ -18,5 +18,7 @@
 - Avis : seul le client qui a accepté un devis note ce pro, une fois (`threads.clientReview`). La note est publique, le commentaire va au pro et à l'admin. On ne relance jamais un client pour obtenir un avis.
 - Trois pros au plus à la fois par demande : c'est ce à quoi le client consent. Un pro de plus ne vient que sur son clic (`threads.clientReplace`), jamais automatiquement.
 - Devenir pro doit rester un clic pour une entreprise qu'on a contactée (`partners.activateRef`, lien de l'e-mail) : ne pas remettre de formulaire entre le clic et l'espace pro. Numéro d'entreprise et téléphone se demandent avec le premier devis (`/pros/profile`).
+- Marché à distance (`remote: true`, aujourd’hui le développement web) : d’abord les pros du pays du client, l’Europe seulement si le pays n’en a aucun (`matching.js`). Ne pas passer un marché local en `remote`.
+- Le plafond d’envoi monte par paliers (`prospects.dailyCap`) : ne pas le contourner. « Un client attend un devis » ne s’écrit que si une demande attend vraiment dans la cellule ; le client sans pro reçoit un seul e-mail franc après 2 jours (`nurture.js`).
 - Le numéro de TVA passe par VIES (`vies.js`). Ne pas transformer « VIES ne répond pas » en refus, ni « inconnu de VIES » en acceptation hors de Belgique.
 - `npm run build` doit passer avant tout commit.

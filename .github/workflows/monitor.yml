@@ -1,0 +1,25 @@
+name: Monitor
+
+# Every hour: is the site answering, is the API reaching its database, are e-mails leaving?
+# A failed run makes GitHub e-mail the owner of the repository (Settings → Notifications → Actions),
+# which is the alert: nothing else to install. No secret is needed, /health says nothing private.
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The site answers
+        run: curl -fsS --retry 2 --retry-delay 20 --max-time 20 -o /dev/null https://youseed.eu/
+
+      - name: The API and its database answer, and e-mails are leaving
+        run: |
+          body=$(curl -fsS --retry 2 --retry-delay 20 --max-time 20 https://youseed.eu/api/site/api/health)
+          echo "$body"
+          echo "$body" | grep -q '"db":"ok"' || { echo "The database does not answer."; exit 1; }
+          echo "$body" | grep -q '"mail":"ok"' || { echo "Most e-mails of the last six hours failed: check SendGrid."; exit 1; }

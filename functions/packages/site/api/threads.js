@@ -234,6 +234,8 @@ async function clientView(db, input) {
           matchId: String(m._id),
           company: m.p.company,
           city: m.p.city || '',
+          // The company number exists: VIES knows it, or Youssef checked it himself.
+          verified: Boolean(m.p.vatCheck && ['valid', 'manual'].includes(m.p.vatCheck.state)),
           // What earlier clients thought of this pro (null while nobody has rated them).
           rating: ratings.get(String(m.partnerId)) || null,
           // The client's own mark, once the quote is accepted: given once.

@@ -16,6 +16,8 @@ const PUBLIC_ROUTES = {
   'POST /pros/session': (db, input, headers) => partners.session(db, input, headers),
   'POST /unsubscribe': (db, input) => prospects.unsubscribe(db, input),
   'GET /pros/prefill': (db, input, headers) => prospects.prefill(db, input, headers),
+  // Read by the monitoring workflow: is the site alive, are e-mails leaving?
+  'GET /health': (db) => admin.health(db),
   // The client's private page: the secret link sent by e-mail (`t`) is the credential.
   'GET /client/request': (db, input) => threads.clientView(db, input),
   'POST /client/messages': (db, input) => threads.clientMessage(db, input),

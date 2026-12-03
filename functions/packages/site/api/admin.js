@@ -170,6 +170,19 @@ function nothingYet() {
   return { clientSeeds: 0, clientLeads: 0, requestsOpen: 0, requestsQuoted: 0, prosContacted: 0, prosTalking: 0, partnersActive: 0, requests30d: 0, prospects: 0 }
 }
 
+/**
+ * GET /health — public, says nothing private: the function runs, the database
+ * answers, and e-mails are leaving (`failing` when most of the last six hours'
+ * sends failed). The GitHub workflow « Monitor » reads it every hour and fails
+ * loudly when something is wrong, which sends Youssef an e-mail.
+ */
+async function health(db) {
+  const since = new Date(Date.now() - 6 * 3600 * 1000)
+  const emails = db.collection('emails')
+  const [failed, total] = await Promise.all([emails.countDocuments({ createdAt: { $gte: since }, status: 'failed' }), emails.countDocuments({ createdAt: { $gte: since } })])
+  return respond(200, { ok: true, db: 'ok', mail: total >= 4 && failed * 2 > total ? 'failing' : 'ok' })
+}
+
 async function listKeys(db) {
   const keys = await db.collection('agent_keys').find({ revokedAt: null }).sort({ createdAt: -1 }).toArray()
   return respond(200, { ok: true, keys: keys.map((k) => ({ id: String(k._id), label: k.label, prefix: k.prefix, createdAt: k.createdAt, lastUsedAt: k.lastUsedAt || null })) })
@@ -218,4 +231,4 @@ async function listDisputes(db) {
   })
 }
 
-module.exports = { requireAdmin, requireAgent, overview, listKeys, createKey, revokeKey, decideDispute, listDisputes }
+module.exports = { health, requireAdmin, requireAgent, overview, listKeys, createKey, revokeKey, decideDispute, listDisputes }

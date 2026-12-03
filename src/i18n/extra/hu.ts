@@ -92,6 +92,7 @@ const hu: ProPages = {
     nettoyage: { name: 'Iroda- & épülettakarítás', short: 'Takarítás' },
     jardin: { name: 'Kertek & zöldterületek', short: 'Kert' },
     traiteur: { name: 'Catering & céges reggeli', short: 'Catering' },
+    'developpement-web': { name: 'Weboldalak & webfejlesztés', short: 'Weboldal' },
   },
   englishNote: 'Az aktiváló e-mail, a fiókjuk és az oldal többi része angol nyelvű.',
 }

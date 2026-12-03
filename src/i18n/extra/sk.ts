@@ -92,6 +92,7 @@ const sk: ProPages = {
     nettoyage: { name: 'Upratovanie kancelárií & budov', short: 'Upratovanie' },
     jardin: { name: 'Záhrady & zeleň', short: 'Záhrada' },
     traiteur: { name: 'Catering & firemné raňajky', short: 'Catering' },
+    'developpement-web': { name: 'Webové stránky & vývoj', short: 'Webová stránka' },
   },
   englishNote: 'Aktivačný e-mail, váš účet a zvyšok stránky sú v angličtine.',
 }

@@ -79,6 +79,20 @@ const SECTORS = {
     trade: { fr: 'traiteur et petits-déjeuners d’entreprise', nl: 'catering en bedrijfsontbijt', en: 'catering and office breakfasts' },
     short: { fr: 'traiteur d’entreprise', nl: 'bedrijfscatering', en: 'Catering' },
   },
+  'developpement-web': {
+    leadPriceCents: 2500,
+    /**
+     * Done at a distance: the client's region does not matter. A request goes
+     * to pros of the client's country; if there is none at all, to pros
+     * anywhere in Europe (matching.js).
+     */
+    remote: true,
+    services: ['site-vitrine', 'e-commerce', 'application', 'refonte', 'maintenance', 'seo', 'app-mobile'],
+    questions: { taille: ['petit', 'moyen', 'grand'], contenu: ['prets', 'mixte', 'a-faire'], existant: ['aucun', 'a-refaire', 'a-ameliorer'] },
+    name: { fr: 'Sites web & développement', nl: 'Websites & webontwikkeling', en: 'Websites & web development' },
+    trade: { fr: 'création de sites web et développement', nl: 'websites en webontwikkeling', en: 'websites and web development' },
+    short: { fr: 'sites web', nl: 'websites', en: 'Websites' },
+  },
 }
 
 /**

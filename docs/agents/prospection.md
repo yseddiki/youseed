@@ -40,8 +40,14 @@ pros ne peut servir aucune demande.
 3. Objectif par cellule : 25 prospects en file, au maximum, par jour. Une cellule reste prioritaire tant qu’elle
    compte moins de 5 pros actifs (`activePartners`).
 
-Le nombre d’e-mails envoyés par jour ne dépend pas de toi : le plafond est côté serveur (`PROSPECT_DAILY_CAP`).
-La file se vide à ce rythme, les prospects en trop attendent leur tour.
+Le nombre d’e-mails envoyés par jour ne dépend pas de toi : le plafond est côté serveur. Il monte par paliers pour
+ne pas abîmer la réputation d’un domaine jeune (40 par jour la première semaine, puis le double chaque semaine,
+jamais au-delà de `PROSPECT_DAILY_CAP`) et il est commun à tous les pays. La file se vide à ce rythme, les
+prospects en trop attendent leur tour.
+
+Une cellule où `waiting` est supérieur à 0 passe avant les autres : un client y attend un devis. Le premier e-mail
+le dit de lui-même au pro (« Un client attend un devis ») : tu n’as rien à écrire, et tu ne promets jamais un
+client à un pro dans une réponse.
 
 ## 3. Trouver les entreprises
 
@@ -58,6 +64,9 @@ Pour chaque cellule, cherche sur le web des entreprises **actives** de ce métie
 - jardin : entrepreneurs de jardin, entreprises d’entretien d’espaces verts, élagueurs ;
 - traiteur : traiteurs d’entreprise, boulangeries qui livrent les bureaux, services de fruits et de lunch au bureau.
   Beaucoup de petites boulangeries n’ont qu’une adresse nominative ou Gmail : l’API les refuse, passe à la suivante.
+- developpement-web : agences web, studios et développeurs constitués en société qui créent des sites, des boutiques
+  en ligne ou des applications. Le travail se fait à distance : une demande part d’abord chez les pros du pays du
+  client, puis ailleurs en Europe s’il n’y en a aucun.
 
 Sources utiles : leur propre site, les listes publiques de professionnels certifiés (RESCert, Quest, Wallonie Énergie,
 Vlaanderen Energie, Confédération Construction, Bouwunie, UGBN/ABSU pour le nettoyage, Fédération belge des

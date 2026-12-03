@@ -1,7 +1,7 @@
 const { ObjectId } = require('mongodb')
 const { SECTORS, REGIONS, COUNTRIES, DEFAULT_COUNTRY, OUTREACH_LANG, PAGE_LANGS, countryOf, PACKS, WELCOME_LEADS, DISPUTE_WINDOW_DAYS } = require('./catalog')
 const { ClientError, respond, str, email, listOf, mustConfirm, locale, hash, randomToken, bearer, clientIp, throttle, companyDomain, siteUrl } = require('./shared')
-const { rematchOpen, refundContact } = require('./matching')
+const { rematchOpen, refundContact, openFor } = require('./matching')
 const threads = require('./threads')
 const mail = require('./mail')
 const { checkVat } = require('./vies')
@@ -201,7 +201,7 @@ async function switchOn(db, partner) {
   if (!updated) return partners.findOne({ _id: partner._id })
   await db.collection('ledger').insertOne({ partnerId: updated._id, kind: 'welcome', deltaCents: 0, freeLeads: WELCOME_LEADS, at: now })
   await db.collection('prospects').updateOne({ partnerId: updated._id }, { $set: { status: 'converted', convertedAt: now, nextSendAt: null } })
-  await rematchOpen(db, { sector: { $in: updated.sectors }, region: { $in: updated.regions } })
+  await rematchOpen(db, openFor(updated))
   return updated
 }
 
@@ -440,7 +440,7 @@ async function settings(db, input, headers) {
   }
   if (typeof input.site === 'string') set.website = str(input.site, 200)
   const updated = await db.collection('partners').findOneAndUpdate({ _id: partner._id }, { $set: set }, { returnDocument: 'after' })
-  if (!updated.paused) await rematchOpen(db, { sector: { $in: updated.sectors }, region: { $in: updated.regions } })
+  if (!updated.paused) await rematchOpen(db, openFor(updated))
   return respond(200, { ok: true, partner: partnerShape(updated) })
 }
 

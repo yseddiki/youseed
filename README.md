@@ -3,7 +3,7 @@
 > On sème ta demande, on fait pousser les bonnes connexions.
 
 Plateforme belge de mise en relation : un demandeur décrit son besoin, YouSeed le transmet à **trois pros maximum**
-de son secteur et de sa province ; le pro paie le contact depuis un solde prépayé, puis une commission quand le client accepte son devis sur YouSeed. Le téléphone et l’e-mail de chacun restent cachés jusqu’à cette acceptation. Neuf marchés : travaux et énergie (**pompes à chaleur**, **bornes de recharge**, **toiture**, **panneaux solaires**, **châssis**, **isolation & façade**) et services récurrents (**nettoyage**, **jardins**, **traiteur d’entreprise**) — voir `docs/strategie.md`.
+de son secteur et de sa province ; le pro paie le contact depuis un solde prépayé, puis une commission quand le client accepte son devis sur YouSeed. Le téléphone et l’e-mail de chacun restent cachés jusqu’à cette acceptation. Dix marchés : travaux et énergie (**pompes à chaleur**, **bornes de recharge**, **toiture**, **panneaux solaires**, **châssis**, **isolation & façade**) et services récurrents (**nettoyage**, **jardins**, **traiteur d’entreprise**) et, à distance, le **développement web** (d’abord les pros du pays du client, sinon ailleurs en Europe) — voir `docs/strategie.md`.
 
 Même architecture que XVI Calisthenics (branche `redesign`) : Vite + React + TypeScript, CSS Modules, i18n maison
 FR/NL/EN, fonctions DigitalOcean (Node 22, CommonJS), MongoDB managé, SendGrid, Stripe, agents planifiés Claude.
@@ -25,6 +25,8 @@ FR/NL/EN, fonctions DigitalOcean (Node 22, CommonJS), MongoDB managé, SendGrid,
 | Adresses invalides et plaintes spam → liste d’opposition automatique (webhook SendGrid) | `prospects.js` `sendgridEvents` | Non |
 | Veille des marchés publics → transmis aux pros | `docs/agents/marches-publics.md` | Non |
 | Relance quotidienne des demandes + envoi des e-mails dus | `.github/workflows/daily.yml` | Non |
+| Surveillance : chaque heure, le site répond, la base répond, les e-mails partent (`GET /health`, public, rien de privé) ; sinon l’Action échoue et GitHub écrit au propriétaire du dépôt | `.github/workflows/monitor.yml` | Seulement quand il reçoit l’alerte |
+| Aucun pro après 2 jours : un e-mail franc au client, une seule fois | `nurture.js` + `daily.yml` | Non |
 | Suivi des pros : rappel d’activation (une fois), demandes en attente quand le solde est vide (tous les 14 jours au plus) | `nurture.js` + `daily.yml` | Non |
 | Message du formulaire de contact → contact, note et tâche dans le CRM, e-mail à Youssef | `crm.js` `contactForm` | Pour répondre |
 | Réponses reçues → classées dans le CRM, désinscriptions appliquées, réponse préparée | `docs/agents/reponses.md` + `crm.js` | Un clic pour envoyer (ou automatique, voir Réglages) |
@@ -117,8 +119,8 @@ npm run build    # tsc + vite, doit passer sans erreur
 1. **Domaine** `youseed.eu` (enregistré chez Infomaniak ; déposer la marque à l’OBPI/BOIP).
 2. **MongoDB** : DigitalOcean → Databases → créer un cluster MongoDB nommé `youseed-db`, avec la base `youseed` (DigitalOcean crée lui-même l’utilisateur de l’app). L’app spec (`databases`) le rattache : `MONGODB_URI` se remplit seul et l’app est ajoutée aux *trusted sources*. Ne pas passer le certificat (`${db.CA_CERT}`) aux fonctions : sa valeur multi-ligne fait échouer le build distant (« Unexpected end of JSON input ») et la connexion TLS fonctionne sans lui.
 3. **SendGrid** : authentifier `youseed.eu` (SPF, DKIM, DMARC). Un seul expéditeur : `youssef.seddiki@youseed.eu`
-   (la boîte doit exister : les réponses y arrivent). Chauffer le domaine 2 à 3 semaines (`PROSPECT_DAILY_CAP`
-   10 → 20 → 40) ; si les plaintes montent, passer la prospection seule sur un sous-domaine
+   (la boîte doit exister : les réponses y arrivent). Le domaine se chauffe tout seul : `prospects.dailyCap` limite la prospection à 40 e-mails par jour la
+   première semaine, puis double chaque semaine jusqu’à `PROSPECT_DAILY_CAP` ; si les plaintes montent, passer la prospection seule sur un sous-domaine
    (`PROSPECT_FROM=youssef@contact.youseed.eu`). Activer l’Event Webhook vers
    `https://youseed.eu/api/site/api/sendgrid/events?token=SENDGRID_EVENTS_TOKEN` (delivered, bounce, dropped,
    spam report, unsubscribe) : « delivered » alimente le statut de remise dans le CRM.
