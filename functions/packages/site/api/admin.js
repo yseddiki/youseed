@@ -37,9 +37,12 @@ async function figures(db, country) {
   // Contacts, money and deals carry no country of their own: they follow their pro.
   const pros = country ? (await db.collection('partners').find(scope).toArray()).map((p) => p._id) : null
   const ofPro = pros ? { partnerId: { $in: pros } } : {}
-  const [requests30d, waiting, matches30d, partnersActive, partnersPending, topups30d, topupsAll, prospects] = await Promise.all([
-    db.collection('requests').countDocuments({ ...scope, createdAt: { $gte: since }, spam: { $ne: true } }),
-    db.collection('requests').countDocuments({ ...scope, status: { $in: ['waiting', 'partial'] }, spam: { $ne: true }, createdAt: { $gte: since } }),
+  // A public tender found by the watch is passed on to pros, but it is not a client who asked: counted apart.
+  const asked = { spam: { $ne: true }, source: { $ne: 'tender' } }
+  const [requests30d, waiting, tenders30d, matches30d, partnersActive, partnersPending, topups30d, topupsAll, prospects] = await Promise.all([
+    db.collection('requests').countDocuments({ ...scope, createdAt: { $gte: since }, ...asked }),
+    db.collection('requests').countDocuments({ ...scope, status: { $in: ['waiting', 'partial'] }, ...asked, createdAt: { $gte: since } }),
+    db.collection('requests').countDocuments({ ...scope, source: 'tender', spam: { $ne: true }, createdAt: { $gte: since } }),
     db.collection('matches').countDocuments({ ...ofPro, createdAt: { $gte: since }, status: { $ne: 'refunded' } }),
     db.collection('partners').countDocuments({ ...scope, status: 'active' }),
     db.collection('partners').countDocuments({ ...scope, status: { $in: ['pending', 'invited'] } }),
@@ -66,6 +69,7 @@ async function figures(db, country) {
   return {
     requests30d,
     waiting,
+    tenders30d,
     matches30d,
     partnersActive,
     partnersPending,
@@ -106,7 +110,7 @@ async function growth(db, { key, proKey, scope = {}, sector, since }) {
         },
       ])
       .toArray(),
-    db.collection('requests').aggregate([{ $match: { ...scope, ...of, createdAt: { $gte: since }, spam: { $ne: true } } }, { $project: { place: key } }]).toArray(),
+    db.collection('requests').aggregate([{ $match: { ...scope, ...of, createdAt: { $gte: since }, spam: { $ne: true }, source: { $ne: 'tender' } } }, { $project: { place: key } }]).toArray(),
     // A quote sits on the match between a request and a pro; a request of the last 30 days was matched since then.
     db.collection('matches').aggregate([{ $match: { createdAt: { $gte: since }, 'quote.at': { $exists: true } } }, { $group: { _id: '$requestId' } }]).toArray(),
     db

@@ -10,6 +10,8 @@ const EuropeMap = lazy(() => import('./EuropeMap'))
 interface Figures {
   requests30d: number
   waiting: number
+  /** Public tenders found by the watch and passed on to pros: not client requests. */
+  tenders30d?: number
   matches30d: number
   partnersActive: number
   partnersPending: number
@@ -195,9 +197,12 @@ export function Dashboard(props: PanelProps) {
         </div>
         <div className={styles.kpis}>
           <div className={styles.kpi}>
-            <span>Demandes</span>
+            <span>Demandes de clients</span>
             <strong>{s.requests30d}</strong>
-            <small>{s.waiting > 0 ? `${s.waiting} en attente de pros` : 'toutes servies'}</small>
+            <small>
+              {s.waiting > 0 ? `${s.waiting} en attente de pros` : 'toutes servies'}
+              {s.tenders30d ? ` · ${s.tenders30d} marché${s.tenders30d > 1 ? 's' : ''} public${s.tenders30d > 1 ? 's' : ''} transmis à part` : ''}
+            </small>
           </div>
           <div className={styles.kpi}>
             <span>Contacts vendus</span>

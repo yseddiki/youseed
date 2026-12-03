@@ -37,12 +37,12 @@ pros ne peut servir aucune demande.
 1. `GET /admin/insights` (une cellule = un secteur + une province).
 2. Pour **chaque secteur** de `src/data/sectors.ts`, prends sa cellule au plus grand `gap` : une cellule par
    marché, pour qu’aucun marché ne reste vide. S’il te reste du temps, ajoute les cellules suivantes par `gap`.
-3. Objectif par cellule : 25 prospects en file, au maximum, par jour. Une cellule reste prioritaire tant qu’elle
+3. Objectif par cellule : jusqu’à 100 prospects en file par jour (choix de Youssef, décembre 2026). Une cellule reste prioritaire tant qu’elle
    compte moins de 5 pros actifs (`activePartners`).
 
-Le nombre d’e-mails envoyés par jour ne dépend pas de toi : le plafond est côté serveur. Il monte par paliers pour
-ne pas abîmer la réputation d’un domaine jeune (150 par jour la première semaine, puis le double chaque semaine,
-jamais au-delà de `PROSPECT_DAILY_CAP`) et il est commun à tous les pays. La file se vide à ce rythme, les
+Le nombre d’e-mails envoyés par jour ne dépend pas de toi : le plafond est côté serveur
+(`PROSPECT_DAILY_CAP`, 1000 par défaut, sans paliers depuis décembre 2026, choix de Youssef) et il est commun à
+tous les pays. La file se vide à ce rythme, les
 prospects en trop attendent leur tour.
 
 Une cellule où `waiting` est supérieur à 0 passe avant les autres : un client y attend un devis. Le premier e-mail

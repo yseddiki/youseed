@@ -90,7 +90,7 @@ en deux temps.
    écrites « info [at] domaine.be »). C’est cette page qui est la `source`. Pas d’adresse lisible (formulaire seul,
    site en construction, erreur) : passe à la suivante, sans deviner.
 
-Vise 40 organisations par passage, dont au moins un tiers de prescripteurs. Si tu n’atteins pas 10 après avoir
+Vise jusqu’à 100 organisations par passage, dont au moins un tiers de prescripteurs. Si tu n’atteins pas 10 après avoir
 essayé 80 sites, arrête-toi et dis dans le rapport quelles listes ont le mieux marché.
 
 ## 3. Règles strictes

@@ -30,7 +30,8 @@ Base : `https://youseed.eu/api/site/api` — en-têtes `Authorization: Bearer $Y
 
 ## 2. Volume : peu, et réparti
 
-- **Chaque pays ouvert** : 2 cellules par passage, 15 entreprises au maximum par cellule.
+- **Chaque pays ouvert** : autant de cellules que le temps le permet, jusqu’à 100 entreprises par cellule
+  (choix de Youssef, décembre 2026).
 - Le plafond d’envoi du jour est partagé entre les pays, un e-mail chacun à tour de rôle : ce que tu ajoutes part
   dans les jours qui suivent, pas forcément le jour même.
 

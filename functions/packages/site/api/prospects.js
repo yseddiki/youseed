@@ -137,17 +137,11 @@ async function ingestOne(db, item) {
  * daily cap. Called every weekday morning by the GitHub Action (or the agent).
  */
 /**
- * How many prospecting e-mails may leave today. A sending domain earns its
- * reputation slowly: 150 a day during the first week of prospecting (Youssef's choice), then twice
- * as many each week, never above PROSPECT_DAILY_CAP. Sending more, sooner, is
- * how a new domain lands in spam — for the clients' e-mails too.
+ * How many prospecting e-mails may leave today: PROSPECT_DAILY_CAP (1000 when unset), shared between countries.
+ * Youssef chose in December 2026 to send without a warm-up ramp; watch bounces and unsubscribes in the admin.
  */
-const WARMUP_START = 150
-async function dailyCap(db) {
-  const ceiling = Number(process.env.PROSPECT_DAILY_CAP || 150)
-  const [first] = await db.collection('prospects').find({ step: { $gte: 1 } }).sort({ createdAt: 1 }).limit(1).toArray()
-  const weeks = first ? Math.floor((Date.now() - new Date(first.createdAt).getTime()) / (7 * 24 * 3600 * 1000)) : 0
-  return Math.min(ceiling, WARMUP_START * 2 ** Math.min(weeks, 10))
+async function dailyCap() {
+  return Number(process.env.PROSPECT_DAILY_CAP || 1000)
 }
 
 async function sendDue(db) {

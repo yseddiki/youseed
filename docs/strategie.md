@@ -235,8 +235,8 @@ Chaque pays reste un lancement :
 4. **Langues et légal** : dictionnaire, modèles d’e-mails de `mail.js`, pages légales, identité de l’expéditeur.
 5. **Adresses** : ajouter à `GENERIC_WORDS` (`prospects.js`) les mots du pays pour « bureau », « vente », « contact »… —
    un service, jamais une personne.
-6. **Envoi** : le plafond quotidien est commun à tous les pays (un e-mail par pays à tour de rôle) et monte par paliers (`prospects.dailyCap` :
-   150 par jour la première semaine, le double chaque semaine, jamais plus que `PROSPECT_DAILY_CAP`).
+6. **Envoi** : le plafond quotidien est commun à tous les pays (un e-mail par pays à tour de rôle) (`prospects.dailyCap` = `PROSPECT_DAILY_CAP`, 1000 par défaut ;
+   sans paliers depuis décembre 2026, choix de Youssef).
 
 ## Le juridique, en court
 
