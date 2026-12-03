@@ -20,6 +20,8 @@ const GENERIC_WORDS = [
   'infos?', 'contacts?', 'hello', 'hallo', 'bonjour', 'office', 'admin', 'administratie', 'administration', 'sales', 'vente', 'verkoop',
   'team', 'mail', 'service', 'support', 'devis', 'offerte', 'offre', 'commercial', 'accueil', 'onthaal', 'welkom', 'secretariat',
   'secretariaat', 'direction', 'planning', 'projets?', 'projecten', 'installation', 'installatie', 'enquir(y|ies)', 'inquir(y|ies)', 'reception',
+  // Property management: the desk that receives quote requests for buildings
+  'syndic', 'syndicat', 'gerance', 'gestion', 'copropriete', 'beheer', 'vme', 'rentals?',
   // German (Luxembourg)
   'kontakt', 'buero', 'verkauf', 'vertrieb', 'anfragen?', 'kundenservice', 'kundendienst', 'zentrale', 'verwaltung', 'sekretariat', 'empfang', 'angebot',
   // Swedish, Finnish
