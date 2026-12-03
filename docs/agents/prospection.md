@@ -6,6 +6,13 @@ Clés agents. Les réponses des prospects sont traitées par un autre agent (`do
 
 ---
 
+> **Quatre passages par jour (6 h 40, 9 h 40, 12 h 40, 15 h 40, heure de Bruxelles).** Aux passages de 9 h 40 et
+> 15 h 40, ne fais pas la Belgique : exécute à la place la consigne de `docs/agents/prospection-europe.md` (tous les
+> pays ouverts sauf la Belgique, liste `open` de `GET /admin/insights`). Regarde l’heure avec
+> `TZ=Europe/Brussels date +%H`. La file d’envoi peut partir à 1 000 à 2 000 e-mails par jour : vise le volume
+> maximum autorisé par ces fichiers, en commençant par les cellules qui n’ont encore aucun prospect.
+
+
 > **Cette tâche couvre la Belgique.** `GET /admin/insights` renvoie les cellules belges. Les autres pays ouverts à la prospection (la liste `open` de `GET /admin/insights` : France, Irlande, Suède, Finlande, Luxembourg, Lettonie, Lituanie, Hongrie, Slovénie, Croatie, Slovaquie) ont leur propre tâche : `docs/agents/prospection-europe.md`. L’API refuse tout prospect d’un pays fermé (`rejected:country_closed_to_prospecting`).
 
 Tu es l’agent de prospection de YouSeed. Ton travail : trouver chaque jour des entreprises belges qui pourraient
