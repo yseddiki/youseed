@@ -1,6 +1,6 @@
 # Tâche planifiée — prospection des clients professionnels (demande)
 
-À coller dans une tâche planifiée Claude (mardi et jeudi à 6 h 50, Europe/Brussels), avec ce repo attaché,
+À coller dans une tâche planifiée Claude (du lundi au vendredi à 6 h 50, Europe/Brussels), avec ce repo attaché,
 la recherche web activée et la variable `YOUSEED_AGENT_KEY`.
 
 ---
@@ -75,6 +75,23 @@ Sources : le site de l’organisation, la presse locale et économique, les list
 de développement, les offres d’emploi publiques (le Forem publie les siennes en open data : c’est un signal, pas
 une source d’adresses). Les données de la BCE servent à vérifier qu’une société existe, jamais à trouver une
 adresse : leur réutilisation pour du marketing direct est interdite pour les données personnelles.
+
+## 2 bis. La méthode qui marche
+
+La recherche web renvoie surtout des actes, des articles et des annuaires : ce ne sont pas des sources. Travaille
+en deux temps.
+
+1. **Trouver des noms** dans des listes publiques : le registre IPI (syndics, agents immobiliers), les listes
+   d’entreprises des zonings publiées par les intercommunales (SPI, IDETA, IGRETEC, BEP, IDELUX, POM, Leiedal…),
+   les listes de certificateurs PEB des Régions, les membres des clubs d’entreprises locaux. Note le nom et la
+   commune ; ce n’est pas encore une source.
+2. **Lire le site de l’organisation elle-même** : récupère la page d’accueil, `/contact`, `/contactez-nous`,
+   `/mentions-legales` avec `curl -sL` et cherche une adresse générique dans le texte (attention aux adresses
+   écrites « info [at] domaine.be »). C’est cette page qui est la `source`. Pas d’adresse lisible (formulaire seul,
+   site en construction, erreur) : passe à la suivante, sans deviner.
+
+Vise 40 organisations par passage, dont au moins un tiers de prescripteurs. Si tu n’atteins pas 10 après avoir
+essayé 80 sites, arrête-toi et dis dans le rapport quelles listes ont le mieux marché.
 
 ## 3. Règles strictes
 
