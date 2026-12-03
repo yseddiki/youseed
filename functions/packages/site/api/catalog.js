@@ -175,7 +175,7 @@ const PROSPECTING = {
   se: { legalForm: /\b(ab|aktiebolag|hb|handelsbolag|kb|kommanditbolag)\b/i },
   fi: { legalForm: /\b(oy|oyj|ab|abp|ky|ay|osk|osuuskunta)\b/i },
   // S.à r.l., SARL-S, S.A., SAS, SCA, SECS, SNC — not the « entreprise individuelle ».
-  lu: { legalForm: /(^|[\s,(])(S\.?\s?[àa]\s?r\.?\s?l\.?(-S)?|S[àa]rl(-S)?|SARL(-S)?|S\.?A\.?(\.?S\.?)?|SCA|SECS|SCS|SNC)(?=$|[\s,).])/ },
+  lu: { legalForm: /(^|[\s,(])(S\.?\s?[àa]\.?\s?r\.?\s?l\.?(-S)?|S[àa]rl(-S)?|SARL(-S)?|S\.?A\.?(\.?S\.?)?|SCA|SECS|SCS|SNC)(?=$|[\s,).])/ },
   // SIA, AS — not the « individuālais komersants » (IK).
   lv: { legalForm: /(^|[\s,("„«])(SIA|AS|A\/S)(?=$|[\s,)."“”»])/ },
   // UAB, AB, MB — not the « individuali veikla ».

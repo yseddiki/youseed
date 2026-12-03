@@ -228,7 +228,9 @@ Chaque pays reste un lancement :
 3. **Marché** : prix du contact, secteurs porteurs, concurrents et fiscalité (TVA, Stripe Tax) sont à refaire
    pays par pays ; les textes des pages secteur citent des règles belges.
 4. **Langues et légal** : dictionnaire, modèles d’e-mails de `mail.js`, pages légales, identité de l’expéditeur.
-5. **Envoi** : le plafond quotidien est commun à tous les pays et monte par paliers (`prospects.dailyCap` :
+5. **Adresses** : ajouter à `GENERIC_WORDS` (`prospects.js`) les mots du pays pour « bureau », « vente », « contact »… —
+   un service, jamais une personne.
+6. **Envoi** : le plafond quotidien est commun à tous les pays (un e-mail par pays à tour de rôle) et monte par paliers (`prospects.dailyCap` :
    40 par jour la première semaine, le double chaque semaine, jamais plus que `PROSPECT_DAILY_CAP`).
 
 ## Le juridique, en court

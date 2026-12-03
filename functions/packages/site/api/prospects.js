@@ -12,7 +12,26 @@ const mail = require('./mail')
  * - one first e-mail + one follow-up, never more;
  * - daily cap to protect the sending domain’s reputation.
  */
-const GENERIC_LOCAL = /^(info|contact|hello|hallo|bonjour|office|admin|administratie|administration|sales|vente|verkoop|team|mail|service|support|devis|offerte|offre|commercial|accueil|onthaal|welkom|secretariat|secretariaat|direction|planning|projets?|projecten|installation|installatie)([._-][a-z0-9-]+)?$/i
+// A role address, never a person's: the same words in the languages of the countries open to prospecting
+// (docs/agents/prospection-europe.md lists them for the agent). Adding a word here is only right when it
+// names a desk or a function — never a first name, a surname or a place.
+const GENERIC_WORDS = [
+  // French, Dutch, English
+  'infos?', 'contacts?', 'hello', 'hallo', 'bonjour', 'office', 'admin', 'administratie', 'administration', 'sales', 'vente', 'verkoop',
+  'team', 'mail', 'service', 'support', 'devis', 'offerte', 'offre', 'commercial', 'accueil', 'onthaal', 'welkom', 'secretariat',
+  'secretariaat', 'direction', 'planning', 'projets?', 'projecten', 'installation', 'installatie', 'enquir(y|ies)', 'inquir(y|ies)', 'reception',
+  // German (Luxembourg)
+  'kontakt', 'buero', 'verkauf', 'vertrieb', 'anfragen?', 'kundenservice', 'kundendienst', 'zentrale', 'verwaltung', 'sekretariat', 'empfang', 'angebot',
+  // Swedish, Finnish
+  'kontor', 'forsaljning', 'kundtjanst', 'kundservice', 'offert', 'post', 'myynti', 'asiakaspalvelu', 'toimisto', 'posti', 'tarjous', 'tilaukset',
+  // Latvian, Lithuanian
+  'birojs', 'pardosana', 'biuras', 'pardavimai', 'uzsakymai',
+  // Hungarian
+  'iroda', 'ertekesites', 'ugyfelszolgalat', 'titkarsag', 'ajanlat', 'kapcsolat',
+  // Slovenian, Croatian, Slovak
+  'pisarna', 'prodaja', 'tajnistvo', 'narocila', 'podpora', 'ured', 'uprava', 'podrska', 'obchod', 'kancelaria', 'objednavky', 'predaj',
+]
+const GENERIC_LOCAL = new RegExp(`^(${GENERIC_WORDS.join('|')})([._-][a-z0-9-]+)?$`, 'i')
 const FOLLOW_UP_DAYS = 5
 
 function isGeneric(address) {
@@ -116,11 +135,27 @@ async function sendDue(db) {
   const budget = Math.max(0, cap - sentToday)
   if (!budget) return respond(200, { ok: true, sent: 0, skipped: 'daily_cap' })
 
-  const due = await prospects
+  // The day's budget is shared between countries, one e-mail each in turn (oldest first inside a country):
+  // otherwise the country with the longest queue takes every send and the others never start.
+  const waiting = await prospects
     .find({ status: { $in: ['queued', 'contacted'] }, nextSendAt: { $lte: new Date() } })
     .sort({ nextSendAt: 1 })
-    .limit(budget)
+    .limit(5000)
     .toArray()
+  const queues = new Map()
+  for (const p of waiting) {
+    const country = p.country || countryOf(p.region) || DEFAULT_COUNTRY
+    if (!queues.has(country)) queues.set(country, [])
+    queues.get(country).push(p)
+  }
+  const due = []
+  while (due.length < budget && queues.size) {
+    for (const [country, queue] of queues) {
+      if (due.length >= budget) break
+      due.push(queue.shift())
+      if (!queue.length) queues.delete(country)
+    }
+  }
 
   const since = new Date(Date.now() - 30 * 24 * 3600 * 1000)
   const demandCache = new Map()

@@ -30,8 +30,9 @@ Base : `https://youseed.eu/api/site/api` — en-têtes `Authorization: Bearer $Y
 
 ## 2. Volume : peu, et réparti
 
-- **France** : 2 cellules par jour, 15 entreprises au maximum par cellule.
-- **Chacun des autres pays ouverts** : 1 cellule par jour, 10 entreprises au maximum.
+- **Chaque pays ouvert** : 2 cellules par passage, 15 entreprises au maximum par cellule.
+- Le plafond d’envoi du jour est partagé entre les pays, un e-mail chacun à tour de rôle : ce que tu ajoutes part
+  dans les jours qui suivent, pas forcément le jour même.
 
 Pas plus, même s’il reste du temps : on ouvre des marchés, on n’arrose pas un pays. Si le temps manque, fais les pays
 dans l’ordre de `open` un jour, dans l’ordre inverse le lendemain, et dis dans le rapport ceux que tu n’as pas faits.
