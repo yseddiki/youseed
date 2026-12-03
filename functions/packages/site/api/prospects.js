@@ -137,11 +137,31 @@ async function ingestOne(db, item) {
  * daily cap. Called every weekday morning by the GitHub Action (or the agent).
  */
 /**
- * How many prospecting e-mails may leave today: PROSPECT_DAILY_CAP (1000 when unset), shared between countries.
- * Youssef chose in December 2026 to send without a warm-up ramp; watch bounces and unsubscribes in the admin.
+ * How many prospecting e-mails may leave today. Youssef's SendGrid plan sends 50 000 e-mails a month; he wants
+ * 85 % of it used (EMAIL_MONTHLY_BUDGET, 42 500 by default). What is left of the month's budget is spread over the
+ * weekdays left, today included. Every e-mail of the site counts (journal `emails`), twice when Youssef gets a copy,
+ * because SendGrid counts each recipient. PROSPECT_DAILY_CAP, when set, stays a hard ceiling.
  */
-async function dailyCap() {
-  return Number(process.env.PROSPECT_DAILY_CAP || 1000)
+const MONTHLY_BUDGET_DEFAULT = 42500
+function weekdaysLeftInMonth(now = new Date()) {
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const end = new Date(now.getFullYear(), now.getMonth() + 1, 1)
+  let n = 0
+  for (const d = new Date(day); d < end; d.setDate(d.getDate() + 1)) if (d.getDay() !== 0 && d.getDay() !== 6) n += 1
+  return Math.max(1, n)
+}
+async function dailyCap(db) {
+  const budget = Number(process.env.EMAIL_MONTHLY_BUDGET || MONTHLY_BUDGET_DEFAULT)
+  const now = new Date()
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
+  const [before, copy] = await Promise.all([
+    db.collection('emails').countDocuments({ createdAt: { $gte: monthStart, $lt: startOfToday() }, status: { $ne: 'failed' } }),
+    require('./mail').copyAddress(db).catch(() => ''),
+  ])
+  const perMail = copy ? 2 : 1
+  const pace = Math.max(0, Math.floor((budget - before * perMail) / weekdaysLeftInMonth(now) / perMail))
+  const ceiling = Number(process.env.PROSPECT_DAILY_CAP)
+  return ceiling > 0 ? Math.min(ceiling, pace) : pace
 }
 
 async function sendDue(db) {
@@ -407,4 +427,4 @@ async function prefill(db, input, headers) {
   })
 }
 
-module.exports = { ingest, sendDue, dailyCap, unsubscribe, prefill, sendgridEvents, markReplied, suppress, list, insights, isGeneric, isSuppressed }
+module.exports = { ingest, sendDue, dailyCap, weekdaysLeftInMonth, unsubscribe, prefill, sendgridEvents, markReplied, suppress, list, insights, isGeneric, isSuppressed }

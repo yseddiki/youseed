@@ -41,7 +41,8 @@ pros ne peut servir aucune demande.
    compte moins de 5 pros actifs (`activePartners`).
 
 Le nombre d’e-mails envoyés par jour ne dépend pas de toi : le plafond est côté serveur
-(`PROSPECT_DAILY_CAP`, 1000 par défaut, sans paliers depuis décembre 2026, choix de Youssef) et il est commun à
+(85 % du forfait SendGrid de 50 000 e-mails par mois, étalés sur les jours ouvrables qui restent ; souvent
+1 000 à 2 000 par jour : il faut donc beaucoup de prospects en file) et il est commun à
 tous les pays. La file se vide à ce rythme, les
 prospects en trop attendent leur tour.
 

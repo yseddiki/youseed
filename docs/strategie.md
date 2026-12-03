@@ -235,8 +235,8 @@ Chaque pays reste un lancement :
 4. **Langues et légal** : dictionnaire, modèles d’e-mails de `mail.js`, pages légales, identité de l’expéditeur.
 5. **Adresses** : ajouter à `GENERIC_WORDS` (`prospects.js`) les mots du pays pour « bureau », « vente », « contact »… —
    un service, jamais une personne.
-6. **Envoi** : le plafond quotidien est commun à tous les pays (un e-mail par pays à tour de rôle) (`prospects.dailyCap` = `PROSPECT_DAILY_CAP`, 1000 par défaut ;
-   sans paliers depuis décembre 2026, choix de Youssef).
+6. **Envoi** : le plafond quotidien est commun à tous les pays (un e-mail par pays à tour de rôle) (`prospects.dailyCap` : 85 % du forfait SendGrid du mois,
+   étalés sur les jours ouvrables restants ; choix de Youssef, décembre 2026).
 
 ## Le juridique, en court
 
