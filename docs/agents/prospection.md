@@ -41,7 +41,7 @@ pros ne peut servir aucune demande.
    compte moins de 5 pros actifs (`activePartners`).
 
 Le nombre d’e-mails envoyés par jour ne dépend pas de toi : le plafond est côté serveur. Il monte par paliers pour
-ne pas abîmer la réputation d’un domaine jeune (40 par jour la première semaine, puis le double chaque semaine,
+ne pas abîmer la réputation d’un domaine jeune (150 par jour la première semaine, puis le double chaque semaine,
 jamais au-delà de `PROSPECT_DAILY_CAP`) et il est commun à tous les pays. La file se vide à ce rythme, les
 prospects en trop attendent leur tour.
 

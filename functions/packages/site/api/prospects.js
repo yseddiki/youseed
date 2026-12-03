@@ -136,13 +136,13 @@ async function ingestOne(db, item) {
  */
 /**
  * How many prospecting e-mails may leave today. A sending domain earns its
- * reputation slowly: 40 a day during the first week of prospecting, then twice
+ * reputation slowly: 150 a day during the first week of prospecting (Youssef's choice), then twice
  * as many each week, never above PROSPECT_DAILY_CAP. Sending more, sooner, is
  * how a new domain lands in spam — for the clients' e-mails too.
  */
-const WARMUP_START = 40
+const WARMUP_START = 150
 async function dailyCap(db) {
-  const ceiling = Number(process.env.PROSPECT_DAILY_CAP || 40)
+  const ceiling = Number(process.env.PROSPECT_DAILY_CAP || 150)
   const [first] = await db.collection('prospects').find({ step: { $gte: 1 } }).sort({ createdAt: 1 }).limit(1).toArray()
   const weeks = first ? Math.floor((Date.now() - new Date(first.createdAt).getTime()) / (7 * 24 * 3600 * 1000)) : 0
   return Math.min(ceiling, WARMUP_START * 2 ** Math.min(weeks, 10))

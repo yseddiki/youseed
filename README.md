@@ -119,7 +119,7 @@ npm run build    # tsc + vite, doit passer sans erreur
 1. **Domaine** `youseed.eu` (enregistré chez Infomaniak ; déposer la marque à l’OBPI/BOIP).
 2. **MongoDB** : DigitalOcean → Databases → créer un cluster MongoDB nommé `youseed-db`, avec la base `youseed` (DigitalOcean crée lui-même l’utilisateur de l’app). L’app spec (`databases`) le rattache : `MONGODB_URI` se remplit seul et l’app est ajoutée aux *trusted sources*. Ne pas passer le certificat (`${db.CA_CERT}`) aux fonctions : sa valeur multi-ligne fait échouer le build distant (« Unexpected end of JSON input ») et la connexion TLS fonctionne sans lui.
 3. **SendGrid** : authentifier `youseed.eu` (SPF, DKIM, DMARC). Un seul expéditeur : `youssef.seddiki@youseed.eu`
-   (la boîte doit exister : les réponses y arrivent). Le domaine se chauffe tout seul : `prospects.dailyCap` limite la prospection à 40 e-mails par jour la
+   (la boîte doit exister : les réponses y arrivent). Le domaine se chauffe tout seul : `prospects.dailyCap` limite la prospection à 150 e-mails par jour la
    première semaine, puis double chaque semaine jusqu’à `PROSPECT_DAILY_CAP` ; si les plaintes montent, passer la prospection seule sur un sous-domaine
    (`PROSPECT_FROM=youssef@contact.youseed.eu`). Activer l’Event Webhook vers
    `https://youseed.eu/api/site/api/sendgrid/events?token=SENDGRID_EVENTS_TOKEN` (delivered, bounce, dropped,
