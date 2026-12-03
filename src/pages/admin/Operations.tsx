@@ -98,7 +98,7 @@ const VIES = {
 } as const
 
 export function Partners(props: PanelProps) {
-  type P = { id: string; company: string; email: string; phone: string; vat: string; vatCheck: { state: 'valid' | 'unlisted' | 'unknown' | 'invalid' | 'manual'; name: string } | null; sectors: string[]; regions: string[]; status: string; paused: boolean; freeLeads: number; balanceCents: number; leadsReceived: number; createdAt: string }
+  type P = { id: string; company: string; email: string; phone: string; vat: string; vatCheck: { state: 'valid' | 'unlisted' | 'unknown' | 'invalid' | 'manual'; name: string } | null; sectors: string[]; regions: string[]; status: string; paused: boolean; freeLeads: number; balanceCents: number; leadsReceived: number; testPack: boolean; createdAt: string }
   const { data, error, post } = useAdmin<{ partners: P[] }>(props, '/admin/partners')
   return (
     <div className={styles.stack}>
@@ -157,6 +157,19 @@ export function Partners(props: PanelProps) {
                 )}
                 <button className="btn btn-ghost btn-small" onClick={() => post('/admin/partners/update', { id: p.id, freeLeads: 1 })}>
                   +1 offert
+                </button>
+                <button
+                  className="btn btn-ghost btn-small"
+                  onClick={() => {
+                    const answer = window.prompt(`Créditer combien d’euros sur le solde de ${p.company} ? (ex. 500 ; négatif pour retirer)`)
+                    const eurosAsked = answer ? Number(answer.replace(',', '.')) : NaN
+                    if (Number.isFinite(eurosAsked) && eurosAsked !== 0 && window.confirm(`${eurosAsked > 0 ? 'Ajouter' : 'Retirer'} ${Math.abs(eurosAsked)} € ${eurosAsked > 0 ? 'au' : 'du'} solde de ${p.company} ? C’est noté dans le journal comme un ajustement, sans paiement.`)) post('/admin/partners/update', { id: p.id, creditCents: Math.round(eurosAsked * 100) })
+                  }}
+                >
+                  Créditer…
+                </button>
+                <button className="btn btn-ghost btn-small" title="Affiche une recharge de 1 € dans l’espace de ce pro, pour tester le vrai paiement" onClick={() => post('/admin/partners/update', { id: p.id, testPack: !p.testPack })}>
+                  {p.testPack ? 'Retirer la recharge test' : 'Recharge test 1 €'}
                 </button>
                 <button
                   className="btn btn-ghost btn-small"

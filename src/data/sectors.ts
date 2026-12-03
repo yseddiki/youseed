@@ -858,6 +858,9 @@ export type RequesterType = (typeof REQUESTER_TYPES)[number]
 export const TIMINGS = ['urgent', 'month', 'quarter', 'later'] as const
 export type Timing = (typeof TIMINGS)[number]
 
+/** 1 € top-up shown only to an account marked for testing — keep in sync with TEST_PACK in catalog.js. */
+export const TEST_PACK = { id: 'essai', payCents: 100, creditCents: 100 } as const
+
 /** Wallet top-ups for pros — keep in sync with PACKS in functions/packages/site/api/catalog.js. */
 export const PACKS = [
   { id: 'graine', payCents: 15000, creditCents: 15000 },

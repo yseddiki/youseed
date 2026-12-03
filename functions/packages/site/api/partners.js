@@ -1,5 +1,5 @@
 const { ObjectId } = require('mongodb')
-const { SECTORS, REGIONS, COUNTRIES, DEFAULT_COUNTRY, OUTREACH_LANG, PAGE_LANGS, countryOf, PACKS, WELCOME_LEADS, DISPUTE_WINDOW_DAYS } = require('./catalog')
+const { SECTORS, REGIONS, COUNTRIES, DEFAULT_COUNTRY, OUTREACH_LANG, PAGE_LANGS, countryOf, PACKS, TEST_PACK, WELCOME_LEADS, DISPUTE_WINDOW_DAYS } = require('./catalog')
 const { ClientError, respond, str, email, listOf, mustConfirm, locale, hash, randomToken, bearer, clientIp, throttle, companyDomain, siteUrl } = require('./shared')
 const { rematchOpen, refundContact, openFor } = require('./matching')
 const threads = require('./threads')
@@ -360,6 +360,8 @@ function partnerShape(p) {
     paused: Boolean(p.paused),
     freeLeads: p.freeLeads || 0,
     balanceCents: p.balanceCents || 0,
+    /** Youssef's own test account: a 1 € top-up is offered to try the real payment. */
+    testPack: p.testPack === true,
     leadsReceived: p.leadsReceived || 0,
     lastLeadAt: p.lastLeadAt,
     createdAt: p.createdAt,
@@ -477,7 +479,7 @@ async function dispute(db, input, headers) {
 /** POST /pros/checkout { pack } — Stripe Checkout to top up the wallet. */
 async function checkout(db, input, headers) {
   const partner = await requirePro(db, headers)
-  const pack = PACKS[input.pack]
+  const pack = input.pack === TEST_PACK.id && partner.testPack === true ? TEST_PACK : PACKS[input.pack]
   if (!pack) throw new ClientError(400, 'invalid_choice')
   if (!process.env.STRIPE_SECRET_KEY) throw new ClientError(503, 'payments_unavailable')
   const Stripe = require('stripe')
@@ -516,7 +518,7 @@ async function adminList(db) {
 }
 
 /**
- * POST /admin/partners/update { id, status?, creditCents?, freeLeads?, vatOk? }
+ * POST /admin/partners/update { id, status?, creditCents?, freeLeads?, vatOk?, testPack? }
  * `vatOk: true` — Youssef has checked the company number himself (a certificate,
  * the national register): the pro receives requests even though VIES does not know it.
  */
@@ -527,6 +529,7 @@ async function adminUpdate(db, input) {
   const inc = {}
   if (['active', 'banned', 'pending'].includes(input.status)) set.status = input.status
   if (input.vatOk === true) set.vatCheck = { state: 'manual', at: new Date() }
+  if (typeof input.testPack === 'boolean') set.testPack = input.testPack
   const credit = Number(input.creditCents)
   if (Number.isInteger(credit) && credit !== 0 && Math.abs(credit) <= 1_000_000) inc.balanceCents = credit
   const free = Number(input.freeLeads)

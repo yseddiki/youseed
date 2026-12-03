@@ -297,6 +297,9 @@ const CLIENTS_AFTER_PROS_CONTACTED = 5
 const REQUESTER_TYPES = ['particulier', 'entreprise', 'public', 'association']
 const TIMINGS = ['urgent', 'month', 'quarter', 'later']
 
+// A 1 € top-up, offered only to a pro account Youssef marks for testing (admin → Pros), to try the real payment.
+const TEST_PACK = { id: 'essai', payCents: 100, creditCents: 100 }
+
 const PACKS = {
   graine: { payCents: 15000, creditCents: 15000 },
   pousse: { payCents: 40000, creditCents: 44000 },
@@ -336,6 +339,7 @@ module.exports = {
   CLIENTS_AFTER_PROS_CONTACTED,
   TIMINGS,
   PACKS,
+  TEST_PACK,
   WELCOME_LEADS,
   COMMISSION_BP,
   COMMISSION_DUE_DAYS,

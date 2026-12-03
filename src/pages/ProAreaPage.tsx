@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Composer, Messages, QuoteCard, type ThreadLabels } from '../components/thread/Thread'
 import { dateLocale, type Quote, type ThreadMessage } from '../components/thread/types'
-import { PACKS, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, regionsOf } from '../data/sectors'
+import { PACKS, TEST_PACK, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, regionsOf } from '../data/sectors'
 import { ApiError, apiGet, apiPost, errorText, store } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
@@ -30,6 +30,8 @@ interface Partner {
   freeLeads: number
   balanceCents: number
   leadsReceived: number
+  /** Test account: the 1 € top-up is offered. */
+  testPack?: boolean
   commissionDueCents?: number
   /** A commission is overdue: no new requests until it is paid. */
   commissionBlocked?: boolean
@@ -381,6 +383,12 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
               </span>
             </button>
           ))}
+          {partner.testPack && (
+            <button type="button" className={styles.packBtn} disabled={busy} onClick={() => checkout('/pros/checkout', { pack: TEST_PACK.id })}>
+              <strong>{euros(TEST_PACK.payCents, locale)}</strong>
+              <span>{t.proArea.testPack}</span>
+            </button>
+          )}
         </div>
       </section>
 
