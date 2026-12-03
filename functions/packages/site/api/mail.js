@@ -111,6 +111,30 @@ function esc(value) {
 }
 
 /**
+ * The small print under an e-mail. A line that ends with « label : https://… »
+ * (the opt-out) becomes a real link on its label instead of a long raw address:
+ * an outlined button in branded e-mails, a plain underlined link in personal
+ * ones. The text version keeps the address as written.
+ */
+function footerHtml(footer, asButton) {
+  return String(footer)
+    .split('\n')
+    .map((line) => {
+      const m = /^(.*?)\s?:\s(https?:\/\/\S+)$/.exec(line)
+      if (!m) return esc(line)
+      const before = m[1].trim()
+      const cut = Math.max(before.lastIndexOf('. '), before.lastIndexOf('! '), before.lastIndexOf('? '))
+      const intro = cut >= 0 ? before.slice(0, cut + 1) : ''
+      const label = cut >= 0 ? before.slice(cut + 2).trim() : before
+      const link = asButton
+        ? `<a href="${esc(m[2])}" style="display:inline-block;margin-top:8px;padding:7px 14px;border:1px solid #7B7699;border-radius:999px;color:#4A4370;text-decoration:none;font-weight:600">${esc(label)}</a>`
+        : `<a href="${esc(m[2])}" style="color:#4A4370;text-decoration:underline">${esc(label)}</a>`
+      return `${intro ? `${esc(intro)}<br>` : ''}${link}`
+    })
+    .join('<br>')
+}
+
+/**
  * blocks: strings (paragraphs) or { rows: [[label, value]] } or { button: [label, url] } or { small: text }.
  * The text version is derived from the same blocks so both always say the same thing.
  */
@@ -141,7 +165,7 @@ function compose({ title, blocks, footer }) {
 <h1 style="margin:0 0 18px;font-size:23px;line-height:1.25;color:#170F3B">${esc(title)}</h1>
 ${htmlBlocks}
 </td></tr></table>
-<p style="max-width:560px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#7B7699">${esc(footer || legalLine()).replace(/\n/g, '<br>')}</p>
+<p style="max-width:560px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#7B7699">${footerHtml(footer || legalLine(), true)}</p>
 </td></tr></table></body></html>`
 
   const text = [
@@ -936,7 +960,7 @@ function personal({ to, subject, body, unsub, by, logId }) {
     .join('')
   const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#FFFFFF;font-family:'Hanken Grotesk',Arial,sans-serif">
 ${paragraphs}
-<p style="margin:26px 0 0;font-size:12px;line-height:1.5;color:#7B7699">${esc(footer.join('\n')).replace(/\n/g, '<br>')}</p>
+<p style="margin:26px 0 0;font-size:12px;line-height:1.5;color:#7B7699">${footerHtml(footer.join('\n'), false)}</p>
 </body></html>`
   const text = `${clean}\n\n—\n${footer.join('\n')}`
   return send({
