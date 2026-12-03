@@ -26,6 +26,8 @@ const GENERIC_WORDS = [
   'kontakt', 'buero', 'verkauf', 'vertrieb', 'anfragen?', 'kundenservice', 'kundendienst', 'zentrale', 'verwaltung', 'sekretariat', 'empfang', 'angebot',
   // Swedish, Finnish
   'kontor', 'forsaljning', 'kundtjanst', 'kundservice', 'offert', 'post', 'myynti', 'asiakaspalvelu', 'toimisto', 'posti', 'tarjous', 'tilaukset',
+  // Estonian
+  'muuk', 'myyk', 'klienditugi', 'pakkumine', 'tellimus', 'tellimused', 'kontor',
   // Latvian, Lithuanian
   'birojs', 'pardosana', 'biuras', 'pardavimai', 'uzsakymai',
   // Hungarian

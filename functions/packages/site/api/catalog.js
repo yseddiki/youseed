@@ -188,6 +188,9 @@ const PROSPECTING = {
   hr: { legalForm: /(^|[\s,(])(j\.\s?d\.\s?o\.\s?o\.?|d\.\s?o\.\s?o\.?|d\.\s?d\.?|j\.\s?t\.\s?d\.?|k\.\s?d\.?)(?=$|[\s,)])/i },
   // Slovakia: the published contact details of a legal person or of a sole trader — no legal form to check.
   sk: {},
+  // Estonia, Electronic Communications Act § 103¹(2): a legal person may be written to if each e-mail offers a
+  // free, easy refusal (our unsubscribe link). OÜ, AS, TÜ, UÜ — not the « füüsilisest isikust ettevõtja » (FIE).
+  ee: { legalForm: /(^|[\s,("„«])(OÜ|OU|AS|TÜ|TU|UÜ|UU)(?=$|[\s,)."“”»])/ },
 }
 /**
  * Language of the first e-mail to a company, where it is not one of the site's

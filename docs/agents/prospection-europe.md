@@ -52,6 +52,8 @@ de la cellule. Pas de grands groupes, pas de plateformes concurrentes. `source` 
 
 - **France (`fr-…`)** : entreprises et artisans, parce que le message concerne leur métier. Le nom tel qu’il figure
   sur le site.
+- **Estonie (`ee`)** : sociétés seulement (OÜ, AS, TÜ, UÜ dans le nom), jamais un FIE (entrepreneur individuel).
+  E-mail en anglais.
 - **Slovaquie (`sk-…`)** : sociétés (s.r.o., a.s.) et indépendants (živnostník), à l’adresse publiée sur leur site.
 - **Sociétés seulement** dans tous les autres pays : un artisan à son compte y est une personne physique, on ne lui
   écrit pas. Le nom doit porter la forme juridique lue sur le site ou dans ses mentions légales :
