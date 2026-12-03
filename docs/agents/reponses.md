@@ -51,6 +51,7 @@ Commence par `GET /admin/crm/contact?email=<expéditeur>` pour savoir à qui tu 
 |---|---|
 | « Ne plus me contacter », « pas intéressé », plainte | `POST /admin/suppressions`. Aucune réponse. |
 | Prospect pro qui dit oui (« je veux essayer », « inscrivez-moi », « ok ») | Note `inbound`, puis `POST /admin/partners/invite`. `sent` : c’est sa réponse, n’écris rien d’autre. `held` ou `exists` : une réponse courte (§ 4) avec le lien `https://youseed.eu/pros`. |
+| Organisation invitée comme cliente (syndic, entreprise, prescripteur) qui dit oui ou pose une question | Note `inbound`, puis une réponse courte (§ 4) : le lien `https://youseed.eu/demande` pour décrire le projet (ou à transmettre à ses clients, pour un prescripteur), et ce qu’on promet — une réponse sous 48 heures, jusqu’à trois pros. Tu ne remplis jamais la demande à sa place et tu ne promets ni devis ni délai de chantier. |
 | Prospect intéressé qui pose une question | Note `inbound` (résumé en une phrase + la question, citée), puis une réponse (§ 4). |
 | Pro inscrit : question sur son compte, une demande reçue, une facture | Note `inbound`, puis une réponse si elle se trouve dans le repo. Argent (remboursement, litige, geste commercial) : une tâche pour Youssef, tu ne promets rien. |
 | Demandeur qui écrit au sujet de sa demande | Note `inbound` et une tâche pour Youssef. Pas de réponse automatique : on ne relance pas les particuliers. |

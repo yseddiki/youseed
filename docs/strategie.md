@@ -79,8 +79,13 @@ couvreur de Gand ne reçoit pas un toit à Liège.
 année de contrat** ; la commission de 5 % est due une fois, sur ce montant. Choix par défaut, à confirmer par
 Youssef. Ce que la plateforme ne fait pas encore : générer le contrat lui-même, ni suivre les renouvellements.
 
-**Ordre de marche** : d’abord un maximum de pros dans chaque marché (agent de prospection : une cellule par
-marché chaque jour), ensuite les clients (l’agent clients n’écrit que là où des pros sont actifs). Un pro ne
+**Ordre de marche** : YouSeed est l’intermédiaire, il fait la recherche et le premier contact des deux côtés.
+D’abord les pros d’une zone (agent de prospection), puis les clients de cette zone dès que 5 pros du métier y ont
+reçu notre e-mail ou qu’un pro y est actif (`clientsOpen`, vérifié par l’API). La demande du client devient la
+raison pour laquelle ces pros s’inscrivent ; le client, lui, est prévenu qu’on lui répond sous 48 heures.
+Trois sortes de clients sont invités : les syndics, les organisations qui ont un besoin visible, et les
+**prescripteurs** (certificateurs PEB, agences immobilières, architectes, fiduciaires), qui transmettent notre lien
+à leurs propres clients — c’est la seule voie par laquelle un particulier nous arrive sans être démarché. Un pro ne
 reçoit que les demandes des secteurs et provinces qu’il a cochés à l’inscription.
 
 **Quand aucun pro ne couvre encore la zone** (confiance avant le volume) : le client lit dès la confirmation qu’on

@@ -1,5 +1,5 @@
 const { ObjectId } = require('mongodb')
-const { SECTORS, REGIONS, COUNTRIES, DEFAULT_COUNTRY, PROSPECTING, PROSPECTING_COUNTRIES, CLIENT_SEGMENTS, countryOf, REMATCH_WINDOW_DAYS } = require('./catalog')
+const { SECTORS, REGIONS, COUNTRIES, DEFAULT_COUNTRY, PROSPECTING, PROSPECTING_COUNTRIES, CLIENT_SEGMENTS, CLIENTS_AFTER_PROS_CONTACTED, countryOf, REMATCH_WINDOW_DAYS } = require('./catalog')
 const { ClientError, respond, str, clip, email, oneOf, randomToken, domainOf, startOfToday, isWeekend, throttle, clientIp } = require('./shared')
 const mail = require('./mail')
 
@@ -61,6 +61,23 @@ async function ingest(db, input) {
   return respond(200, { ok: true, results })
 }
 
+/** Pros of that trade reachable from that region: written to at least once, or already active. */
+async function prosReached(db, sector, region) {
+  const country = countryOf(region)
+  const remote = Boolean(SECTORS[sector] && SECTORS[sector].remote)
+  const where = remote ? { country } : { region }
+  const [contacted, active] = await Promise.all([
+    db.collection('prospects').countDocuments({ sector, ...where, audience: { $ne: 'client' }, step: { $gte: 1 } }),
+    db.collection('partners').countDocuments({ status: 'active', paused: { $ne: true }, sectors: sector, ...(remote ? { country } : { regions: region }) }),
+  ])
+  return { contacted, active }
+}
+
+async function clientsOpen(db, sector, region) {
+  const { contacted, active } = await prosReached(db, sector, region)
+  return active > 0 || contacted >= CLIENTS_AFTER_PROS_CONTACTED
+}
+
 async function ingestOne(db, item) {
   const address = email(item.email)
   if (!isGeneric(address)) throw new ClientError(400, 'not_generic_address')
@@ -75,6 +92,9 @@ async function ingestOne(db, item) {
   // 'pro' = a business we recruit as a supplier; 'client' = a syndic or company we invite to post requests.
   const audience = item.audience === 'client' ? 'client' : 'pro'
   const segment = audience === 'client' ? oneOf(item.segment, CLIENT_SEGMENTS) : ''
+  // Clients after pros: we only invite an organisation where pros of that trade have been written to (or one is
+  // active) — its request is then the reason those pros join. Remote work counts the whole country.
+  if (audience === 'client' && !(await clientsOpen(db, sector, region))) return { email: address, result: 'rejected:no_pro_contacted_yet' }
   if (await isSuppressed(db, address)) return { email: address, result: 'rejected:suppressed' }
   if (await db.collection('partners').findOne({ $or: [{ email: address }, { domain }] })) return { email: address, result: 'rejected:already_partner' }
 
@@ -135,8 +155,8 @@ async function sendDue(db) {
   const budget = Math.max(0, cap - sentToday)
   if (!budget) return respond(200, { ok: true, sent: 0, skipped: 'daily_cap' })
 
-  // The day's budget is shared between countries, one e-mail each in turn (oldest first inside a country):
-  // otherwise the country with the longest queue takes every send and the others never start.
+  // The day's budget is shared between countries, and inside a country between pros and clients, one e-mail each
+  // in turn (oldest first inside a turn): otherwise the longest queue takes every send and the others never start.
   const waiting = await prospects
     .find({ status: { $in: ['queued', 'contacted'] }, nextSendAt: { $lte: new Date() } })
     .sort({ nextSendAt: 1 })
@@ -144,16 +164,16 @@ async function sendDue(db) {
     .toArray()
   const queues = new Map()
   for (const p of waiting) {
-    const country = p.country || countryOf(p.region) || DEFAULT_COUNTRY
-    if (!queues.has(country)) queues.set(country, [])
-    queues.get(country).push(p)
+    const turn = `${p.country || countryOf(p.region) || DEFAULT_COUNTRY}|${p.audience === 'client' ? 'client' : 'pro'}`
+    if (!queues.has(turn)) queues.set(turn, [])
+    queues.get(turn).push(p)
   }
   const due = []
   while (due.length < budget && queues.size) {
-    for (const [country, queue] of queues) {
+    for (const [turn, queue] of queues) {
       if (due.length >= budget) break
       due.push(queue.shift())
-      if (!queue.length) queues.delete(country)
+      if (!queue.length) queues.delete(turn)
     }
   }
 
@@ -332,11 +352,11 @@ async function list(db, input) {
 async function insights(db, input = {}) {
   const wanted = input.country === 'all' ? Object.keys(COUNTRIES) : COUNTRIES[input.country] ? [input.country] : [DEFAULT_COUNTRY]
   const since = new Date(Date.now() - 30 * 24 * 3600 * 1000)
-  const [demand, waiting, partners, pipe] = await Promise.all([
+  const [demand, waiting, partners, pipe, contacted] = await Promise.all([
     db.collection('requests').aggregate([{ $match: { createdAt: { $gte: since }, spam: { $ne: true } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),
     db.collection('requests').aggregate([{ $match: { status: { $in: ['waiting', 'partial'] }, spam: { $ne: true }, createdAt: { $gte: since } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),
     db.collection('partners').aggregate([{ $match: { status: 'active', paused: { $ne: true } } }, { $unwind: '$sectors' }, { $unwind: '$regions' }, { $group: { _id: { s: '$sectors', r: '$regions' }, n: { $sum: 1 } } }]).toArray(),
-    db.collection('prospects').aggregate([{ $match: { status: { $in: ['queued', 'contacted'] }, audience: { $ne: 'client' } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),
+    db.collection('prospects').aggregate([{ $match: { status: { $in: ['queued', 'contacted'] }, audience: { $ne: 'client' } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),    db.collection('prospects').aggregate([{ $match: { step: { $gte: 1 }, audience: { $ne: 'client' } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),
   ])
   const get = (rows, s, r) => (rows.find((x) => x._id.s === s && x._id.r === r) || { n: 0 }).n
   const cells = []
@@ -347,7 +367,17 @@ async function insights(db, input = {}) {
       cell.gap = cell.waiting * 5 + cell.requests30d * 2 + Math.max(0, 5 - cell.activePartners) * 3 - cell.prospectsInPipe
       // Demand gap: pros are ready but few requests come in — prospect clients there.
       cell.demandGap = cell.activePartners * 3 - cell.requests30d * 2
+      // Clients after pros: the client agent only works the cells where `clientsOpen` is true.
+      cell.prosContacted = get(contacted, s, r)
+      cell.clientsOpen = cell.activePartners > 0 || cell.prosContacted >= CLIENTS_AFTER_PROS_CONTACTED
       cells.push(cell)
+    }
+  }
+  for (const s of Object.keys(SECTORS).filter((slug) => SECTORS[slug].remote)) {
+    for (const country of wanted) {
+      const mine = cells.filter((c) => c.sector === s && REGIONS[c.region].country === country)
+      const open = mine.some((c) => c.activePartners > 0) || mine.reduce((n, c) => n + c.prosContacted, 0) >= CLIENTS_AFTER_PROS_CONTACTED
+      for (const c of mine) c.clientsOpen = open
     }
   }
   cells.sort((a, b) => b.gap - a.gap)

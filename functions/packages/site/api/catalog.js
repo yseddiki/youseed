@@ -288,7 +288,11 @@ function leadPrice(sector, country) {
 }
 
 /** Demand-side prospection targets. */
-const CLIENT_SEGMENTS = ['syndic', 'entreprise']
+// Who we invite to post requests: a syndic, a company, or a « prescripteur » — a firm whose own clients ask it
+// for a good contractor (estate agency, energy auditor, architect, accountant).
+const CLIENT_SEGMENTS = ['syndic', 'entreprise', 'prescripteur']
+// A client is written to in a cell only once pros have been: at least this many contacted there, or one active.
+const CLIENTS_AFTER_PROS_CONTACTED = 5
 
 const REQUESTER_TYPES = ['particulier', 'entreprise', 'public', 'association']
 const TIMINGS = ['urgent', 'month', 'quarter', 'later']
@@ -329,6 +333,7 @@ module.exports = {
   REGIONS,
   REQUESTER_TYPES,
   CLIENT_SEGMENTS,
+  CLIENTS_AFTER_PROS_CONTACTED,
   TIMINGS,
   PACKS,
   WELCOME_LEADS,

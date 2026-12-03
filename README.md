@@ -21,8 +21,8 @@ FR/NL/EN, fonctions DigitalOcean (Node 22, CommonJS), MongoDB managé, SendGrid,
 | Pro recharge son solde (Stripe Checkout, facture) → webhook crédite → demandes en attente relancées | `partners.js` + `shop/webhook` | Non |
 | Faux contact signalé sous 7 jours → recrédité (quota 20 %/mois) | `partners.js` `dispute` | Seulement au-delà du quota |
 | Prospection : l’agent trouve des entreprises là où il manque des pros, l’API envoie 2 e-mails max | `docs/agents/prospection.md` + `prospects.js` | Non |
-| Prospection des clients pros : syndics et entreprises (flottes, bâtiments) invités à décrire un chantier | `docs/agents/prospection-clients.md` + `prospects.js` | Non |
 | Adresses invalides et plaintes spam → liste d’opposition automatique (webhook SendGrid) | `prospects.js` `sendgridEvents` | Non |
+| Invitation des clients : syndics, organisations avec un besoin visible, prescripteurs — seulement là où des pros ont déjà été contactés | `docs/agents/prospection-clients.md` + `prospects.js` (`clientsOpen`) | Non |
 | Veille des marchés publics → transmis aux pros | `docs/agents/marches-publics.md` | Non |
 | Relance quotidienne des demandes + envoi des e-mails dus | `.github/workflows/daily.yml` | Non |
 | Surveillance : chaque heure, le site répond, la base répond, les e-mails partent (`GET /health`, public, rien de privé) ; sinon l’Action échoue et GitHub écrit au propriétaire du dépôt | `.github/workflows/monitor.yml` | Seulement quand il reçoit l’alerte |

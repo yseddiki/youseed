@@ -747,60 +747,99 @@ function sendProspection(prospect, subject, html, text, oneClick) {
   })
 }
 
+/** What an organisation may need, asked as a question: we never claim to know its situation. */
+const CLIENT_NEEDS = {
+  'pompe-a-chaleur': { fr: 'Votre bâtiment doit consommer moins, votre chaudière arrive en fin de vie ?', nl: 'Moet uw gebouw zuiniger worden, is uw ketel aan vervanging toe?', en: 'Does your building need to use less energy, or is your boiler due for replacement?' },
+  'bornes-de-recharge': { fr: 'Vos voitures de société passent à l’électrique ?', nl: 'Worden uw bedrijfswagens elektrisch?', en: 'Company cars going electric?' },
+  toiture: { fr: 'Une toiture à réparer ou à refaire ?', nl: 'Een dak dat hersteld of vernieuwd moet worden?', en: 'A roof to repair or replace?' },
+  'panneaux-solaires': { fr: 'Vous pensez à des panneaux solaires pour votre bâtiment ?', nl: 'Denkt u aan zonnepanelen voor uw gebouw?', en: 'Thinking about solar panels for your building?' },
+  chassis: { fr: 'Des châssis ou des portes à remplacer ?', nl: 'Ramen of deuren die vervangen moeten worden?', en: 'Windows or doors to replace?' },
+  'isolation-facade': { fr: 'Une façade à isoler ou à rénover ?', nl: 'Een gevel die geïsoleerd of gerenoveerd moet worden?', en: 'A façade to insulate or renovate?' },
+  nettoyage: { fr: 'Vous cherchez une entreprise de nettoyage pour vos locaux ?', nl: 'Zoekt u een schoonmaakbedrijf voor uw kantoren of gebouwen?', en: 'Looking for a cleaning company for your premises?' },
+  jardin: { fr: 'Des espaces verts à entretenir autour de vos bâtiments ?', nl: 'Groen rond uw gebouwen dat onderhouden moet worden?', en: 'Green areas around your buildings to maintain?' },
+  traiteur: { fr: 'Un lunch d’équipe, des petits-déjeuners au bureau, un événement ?', nl: 'Een teamlunch, ontbijt op kantoor, een evenement?', en: 'A team lunch, breakfast at the office, an event?' },
+  'developpement-web': { fr: 'Un site à créer ou à refaire, une boutique en ligne à lancer ?', nl: 'Een website die gemaakt of vernieuwd moet worden, een webshop die van start gaat?', en: 'A website to build or redo, an online shop to launch?' },
+}
+
 /**
- * Demand-side prospection: property managers (syndics) and companies, invited
- * to post a request. Same safeguards as pro prospection (generic address only,
- * identity, one-click unsubscribe, two e-mails max).
+ * Invitation to an organisation that may need our pros (a syndic, a company) or whose own clients do (a
+ * « prescripteur »). YouSeed does the search for them — and says what it can promise today: an answer within
+ * 48 hours, even when it is « nobody yet ». Same safeguards as the pros' outreach.
  */
 function clientOutreach(prospect, { step }) {
   const locale = prospect.locale
   const region = regionName(prospect.region, locale)
-  const short = SECTORS[prospect.sector] ? SECTORS[prospect.sector].short[locale] : prospect.sector
+  const sector = SECTORS[prospect.sector]
+  const short = sector ? sector.short[locale] : prospect.sector
+  const remote = Boolean(sector && sector.remote)
+  const need = (CLIENT_NEEDS[prospect.sector] || {})[locale] || ''
   const token = encodeURIComponent(prospect.unsubToken)
   const unsubscribe = pageUrl(`/desinscription?t=${token}`, locale)
   const oneClick = siteUrl(`/api/site/api/unsubscribe?t=${token}`)
-  const ask = pageUrl(`/demande?s=${encodeURIComponent(prospect.sector)}&type=entreprise&ref=${token.slice(0, 12)}`, locale)
-  const syndic = prospect.segment === 'syndic'
+  const segment = ['syndic', 'prescripteur'].includes(prospect.segment) ? prospect.segment : 'entreprise'
+  // A prescriber passes the link on to its own clients, who may be private persons: no « entreprise » preset.
+  const ask = pageUrl(`/demande?s=${encodeURIComponent(prospect.sector)}${segment === 'prescripteur' ? '' : '&type=entreprise'}&ref=${token.slice(0, 12)}`, locale)
   const T = {
-    fr: {
-      subject: step === 0 ? (syndic ? `Devis ${short} pour vos copropriétés` : `Devis ${short} — ${prospect.company}`) : `Relance : devis ${short}`,
-      title: syndic ? 'Trois devis pour vos immeubles, sans chercher' : 'Trois devis sérieux, sans chercher',
-      hello: `Bonjour l’équipe ${prospect.company},`,
-      body0: syndic
-        ? `Toiture, bornes de recharge, pompe à chaleur : quand une assemblée générale demande des devis, trouver trois entreprises disponibles prend des semaines. YouSeed le fait pour vous : vous décrivez le chantier une fois, trois professionnels de la région de ${region} vous répondent et vous envoient leur devis sur une page privée, en général sous 24 heures. Votre téléphone et votre e-mail restent masqués jusqu’à ce que vous choisissiez un devis.`
-        : `Vos voitures de société passent à l’électrique, votre bâtiment doit consommer moins ? YouSeed transmet votre projet à trois professionnels de la région de ${region}, qui vous répondent et vous envoient leur devis sur une page privée, en général sous 24 heures. Votre téléphone et votre e-mail restent masqués jusqu’à ce que vous choisissiez un devis.`,
-      body1: 'C’est gratuit pour vous, sans engagement : ce sont les professionnels qui paient le service.',
-      bodyF: syndic ? 'Je me permets de revenir vers vous : le prochain chantier de l’une de vos copropriétés peut être décrit en deux minutes, et trois devis suivent.' : 'Je me permets de revenir vers vous : décrire votre projet prend deux minutes, et trois devis suivent.',
-      cta: 'Décrire un chantier',
-      sign: 'Youssef — Project Lead chez YouSeed',
-      unsub: `Vous recevez ce message parce que l’adresse ${prospect.email} est publiée sur le site de votre entreprise. Ne plus recevoir nos e-mails : ${unsubscribe}`,
-    },
-    nl: {
-      subject: step === 0 ? (syndic ? `Offertes ${short} voor uw VME’s` : `Offertes ${short} — ${prospect.company}`) : `Opvolging: offertes ${short}`,
-      title: syndic ? 'Drie offertes voor uw gebouwen, zonder zoeken' : 'Drie degelijke offertes, zonder zoeken',
-      hello: `Beste team van ${prospect.company},`,
-      body0: syndic
-        ? `Dak, laadpalen, warmtepomp: als een algemene vergadering offertes vraagt, duurt het weken om drie beschikbare bedrijven te vinden. YouSeed doet het voor u: u beschrijft de werf één keer, drie vakmensen uit de regio ${region} antwoorden en bezorgen hun offerte op een privépagina, meestal binnen 24 uur. Uw telefoonnummer en e-mailadres blijven verborgen tot u een offerte kiest.`
-        : `Uw bedrijfswagens worden elektrisch, uw gebouw moet zuiniger? YouSeed bezorgt uw project aan drie vakmensen uit de regio ${region}, die meestal binnen 24 uur antwoorden en hun offerte bezorgen op een privépagina. Uw telefoonnummer en e-mailadres blijven verborgen tot u een offerte kiest.`,
-      body1: 'Gratis en vrijblijvend voor u: de vakmensen betalen de dienst.',
-      bodyF: syndic ? 'Ik kom even terug: de volgende werf van een van uw gebouwen beschrijft u in twee minuten, en drie offertes volgen.' : 'Ik kom even terug: uw project beschrijven duurt twee minuten, en drie offertes volgen.',
-      cta: 'Een werf beschrijven',
-      sign: 'Youssef — Project Lead bij YouSeed',
-      unsub: `U ontvangt dit bericht omdat het adres ${prospect.email} op de website van uw bedrijf staat. Geen e-mails meer ontvangen: ${unsubscribe}`,
-    },
-    en: {
-      subject: step === 0 ? (syndic ? `${short} quotes for your buildings` : `${short} quotes — ${prospect.company}`) : `Follow-up: ${short} quotes`,
-      title: syndic ? 'Three quotes for your buildings, no searching' : 'Three solid quotes, no searching',
-      hello: `Hello ${prospect.company} team,`,
-      body0: syndic
-        ? `Roofing, EV chargers, heat pumps: when a general meeting asks for quotes, finding three available companies takes weeks. YouSeed does it for you: describe the job once and three professionals from the ${region} area reply and send their quote on a private page, usually within 24 hours. Your phone number and email stay hidden until you choose a quote.`
-        : `Company cars going electric, a building that must use less energy? YouSeed sends your project to three professionals in the ${region} area, who usually reply and send their quote on a private page within 24 hours. Your phone number and email stay hidden until you choose a quote.`,
-      body1: 'Free for you, no commitment: the professionals pay for the service.',
-      bodyF: syndic ? 'Following up: the next job in one of your buildings takes two minutes to describe, and three quotes follow.' : 'Following up: describing your project takes two minutes, and three quotes follow.',
-      cta: 'Describe a job',
-      sign: 'Youssef — Project Lead at YouSeed',
-      unsub: `You’re receiving this because ${prospect.email} is published on your company website. Stop receiving our emails: ${unsubscribe}`,
-    },
+    fr: (() => {
+      const where = remote ? 'qui travaillent à distance' : `de la région de ${region}`
+      const promise = (who) => `${who} une réponse de notre part sous 48 heures, même si c’est pour dire que nous n’avons encore personne dans la zone.`
+      const hidden = 'Votre téléphone et votre e-mail restent masqués jusqu’à ce que vous choisissiez un devis.'
+      return {
+        subject: step > 0 ? `Relance : devis ${short}` : { syndic: `Devis ${short} pour vos copropriétés`, entreprise: `Devis ${short} — ${prospect.company}`, prescripteur: `Pour vos clients : des devis ${short} sans chercher` }[segment],
+        title: { syndic: 'Des devis pour vos immeubles, sans chercher', entreprise: 'Des devis sérieux, sans chercher', prescripteur: 'Vos clients cherchent une entreprise ? Nous cherchons pour eux' }[segment],
+        hello: `Bonjour l’équipe ${prospect.company},`,
+        body0: {
+          syndic: `Quand une assemblée générale demande des devis, trouver trois entreprises disponibles prend des semaines. YouSeed fait cette recherche pour vous : vous décrivez le chantier une fois (${short}, mais aussi les autres travaux de vos immeubles), nous cherchons jusqu’à trois professionnels ${where} et leurs devis arrivent sur une page privée. ${promise('Vous avez')} ${hidden}`,
+          entreprise: `${need} YouSeed fait la recherche à votre place : vous décrivez le projet en deux minutes, nous cherchons jusqu’à trois professionnels ${where} et leurs devis arrivent sur une page privée. ${promise('Vous avez')} ${hidden}`,
+          prescripteur: `Vos clients vous demandent sans doute si vous connaissez une bonne entreprise. YouSeed fait cette recherche pour eux : ils décrivent leur projet en deux minutes (${short}, ou un autre des métiers du site), nous cherchons jusqu’à trois professionnels de leur région et les devis arrivent sur une page privée. ${promise('Ils ont')}`,
+        }[segment],
+        body1: segment === 'prescripteur' ? 'C’est gratuit pour eux comme pour vous, sans engagement de votre part : ce sont les professionnels qui paient le service. Il suffit de transmettre le lien ci-dessous à vos clients. Une question ? Répondez simplement à cet e-mail.' : 'C’est gratuit pour vous, sans engagement : ce sont les professionnels qui paient le service. Une question ? Répondez simplement à cet e-mail.',
+        bodyF: { syndic: 'Je me permets de revenir vers vous : le prochain chantier de l’une de vos copropriétés peut être décrit en deux minutes, et nous cherchons les entreprises pour vous.', entreprise: 'Je me permets de revenir vers vous : décrire votre projet prend deux minutes, et nous cherchons les entreprises pour vous.', prescripteur: 'Je me permets de revenir vers vous : si l’un de vos clients cherche une entreprise, ce lien lui évite la recherche.' }[segment],
+        cta: segment === 'prescripteur' ? 'Le lien à transmettre' : segment === 'syndic' ? 'Décrire un chantier' : 'Décrire mon projet',
+        sign: 'Youssef — Project Lead chez YouSeed',
+        unsub: `Vous recevez ce message parce que l’adresse ${prospect.email} est publiée sur le site de votre entreprise. Ne plus recevoir nos e-mails : ${unsubscribe}`,
+      }
+    })(),
+    nl: (() => {
+      const where = remote ? 'die op afstand werken' : `uit de regio ${region}`
+      const promise = (who) => `${who} binnen 48 uur een antwoord van ons, ook als dat is om te zeggen dat we in de zone nog niemand hebben.`
+      const hidden = 'Uw telefoonnummer en e-mailadres blijven verborgen tot u een offerte kiest.'
+      return {
+        subject: step > 0 ? `Opvolging: offertes ${short}` : { syndic: `Offertes ${short} voor uw VME’s`, entreprise: `Offertes ${short} — ${prospect.company}`, prescripteur: `Voor uw klanten: offertes ${short} zonder zoeken` }[segment],
+        title: { syndic: 'Offertes voor uw gebouwen, zonder zoeken', entreprise: 'Degelijke offertes, zonder zoeken', prescripteur: 'Zoeken uw klanten een bedrijf? Wij zoeken voor hen' }[segment],
+        hello: `Beste team van ${prospect.company},`,
+        body0: {
+          syndic: `Als een algemene vergadering offertes vraagt, duurt het weken om drie beschikbare bedrijven te vinden. YouSeed zoekt ze voor u: u beschrijft de werf één keer (${short}, maar ook de andere werken aan uw gebouwen), wij zoeken tot drie vakmensen ${where} en hun offertes komen op een privépagina. ${promise('U krijgt')} ${hidden}`,
+          entreprise: `${need} YouSeed zoekt in uw plaats: u beschrijft het project in twee minuten, wij zoeken tot drie vakmensen ${where} en hun offertes komen op een privépagina. ${promise('U krijgt')} ${hidden}`,
+          prescripteur: `Uw klanten vragen u wellicht of u een goed bedrijf kent. YouSeed zoekt het voor hen: ze beschrijven hun project in twee minuten (${short}, of een van de andere vakgebieden op de site), wij zoeken tot drie vakmensen uit hun regio en de offertes komen op een privépagina. ${promise('Ze krijgen')}`,
+        }[segment],
+        body1: segment === 'prescripteur' ? 'Gratis voor hen en voor u, zonder enige verplichting van uw kant: de vakmensen betalen de dienst. U hoeft alleen de onderstaande link aan uw klanten te bezorgen. Een vraag? Antwoord gewoon op deze e-mail.' : 'Gratis en vrijblijvend voor u: de vakmensen betalen de dienst. Een vraag? Antwoord gewoon op deze e-mail.',
+        bodyF: { syndic: 'Ik kom even terug: de volgende werf van een van uw gebouwen beschrijft u in twee minuten, en wij zoeken de bedrijven voor u.', entreprise: 'Ik kom even terug: uw project beschrijven duurt twee minuten, en wij zoeken de bedrijven voor u.', prescripteur: 'Ik kom even terug: als een van uw klanten een bedrijf zoekt, bespaart deze link hem het zoekwerk.' }[segment],
+        cta: segment === 'prescripteur' ? 'De link om door te geven' : segment === 'syndic' ? 'Een werf beschrijven' : 'Mijn project beschrijven',
+        sign: 'Youssef — Project Lead bij YouSeed',
+        unsub: `U ontvangt dit bericht omdat het adres ${prospect.email} op de website van uw bedrijf staat. Geen e-mails meer ontvangen: ${unsubscribe}`,
+      }
+    })(),
+    en: (() => {
+      const where = remote ? 'who work remotely' : `from the ${region} area`
+      const promise = (who) => `${who} an answer from us within 48 hours, even if it is to say we have nobody in the area yet.`
+      const hidden = 'Your phone number and email stay hidden until you choose a quote.'
+      return {
+        subject: step > 0 ? `Follow-up: ${short} quotes` : { syndic: `${short} quotes for your buildings`, entreprise: `${short} quotes — ${prospect.company}`, prescripteur: `For your clients: ${short} quotes without the search` }[segment],
+        title: { syndic: 'Quotes for your buildings, no searching', entreprise: 'Solid quotes, no searching', prescripteur: 'Your clients need a contractor? We search for them' }[segment],
+        hello: `Hello ${prospect.company} team,`,
+        body0: {
+          syndic: `When a general meeting asks for quotes, finding three available companies takes weeks. YouSeed does that search for you: describe the job once (${short}, or any other work on your buildings), we look for up to three professionals ${where} and their quotes arrive on a private page. ${promise('You get')} ${hidden}`,
+          entreprise: `${need} YouSeed does the search for you: describe the project in two minutes, we look for up to three professionals ${where} and their quotes arrive on a private page. ${promise('You get')} ${hidden}`,
+          prescripteur: `Your clients probably ask whether you know a good contractor. YouSeed does that search for them: they describe their project in two minutes (${short}, or any other trade on the site), we look for up to three professionals in their area and the quotes arrive on a private page. ${promise('They get')}`,
+        }[segment],
+        body1: segment === 'prescripteur' ? 'Free for them and for you, with no commitment on your side: the professionals pay for the service. Simply pass the link below on to your clients. A question? Just reply to this email.' : 'Free for you, no commitment: the professionals pay for the service. A question? Just reply to this email.',
+        bodyF: { syndic: 'Following up: the next job in one of your buildings takes two minutes to describe, and we look for the companies for you.', entreprise: 'Following up: describing your project takes two minutes, and we look for the companies for you.', prescripteur: 'Following up: if one of your clients needs a contractor, this link saves them the search.' }[segment],
+        cta: segment === 'prescripteur' ? 'The link to pass on' : segment === 'syndic' ? 'Describe a job' : 'Describe my project',
+        sign: 'Youssef — Project Lead at YouSeed',
+        unsub: `You’re receiving this because ${prospect.email} is published on your company website. Stop receiving our emails: ${unsubscribe}`,
+      }
+    })(),
   }[locale]
   const blocks = step === 0 ? [T.hello, T.body0, T.body1] : [T.hello, T.bodyF]
   blocks.push({ button: [T.cta, ask] }, T.sign)
