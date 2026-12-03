@@ -21,5 +21,5 @@ jobs:
         run: |
           body=$(curl -fsS --retry 2 --retry-delay 20 --max-time 20 https://youseed.eu/api/site/api/health)
           echo "$body"
-          echo "$body" | grep -q '"db":"ok"' || { echo "The database does not answer."; exit 1; }
-          echo "$body" | grep -q '"mail":"ok"' || { echo "Most e-mails of the last six hours failed: check SendGrid."; exit 1; }
+          echo "$body" | grep -Eq '"db": *"ok"' || { echo "The database does not answer."; exit 1; }
+          echo "$body" | grep -Eq '"mail": *"ok"' || { echo "Most e-mails of the last six hours failed: check SendGrid."; exit 1; }
