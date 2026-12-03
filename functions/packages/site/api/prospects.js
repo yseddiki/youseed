@@ -159,13 +159,14 @@ async function sendDue(db) {
 
   const since = new Date(Date.now() - 30 * 24 * 3600 * 1000)
   const demandCache = new Map()
-  /** Requests of the month in that sector and region, and how many of them still have no pro at all. */
+  /** Requests of the month in that sector and region, and how many of them still have no pro at all (a public
+   *  tender is not « a client waiting for a quote »: its deadline may have passed). */
   async function demand(sector, region) {
     const key = `${sector}|${region}`
     if (!demandCache.has(key)) {
       const requests = db.collection('requests')
       const cell = { sector, region, spam: { $ne: true }, createdAt: { $gte: since } }
-      demandCache.set(key, { month: await requests.countDocuments(cell), waiting: await requests.countDocuments({ ...cell, status: 'waiting', createdAt: { $gte: new Date(Date.now() - REMATCH_WINDOW_DAYS * 24 * 3600 * 1000) } }) })
+      demandCache.set(key, { month: await requests.countDocuments(cell), waiting: await requests.countDocuments({ ...cell, status: 'waiting', source: { $ne: 'tender' }, createdAt: { $gte: new Date(Date.now() - REMATCH_WINDOW_DAYS * 24 * 3600 * 1000) } }) })
     }
     return demandCache.get(key)
   }
