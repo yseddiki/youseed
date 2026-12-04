@@ -1409,3 +1409,69 @@ button.tile:hover {
     background: transparent;
   }
 }
+
+/* ── « Avant d'appeler » in a contact's drawer ─────────────────────────── */
+
+.callSheet {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--pollen);
+  border-radius: var(--radius-packet);
+  padding: 14px 18px;
+  margin-bottom: 18px;
+}
+
+.callSheet summary {
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.callSheet h3 {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+  margin: 14px 0 4px;
+}
+
+.callSheet p,
+.callSheet li,
+.callSheet dd {
+  font-size: 0.92rem;
+  margin: 0 0 4px;
+}
+
+.callSheet ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.callSheet blockquote {
+  margin: 6px 0;
+  padding: 8px 12px;
+  background: var(--air);
+  border-radius: var(--radius-seed);
+  font-size: 0.9rem;
+}
+
+.priceList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 4px;
+}
+
+.faq dt {
+  font-weight: 600;
+  font-size: 0.92rem;
+  margin-top: 8px;
+}
+
+.faq dd {
+  margin-left: 0;
+  color: var(--ink-soft);
+}

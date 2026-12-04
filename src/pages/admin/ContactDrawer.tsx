@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from 're
 import { euros } from '../../data/sectors'
 import styles from '../AdminPage.module.css'
 import { EmailPill, StagePill } from './bits'
+import { CallSheet } from './CallSheet'
 import { EMAIL_BLOCKED, EMAIL_CATEGORY, KIND_LABEL, PARTNER_STATUS, PROSPECT_STATUS, author, date, day, regionName, sectorName, useAdmin, zoneLabel, type Task } from './lib'
 
 interface TimelineEvent {
@@ -32,6 +33,7 @@ interface ContactRecord {
     emailBlocked: string
     manual: boolean
     ownDomain: boolean
+    country?: string
   }
   prospect: { email: string; status: string; step: number; audience: string; segment: string; source: string; lastSentAt: string | null; nextSendAt: string | null } | null
   partner: { email: string; status: string; paused: boolean; vat: string; balanceCents: number; freeLeads: number; leadsReceived: number; commissionDueCents: number; paidCents: number; createdAt: string } | null
@@ -147,8 +149,10 @@ export function ContactDrawer({ email, adminKey, onExpired, onClose, onChanged }
         )}
         {!data && !error && <p className="muted">Chargement…</p>}
 
-        {c && (
+        {c && data && (
           <>
+            <CallSheet data={data} />
+
             <dl className={styles.facts}>
               <dt>E-mail</dt>
               <dd>
@@ -247,11 +251,11 @@ export function ContactDrawer({ email, adminKey, onExpired, onClose, onChanged }
                     className="btn btn-ghost btn-small"
                     disabled={busy}
                     onClick={() =>
-                      window.confirm('Ne plus jamais écrire à ce contact ? C’est définitif : il passe sur la liste d’opposition.') &&
-                      act('/admin/suppressions', { email: prospect?.email ?? c.email, wholeDomain: c.ownDomain }, 'Contact placé sur la liste d’opposition.')
+                      window.confirm('Il a refusé ? Plus aucun e-mail ne partira vers ce contact (liste d’opposition) et il passe en « Perdu ». C’est définitif.') &&
+                      act('/admin/suppressions', { email: prospect?.email ?? c.email, wholeDomain: c.ownDomain, reason: 'A refusé (appel ou réponse)' }, 'Retiré : plus aucun e-mail, contact en « Perdu ».')
                     }
                   >
-                    Ne plus contacter
+                    A refusé — retirer
                   </button>
                 )}
               </div>

@@ -325,10 +325,12 @@ async function suppress(db, input) {
   const address = email(input.email)
   await db.collection('suppressions').updateOne(
     { email: address },
-    { $setOnInsert: { email: address, domain: domainOf(address), wholeDomain: input.wholeDomain === true, reason: 'manual', at: new Date() } },
+    { $setOnInsert: { email: address, domain: domainOf(address), wholeDomain: input.wholeDomain === true, reason: String(input.reason || 'manual').slice(0, 120), at: new Date() } },
     { upsert: true },
   )
   await db.collection('prospects').updateMany({ email: address }, { $set: { status: 'unsubscribed', nextSendAt: null } })
+  // A contact kept only in the CRM shows « Perdu » too.
+  await db.collection('crm_contacts').updateMany({ email: address }, { $set: { stage: 'lost', updatedAt: new Date() } })
   return respond(200, { ok: true })
 }
 
