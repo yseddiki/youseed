@@ -1,5 +1,5 @@
 const sgMail = require('@sendgrid/mail')
-const { SECTORS, REGIONS, COMMISSION_BP, OUTREACH_LANG } = require('./catalog')
+const { SECTORS, REGIONS, COMMISSION_BP, OUTREACH_LANG, PROSPECTING } = require('./catalog')
 const { siteUrl } = require('./shared')
 const { getDb } = require('./db')
 
@@ -191,6 +191,19 @@ ${htmlBlocks}
  */
 function legalLine() {
   return `YouSeed — ${siteUrl('/mentions-legales')}`
+}
+
+/**
+ * The publisher's postal address, as on the legal page. Written only where a country's prospecting rule asks
+ * for it in every e-mail (`postalAddress` in catalog.js: the United States, CAN-SPAM).
+ */
+const POSTAL_ADDRESS = 'SEDDIKI.WORK (YouSeed), Boulevard Louis Mettewie 42, box 14, 1080 Brussels, Belgium'
+
+/** The sender lines of an e-mail to a prospect of this region. */
+function prospectLegal(region) {
+  const country = REGIONS[region] && REGIONS[region].country
+  const rule = (country && PROSPECTING[country]) || {}
+  return rule.postalAddress ? `${legalLine()}\n${POSTAL_ADDRESS}` : legalLine()
 }
 
 function sectorName(slug, locale) {
@@ -744,7 +757,7 @@ function prospectOutreach(prospect, { step, demand, waiting = 0 }) {
   if (step === 0 && waiting > 0 && W) Object.assign(T, W)
   const blocks = step === 0 ? [T.hello, T.body0, T.body1] : [T.hello, T.bodyF]
   blocks.push({ button: [T.cta, signup] }, T.sign)
-  const { html, text } = compose({ title: T.title, blocks, footer: `${legalLine()}\n${T.unsub}` })
+  const { html, text } = compose({ title: T.title, blocks, footer: `${prospectLegal(prospect.region)}\n${T.unsub}` })
   return sendProspection(prospect, T.subject, html, text, oneClick)
 }
 
@@ -867,7 +880,7 @@ function clientOutreach(prospect, { step }) {
   }[locale]
   const blocks = step === 0 ? [T.hello, T.body0, T.body1] : [T.hello, T.bodyF]
   blocks.push({ button: [T.cta, ask] }, T.sign)
-  const { html, text } = compose({ title: T.title, blocks, footer: `${legalLine()}\n${T.unsub}` })
+  const { html, text } = compose({ title: T.title, blocks, footer: `${prospectLegal(prospect.region)}\n${T.unsub}` })
   return sendProspection(prospect, T.subject, html, text, oneClick)
 }
 
@@ -946,7 +959,7 @@ function partnerWaitingDemand(partner, n) {
  */
 function personal({ to, subject, body, unsub, by, logId }) {
   const clean = String(body).trim()
-  const footer = [legalLine()]
+  const footer = [unsub && unsub.region ? prospectLegal(unsub.region) : legalLine()]
   let headers
   if (unsub && unsub.token) {
     const token = encodeURIComponent(unsub.token)

@@ -111,6 +111,9 @@ const eu = (name, prefix, vat, postal) => ({
   postal: new RegExp(`^(?:${postal})$`, 'i'),
 })
 
+/** A country outside the EU: its own company number (EIN, ABN, UID…), not in VIES. */
+const outside = (name, vat, normalizeVat, postal) => ({ name, vies: false, validVat: (value) => vat.test(value), normalizeVat, postal })
+
 const COUNTRIES = {
   be: {
     name: { fr: 'Belgique', nl: 'België', en: 'Belgium' },
@@ -153,6 +156,15 @@ const COUNTRIES = {
   lt: eu({ fr: 'Lituanie', nl: 'Litouwen', en: 'Lithuania' }, 'LT', '(?:\\d{9}|\\d{12})', '(?:LT-)?\\d{5}'),
   cy: eu({ fr: 'Chypre', nl: 'Cyprus', en: 'Cyprus' }, 'CY', '\\d{8}[A-Z]', '\\d{4}'),
   mt: eu({ fr: 'Malte', nl: 'Malta', en: 'Malta' }, 'MT', '\\d{8}', '[A-Z]{3}\\s?\\d{4}'),
+  // Outside the European Union (decision of Youssef, 4 December 2026): VIES does not know these numbers, so
+  // only their format is checked (`vies: false`) and the pro is marked « hors UE » for the admin to look at.
+  gb: outside({ fr: 'Royaume-Uni', nl: 'Verenigd Koninkrijk', en: 'United Kingdom' }, /^(?:GB)?(?:\d{9}|\d{12})$|^(?:[A-Z]{2}\d{6}|\d{8})$/, (v) => (/^\d{9}(?:\d{3})?$/.test(v) ? `GB${v}` : v), /^[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}$/i),
+  ch: outside({ fr: 'Suisse', nl: 'Zwitserland', en: 'Switzerland' }, /^CHE-?\d{3}-?\d{3}-?\d{3}(?:MWST|TVA|IVA)?$/, (v) => `CHE${v.replace(/\D/g, '')}`, /^\d{4}$/),
+  no: outside({ fr: 'Norvège', nl: 'Noorwegen', en: 'Norway' }, /^(?:NO)?\d{9}(?:MVA)?$/, (v) => `NO${v.replace(/\D/g, '')}`, /^\d{4}$/),
+  is: outside({ fr: 'Islande', nl: 'IJsland', en: 'Iceland' }, /^(?:\d{6}-?\d{4}|\d{5,6})$/, (v) => v.replace(/-/g, ''), /^\d{3}$/),
+  us: outside({ fr: 'États-Unis', nl: 'Verenigde Staten', en: 'United States' }, /^\d{2}-?\d{7}$/, (v) => `${v.replace(/\D/g, '').slice(0, 2)}-${v.replace(/\D/g, '').slice(2)}`, /^\d{5}(?:-\d{4})?$/),
+  ca: outside({ fr: 'Canada', nl: 'Canada', en: 'Canada' }, /^\d{9}(?:RT\d{4})?$/, (v) => v, /^[A-Z]\d[A-Z]\s?\d[A-Z]\d$/i),
+  au: outside({ fr: 'Australie', nl: 'Australië', en: 'Australia' }, /^(?:\d{11}|\d{9})$/, (v) => v, /^\d{4}$/),
 }
 const DEFAULT_COUNTRY = 'be'
 
@@ -191,6 +203,18 @@ const PROSPECTING = {
   // Estonia, Electronic Communications Act § 103¹(2): a legal person may be written to if each e-mail offers a
   // free, easy refusal (our unsubscribe link). OÜ, AS, TÜ, UÜ — not the « füüsilisest isikust ettevõtja » (FIE).
   ee: { legalForm: /(^|[\s,("„«])(OÜ|OU|AS|TÜ|TU|UÜ|UU)(?=$|[\s,)."“”»])/ },
+  // United Kingdom, PECR reg. 22 (ICO, « Business-to-business marketing »): the e-mail rule does not apply to
+  // corporate subscribers (companies, LLPs); sole traders and ordinary partnerships need consent.
+  gb: { legalForm: /\b(ltd|limited|llp|plc|cic)\b/i },
+  // Norway, Marketing Control Act § 15 (Forbrukertilsynet guidance): prior consent protects natural persons only.
+  // AS, ASA — not the « enkeltpersonforetak ».
+  no: { legalForm: /(^|[\s,("„«])(AS|ASA)(?=$|[\s,)."“”»])/ },
+  // United States, CAN-SPAM (FTC compliance guide): no prior consent, no B2B exception — every e-mail carries an
+  // opt-out and the sender's physical postal address (`postalAddress`, added by mail.js).
+  us: { postalAddress: true },
+  // Closed: Switzerland (UWG art. 3 al. 1 let. o, consent even between companies), Iceland (text not read),
+  // Canada (CASL: no addresses taken from third-party directories) and Australia (Spam Act: consent; harvested
+  // lists forbidden). The site is open there; nobody is written to first.
 }
 /**
  * Language of the first e-mail to a company, where it is not one of the site's
@@ -215,8 +239,8 @@ function slugOf(name) {
 }
 
 /** A country's regions under their local name; a country with a single region uses its code as slug. */
-function local(country, lang, names) {
-  return Object.fromEntries(names.map((name) => [names.length === 1 ? country : `${country}-${slugOf(name)}`, { country, lang, name: { fr: name, nl: name, en: name } }]))
+function local(country, lang, names, langOf = {}) {
+  return Object.fromEntries(names.map((name) => [names.length === 1 ? country : `${country}-${slugOf(name)}`, { country, lang: langOf[name] || lang, name: { fr: name, nl: name, en: name } }]))
 }
 
 /**
@@ -262,6 +286,13 @@ const REGIONS = {
   ...local('lt', 'en', ['Lietuva']),
   ...local('cy', 'en', ['Cyprus']),
   ...local('mt', 'en', ['Malta']),
+  ...local('gb', 'en', ['North East', 'North West', 'Yorkshire and the Humber', 'East Midlands', 'West Midlands', 'East of England', 'London', 'South East', 'South West', 'Wales', 'Scotland', 'Northern Ireland']),
+  ...local('ch', 'en', ['Région lémanique', 'Espace Mittelland', 'Nordwestschweiz', 'Zürich', 'Ostschweiz', 'Zentralschweiz', 'Ticino'], { 'Région lémanique': 'fr' }),
+  ...local('no', 'en', ['Oslo', 'Akershus', 'Østfold', 'Buskerud', 'Innlandet', 'Vestfold', 'Telemark', 'Agder', 'Rogaland', 'Vestland', 'Møre og Romsdal', 'Trøndelag', 'Nordland', 'Troms', 'Finnmark']),
+  ...local('is', 'en', ['Ísland']),
+  ...local('us', 'en', ['Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware', 'District of Columbia', 'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming']),
+  ...local('ca', 'en', ['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador', 'Nova Scotia', 'Ontario', 'Prince Edward Island', 'Québec', 'Saskatchewan', 'Northwest Territories', 'Nunavut', 'Yukon'], { Québec: 'fr' }),
+  ...local('au', 'en', ['New South Wales', 'Victoria', 'Queensland', 'Western Australia', 'South Australia', 'Tasmania', 'Australian Capital Territory', 'Northern Territory']),
 }
 
 function countryOf(region) {
@@ -282,6 +313,10 @@ const COUNTRY_PRICE_PCT = {
   it: 85, ee: 85, es: 85, cy: 85, mt: 85, si: 85, cz: 85, gr: 85, pt: 85,
   lv: 70, lt: 70, sk: 70, hr: 70, hu: 70,
   pl: 60, ro: 60, bg: 60,
+  // Outside the EU, same steps from the OECD/Eurostat price levels: Switzerland, Norway and Iceland above
+  // Denmark; the United Kingdom, the United States, Canada and Australia close to Belgium. Prices stay in euros.
+  ch: 120, no: 120, is: 120,
+  gb: 100, us: 100, ca: 100, au: 100,
 }
 const LEAD_PRICE_BY_COUNTRY = {}
 function leadPrice(sector, country) {

@@ -142,7 +142,10 @@ tête du tableau de bord : tâches, e-mails à valider, prospects qui ont répon
 
 ## Ouvrir un pays
 
-**État au 2 décembre 2026 — décision de Youssef : toute l’Union européenne.** Les 27 pays sont dans le catalogue :
+**État au 4 décembre 2026 — décision de Youssef : toute l’Union européenne, plus le Royaume-Uni, la Suisse, la Norvège,
+l’Islande, les États-Unis, le Canada et l’Australie (34 pays).** Hors UE, le numéro d’entreprise (EIN, ABN, UID,
+Companies House…) n’est vérifié que sur son format : VIES ne les connaît pas, le pro est marqué « hors UE » dans l’admin.
+Les prix restent en euros. Les 27 pays de l’UE sont dans le catalogue :
 on peut y faire une demande et s’y inscrire comme pro (numéro de TVA au format du pays **et connu de VIES**, code
 postal du pays, régions de premier niveau sous leur nom local ; un pro travaille dans un seul pays). Le site reste en
 français, néerlandais et anglais, l’anglais par défaut ailleurs ; la page pro et son formulaire existent en plus dans
@@ -167,6 +170,13 @@ les huit langues de la prospection (voir plus bas). Ce qui n’est **pas** ouver
   | Croatie | ouverte, sociétés seulement (d.o.o., j.d.o.o., d.d.…) | Les paragraphes 1 et 2 (consentement) ne s’appliquent pas aux communications vers les personnes morales | Zakon o elektroničkim komunikacijama (NN 76/22, 14/24, 45/26), art. 50(4) — relu dans le texte consolidé |
   | Slovaquie | ouverte, sociétés et indépendants | Pas de consentement pour les coordonnées **publiées** d’une personne morale ou d’un entrepreneur individuel | Zákon 452/2021 Z. z., § 116 ods. 15 — slov-lex.sk, version en vigueur du 18 août 2026 |
   | Estonie | **ouverte** (sociétés seulement, e-mails en anglais) | Loi sur les communications électroniques, § 103¹(2) : écrire à une personne morale est permis si chaque message offre un refus gratuit et simple ; § 103¹(1) : consentement préalable pour une personne physique (FIE exclu) | riigiteataja.ee (texte officiel, version anglaise), multilaw.com |
+  | Royaume-Uni | ouverte, sociétés seulement (Ltd, LLP, plc, CIC) | La règle e-mail de PECR (reg. 22) ne s’applique pas aux « corporate subscribers » ; sole traders et partnerships exigent un consentement | ICO, « Business-to-business marketing » et guide PECR (mis à jour le 28 avril 2026) |
+  | Norvège | ouverte, sociétés seulement (AS, ASA) | Le consentement préalable de la loi sur le marketing ne protège que les personnes physiques | Markedsføringsloven § 15 ; guide du Forbrukertilsynet |
+  | États-Unis | ouverte | Pas de consentement préalable, pas d’exception B2B : désinscription traitée en 10 jours ouvrables, expéditeur exact, **adresse postale dans chaque e-mail** (ajoutée par `mail.js`, `postalAddress`) | FTC, « CAN-SPAM Act: A Compliance Guide for Business » |
+  | Suisse | fermée | Consentement préalable pour la publicité de masse, entreprises comprises | UWG art. 3 al. 1 let. o |
+  | Islande | fermée | Texte (loi 70/2022 sur les communications électroniques) pas relu | — |
+  | Canada | fermée | CASL : consentement ; l’adresse publiée ne suffit que si le message touche la fonction du destinataire, et jamais tirée d’un annuaire tiers | CRTC, guide sur le consentement implicite ; CAF 2020 (CompuFinder) |
+  | Australie | fermée | Spam Act : consentement ; l’adresse publiée ne suffit pas en soi ; listes collectées automatiquement interdites | ACMA ; Spam Act 2003, annexe 2 |
   | Portugal, Bulgarie | fermée | Opposition possible, mais il faut d’abord consulter le registre national des sociétés qui refusent : pas automatisé | Lei 41/2004 art. 13-A ; loi bulgare sur le commerce électronique art. 6 (source secondaire) |
   | Allemagne, Autriche, Pays-Bas, Italie, Espagne, Danemark, Pologne, Tchéquie, Grèce, Roumanie, Chypre, Malte | fermée | Consentement préalable exigé, entreprises comprises | UWG § 7, TKG § 174, Telecommunicatiewet 11.7, Codice privacy 130, LSSI 21, Markedsføringsloven § 10, PKE 398… (sources secondaires) |
 

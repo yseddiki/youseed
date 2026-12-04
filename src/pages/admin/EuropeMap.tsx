@@ -18,6 +18,9 @@ const POINTS = EUROPE_MAP.regionPoints as unknown as Record<string, readonly [nu
 /** The frame of the whole map: the 27 countries with a margin, not the empty ocean around them. */
 const ALL = Object.values(SHAPES).reduce((b, c) => [Math.min(b[0], c.box[0] - 24), Math.min(b[1], c.box[1] - 24), Math.max(b[2], c.box[2] + 24), Math.max(b[3], c.box[3] + 24)], [Infinity, Infinity, -Infinity, -Infinity])
 
+/** The countries the map draws: those outside Europe's frame (United States, Canada, Australia…) are listed, not drawn. */
+const MAPPED = COUNTRIES.filter((c) => SHAPES[c.code])
+
 type State = 'empty' | 'sown' | 'thirsty' | 'ready' | 'growing'
 
 /** Where a place stands, in one word: it decides the colour of the land. */
@@ -176,15 +179,15 @@ export default function EuropeMap({ countries, regions, selected, onSelect }: Pr
     view = `${(x0 + x1) / 2 - side / 2} ${(y0 + y1) / 2 - height / 2} ${side} ${height}`
     zoom = side / EUROPE_MAP.width
   }
-  const order = [...COUNTRIES].sort((a, b) => Number(a.code === selected) - Number(b.code === selected))
+  const order = [...MAPPED].sort((a, b) => Number(a.code === selected) - Number(b.code === selected))
   const points = focus ? REGIONS.filter((r) => r.country === selected && POINTS[r.slug]) : []
-  const byState = (s: State) => COUNTRIES.filter((c) => state(countries[c.code]) === s)
+  const byState = (s: State) => MAPPED.filter((c) => state(countries[c.code]) === s)
   const names = (list: readonly { name: { fr: string } }[]) => (list.length ? ` : ${list.map((c) => c.name.fr).join(', ')}` : '')
   // The spread of a country's field follows its size; a region's stays close to its town.
   const reach = (code: string) => Math.max(7, Math.min(SHAPES[code].box[2] - SHAPES[code].box[0], SHAPES[code].box[3] - SHAPES[code].box[1]) * 0.3)
   // Every place that has something to show: the countries seen from afar, the regions (or the country itself) up close.
   const spots: { id: string; x: number; y: number; radius: number; unit: number; lift: number; scale: number; label: string; count: Growth }[] = !focus
-    ? COUNTRIES.filter((c) => countries[c.code]).map((c) => ({ id: c.code, x: SHAPES[c.code].at[0], y: SHAPES[c.code].at[1], radius: reach(c.code), unit: zoom * 1.15, lift: Math.min(reach(c.code), 20) + 6 * zoom, scale: zoom * 1.45, label: countryName(c.code), count: countries[c.code] }))
+    ? MAPPED.filter((c) => countries[c.code]).map((c) => ({ id: c.code, x: SHAPES[c.code].at[0], y: SHAPES[c.code].at[1], radius: reach(c.code), unit: zoom * 1.15, lift: Math.min(reach(c.code), 20) + 6 * zoom, scale: zoom * 1.45, label: countryName(c.code), count: countries[c.code] }))
     : points.length > 0
       ? points.filter((r) => regions[r.slug]).map((r) => ({ id: r.slug, x: POINTS[r.slug][0], y: POINTS[r.slug][1], radius: 44 * zoom, unit: zoom * 1.9, lift: 46 * zoom, scale: zoom * 1.2, label: regionName(r.slug), count: regions[r.slug] }))
       : countries[selected]

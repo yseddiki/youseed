@@ -49,8 +49,11 @@ function declared(input) {
  * - Not known, in Belgium → `unlisted` and accepted: the enterprise number
  *   already passed its checksum, and some Belgian businesses are not in VIES.
  * - VIES did not answer → `unknown` and accepted; `recheckVat` asks again.
+ * - Outside the EU (`vies: false`) → `outside` and accepted, format only.
  */
 async function vatCheckOf(country, vat) {
+  // Outside the EU there is no register to ask: the format was checked, the admin looks at the rest.
+  if (COUNTRIES[country].vies === false) return { state: 'outside', name: '', at: new Date() }
   const found = await checkVat(COUNTRIES[country].normalizeVat(vat))
   const at = new Date()
   if (found.state === 'invalid') {
@@ -350,7 +353,7 @@ function partnerShape(p) {
     website: p.website,
     city: p.city,
     vat: p.vat,
-    /** What VIES said about the number: valid, unlisted (Belgian, not in VIES), unknown (no answer yet) or invalid. */
+    /** What VIES said about the number: valid, unlisted (Belgian, not in VIES), outside (not an EU country), unknown (no answer yet) or invalid. */
     vatCheck: p.vatCheck ? { state: p.vatCheck.state, name: p.vatCheck.name || '' } : null,
     /** Company number and phone are there: the pro can send quotes. */
     profileComplete: Boolean(p.vat && p.phone),

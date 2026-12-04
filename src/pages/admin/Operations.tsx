@@ -92,13 +92,14 @@ export function Requests(props: PanelProps) {
 const VIES = {
   valid: { label: 'VIES ✓', tone: 'leaf', hint: 'Numéro connu de VIES.' },
   manual: { label: 'TVA vérifiée à la main', tone: 'leaf', hint: 'Numéro inconnu de VIES, vérifié par toi.' },
+  outside: { label: 'hors UE', tone: 'pollen', hint: 'Pays hors Union européenne : seul le format du numéro est vérifié (pas de VIES). À contrôler dans le registre du pays.' },
   unlisted: { label: 'hors VIES', tone: 'pollen', hint: 'Numéro d’entreprise belge valable, mais absent de VIES (pas d’opérations intracommunautaires).' },
   unknown: { label: 'VIES à revérifier', tone: 'pollen', hint: 'VIES ne répondait pas à l’inscription : la vérification est refaite chaque jour ouvrable.' },
   invalid: { label: 'TVA introuvable', tone: 'bloom', hint: 'VIES ne connaît pas ce numéro : ce pro ne reçoit pas de demandes.' },
 } as const
 
 export function Partners(props: PanelProps) {
-  type P = { id: string; company: string; email: string; phone: string; vat: string; vatCheck: { state: 'valid' | 'unlisted' | 'unknown' | 'invalid' | 'manual'; name: string } | null; sectors: string[]; regions: string[]; status: string; paused: boolean; freeLeads: number; balanceCents: number; leadsReceived: number; testPack: boolean; createdAt: string }
+  type P = { id: string; company: string; email: string; phone: string; vat: string; vatCheck: { state: 'valid' | 'unlisted' | 'outside' | 'unknown' | 'invalid' | 'manual'; name: string } | null; sectors: string[]; regions: string[]; status: string; paused: boolean; freeLeads: number; balanceCents: number; leadsReceived: number; testPack: boolean; createdAt: string }
   const { data, error, post } = useAdmin<{ partners: P[] }>(props, '/admin/partners')
   return (
     <div className={styles.stack}>

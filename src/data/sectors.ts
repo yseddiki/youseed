@@ -738,7 +738,7 @@ export function findSector(slug: string | undefined): Sector | undefined {
 }
 
 /**
- * Countries YouSeed is open in: the 27 of the European Union, Belgium first.
+ * Countries YouSeed is open in: the 27 of the European Union, Belgium first, then seven outside it.
  * Keep in sync with COUNTRIES in functions/packages/site/api/catalog.js;
  * « Ouvrir un pays » in docs/strategie.md says what each country still needs.
  */
@@ -770,6 +770,14 @@ export const COUNTRIES = [
   { code: 'lt', name: { fr: 'Lituanie', nl: 'Litouwen', en: 'Lithuania' } },
   { code: 'cy', name: { fr: 'Chypre', nl: 'Cyprus', en: 'Cyprus' } },
   { code: 'mt', name: { fr: 'Malte', nl: 'Malta', en: 'Malta' } },
+  // Outside the EU (4 December 2026): company number checked on its format only, no VIES.
+  { code: 'gb', name: { fr: 'Royaume-Uni', nl: 'Verenigd Koninkrijk', en: 'United Kingdom' } },
+  { code: 'ch', name: { fr: 'Suisse', nl: 'Zwitserland', en: 'Switzerland' } },
+  { code: 'no', name: { fr: 'Norvège', nl: 'Noorwegen', en: 'Norway' } },
+  { code: 'is', name: { fr: 'Islande', nl: 'IJsland', en: 'Iceland' } },
+  { code: 'us', name: { fr: 'États-Unis', nl: 'Verenigde Staten', en: 'United States' } },
+  { code: 'ca', name: { fr: 'Canada', nl: 'Canada', en: 'Canada' } },
+  { code: 'au', name: { fr: 'Australie', nl: 'Australië', en: 'Australia' } },
 ] as const
 export type CountryCode = (typeof COUNTRIES)[number]['code']
 export const DEFAULT_COUNTRY: CountryCode = 'be'
@@ -836,18 +844,34 @@ export const REGIONS: Region[] = [
   ...local('lt', ['Lietuva']),
   ...local('cy', ['Cyprus']),
   ...local('mt', ['Malta']),
+  ...local('gb', ['North East', 'North West', 'Yorkshire and the Humber', 'East Midlands', 'West Midlands', 'East of England', 'London', 'South East', 'South West', 'Wales', 'Scotland', 'Northern Ireland']),
+  ...local('ch', ['Région lémanique', 'Espace Mittelland', 'Nordwestschweiz', 'Zürich', 'Ostschweiz', 'Zentralschweiz', 'Ticino']),
+  ...local('no', ['Oslo', 'Akershus', 'Østfold', 'Buskerud', 'Innlandet', 'Vestfold', 'Telemark', 'Agder', 'Rogaland', 'Vestland', 'Møre og Romsdal', 'Trøndelag', 'Nordland', 'Troms', 'Finnmark']),
+  ...local('is', ['Ísland']),
+  ...local('us', ['Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware', 'District of Columbia', 'Florida', 'Georgia', 'Hawaii', 'Idaho', 'Illinois', 'Indiana', 'Iowa', 'Kansas', 'Kentucky', 'Louisiana', 'Maine', 'Maryland', 'Massachusetts', 'Michigan', 'Minnesota', 'Mississippi', 'Missouri', 'Montana', 'Nebraska', 'Nevada', 'New Hampshire', 'New Jersey', 'New Mexico', 'New York', 'North Carolina', 'North Dakota', 'Ohio', 'Oklahoma', 'Oregon', 'Pennsylvania', 'Rhode Island', 'South Carolina', 'South Dakota', 'Tennessee', 'Texas', 'Utah', 'Vermont', 'Virginia', 'Washington', 'West Virginia', 'Wisconsin', 'Wyoming']),
+  ...local('ca', ['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador', 'Nova Scotia', 'Ontario', 'Prince Edward Island', 'Québec', 'Saskatchewan', 'Northwest Territories', 'Nunavut', 'Yukon']),
+  ...local('au', ['New South Wales', 'Victoria', 'Queensland', 'Western Australia', 'South Australia', 'Tasmania', 'Australian Capital Territory', 'Northern Territory']),
 ]
 
 export const regionsOf = (country: string): Region[] => REGIONS.filter((r) => r.country === country)
 export const countryOfRegion = (slug: string | undefined): CountryCode => REGIONS.find((r) => r.slug === slug)?.country ?? DEFAULT_COUNTRY
 
 /** The visitor's likely country, from the browser's language tags (fr-FR → France); Belgium otherwise. */
+// « en-US » is the default language of browsers everywhere: a far country is guessed only from its own time zone.
+const FAR: Partial<Record<CountryCode, string>> = { us: 'America/', ca: 'America/', au: 'Australia/' }
+
 export function guessCountry(): CountryCode {
+  let zone = ''
+  try {
+    zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? ''
+  } catch {
+    zone = ''
+  }
   const tags = typeof navigator === 'undefined' ? [] : navigator.languages?.length ? navigator.languages : [navigator.language]
   for (const tag of tags) {
     const region = (tag.split('-')[1] ?? '').toLowerCase()
     const found = COUNTRIES.find((c) => c.code === (region === 'el' ? 'gr' : region))
-    if (found) return found.code
+    if (found && zone.startsWith(FAR[found.code] ?? '')) return found.code
   }
   return DEFAULT_COUNTRY
 }
@@ -889,6 +913,8 @@ const COUNTRY_PRICE_PCT: Record<CountryCode, number> = {
   it: 85, ee: 85, es: 85, cy: 85, mt: 85, si: 85, cz: 85, gr: 85, pt: 85,
   lv: 70, lt: 70, sk: 70, hr: 70, hu: 70,
   pl: 60, ro: 60, bg: 60,
+  ch: 120, no: 120, is: 120,
+  gb: 100, us: 100, ca: 100, au: 100,
 }
 export function leadPriceFor(sector: Sector, country: CountryCode): number {
   return Math.round((sector.leadPriceCents * (COUNTRY_PRICE_PCT[country] ?? 100)) / 10000) * 100

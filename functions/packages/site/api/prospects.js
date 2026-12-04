@@ -34,6 +34,8 @@ const GENERIC_WORDS = [
   'iroda', 'ertekesites', 'ugyfelszolgalat', 'titkarsag', 'ajanlat', 'kapcsolat',
   // Slovenian, Croatian, Slovak
   'pisarna', 'prodaja', 'tajnistvo', 'narocila', 'podpora', 'ured', 'uprava', 'podrska', 'obchod', 'kancelaria', 'objednavky', 'predaj',
+  // Norwegian; American and British English
+  'salg', 'firmapost', 'resepsjon', 'tilbud', 'bestilling', 'quotes?', 'estimates?', 'bids?', 'frontdesk', 'enquiries',
 ]
 const GENERIC_LOCAL = new RegExp(`^(${GENERIC_WORDS.join('|')})([._-][a-z0-9-]+)?$`, 'i')
 const FOLLOW_UP_DAYS = 5

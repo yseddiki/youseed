@@ -17,7 +17,7 @@ import type { Dictionary } from '../dictionary'
 export const EXTRA_LANGS = ['sv', 'fi', 'lv', 'lt', 'hu', 'sl', 'hr', 'sk', 'de', 'es', 'it', 'pl'] as const
 
 /** The language a country's pros are spoken to in, when we have it; English otherwise. Belgium keeps the visitor's own. */
-export const COUNTRY_LANG: Record<string, string> = { fr: 'fr', lu: 'fr', nl: 'nl', ie: 'en', mt: 'en', cy: 'en', se: 'sv', fi: 'fi', lv: 'lv', lt: 'lt', hu: 'hu', si: 'sl', hr: 'hr', sk: 'sk', de: 'de', at: 'de', es: 'es', it: 'it', pl: 'pl' }
+export const COUNTRY_LANG: Record<string, string> = { fr: 'fr', lu: 'fr', nl: 'nl', ie: 'en', mt: 'en', cy: 'en', se: 'sv', fi: 'fi', lv: 'lv', lt: 'lt', hu: 'hu', si: 'sl', hr: 'hr', sk: 'sk', de: 'de', at: 'de', es: 'es', it: 'it', pl: 'pl', ch: 'de' }
 
 export type ExtraLang = (typeof EXTRA_LANGS)[number]
 

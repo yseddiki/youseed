@@ -151,7 +151,7 @@ export function Dashboard(props: PanelProps) {
         <label className={styles.marketPick}>
           <span className={styles.code}>{country ? country.toUpperCase() : 'EU'}</span>
           <select value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Marché">
-            <option value="">Union européenne — les {COUNTRIES.length} pays</option>
+            <option value="">Tous les pays — les {COUNTRIES.length}</option>
             {[...COUNTRIES]
               .sort((a, b) => a.name.fr.localeCompare(b.name.fr, 'fr'))
               .map((item) => (

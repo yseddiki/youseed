@@ -497,7 +497,7 @@ async function agentHold(db, to) {
 async function deliver(db, draft, rel) {
   const claimed = await db.collection('emails').findOneAndUpdate({ _id: draft._id, status: { $in: ['draft', 'failed'] } }, { $set: { status: 'sending' } })
   if (!claimed) throw new ClientError(400, 'not_a_draft')
-  const unsub = rel.prospect && rel.prospect.unsubToken ? { token: rel.prospect.unsubToken, locale: rel.prospect.locale } : null
+  const unsub = rel.prospect && rel.prospect.unsubToken ? { token: rel.prospect.unsubToken, locale: rel.prospect.locale, region: rel.prospect.region } : null
   try {
     await mail.personal({ to: draft.to, subject: draft.subject, body: draft.body, unsub, by: draft.by, logId: draft._id })
   } catch (err) {

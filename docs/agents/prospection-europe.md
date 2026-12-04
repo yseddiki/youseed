@@ -56,6 +56,9 @@ de la cellule. Pas de grands groupes, pas de plateformes concurrentes. `source` 
 - **Estonie (`ee`)** : sociétés seulement (OÜ, AS, TÜ, UÜ dans le nom), jamais un FIE (entrepreneur individuel).
   E-mail en anglais.
 - **Slovaquie (`sk-…`)** : sociétés (s.r.o., a.s.) et indépendants (živnostník), à l’adresse publiée sur leur site.
+- **États-Unis (`us-…`, un État)** : entreprises (Inc, LLC, Corp…), adresse générique publiée sur leur site
+  (info@, sales@, office@…). E-mail en anglais ; l’adresse postale et la désinscription sont ajoutées par le site.
+- **Jamais** en Suisse, en Islande, au Canada ni en Australie : l’API refuse (`country_closed_to_prospecting`).
 - **Sociétés seulement** dans tous les autres pays : un artisan à son compte y est une personne physique, on ne lui
   écrit pas. Le nom doit porter la forme juridique lue sur le site ou dans ses mentions légales :
 
@@ -67,6 +70,8 @@ de la cellule. Pas de grands groupes, pas de plateformes concurrentes. `source` 
   | Luxembourg (`lu`) | S.à r.l., SARL-S, S.A., SAS, SCA, SNC | entreprise individuelle |
   | Lettonie (`lv`) | SIA, AS | IK (individuālais komersants), pašnodarbinātais |
   | Lituanie (`lt`) | UAB, AB, MB | individuali veikla |
+  | Royaume-Uni (`gb-…`) | Ltd, Limited, LLP, plc, CIC | sole trader, partnership |
+  | Norvège (`no-…`) | AS, ASA | enkeltpersonforetak (ENK) |
   | Hongrie (`hu-…`) | Kft., Zrt., Nyrt., Bt., Kkt. | e.v. (egyéni vállalkozó) |
   | Slovénie (`si-…`) | d.o.o., d.d., d.n.o., k.d. | s.p. (samostojni podjetnik) |
   | Croatie (`hr-…`) | d.o.o., j.d.o.o., d.d. | obrt |
