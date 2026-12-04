@@ -174,12 +174,37 @@ function shape(r, matches = []) {
 }
 
 /** GET /admin/requests?status=&sector= */
+const PAGE_SIZE = 50
+const STATUSES = ['waiting', 'partial', 'matched', 'won']
+
+/**
+ * GET /admin/requests — one page of requests, newest first, for the admin (phone included: it reads them by
+ * pages of 50). Filters: status (or spam), source (client | tender), country, sector, q (name, organisation,
+ * e-mail, title, description, postcode). `counts` = how many per status under the other filters, `total` =
+ * how many match them all.
+ */
 async function list(db, input) {
-  const filter = {}
-  if (input.status === 'spam') filter.spam = true
-  else if (input.status) filter.status = input.status
-  if (input.sector) filter.sector = input.sector
-  const requests = await db.collection('requests').find(filter).sort({ createdAt: -1 }).limit(300).toArray()
+  const base = {}
+  if (input.source === 'tender') base.source = 'tender'
+  else if (input.source === 'client') base.source = { $ne: 'tender' }
+  if (input.country && COUNTRIES[input.country]) base.country = input.country
+  if (input.sector && SECTORS[input.sector]) base.sector = input.sector
+  const q = String(input.q || '').trim().slice(0, 80)
+  if (q) {
+    const re = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' }
+    base.$or = ['name', 'organisation', 'email', 'title', 'description', 'postalCode'].map((field) => ({ [field]: re }))
+  }
+  const byStatus = (status) => (status === 'spam' ? { ...base, spam: true } : status ? { ...base, status, spam: { $ne: true } } : base)
+  const filter = byStatus(STATUSES.includes(input.status) || input.status === 'spam' ? input.status : '')
+  const page = Math.max(0, Math.min(1000, Number.parseInt(input.page, 10) || 0))
+  const collection = db.collection('requests')
+  const [requests, total, ...perStatus] = await Promise.all([
+    collection.find(filter).sort({ createdAt: -1 }).skip(page * PAGE_SIZE).limit(PAGE_SIZE).toArray(),
+    collection.countDocuments(filter),
+    collection.countDocuments(base),
+    ...[...STATUSES, 'spam'].map((status) => collection.countDocuments(byStatus(status))),
+  ])
+  const counts = Object.fromEntries([['all', perStatus[0]], ...[...STATUSES, 'spam'].map((status, i) => [status, perStatus[i + 1]])])
   const matches = await db
     .collection('matches')
     .aggregate([
@@ -191,6 +216,10 @@ async function list(db, input) {
     .toArray()
   return respond(200, {
     ok: true,
+    total,
+    counts,
+    page,
+    pageSize: PAGE_SIZE,
     requests: requests.map((r) => shape(r, matches.filter((m) => String(m.requestId) === String(r._id)))),
   })
 }

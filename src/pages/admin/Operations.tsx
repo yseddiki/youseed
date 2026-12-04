@@ -1,53 +1,125 @@
-import { useState } from 'react'
-import { euros } from '../../data/sectors'
+import { useEffect, useState } from 'react'
+import { apiGet } from '../../lib/api'
+import { COUNTRIES, SECTORS, euros } from '../../data/sectors'
 import styles from '../AdminPage.module.css'
 import { PARTNER_STATUS, PROSPECT_STATUS, date, regionName, sectorName, useAdmin, zoneLabel, type PanelProps } from './lib'
 
 // The day-to-day screens: requests, pros (the only place a balance is touched by hand), prospection queue, disputes.
 
+const REQUEST_STATUSES: [string, string][] = [
+  ['', 'Toutes'],
+  ['waiting', 'En attente de pros'],
+  ['partial', 'Partielles'],
+  ['matched', 'Complètes'],
+  ['won', 'Devis accepté'],
+  ['spam', 'Spam'],
+]
+
 export function Requests(props: PanelProps) {
-  type Req = { id: string; source: string; sector: string; title: string; description: string; region: string; postalCode: string; name: string; email: string; phone: string; status: string; matchedCount: number; matches: { company: string }[]; createdAt: string; sourceUrl: string }
+  type Req = { id: string; source: string; sector: string; title: string; description: string; region: string; postalCode: string; name: string; organisation: string; email: string; phone: string; status: string; matchedCount: number; matches: { company: string }[]; createdAt: string; sourceUrl: string }
+  type Page = { requests: Req[]; total: number; counts: Record<string, number>; page: number; pageSize: number }
   const [status, setStatus] = useState(props.preset.status ?? '')
-  const { data, error, post } = useAdmin<{ requests: Req[] }>(props, '/admin/requests', { status })
+  const [source, setSource] = useState(props.preset.source ?? '')
+  const [country, setCountry] = useState(props.preset.country ?? '')
+  const [sector, setSector] = useState(props.preset.sector ?? '')
+  const [typed, setTyped] = useState('')
+  const [q, setQ] = useState('')
+  // The search waits for a pause in typing: one call, not one per letter.
+  useEffect(() => {
+    const t = setTimeout(() => setQ(typed.trim()), 300)
+    return () => clearTimeout(t)
+  }, [typed])
+  const query = { status, source, country, sector, q }
+  const { data, error, post } = useAdmin<Page>(props, '/admin/requests', query)
+  // Pages after the first, loaded on demand; cleared whenever the filters change.
+  const [more, setMore] = useState<Req[]>([])
+  const [page, setPage] = useState(0)
+  const [loading, setLoading] = useState(false)
+  const key = JSON.stringify(query)
+  useEffect(() => {
+    setMore([])
+    setPage(0)
+  }, [key])
+  const list = [...(data?.requests ?? []), ...more]
+  const total = data?.total ?? 0
+
+  async function loadMore() {
+    setLoading(true)
+    try {
+      const next = await apiGet<Page>('/admin/requests', { ...query, page: String(page + 1) }, props.adminKey)
+      setMore((m) => [...m, ...next.requests])
+      setPage(page + 1)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function toggleSpam(r: Req) {
+    const spam = r.status !== 'spam'
+    await post('/admin/requests/spam', { id: r.id, spam })
+    setMore((m) => m.map((x) => (x.id === r.id ? { ...x, status: spam ? 'spam' : x.status === 'spam' ? 'waiting' : x.status } : x)))
+  }
+
   return (
     <div className={styles.stack}>
-      <div className={styles.toolbar}>
-        <select className="input" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Statut">
-          <option value="">Toutes</option>
-          <option value="waiting">En attente de pros</option>
-          <option value="partial">Partielles</option>
-          <option value="matched">Complètes</option>
-          <option value="won">Devis accepté</option>
-          <option value="spam">Spam</option>
-        </select>
-        <button className="btn btn-ink btn-small" onClick={() => post('/admin/requests/rematch', {})}>
-          Relancer la mise en relation
-        </button>
+      <div className={styles.filters}>
+        <input className={`input ${styles.search}`} type="search" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Rechercher : nom, e-mail, code postal…" aria-label="Rechercher une demande" />
+        <div className={styles.chips} role="group" aria-label="Statut">
+          {REQUEST_STATUSES.map(([id, label]) => (
+            <button key={id || 'all'} aria-pressed={status === id} onClick={() => setStatus(id)}>
+              {label}
+              {data && <span>{data.counts[id || 'all'] ?? 0}</span>}
+            </button>
+          ))}
+        </div>
+        <div className={styles.toolbar}>
+          <select className="input" value={source} onChange={(e) => setSource(e.target.value)} aria-label="Origine">
+            <option value="">Clients et marchés publics</option>
+            <option value="client">Clients seulement</option>
+            <option value="tender">Marchés publics seulement</option>
+          </select>
+          <select className="input" value={country} onChange={(e) => setCountry(e.target.value)} aria-label="Pays">
+            <option value="">Tous les pays</option>
+            {[...COUNTRIES]
+              .sort((a, b) => a.name.fr.localeCompare(b.name.fr, 'fr'))
+              .map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.name.fr}
+                </option>
+              ))}
+          </select>
+          <select className="input" value={sector} onChange={(e) => setSector(e.target.value)} aria-label="Secteur">
+            <option value="">Tous les secteurs</option>
+            {SECTORS.map((x) => (
+              <option key={x.slug} value={x.slug}>
+                {sectorName(x.slug)}
+              </option>
+            ))}
+          </select>
+          <button className="btn btn-ghost btn-small" onClick={() => post('/admin/requests/rematch', {})}>
+            Relancer la mise en relation
+          </button>
+        </div>
       </div>
       {error && <p className="notice notice-error">{error}</p>}
+      <p className="muted" aria-live="polite">
+        {data ? `${total.toLocaleString('fr-BE')} demande${total > 1 ? 's' : ''}${list.length < total ? ` · ${list.length} affichées` : ''}` : 'Chargement…'}
+      </p>
       <table className={styles.table}>
         <thead>
           <tr>
+            <th>Demande</th>
             <th>Date</th>
             <th>Secteur</th>
-            <th>Demande</th>
             <th>Contact</th>
             <th>Pros</th>
             <th />
           </tr>
         </thead>
         <tbody>
-          {(data?.requests ?? []).map((r) => (
+          {list.map((r) => (
             <tr key={r.id}>
-              <td>{date(r.createdAt)}</td>
-              <td>
-                {sectorName(r.sector)}
-                <br />
-                <span className="muted">
-                  {regionName(r.region)} {r.postalCode}
-                </span>
-              </td>
-              <td>
+              <td className={styles.cardTitle}>
                 <strong>{r.title}</strong>
                 {r.source === 'tender' && (
                   <>
@@ -57,14 +129,23 @@ export function Requests(props: PanelProps) {
                     </a>
                   </>
                 )}
+                {r.description && <span className={styles.clamp}>{r.description}</span>}
+              </td>
+              <td>{date(r.createdAt)}</td>
+              <td>
+                {sectorName(r.sector)}
+                <br />
+                <span className="muted">
+                  {regionName(r.region)} {r.postalCode}
+                </span>
               </td>
               <td>
                 {r.email ? (
                   <button className={styles.linkButton} onClick={() => props.openContact(r.email)}>
-                    {r.name || r.email}
+                    {r.organisation || r.name || r.email}
                   </button>
                 ) : (
-                  r.name
+                  r.organisation || r.name
                 )}
                 <br />
                 <span className="muted">{r.email || '—'}</span>
@@ -76,7 +157,7 @@ export function Requests(props: PanelProps) {
                 {r.matches.map((m) => m.company).join(', ')}
               </td>
               <td>
-                <button className="btn btn-ghost btn-small" onClick={() => post('/admin/requests/spam', { id: r.id, spam: r.status !== 'spam' })}>
+                <button className="btn btn-ghost btn-small" onClick={() => toggleSpam(r)}>
                   {r.status === 'spam' ? 'Pas spam' : 'Spam'}
                 </button>
               </td>
@@ -84,6 +165,12 @@ export function Requests(props: PanelProps) {
           ))}
         </tbody>
       </table>
+      {data && list.length === 0 && <p className="muted">Aucune demande avec ces filtres.</p>}
+      {list.length < total && (
+        <button className="btn btn-ghost" onClick={loadMore} disabled={loading}>
+          {loading ? 'Chargement…' : `Voir les ${Math.min(data?.pageSize ?? 50, total - list.length)} suivantes`}
+        </button>
+      )}
     </div>
   )
 }

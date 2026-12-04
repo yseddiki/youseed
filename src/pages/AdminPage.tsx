@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { apiGet, store } from '../lib/api'
 import { ContactDrawer } from './admin/ContactDrawer'
 import { Contacts } from './admin/Contacts'
@@ -65,6 +65,40 @@ function Workspace({ adminKey, logout }: { adminKey: string; logout: () => void 
   const summary = useAdmin<{ summary: { tasksDue: number; drafts: number } }>({ adminKey, onExpired: logout, refresh: refresh + view.n }, '/admin/crm/summary')
   const badges: Partial<Record<View, number>> = { tasks: summary.data?.summary.tasksDue, emails: summary.data?.summary.drafts }
 
+  // On a phone the tables read as cards: each cell carries the title of its column.
+  const main = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const root = main.current
+    if (!root) return
+    let frame = 0
+    const label = () => {
+      frame = 0
+      for (const table of root.querySelectorAll('table')) {
+        const heads = [...table.querySelectorAll('thead th')].map((th) => th.textContent?.trim() ?? '')
+        for (const row of table.querySelectorAll('tbody tr')) {
+          ;[...row.children].forEach((cell, i) => {
+            const text = heads[i] ?? ''
+            if (cell.getAttribute('data-label') !== text) cell.setAttribute('data-label', text)
+          })
+        }
+      }
+    }
+    const observer = new MutationObserver(() => {
+      if (!frame) frame = requestAnimationFrame(label)
+    })
+    observer.observe(root, { childList: true, subtree: true })
+    label()
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  // The tab bar scrolls sideways on a phone: keep the open tab in sight.
+  useEffect(() => {
+    document.querySelector<HTMLElement>('nav[aria-label="Pilotage"] [aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' })
+  }, [view.id])
+
   const Panel = VIEWS[view.id]
   const title = NAV.flatMap((group) => group.items).find(([id]) => id === view.id)?.[1] ?? ''
 
@@ -84,7 +118,7 @@ function Workspace({ adminKey, logout }: { adminKey: string; logout: () => void 
         ))}
       </nav>
 
-      <div className={styles.main}>
+      <div className={styles.main} ref={main}>
         <div className={styles.head}>
           <h1>{title}</h1>
           <button className="btn btn-ghost btn-small" onClick={logout}>
