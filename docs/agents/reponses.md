@@ -59,6 +59,7 @@ Commence par `GET /admin/crm/contact?email=<expéditeur>` pour savoir à qui tu 
 | Journaliste, partenaire, candidat, autre | Note `inbound` et une tâche pour Youssef. |
 | Réponse à une notification (« X t’a écrit », « Réponse du client », un devis) au lieu d’écrire sur la plateforme | Une phrase : écrire sur sa page privée (le lien est dans l’e-mail reçu) ou, pour un pro, depuis son espace pro. Tu ne transmets ni le message ni aucune coordonnée à l’autre partie. |
 | Pro : « le chantier ne se fait pas », question sur une commission | Note `inbound` et une tâche pour Youssef (la commission s’annule dans `/admin` → Affaires). Tu ne promets rien. |
+| Quelqu’un qui veut appeler YouSeed, demande un numéro ou propose un rendez-vous téléphonique | Réponse : YouSeed n’a pas de service téléphonique (choix de Youssef, 4 décembre 2026). Tout passe par la plateforme — l’espace pro, la page de la demande — ou par e-mail, en répondant à ce message ; réponse sous 48 heures ouvrables. Puis tu réponds par écrit à sa question si elle est dans le message. Jamais de numéro, jamais de créneau d’appel. |
 | Pro ou client qui demande le téléphone ou l’e-mail de l’autre | Réponse : les coordonnées s’échangent automatiquement quand le client accepte un devis sur YouSeed. Tu ne les donnes jamais. |
 | Doute | Une tâche pour Youssef. Dans le doute, tu n’écris pas. |
 

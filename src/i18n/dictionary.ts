@@ -526,7 +526,7 @@ const fr = {
   },
   contact: {
     title: 'Nous \u00e9crire',
-    lead: 'Une question sur une demande, votre compte pro, un partenariat ? Votre message arrive directement chez Youssef, Project Lead de YouSeed. Réponse sous un jour ouvrable.',
+    lead: 'Une question sur une demande, votre compte pro, un partenariat ? Votre message arrive directement chez Youssef, Project Lead de YouSeed. Réponse sous un jour ouvrable. YouSeed n’a pas de service téléphonique : tout passe par la plateforme ou par e-mail.',
     requestHint: 'Vous cherchez des devis ? Le formulaire de demande est plus rapide.',
     requestCta: 'Faire une demande',
     topic: 'Sujet',
@@ -1171,7 +1171,7 @@ const nl: Dictionary = {
   },
   contact: {
     title: 'Schrijf ons',
-    lead: 'Een vraag over een aanvraag, uw pro-account, een samenwerking? Uw bericht komt rechtstreeks bij Youssef, Project Lead van YouSeed, terecht. Antwoord binnen één werkdag.',
+    lead: 'Een vraag over een aanvraag, uw pro-account, een samenwerking? Uw bericht komt rechtstreeks bij Youssef, Project Lead van YouSeed, terecht. Antwoord binnen één werkdag. YouSeed heeft geen telefonische dienst: alles verloopt via het platform of per e-mail.',
     requestHint: 'Zoekt u offertes? Het aanvraagformulier gaat sneller.',
     requestCta: 'Aanvraag doen',
     topic: 'Onderwerp',
@@ -1814,7 +1814,7 @@ const en: Dictionary = {
   },
   contact: {
     title: 'Write to us',
-    lead: 'A question about a request, your pro account, a partnership? Your message goes straight to Youssef, Project Lead at YouSeed. Reply within one working day.',
+    lead: 'A question about a request, your pro account, a partnership? Your message goes straight to Youssef, Project Lead at YouSeed. Reply within one working day. YouSeed has no phone line: everything goes through the platform or by email.',
     requestHint: 'Looking for quotes? The request form is faster.',
     requestCta: 'Make a request',
     topic: 'Subject',

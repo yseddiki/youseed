@@ -54,8 +54,7 @@ functions:
       - { key: SENDGRID_REPLY_TO, scope: RUN_TIME, type: GENERAL, value: youssef.seddiki@youseed.eu }
       - { key: OWNER_EMAIL, scope: RUN_TIME, type: GENERAL, value: youssef.seddiki@youseed.eu }
       - { key: COMPANY_LEGAL, scope: RUN_TIME, type: GENERAL, value: 'YouSeed — SEDDIKI.WORK, Boulevard Louis Mettewie 42, boîte 14, 1080 Molenbeek-Saint-Jean, BE0798.906.846 — youssef.seddiki@youseed.eu' }
-      # Warm-up: 10 → 20 → 40 over 2–3 weeks
-      - { key: PROSPECT_DAILY_CAP, scope: RUN_TIME, type: GENERAL, value: '10' }
+      # No PROSPECT_DAILY_CAP: the daily volume follows 85 % of the SendGrid plan (prospects.dailyCap).
       - { key: PROSPECT_FROM, scope: RUN_TIME, type: GENERAL, value: youssef.seddiki@youseed.eu }
       - { key: PROSPECT_FROM_NAME, scope: RUN_TIME, type: GENERAL, value: 'Youssef Seddiki — YouSeed' }
       - { key: PROSPECT_REPLY_TO, scope: RUN_TIME, type: GENERAL, value: youssef.seddiki@youseed.eu }
