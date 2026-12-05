@@ -27,7 +27,7 @@ interface Pro {
 }
 
 interface ClientData {
-  request: { title: string; description: string; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; formal: boolean; replacementsLeft: number; search?: { notified: number; paying: boolean; paid: boolean; refunded: boolean; openUntil: string | null } }
+  request: { title: string; description: string; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; formal: boolean; replacementsLeft: number; search?: { notified: number; paying: boolean; paid: boolean; openUntil: string | null } }
   pros: Pro[]
 }
 
@@ -194,7 +194,6 @@ export function ClientPage() {
             label={c.seedLabel(region ? tr(region.name) : request.region)}
           />
           <p>{request.search?.paying ? c.paying : c.seen(request.search?.notified ?? 0)}</p>
-          {request.search?.refunded && <p className="muted">{c.feeRefunded}</p>}
         </section>
       )}
 

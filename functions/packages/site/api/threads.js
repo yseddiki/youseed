@@ -230,7 +230,6 @@ async function clientView(db, input) {
         notified: request.notifiedCount || 0,
         paying: request.status === 'unpaid' || request.status === 'paid',
         paid: Boolean(request.feePaidAt),
-        refunded: Boolean(request.feeRefundedAt),
         openUntil: request.openUntil || null,
       },
     },

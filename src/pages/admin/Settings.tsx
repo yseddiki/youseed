@@ -102,8 +102,8 @@ export function Settings(props: PanelProps) {
 
       <h2>Le 1 € des clients</h2>
       <p className="muted">
-        Le client paie pour « planter » sa demande avant qu’elle parte chez les pros (TVA comprise, par Stripe). Il coche qu’il veut que la recherche commence tout de suite ; s’il n’a aucun pro en 7 jours, il est remboursé
-        automatiquement. Les communes ne paient jamais. La part sert à comparer : 50 % = une adresse sur deux paie, l’autre non.
+        Le client paie pour « planter » sa demande avant qu’elle parte chez les pros (TVA comprise, par Stripe). Il coche qu’il veut que la recherche commence tout de suite ; une fois publiée, la demande
+        n’est pas remboursée. Les communes ne paient jamais. La part sert à comparer : 50 % = une adresse sur deux paie, l’autre non.
       </p>
       {crm.data && (
         <div className={styles.toolbar}>

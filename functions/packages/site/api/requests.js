@@ -39,9 +39,6 @@ async function feeOf(db, request) {
   return bucket < share ? { feeCents: cents, feeVariant: 'paid' } : { feeCents: 0, feeVariant: 'free' }
 }
 
-/** Days after which a paid request that no pro took is refunded automatically. */
-const FEE_REFUND_DAYS = 7
-
 /** POST /requests — the public request form. The request goes into the pros' list (or waits for its 1 € first). */
 async function submit(db, input, headers) {
   if (typeof input.website === 'string' && input.website.trim()) return respond(200, { ok: true }) // honeypot
@@ -137,7 +134,7 @@ async function submit(db, input, headers) {
 /**
  * POST /requests/checkout { token, waiver } — the 1 € by Stripe Checkout. `waiver`: the client asks for the search
  * to start at once and acknowledges losing the 14-day withdrawal right once it has started (Code de droit
- * économique, art. VI.53, 1°) — the refund after 7 days without a pro is YouSeed's own promise on top.
+ * économique, art. VI.53, 1°). No refund afterwards: the request stays planted (Youssef's choice, 5 December 2026).
  */
 async function checkout(db, input, headers) {
   await throttle(db, `request-pay:${clientIp(headers)}`, 10)
@@ -165,13 +162,9 @@ async function checkout(db, input, headers) {
   return respond(200, { ok: true, url: session.url })
 }
 
-/**
- * Hourly (with the rematch): paid requests enter the pros' list (the webhook only marks them `paid`), and those
- * that no pro took within FEE_REFUND_DAYS are refunded, with a word to the client.
- */
+/** Hourly (with the rematch): paid requests enter the pros' list (the webhook only marks them `paid`). */
 async function settleFees(db) {
   let announced = 0
-  let refunded = 0
   const paid = await db.collection('requests').find({ status: 'paid' }).limit(50).toArray()
   for (const request of paid) {
     const claimed = await db.collection('requests').findOneAndUpdate({ _id: request._id, status: 'paid' }, { $set: { status: 'waiting', updatedAt: new Date() } }, { returnDocument: 'after' })
@@ -179,29 +172,7 @@ async function settleFees(db) {
     await announce(db, claimed)
     announced++
   }
-  const due = await db
-    .collection('requests')
-    .find({ feePaidAt: { $lte: new Date(Date.now() - FEE_REFUND_DAYS * 24 * 3600 * 1000) }, feePaymentIntent: { $type: 'string' }, feeRefundedAt: { $exists: false }, matchedCount: 0, dealMatchId: null })
-    .limit(20)
-    .toArray()
-  if (due.length && process.env.STRIPE_SECRET_KEY) {
-    const Stripe = require('stripe')
-    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
-    for (const request of due) {
-      const claimed = await db.collection('requests').findOneAndUpdate({ _id: request._id, feeRefundedAt: { $exists: false } }, { $set: { feeRefundedAt: new Date() } })
-      if (!claimed) continue
-      try {
-        await stripe.refunds.create({ payment_intent: request.feePaymentIntent, metadata: { app: 'youseed', kind: 'client_fee_refund', requestId: String(request._id) } }, { idempotencyKey: `fee-refund-${request._id}` })
-        await db.collection('ledger').insertOne({ kind: 'client_fee_refund', requestId: request._id, deltaCents: 0, paidCents: -request.feeCents, at: new Date() })
-        refunded++
-        await mail.requesterRefund(request).catch((err) => console.error('refund e-mail failed', err))
-      } catch (err) {
-        console.error('fee refund failed', err)
-        await db.collection('requests').updateOne({ _id: request._id }, { $unset: { feeRefundedAt: '' } })
-      }
-    }
-  }
-  return { announced, refunded }
+  return { announced }
 }
 
 /**
@@ -339,4 +310,4 @@ async function markSpam(db, input) {
   return respond(200, { ok: true })
 }
 
-module.exports = { submit, checkout, settleFees, ingestTender, list, rematch, markSpam, feeOf, FEE_REFUND_DAYS }
+module.exports = { submit, checkout, settleFees, ingestTender, list, rematch, markSpam, feeOf }
