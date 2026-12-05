@@ -1,6 +1,6 @@
 # Tâche planifiée — prospection des pros (offre)
 
-À coller dans une tâche planifiée Claude (tous les jours ouvrables à 6 h 40, Europe/Brussels), avec ce repo
+À coller dans une tâche planifiée Claude (tous les jours, week-end compris, à 6 h 40, Europe/Brussels), avec ce repo
 attaché, la recherche web activée, et la variable `YOUSEED_AGENT_KEY` = une clé créée dans `/admin` → Réglages →
 Clés agents. Les réponses des prospects sont traitées par un autre agent (`docs/agents/reponses.md`).
 
@@ -60,7 +60,7 @@ pros ne peut servir aucune demande.
    compte moins de 5 pros actifs (`activePartners`).
 
 Le nombre d’e-mails envoyés par jour ne dépend pas de toi : le plafond est côté serveur
-(85 % du forfait SendGrid de 50 000 e-mails par mois, étalés sur les jours ouvrables qui restent ; souvent
+(85 % du forfait SendGrid de 50 000 e-mails par mois, étalés sur les jours qui restent, week-end compris ; souvent
 1 000 à 2 000 par jour : il faut donc beaucoup de prospects en file) et il est commun à
 tous les pays. La file se vide à ce rythme, les
 prospects en trop attendent leur tour.

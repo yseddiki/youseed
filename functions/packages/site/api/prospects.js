@@ -1,6 +1,6 @@
 const { ObjectId } = require('mongodb')
 const { SECTORS, REGIONS, COUNTRIES, DEFAULT_COUNTRY, PROSPECTING, PROSPECTING_COUNTRIES, CLIENT_SEGMENTS, CLIENTS_AFTER_PROS_CONTACTED, countryOf, REMATCH_WINDOW_DAYS } = require('./catalog')
-const { ClientError, respond, str, clip, email, oneOf, randomToken, domainOf, startOfToday, isWeekend, throttle, clientIp } = require('./shared')
+const { ClientError, respond, str, clip, email, oneOf, randomToken, domainOf, startOfToday, throttle, clientIp } = require('./shared')
 const mail = require('./mail')
 
 /**
@@ -136,21 +136,19 @@ async function ingestOne(db, item) {
 
 /**
  * POST /admin/prospects/send-due — sends the e-mails that are due, within the
- * daily cap. Called every weekday morning by the GitHub Action (or the agent).
+ * daily cap. Called every morning, weekends included, by the GitHub Action (or the agent).
  */
 /**
  * How many prospecting e-mails may leave today. Youssef's SendGrid plan sends 50 000 e-mails a month; he wants
  * 85 % of it used (EMAIL_MONTHLY_BUDGET, 42 500 by default). What is left of the month's budget is spread over the
- * weekdays left, today included. Every e-mail of the site counts (journal `emails`), twice when Youssef gets a copy,
+ * days left, today included (every day, weekends too: Youssef's choice, 5 December 2026). Every e-mail of the site counts (journal `emails`), twice when Youssef gets a copy,
  * because SendGrid counts each recipient. PROSPECT_DAILY_CAP, when set, stays a hard ceiling.
  */
 const MONTHLY_BUDGET_DEFAULT = 42500
-function weekdaysLeftInMonth(now = new Date()) {
+function daysLeftInMonth(now = new Date()) {
   const day = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const end = new Date(now.getFullYear(), now.getMonth() + 1, 1)
-  let n = 0
-  for (const d = new Date(day); d < end; d.setDate(d.getDate() + 1)) if (d.getDay() !== 0 && d.getDay() !== 6) n += 1
-  return Math.max(1, n)
+  return Math.max(1, Math.round((end - day) / (24 * 3600 * 1000)))
 }
 async function dailyCap(db) {
   const budget = Number(process.env.EMAIL_MONTHLY_BUDGET || MONTHLY_BUDGET_DEFAULT)
@@ -161,14 +159,12 @@ async function dailyCap(db) {
     require('./mail').copyAddress(db).catch(() => ''),
   ])
   const perMail = copy ? 2 : 1
-  const pace = Math.max(0, Math.floor((budget - before * perMail) / weekdaysLeftInMonth(now) / perMail))
+  const pace = Math.max(0, Math.floor((budget - before * perMail) / daysLeftInMonth(now) / perMail))
   const ceiling = Number(process.env.PROSPECT_DAILY_CAP)
   return ceiling > 0 ? Math.min(ceiling, pace) : pace
 }
 
 async function sendDue(db) {
-  if (isWeekend()) return respond(200, { ok: true, sent: 0, skipped: 'weekend' })
-
   const prospects = db.collection('prospects')
   const cap = await dailyCap(db)
   const sentToday = await prospects.countDocuments({ lastSentAt: { $gte: startOfToday() } })
@@ -431,4 +427,4 @@ async function prefill(db, input, headers) {
   })
 }
 
-module.exports = { ingest, sendDue, dailyCap, weekdaysLeftInMonth, unsubscribe, prefill, sendgridEvents, markReplied, suppress, list, insights, isGeneric, isSuppressed }
+module.exports = { ingest, sendDue, dailyCap, daysLeftInMonth, unsubscribe, prefill, sendgridEvents, markReplied, suppress, list, insights, isGeneric, isSuppressed }

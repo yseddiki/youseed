@@ -28,7 +28,7 @@ api POST /admin/prospects/send-due '{}'        # envoie ce qui est dû, dans le 
 Résultat par ligne de `ingest` : `added`, `duplicate`, `rejected:not_generic_address` (adresse nominative),
 `rejected:suppressed` (liste d’opposition), `rejected:already_partner`, `rejected:invalid_choice` (secteur,
 province ou segment inconnu), `rejected:invalid_email`. `send-due` répond `{ sent, errors }` ou
-`{ sent: 0, skipped: "daily_cap" | "weekend" }`.
+`{ sent: 0, skipped: "daily_cap" }`.
 
 ## Prospection des clients pros (`prospection-clients.md`)
 
@@ -82,7 +82,7 @@ api GET  /admin/partners
 api POST /admin/partners/invite '{"email":"info@exemple.be"}'   # prospect qui a dit oui : compte préparé + lien qui l’active en un clic
 api POST /admin/report '{"subject":"Rapport de la semaine","body":"Paragraphe 1\n\nParagraphe 2"}'
 api POST /admin/requests/rematch '{}'          # Action GitHub, 2 fois par jour
-api POST /admin/nurture/send-due '{}'          # Action GitHub, jours ouvrables
+api POST /admin/nurture/send-due '{}'          # Action GitHub, tous les jours
 ```
 
 ## Ce que la clé d’un agent ne peut pas appeler (401)

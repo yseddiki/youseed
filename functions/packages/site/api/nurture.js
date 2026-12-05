@@ -1,5 +1,5 @@
 const { SECTORS, REMATCH_WINDOW_DAYS, PROSPECTING, leadPrice, countryOf } = require('./catalog')
-const { respond, isWeekend } = require('./shared')
+const { respond } = require('./shared')
 const { createLinkToken, recheckVat, WELCOME_LINK_TTL_MS } = require('./partners')
 const mail = require('./mail')
 
@@ -45,7 +45,6 @@ async function waitingFor(db, partner) {
 
 /** POST /admin/nurture/send-due — called every weekday morning by the GitHub Action. */
 async function sendDue(db) {
-  if (isWeekend()) return respond(200, { ok: true, activation: 0, demand: 0, commission: 0, skipped: 'weekend' })
   const partners = db.collection('partners')
   const now = new Date()
   let activation = 0

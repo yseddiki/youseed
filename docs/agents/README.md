@@ -7,12 +7,12 @@ d’envoi ni à l’argent.
 
 | Agent | Fichier | Quand | Ce qui part de ton adresse |
 |---|---|---|---|
-| Prospection des pros | `prospection.md` | jours ouvrables, 6 h 40 | 2 e-mails au plus par entreprise (modèle `prospectOutreach`) |
+| Prospection des pros | `prospection.md` | tous les jours, 6 h 40 | 2 e-mails au plus par entreprise (modèle `prospectOutreach`) |
 | Prospection des clients pros | `prospection-clients.md` | mardi et jeudi, 6 h 50 | 2 e-mails au plus par syndic ou entreprise (modèle `clientOutreach`) |
 | Veille des marchés publics | `marches-publics.md` | lundi, mercredi, vendredi, 7 h 10 | l’avis aux pros concernés (modèle `partnerLead`) |
 | Réponses | `reponses.md` | jours ouvrables, 8 h 30 et 14 h | les réponses aux messages reçus — en brouillon à valider, ou envoyées seules si tu l’actives dans Réglages |
 | Rapport de la semaine | `rapport-hebdo.md` | lundi, 7 h 30 | un e-mail, à toi seul |
-| Suivi des pros (sans IA) | `.github/workflows/daily.yml` → `nurture.js` | jours ouvrables, 7 h 17 | rappel d’activation (une fois), demandes en attente quand le solde est vide (tous les 14 jours au plus) |
+| Suivi des pros (sans IA) | `.github/workflows/daily.yml` → `nurture.js` | tous les jours, 7 h 17 | rappel d’activation (une fois), demandes en attente quand le solde est vide (tous les 14 jours au plus) |
 | Mise en relation (sans IA) | `matching.js`, à chaque demande | en continu | le projet aux 3 pros (sans coordonnées), leurs noms et le lien de sa page privée au demandeur |
 | Conversations et devis (sans IA) | `threads.js`, à chaque message | en continu | « X t’a écrit », « Réponse du client », devis, puis les coordonnées des deux côtés à l’acceptation |
 

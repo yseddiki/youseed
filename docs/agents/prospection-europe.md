@@ -1,6 +1,6 @@
 # Tâche planifiée — prospection des pros hors de Belgique
 
-À coller dans une tâche planifiée Claude (jours ouvrables à 7 h 10, Europe/Brussels), dans l’environnement qui porte
+À coller dans une tâche planifiée Claude (tous les jours à 7 h 10, Europe/Brussels), dans l’environnement qui porte
 `YOUSEED_AGENT_KEY`, sans connecteur.
 
 ---
