@@ -4,7 +4,7 @@ const fr = {
   meta: {
     title: 'YouSeed — Une demande, trois pros sérieux près de chez toi',
     description:
-      'Pompe à chaleur, panneaux solaires, toiture, châssis, nettoyage de bureaux : décris ton besoin, YouSeed le transmet à trois professionnels de ta région. Gratuit, sans engagement.',
+      'Pompe à chaleur, panneaux solaires, toiture, châssis, nettoyage de bureaux : décris ton besoin, YouSeed le transmet à trois professionnels de ta région. 1 €, remboursé si aucun pro ne la prend en 7 jours.',
   },
   nav: {
     skip: 'Aller au contenu',
@@ -21,7 +21,7 @@ const fr = {
   seo: {
     request: {
       title: 'Demander trois devis — YouSeed',
-      description: 'Décris ton projet en deux minutes : travaux, énergie ou services pour ton entreprise. Trois professionnels de ta province te répondent, sans avoir ton numéro. Gratuit, sans engagement.',
+      description: 'Décris ton projet en deux minutes : travaux, énergie ou services pour ton entreprise. Trois professionnels de ta province te répondent, sans avoir ton numéro. 1 €, remboursé si aucun pro ne la prend en 7 jours.',
     },
     pros: {
       title: 'Recevoir des demandes de clients — YouSeed pour les pros',
@@ -31,7 +31,7 @@ const fr = {
     client: { title: 'Ma demande — YouSeed', description: 'Ta page privée : les messages et les devis des professionnels qui ont reçu ta demande.' },
     business: {
       title: 'Devis pour entreprises, syndics et communes — YouSeed',
-      description: 'Bornes pour votre flotte, toiture d’une copropriété, nettoyage des bureaux, espaces verts : décrivez le chantier une fois, trois professionnels vous répondent. Gratuit pour vous.',
+      description: 'Bornes pour votre flotte, toiture d’une copropriété, nettoyage des bureaux, espaces verts : décrivez le chantier une fois, trois professionnels vous répondent. 1 € par demande, remboursé sans pro en 7 jours ; gratuit pour les communes.',
     },
     about: {
       title: 'À propos — YouSeed',
@@ -58,7 +58,7 @@ const fr = {
     sectorLegend: 'Ton projet',
     needLegend: 'Ce qu’il te faut',
     cta: 'Semer ma demande',
-    note: 'Gratuit pour toi. Sans engagement.',
+    note: '1 € pour planter ta demande, remboursé sans pro en 7 jours.',
     rootsLabel: 'Une graine plantée, une pousse, trois professionnels',
     rootsPros: ['Installateur certifié, Namur', 'Électricien agréé, Wavre', 'Couvreur, Liège'],
     rootsSeed: 'Ta demande',
@@ -98,7 +98,7 @@ const fr = {
       { figure: '3', label: 'pros au maximum', body: 'Ta demande part chez trois professionnels, pas un de plus, chacun inscrit avec son numéro d’entreprise.' },
       { figure: 'Privé', label: 'ton téléphone, ton e-mail', body: 'Les pros t’écrivent sur ta page privée. Tes coordonnées ne vont qu’à celui dont tu acceptes le devis.' },
       { figure: '24 h', label: 'pour une première réponse', body: 'C’est le délai habituel entre ta demande et le premier message d’un pro.' },
-      { figure: '0 €', label: 'pour toi', body: 'Gratuit et sans engagement : ce sont les pros qui paient le service.' },
+      { figure: '1 €', label: 'pour toi', body: 'Pour planter ta demande, remboursé si aucun pro ne la prend en 7 jours. Les pros paient le reste du service.' },
     ],
   },
   audiences: {
@@ -114,12 +114,12 @@ const fr = {
     title: 'Prêt à comparer trois devis ?',
     lead: 'Deux minutes pour décrire ton projet, trois professionnels pour y répondre.',
     cta: 'Faire ma demande',
-    note: 'Gratuit pour toi. Sans engagement.',
+    note: '1 € pour planter ta demande, remboursé sans pro en 7 jours.',
   },
   faq: {
     title: 'Questions fréquentes',
     items: [
-      { q: 'C’est vraiment gratuit ?', a: 'Oui, pour la personne qui fait la demande. Ce sont les professionnels qui paient le service.' },
+      { q: 'Combien ça coûte ?', a: '1 €, payé en ligne quand tu plantes ta demande. Si aucun pro ne la prend en 7 jours, tu es remboursé automatiquement. Les pros paient le reste du service ; les communes et pouvoirs publics ne paient rien.' },
       { q: 'À combien de pros ma demande est-elle envoyée ?', a: 'Trois au maximum. Assez pour comparer, pas assez pour être harcelé.' },
       { q: 'Les pros ont-ils mon numéro ?', a: 'Non. Ils t’écrivent et déposent leur devis sur ta page privée, dont tu reçois le lien par e-mail. Vous échangez vos coordonnées au moment où tu acceptes un devis.' },
       { q: 'Comment choisissez-vous les pros ?', a: 'Ils sont actifs dans ton secteur et ta région, inscrits avec un numéro d’entreprise valide, et on retire ceux dont les clients se plaignent.' },
@@ -542,7 +542,7 @@ const fr = {
     title: 'Trois devis pour vos chantiers, sans chercher.',
     lead: 'Syndics, entreprises, communes : d\u00e9crivez le chantier une fois. YouSeed le transmet \u00e0 trois professionnels de votre province, qui vous répondent en général sous 24 h, sans voir votre téléphone ni votre e-mail.',
     cta: 'D\u00e9crire un chantier',
-    note: 'Gratuit pour vous. Sans engagement.',
+    note: '1 € par demande, remboursé sans pro en 7 jours ; gratuit pour les communes. Sans engagement.',
     audiencesTitle: 'Votre situation',
     audiences: [
       { title: 'Syndics de copropri\u00e9t\u00e9', body: 'L\u2019assembl\u00e9e g\u00e9n\u00e9rale demande plusieurs devis pour la toiture ou des bornes au parking ? Vous d\u00e9crivez le chantier une fois et recevez jusqu\u2019\u00e0 trois offres \u00e0 pr\u00e9senter aux copropri\u00e9taires.', cta: 'Demander des devis pour un immeuble' },
@@ -556,7 +556,7 @@ const fr = {
       { title: 'Vous comparez et d\u00e9cidez', body: 'Ils vous écrivent et déposent leur devis sur votre page privée. Vous choisissez librement, ou personne : rien ne vous engage.' },
     ],
     costTitle: 'Ce que \u00e7a vous co\u00fbte : rien',
-    costBody: 'Le service est gratuit pour celui qui fait la demande : ce sont les professionnels qui le paient.',
+    costBody: 'Planter une demande coûte 1 €, remboursé si aucun pro ne la prend en 7 jours ; les communes et pouvoirs publics ne paient rien. Le reste du service est payé par les professionnels.',
     points: [
       'Trois professionnels au maximum par demande',
       'Votre téléphone et votre e-mail restent cachés jusqu’au devis accepté',
@@ -608,7 +608,7 @@ const fr = {
     commitments: [
       { title: 'Trois pros au maximum', body: 'Assez pour comparer, pas assez pour \u00eatre harcel\u00e9.' },
       { title: 'Coordonnées cachées', body: 'Les pros reçoivent la demande sans téléphone ni e-mail. Les coordonnées ne s’échangent qu’entre le demandeur et le pro dont il accepte le devis. Aucune revente, pas de newsletter.' },
-      { title: 'Gratuit pour le demandeur', body: 'Ce sont les professionnels qui paient le service.' },
+      { title: '1 € pour le demandeur', body: 'Remboursé si aucun pro ne prend la demande en 7 jours. Les professionnels paient le reste du service.' },
       { title: 'Un contact sans suite est recrédité', body: 'Le pro dont le client ne répond jamais le signale sous 7 jours et récupère son crédit.' },
     ],
     marketsTitle: 'Comment on choisit nos march\u00e9s',
@@ -752,7 +752,7 @@ const nl: Dictionary = {
   meta: {
     title: 'YouSeed — Eén aanvraag, drie betrouwbare vakmensen in je buurt',
     description:
-      'Warmtepomp, zonnepanelen, dakwerken, ramen, kantoorschoonmaak: beschrijf je project, YouSeed bezorgt het aan drie vakmensen in je regio. Gratis en vrijblijvend.',
+      'Warmtepomp, zonnepanelen, dakwerken, ramen, kantoorschoonmaak: beschrijf je project, YouSeed bezorgt het aan drie vakmensen in je regio. 1 €, terugbetaald als geen vakman ze binnen 7 dagen neemt.',
   },
   nav: {
     skip: 'Naar de inhoud',
@@ -769,7 +769,7 @@ const nl: Dictionary = {
   seo: {
     request: {
       title: 'Drie offertes aanvragen — YouSeed',
-      description: 'Beschrijf je project in twee minuten: werken, energie of diensten voor je bedrijf. Drie vakmensen uit je provincie antwoorden je, zonder je nummer te zien. Gratis en vrijblijvend.',
+      description: 'Beschrijf je project in twee minuten: werken, energie of diensten voor je bedrijf. Drie vakmensen uit je provincie antwoorden je, zonder je nummer te zien. 1 €, terugbetaald als geen vakman ze binnen 7 dagen neemt.',
     },
     pros: {
       title: 'Klantaanvragen ontvangen — YouSeed voor vakmensen',
@@ -779,7 +779,7 @@ const nl: Dictionary = {
     client: { title: 'Mijn aanvraag — YouSeed', description: 'Je privépagina: de berichten en offertes van de vakmensen die je aanvraag ontvingen.' },
     business: {
       title: 'Offertes voor bedrijven, syndici en gemeenten — YouSeed',
-      description: 'Laadpalen voor uw vloot, het dak van een mede-eigendom, de schoonmaak van de kantoren, groenonderhoud: beschrijf de werf één keer, drie vakmensen antwoorden u. Gratis voor u.',
+      description: 'Laadpalen voor uw vloot, het dak van een mede-eigendom, de schoonmaak van de kantoren, groenonderhoud: beschrijf de werf één keer, drie vakmensen antwoorden u. 1 € per aanvraag, terugbetaald zonder vakman binnen 7 dagen; gratis voor gemeenten.',
     },
     about: {
       title: 'Over ons — YouSeed',
@@ -806,7 +806,7 @@ const nl: Dictionary = {
     sectorLegend: 'Je project',
     needLegend: 'Wat je nodig hebt',
     cta: 'Mijn aanvraag zaaien',
-    note: 'Gratis voor jou. Vrijblijvend.',
+    note: '1 € om je aanvraag te planten, terugbetaald zonder vakman binnen 7 dagen.',
     rootsLabel: 'Een geplant zaadje, een scheut, drie vakmensen',
     rootsPros: ['Gecertificeerd installateur, Gent', 'Erkend elektricien, Leuven', 'Dakdekker, Antwerpen'],
     rootsSeed: 'Je aanvraag',
@@ -846,7 +846,7 @@ const nl: Dictionary = {
       { figure: '3', label: 'vakmensen maximaal', body: 'Je aanvraag gaat naar drie vakmensen, niet één meer, elk ingeschreven met een ondernemingsnummer.' },
       { figure: 'Privé', label: 'je telefoon, je e-mail', body: 'De vakmensen schrijven je op je privépagina. Je gegevens gaan alleen naar de vakman van wie je de offerte aanvaardt.' },
       { figure: '24 u', label: 'voor een eerste antwoord', body: 'Dat is de gebruikelijke tijd tussen je aanvraag en het eerste bericht van een vakman.' },
-      { figure: '€ 0', label: 'voor jou', body: 'Gratis en vrijblijvend: de vakmensen betalen de dienst.' },
+      { figure: '1 €', label: 'voor jou', body: 'Om je aanvraag te planten, terugbetaald als geen vakman ze binnen 7 dagen neemt. De vakmensen betalen de rest van de dienst.' },
     ],
   },
   audiences: {
@@ -862,12 +862,12 @@ const nl: Dictionary = {
     title: 'Klaar om drie offertes te vergelijken?',
     lead: 'Twee minuten om je project te beschrijven, drie vakmensen om erop te antwoorden.',
     cta: 'Mijn aanvraag doen',
-    note: 'Gratis voor jou. Vrijblijvend.',
+    note: '1 € om je aanvraag te planten, terugbetaald zonder vakman binnen 7 dagen.',
   },
   faq: {
     title: 'Veelgestelde vragen',
     items: [
-      { q: 'Is het echt gratis?', a: 'Ja, voor wie de aanvraag doet. De vakmensen betalen de dienst.' },
+      { q: 'Wat kost het?', a: '1 €, online betaald wanneer je je aanvraag plant. Neemt geen vakman ze binnen 7 dagen, dan krijg je het automatisch terug. De vakmensen betalen de rest van de dienst; gemeenten en overheden betalen niets.' },
       { q: 'Naar hoeveel vakmensen gaat mijn aanvraag?', a: 'Maximaal drie. Genoeg om te vergelijken, niet genoeg om lastiggevallen te worden.' },
       { q: 'Krijgen de vakmensen mijn nummer?', a: 'Nee. Ze schrijven je en bezorgen hun offerte op je privépagina; de link krijg je per e-mail. Jullie wisselen gegevens uit op het moment dat je een offerte aanvaardt.' },
       { q: 'Hoe kiezen jullie de vakmensen?', a: 'Ze zijn actief in jouw sector en regio, ingeschreven met een geldig ondernemingsnummer, en wie klachten krijgt, verdwijnt.' },
@@ -1290,7 +1290,7 @@ const nl: Dictionary = {
     title: 'Drie offertes voor uw werven, zonder zoeken.',
     lead: 'Syndici, bedrijven, gemeenten: beschrijf de werf één keer. YouSeed bezorgt ze aan drie vakmensen uit uw provincie, die u meestal binnen 24 uur antwoorden, zonder uw telefoonnummer of e-mailadres te zien.',
     cta: 'Een werf beschrijven',
-    note: 'Gratis voor u. Vrijblijvend.',
+    note: '1 € om uw aanvraag te planten, terugbetaald zonder vakman binnen 7 dagen. Gratis voor gemeenten.',
     audiencesTitle: 'Uw situatie',
     audiences: [
       { title: 'Syndici van mede-eigendommen', body: 'Vraagt de algemene vergadering meerdere offertes voor het dak of voor laadpalen in de parking? U beschrijft de werf één keer en krijgt tot drie offertes om aan de mede-eigenaars voor te leggen.', cta: 'Offertes aanvragen voor een gebouw' },
@@ -1304,7 +1304,7 @@ const nl: Dictionary = {
       { title: 'U vergelijkt en beslist', body: 'Ze schrijven u en bezorgen hun offerte op uw privépagina. U kiest vrij, of niemand: u zit nergens aan vast.' },
     ],
     costTitle: 'Wat het u kost: niets',
-    costBody: 'De dienst is gratis voor wie de aanvraag doet: de vakmensen betalen ervoor.',
+    costBody: 'Een aanvraag planten kost 1 €, terugbetaald als geen vakman ze binnen 7 dagen neemt; gemeenten en overheden betalen niets. De rest van de dienst betalen de vakmensen.',
     points: [
       'Maximaal drie vakmensen per aanvraag',
       'Uw telefoonnummer en e-mailadres blijven verborgen tot u een offerte aanvaardt',
@@ -1356,7 +1356,7 @@ const nl: Dictionary = {
     commitments: [
       { title: 'Maximaal drie vakmensen', body: 'Genoeg om te vergelijken, niet genoeg om lastiggevallen te worden.' },
       { title: 'Verborgen contactgegevens', body: 'De vakmensen ontvangen de aanvraag zonder telefoonnummer of e-mailadres. Gegevens worden alleen uitgewisseld tussen de aanvrager en de vakman van wie hij de offerte aanvaardt. Geen doorverkoop, geen nieuwsbrief.' },
-      { title: 'Gratis voor de aanvrager', body: 'De vakmensen betalen de dienst.' },
+      { title: '1 € voor de aanvrager', body: 'Terugbetaald als geen vakman de aanvraag binnen 7 dagen neemt. De vakmensen betalen de rest van de dienst.' },
       { title: 'Een contact zonder gevolg wordt teruggestort', body: 'Een vakman van wie de klant nooit antwoordt, meldt dat binnen 7 dagen en krijgt zijn krediet terug.' },
     ],
     marketsTitle: 'Hoe we onze markten kiezen',
@@ -1498,7 +1498,7 @@ const en: Dictionary = {
   meta: {
     title: 'YouSeed — One request, three trusted pros near you',
     description:
-      'Heat pumps, solar panels, roofing, windows, office cleaning: describe your project and YouSeed sends it to three professionals in your area. Free, no commitment.',
+      'Heat pumps, solar panels, roofing, windows, office cleaning: describe your project and YouSeed sends it to three professionals in your area. €1, refunded if no pro takes it within 7 days.',
   },
   nav: {
     skip: 'Skip to content',
@@ -1515,7 +1515,7 @@ const en: Dictionary = {
   seo: {
     request: {
       title: 'Get three quotes — YouSeed',
-      description: 'Describe your project in two minutes: building works, energy or services for your company. Three professionals in your province reply, without seeing your number. Free, no commitment.',
+      description: 'Describe your project in two minutes: building works, energy or services for your company. Three professionals in your province reply, without seeing your number. €1, refunded if no pro takes it within 7 days.',
     },
     pros: {
       title: 'Get client requests — YouSeed for pros',
@@ -1525,7 +1525,7 @@ const en: Dictionary = {
     client: { title: 'My request — YouSeed', description: 'Your private page: messages and quotes from the professionals who received your request.' },
     business: {
       title: 'Quotes for companies, building managers and municipalities — YouSeed',
-      description: 'Chargers for your fleet, the roof of an apartment building, office cleaning, grounds maintenance: describe the job once and three professionals reply. Free for you.',
+      description: 'Chargers for your fleet, the roof of an apartment building, office cleaning, grounds maintenance: describe the job once and three professionals reply. €1 per request, refunded with no pro within 7 days; free for municipalities.',
     },
     about: {
       title: 'About — YouSeed',
@@ -1552,7 +1552,7 @@ const en: Dictionary = {
     sectorLegend: 'Your project',
     needLegend: 'What you need',
     cta: 'Plant my request',
-    note: 'Free for you. No commitment.',
+    note: '€1 to plant your request, refunded with no pro within 7 days.',
     rootsLabel: 'A planted seed, a sprout, three professionals',
     rootsPros: ['Certified installer, Namur', 'Licensed electrician, Wavre', 'Roofer, Liège'],
     rootsSeed: 'Your request',
@@ -1592,7 +1592,7 @@ const en: Dictionary = {
       { figure: '3', label: 'pros at most', body: 'Your request goes to three professionals, not one more, each registered with a company number.' },
       { figure: 'Private', label: 'your phone, your email', body: 'Pros write to you on your private page. Your details only go to the one whose quote you accept.' },
       { figure: '24 h', label: 'for a first reply', body: 'That is the usual time between your request and a pro’s first message.' },
-      { figure: '€0', label: 'for you', body: 'Free, no commitment: the pros pay for the service.' },
+      { figure: '€1', label: 'for you', body: 'To plant your request, refunded if no pro takes it within 7 days. The pros pay for the rest of the service.' },
     ],
   },
   audiences: {
@@ -1608,12 +1608,12 @@ const en: Dictionary = {
     title: 'Ready to compare three quotes?',
     lead: 'Two minutes to describe your project, three professionals to answer it.',
     cta: 'Make my request',
-    note: 'Free for you. No commitment.',
+    note: '€1 to plant your request, refunded with no pro within 7 days.',
   },
   faq: {
     title: 'Frequently asked questions',
     items: [
-      { q: 'Is it really free?', a: 'Yes, for whoever makes the request. The professionals pay for the service.' },
+      { q: 'What does it cost?', a: '€1, paid online when you plant your request. If no pro takes it within 7 days, you are refunded automatically. The pros pay for the rest of the service; municipalities and public bodies pay nothing.' },
       { q: 'How many pros receive my request?', a: 'Three at most. Enough to compare, not enough to be pestered.' },
       { q: 'Do the pros get my number?', a: 'No. They write to you and post their quote on your private page; the link comes by email. You exchange contact details when you accept a quote.' },
       { q: 'How do you choose the pros?', a: 'They are active in your sector and area, registered with a valid company number, and we remove those clients complain about.' },
@@ -2036,7 +2036,7 @@ const en: Dictionary = {
     title: 'Three quotes for your jobs, no searching.',
     lead: 'Building managers, companies, municipalities: describe the job once. YouSeed sends it to three professionals in your province, who usually reply within 24 hours, without seeing your phone number or email.',
     cta: 'Describe a job',
-    note: 'Free for you. No commitment.',
+    note: '€1 to plant your request, refunded with no pro within 7 days.',
     audiencesTitle: 'Your situation',
     audiences: [
       { title: 'Building managers (syndics)', body: 'The general meeting wants several quotes for the roof or for chargers in the car park? Describe the job once and get up to three offers to present to the co-owners.', cta: 'Get quotes for a building' },
@@ -2050,7 +2050,7 @@ const en: Dictionary = {
       { title: 'You compare and decide', body: 'They write to you and post their quote on your private page. You choose freely, or nobody: there is no commitment.' },
     ],
     costTitle: 'What it costs you: nothing',
-    costBody: 'The service is free for whoever makes the request: the professionals pay for it.',
+    costBody: 'Planting a request costs €1, refunded if no pro takes it within 7 days; municipalities and public bodies pay nothing. The professionals pay for the rest of the service.',
     points: [
       'Three professionals at most per request',
       'Your phone number and email stay hidden until you accept a quote',
@@ -2102,7 +2102,7 @@ const en: Dictionary = {
     commitments: [
       { title: 'Three pros at most', body: 'Enough to compare, not enough to be pestered.' },
       { title: 'Hidden contact details', body: 'Pros receive the request without a phone number or email. Details are only exchanged between the requester and the pro whose quote they accept. No resale, no newsletter.' },
-      { title: 'Free for the requester', body: 'The professionals pay for the service.' },
+      { title: '€1 for the requester', body: 'Refunded if no pro takes the request within 7 days. The professionals pay for the rest of the service.' },
       { title: 'A contact that goes nowhere is credited back', body: 'A pro whose client never answers flags it within 7 days and gets the credit back.' },
     ],
     marketsTitle: 'How we choose our markets',
