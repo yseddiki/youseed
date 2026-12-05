@@ -2,27 +2,34 @@ import { Link, useParams } from 'react-router-dom'
 import { ClosingCta } from '../components/common/ClosingCta'
 import { Faq } from '../components/common/Faq'
 import { Steps } from '../components/common/Steps'
-import { COUNTRIES, euros, findSector, guessCountry, leadPriceFor, type Sector } from '../data/sectors'
+import { COUNTRIES, REGIONS, euros, findSector, guessCountry, leadPriceFor, type Sector } from '../data/sectors'
 import { useI18n } from '../i18n/useI18n'
 import { faqJsonLd, useSeo } from '../lib/seo'
 import { NotFoundPage } from './NotFoundPage'
 import styles from './SectorPage.module.css'
 
+/** Belgian provinces get their own page per trade (/secteurs/:slug/:region): where the pros are today. */
+const PROVINCES = REGIONS.filter((r) => r.country === 'be')
+
 export function SectorPage() {
-  const { slug } = useParams()
+  const { slug, region: regionSlug } = useParams()
   const sector = findSector(slug)
-  return sector ? <SectorView sector={sector} /> : <NotFoundPage />
+  const region = regionSlug ? PROVINCES.find((r) => r.slug === regionSlug) : undefined
+  if (!sector || (regionSlug && !region)) return <NotFoundPage />
+  return <SectorView key={`${sector.slug}/${region?.slug ?? ''}`} sector={sector} region={region} />
 }
 
-function SectorView({ sector }: { sector: Sector }) {
+function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIONS)[number] }) {
   const { t, tr, locale } = useI18n()
   // Landing copy lives in the dictionary; a sector added without it still gets the base page.
   const content = (t.sectorContent as Partial<Record<string, (typeof t.sectorContent)[keyof typeof t.sectorContent]>>)[sector.slug]
 
+  const zone = region ? tr(region.name) : ''
+  const ask = `/demande?s=${sector.slug}${region ? `&r=${region.slug}` : ''}`
   useSeo({
-    title: t.seo.sector(tr(sector.short)),
-    description: tr(sector.pitch),
-    path: `/secteurs/${sector.slug}`,
+    title: region ? t.seo.sectorIn(tr(sector.short), zone) : t.seo.sector(tr(sector.short)),
+    description: region ? `${tr(sector.pitch)} ${t.sectorPage.regionLead(zone)}` : tr(sector.pitch),
+    path: `/secteurs/${sector.slug}${region ? `/${region.slug}` : ''}`,
     jsonLd: content ? [faqJsonLd(content.faq)] : undefined,
   })
 
@@ -30,9 +37,10 @@ function SectorView({ sector }: { sector: Sector }) {
     <>
       <section className={styles.hero} data-packet={sector.packet}>
         <div className={`wrap ${styles.heroInner}`}>
-          <h1 className={styles.title}>{tr(sector.name)}</h1>
+          <h1 className={styles.title}>{region ? `${tr(sector.name)} — ${zone}` : tr(sector.name)}</h1>
           <p className={styles.pitch}>{tr(sector.pitch)}</p>
-          <Link to={`/demande?s=${sector.slug}`} className="btn btn-pollen">
+          {region && <p className={styles.pitch}>{t.sectorPage.regionLead(zone)}</p>}
+          <Link to={ask} className="btn btn-pollen">
             {t.sectorPage.cta}
           </Link>
         </div>
@@ -79,6 +87,19 @@ function SectorView({ sector }: { sector: Sector }) {
         </>
       )}
 
+      <section className={styles.section} aria-labelledby="sector-provinces">
+        <div className="wrap">
+          <h2 id="sector-provinces">{t.sectorPage.regionsTitle}</h2>
+          <ul className={styles.regions}>
+            {PROVINCES.map((r) => (
+              <li key={r.slug}>
+                {r.slug === region?.slug ? <strong>{tr(r.name)}</strong> : <Link to={`/secteurs/${sector.slug}/${r.slug}`}>{tr(r.name)}</Link>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       <section className={styles.section} aria-labelledby="sector-coverage">
         <div className="wrap">
           <h2 id="sector-coverage">{t.sectorPage.coverageTitle}</h2>
@@ -118,7 +139,7 @@ function SectorView({ sector }: { sector: Sector }) {
         </div>
       </section>
 
-      <ClosingCta title={t.closing.title} lead={t.closing.lead} cta={t.closing.cta} to={`/demande?s=${sector.slug}`} note={t.closing.note} />
+      <ClosingCta title={t.closing.title} lead={t.closing.lead} cta={t.closing.cta} to={ask} note={t.closing.note} />
     </>
   )
 }

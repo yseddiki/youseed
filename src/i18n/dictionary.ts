@@ -41,6 +41,7 @@ const fr = {
     unsubscribe: { title: 'Désinscription — YouSeed', description: 'Ne plus recevoir les e-mails de prospection de YouSeed.' },
     notFound: { title: 'Page introuvable — YouSeed', description: 'Cette page n’existe pas ou plus.' },
     sector: (name: string) => `${name} : trois devis en Belgique — YouSeed`,
+    sectorIn: (name: string, region: string) => `${name} — ${region} : trois devis — YouSeed`,
   },
   common: {
     back: 'Retour',
@@ -342,6 +343,8 @@ const fr = {
     coverageTitle: 'Ouvert dans 34 pays',
     coverageLead: 'Tu peux faire une demande depuis tous les pays de l’Union européenne. Nos pros sont aujourd’hui surtout en Belgique ; ailleurs, on te prévient dès qu’un pro de ta région reçoit ta demande.',
     faqTitle: 'Questions fr\u00e9quentes',
+    regionLead: (region: string) => `Ta demande part d’abord chez les pros de cette zone : ${region}. Ils la voient dès qu’elle est déposée et te répondent sur ta page privée.`,
+    regionsTitle: 'Par province',
   },
   sectorContent: {
     'serrurerie': {
@@ -786,6 +789,7 @@ const nl: Dictionary = {
     unsubscribe: { title: 'Uitschrijven — YouSeed', description: 'Geen prospectiemails van YouSeed meer ontvangen.' },
     notFound: { title: 'Pagina niet gevonden — YouSeed', description: 'Deze pagina bestaat niet (meer).' },
     sector: (name: string) => `${name}: drie offertes in België — YouSeed`,
+    sectorIn: (name: string, region: string) => `${name} — ${region}: drie offertes — YouSeed`,
   },
   common: {
     back: 'Terug',
@@ -1087,6 +1091,8 @@ const nl: Dictionary = {
     coverageTitle: 'Open in 34 landen',
     coverageLead: 'Je kunt een aanvraag doen vanuit elk land van de Europese Unie. Onze vakmensen zitten vandaag vooral in België; elders krijg je bericht zodra een vakman uit jouw regio je aanvraag ontvangt.',
     faqTitle: 'Veelgestelde vragen',
+    regionLead: (region: string) => `Je aanvraag gaat eerst naar de vakmensen uit deze regio: ${region}. Ze zien ze zodra ze geplaatst is en antwoorden je op je privépagina.`,
+    regionsTitle: 'Per provincie',
   },
   sectorContent: {
     'serrurerie': {
@@ -1529,6 +1535,7 @@ const en: Dictionary = {
     unsubscribe: { title: 'Unsubscribe — YouSeed', description: 'Stop receiving prospecting emails from YouSeed.' },
     notFound: { title: 'Page not found — YouSeed', description: 'This page doesn’t exist (anymore).' },
     sector: (name: string) => `${name}: three quotes in Belgium — YouSeed`,
+    sectorIn: (name: string, region: string) => `${name} — ${region}: three quotes — YouSeed`,
   },
   common: {
     back: 'Back',
@@ -1830,6 +1837,8 @@ const en: Dictionary = {
     coverageTitle: 'Open in 34 countries',
     coverageLead: 'You can make a request from any country of the European Union. Our pros are mostly in Belgium today; elsewhere you are told as soon as a pro in your region receives your request.',
     faqTitle: 'Frequently asked questions',
+    regionLead: (region: string) => `Your request goes first to the pros in this area: ${region}. They see it as soon as it is posted and reply on your private page.`,
+    regionsTitle: 'By province',
   },
   sectorContent: {
     'serrurerie': {

@@ -36,6 +36,7 @@ function App() {
           <Route path="/pros/:country" element={<ProsPage />} />
           <Route path="/pros/:country/:sector" element={<ProsPage />} />
           <Route path="/secteurs/:slug" element={<SectorPage />} />
+          <Route path="/secteurs/:slug/:region" element={<SectorPage />} />
           <Route path="/entreprises" element={<BusinessPage />} />
           <Route path="/a-propos" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />

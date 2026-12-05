@@ -52,9 +52,41 @@ function localizedUrl(path: string, locale: Locale): string {
  * Per-page head tags: title, description, canonical, Open Graph, language
  * alternates, optional noindex and JSON-LD. Every routed page calls it once.
  */
+/** What a page asked for, read once by the build-time renderer (src/entry-server.tsx). */
+export interface SeoSnapshot {
+  title: string
+  description: string
+  canonical: string
+  alternates: { hreflang: string; href: string }[]
+  noindex: boolean
+  jsonLd: string
+}
+
+let snapshot: SeoSnapshot | null = null
+
+export function takeSeo(): SeoSnapshot | null {
+  const taken = snapshot
+  snapshot = null
+  return taken
+}
+
 export function useSeo({ title, description, path, noindex = false, translated = true, jsonLd }: SeoOptions) {
   const { locale } = useI18n()
   const ld = jsonLd && jsonLd.length > 0 ? JSON.stringify(jsonLd) : ''
+
+  // Rendering at build time (no document): effects don't run, so the tags are kept for the HTML file instead.
+  if (typeof document === 'undefined') {
+    const pagePath = path ?? window.location.pathname
+    const alternates = translated && !noindex
+    snapshot = {
+      title,
+      description,
+      canonical: localizedUrl(pagePath, alternates ? locale : 'fr'),
+      alternates: alternates ? [...LOCALES.map((l) => ({ hreflang: HREFLANG[l], href: localizedUrl(pagePath, l) })), { hreflang: 'x-default', href: localizedUrl(pagePath, 'fr') }] : [],
+      noindex,
+      jsonLd: ld,
+    }
+  }
 
   useEffect(() => {
     const pagePath = path ?? window.location.pathname

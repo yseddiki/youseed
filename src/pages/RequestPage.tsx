@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CountrySelect } from '../components/common/CountrySelect'
-import { REQUESTER_TYPES, SECTORS, TIMINGS, euros, findSector, guessCountry, regionsOf, type CountryCode, type RequesterType, type Timing } from '../data/sectors'
+import { REGIONS, REQUESTER_TYPES, SECTORS, TIMINGS, euros, findSector, guessCountry, regionsOf, type CountryCode, type RequesterType, type Timing } from '../data/sectors'
 import { apiPost, errorText } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
@@ -38,7 +38,7 @@ export function RequestPage() {
   const [pay, setPay] = useState<{ token: string; cents: number; formal: boolean } | null>(null)
   const [waiver, setWaiver] = useState(false)
   // Only narrows the list of regions: the request itself carries its region.
-  const [country, setCountry] = useState<CountryCode>(guessCountry)
+  const [country, setCountry] = useState<CountryCode>(() => (REGIONS.find((x) => x.slug === params.get('r'))?.country as CountryCode | undefined) ?? guessCountry())
   const [form, setForm] = useState<Form>(() => {
     const type = params.get('type')
     // The home page hands over the sector and the need already picked there.
@@ -49,7 +49,8 @@ export function RequestPage() {
       services: preset,
       details: {},
       description: params.get('q') ?? '',
-      region: '',
+      // A province page hands over its province (/secteurs/:slug/:region → ?r=).
+      region: REGIONS.some((x) => x.slug === params.get('r')) ? (params.get('r') as string) : '',
       postalCode: '',
       timing: '',
       budget: '',

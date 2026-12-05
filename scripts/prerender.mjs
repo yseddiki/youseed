@@ -1,0 +1,67 @@
+// Writes one HTML file per public page (dist/<path>/index.html), rendered in French at build time, so that search
+// engines and link previews read each page without running JavaScript. Pages come from public/sitemap.xml.
+// The browser still renders the page itself (createRoot), in the visitor's language.
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const dist = path.join(root, 'dist')
+const ssr = path.join(root, 'dist-ssr', 'entry-server.js')
+
+// The renderer runs in Node: a French visitor with nothing stored, at the page's address.
+const storage = { getItem: () => null, setItem() {}, removeItem() {} }
+Object.defineProperty(globalThis, 'navigator', { value: { language: 'fr-BE', languages: ['fr-BE', 'fr'], userAgent: 'prerender' }, configurable: true })
+globalThis.localStorage = storage
+globalThis.sessionStorage = storage
+const win = { location: new URL('https://youseed.eu/'), localStorage: storage, sessionStorage: storage, addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }), scrollTo() {} }
+globalThis.window = win
+
+const { render } = await import(pathToFileURL(ssr).href)
+const shell = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
+const sitemap = fs.readFileSync(path.join(root, 'public', 'sitemap.xml'), 'utf8')
+const paths = [...new Set([...sitemap.matchAll(/<loc>https:\/\/youseed\.eu([^<?]*)<\/loc>/g)].map((m) => m[1] || '/'))]
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const setMeta = (html, attr, key, value) => {
+  const re = new RegExp(`<meta ${attr}="${key}" content="[^"]*" ?/?>`)
+  const tag = `<meta ${attr}="${key}" content="${esc(value)}" />`
+  return re.test(html) ? html.replace(re, tag) : html.replace('</head>', `    ${tag}\n  </head>`)
+}
+
+let written = 0
+const failed = []
+for (const p of paths) {
+  win.location = new URL(`https://youseed.eu${p}`)
+  let out
+  try {
+    out = render(p)
+  } catch (err) {
+    failed.push(`${p}: ${err && err.message}`)
+    continue
+  }
+  let html = shell
+  const seo = out.seo
+  if (seo) {
+    html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(seo.title)}</title>`)
+    html = setMeta(html, 'name', 'description', seo.description)
+    html = setMeta(html, 'property', 'og:title', seo.title)
+    html = setMeta(html, 'property', 'og:description', seo.description)
+    html = setMeta(html, 'property', 'og:url', seo.canonical)
+    const links = [`<link rel="canonical" href="${esc(seo.canonical)}" />`, ...seo.alternates.map((a) => `<link rel="alternate" hreflang="${a.hreflang}" href="${esc(a.href)}" />`)]
+    if (seo.noindex) links.push('<meta name="robots" content="noindex" />')
+    if (seo.jsonLd) links.push(`<script type="application/ld+json">${seo.jsonLd.replace(/</g, '\\u003c')}</script>`)
+    html = html.replace('</head>', `    ${links.join('\n    ')}\n  </head>`)
+  }
+  // The same file also answers unknown addresses (the host's catch-all): there, the pre-rendered page is hidden
+  // until the app has drawn the right one.
+  const guard = `<script>if(location.pathname.replace(/\\/$/,'')!==${JSON.stringify(p.replace(/\/$/, ''))})document.documentElement.setAttribute('data-spa','')</script><style>[data-spa] [data-prerendered]{display:none}</style>`
+  html = html.replace('</head>', `    ${guard}\n  </head>`)
+  html = html.replace('<div id="root"></div>', `<div id="root"><div data-prerendered>${out.html}</div></div>`)
+  const file = p === '/' ? path.join(dist, 'index.html') : path.join(dist, p, 'index.html')
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, html)
+  written++
+}
+console.log(`prerendered ${written} pages${failed.length ? `, ${failed.length} failed:\n${failed.slice(0, 10).join('\n')}` : ''}`)
+if (failed.length) process.exit(1)
