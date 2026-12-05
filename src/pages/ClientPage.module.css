@@ -328,3 +328,15 @@
   background: color-mix(in srgb, var(--leaf) 22%, var(--paper));
   white-space: nowrap;
 }
+
+/* The planted seed and the search in the zone (SeedSearch). */
+.search {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.plantedTitle {
+  font-size: var(--step-2);
+  color: var(--indigo);
+}

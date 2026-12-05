@@ -1,0 +1,149 @@
+/* The planted request: a seed in the client's zone, roots towards the pros (ClientPage). */
+
+.figure {
+  margin: 0;
+  padding: 12px;
+  background: var(--air);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-packet);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.zone {
+  fill: var(--paper);
+  stroke: var(--line-strong);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+
+.zoneName {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink-soft);
+}
+
+.root {
+  fill: none;
+  stroke: var(--leaf);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.rootFaint {
+  fill: none;
+  stroke: var(--ink-faint);
+  stroke-width: 1.5;
+  stroke-dasharray: 0.02 0.03;
+}
+
+.pro {
+  fill: var(--pollen);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.proFaint {
+  fill: var(--air);
+  stroke: var(--ink-faint);
+  stroke-width: 1.5;
+}
+
+.seed {
+  fill: var(--indigo);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.stem {
+  fill: none;
+  stroke: var(--leaf);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.leaf {
+  fill: var(--leaf);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+/* The planting, once: the seed drops, sprouts, then the roots reach the pros one after the other. */
+.figure[data-animate] .seed {
+  animation: drop 0.7s cubic-bezier(0.3, 0, 0.4, 1) both;
+}
+
+.figure[data-animate] .stem,
+.figure[data-animate] .leaf {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sprout 0.5s 0.8s ease-out both;
+}
+
+.figure[data-animate] .root,
+.figure[data-animate] .rootFaint {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: grow 0.6s calc(1.3s + var(--i) * 0.18s) ease-out forwards;
+}
+
+.figure[data-animate] .rootFaint {
+  opacity: 0.7;
+}
+
+.figure[data-animate] .pro,
+.figure[data-animate] .proFaint {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 0.3s calc(1.8s + var(--i) * 0.18s) ease-out both;
+}
+
+@keyframes drop {
+  from {
+    transform: translateY(-110px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes sprout {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes grow {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .figure[data-animate] * {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  .figure[data-animate] .rootFaint {
+    stroke-dasharray: 0.02 0.03;
+  }
+}

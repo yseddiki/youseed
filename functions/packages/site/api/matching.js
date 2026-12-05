@@ -209,6 +209,8 @@ async function announce(db, request) {
     .sort({ lastLeadAt: 1, createdAt: 1 })
     .limit(10)
     .toArray()
+  // The client's page shows how many pros of the trade saw it (a number only).
+  await db.collection('requests').updateOne({ _id: request._id }, { $set: { notifiedCount: pros.length, announcedAt: new Date() } })
   for (const partner of pros) {
     try {
       await mail.partnerOpportunity(partner, request, { priceCents: partner.freeLeads > 0 ? 0 : price, hours })

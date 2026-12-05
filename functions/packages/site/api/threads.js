@@ -225,6 +225,14 @@ async function clientView(db, input) {
       formal: Boolean(request.requesterType && request.requesterType !== 'particulier'),
       // How many more times the client may swap a declined pro for another one.
       replacementsLeft: Math.max(0, MAX_REPLACEMENTS_PER_REQUEST - (request.replacements || 0)),
+      // The search, as the seed picture shows it: pros told (a count), whether the 1 € is in and the list still open.
+      search: {
+        notified: request.notifiedCount || 0,
+        paying: request.status === 'unpaid' || request.status === 'paid',
+        paid: Boolean(request.feePaidAt),
+        refunded: Boolean(request.feeRefundedAt),
+        openUntil: request.openUntil || null,
+      },
     },
     pros: matches
       .filter((m) => m.p)

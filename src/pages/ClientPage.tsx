@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Composer, Messages, QuoteCard, type ThreadLabels } from '../components/thread/Thread'
 import { formatWhen, type Quote, type ThreadMessage } from '../components/thread/types'
+import { SeedSearch } from '../components/client/SeedSearch'
 import { REGIONS, findSector } from '../data/sectors'
 import { ApiError, apiGet, apiPost, errorText } from '../lib/api'
 import { formalClientArea, type Dictionary } from '../i18n/dictionary'
@@ -26,7 +27,7 @@ interface Pro {
 }
 
 interface ClientData {
-  request: { title: string; description: string; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; formal: boolean; replacementsLeft: number }
+  request: { title: string; description: string; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; formal: boolean; replacementsLeft: number; search?: { notified: number; paying: boolean; paid: boolean; refunded: boolean; openUntil: string | null } }
   pros: Pro[]
 }
 
@@ -42,6 +43,8 @@ export function ClientPage() {
   const { t, tr, locale } = useI18n()
   const [params] = useSearchParams()
   const token = params.get('t') ?? ''
+  // Back from the 1 € payment: the seed is planted once, with its animation.
+  const planted = params.get('planted') === '1'
   const [data, setData] = useState<ClientData | null>(null)
   const [invalid, setInvalid] = useState(!token)
   const [error, setError] = useState('')
@@ -73,10 +76,12 @@ export function ClientPage() {
 
   useEffect(load, [load])
 
+  // Just paid: the request is planted within seconds (Stripe webhook, then the list), so look again soon.
+  const paying = Boolean(data?.request.search?.paying)
   useEffect(() => {
-    const timer = window.setInterval(() => document.visibilityState === 'visible' && load(), REFRESH_MS)
+    const timer = window.setInterval(() => document.visibilityState === 'visible' && load(), paying ? 4000 : REFRESH_MS)
     return () => window.clearInterval(timer)
-  }, [load])
+  }, [load, paying])
 
   async function post(path: string, body: object) {
     setBusy(true)
@@ -177,6 +182,21 @@ export function ClientPage() {
         <h2>{request.title}</h2>
         {request.description !== request.title && <p className={styles.recapText}>{request.description}</p>}
       </section>
+
+      {!request.decided && talking < 3 && (
+        <section className={styles.search} aria-live="polite">
+          {planted && <h2 className={styles.plantedTitle}>{c.plantedTitle}</h2>}
+          <SeedSearch
+            notified={request.search?.notified ?? 0}
+            taken={talking}
+            zone={region ? tr(region.name) : request.region}
+            animate={planted && !request.search?.paying}
+            label={c.seedLabel(region ? tr(region.name) : request.region)}
+          />
+          <p>{request.search?.paying ? c.paying : c.seen(request.search?.notified ?? 0)}</p>
+          {request.search?.refunded && <p className="muted">{c.feeRefunded}</p>}
+        </section>
+      )}
 
       <section className={styles.journey} aria-label={c.journeyLabel}>
         <ol className={styles.track}>
