@@ -115,24 +115,49 @@ function escapeRegex(text) {
 // accepted (threads.js). Anything they type goes through this first.
 
 const MASK = '•••'
-const EMAIL = /[a-z0-9._%+-]+\s*(?:@|\(at\)|\[at\]|\sarobase\s)\s*[a-z0-9-]+(?:\s*(?:\.|\sdot\s|\spoint\s)\s*[a-z0-9-]+)*\s*\.\s*[a-z]{2,}/gi
-const LINK = /\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]{2,}\.(?:be|com|net|org|eu|fr|nl|lu|de|io|brussels|vlaanderen|gent)\b(?:\/\S*)?/gi
+const EMAIL = /[a-z0-9._%+-]+\s*(?:@|\(at\)|\[at\]|\{at\}|\s(?:at|arobase|arrobase|chez|apenstaartje|apestaart)\s)\s*[a-z0-9-]+(?:\s*(?:\.|\(dot\)|\[dot\]|\s(?:dot|point|punt)\s)\s*[a-z0-9-]+)*\s*(?:\.|\(dot\)|\[dot\]|\s(?:dot|point|punt)\s)\s*[a-z]{2,}/gi
+/** A mail provider named on its own (« sur gmail : jean.dupont ») is enough to leave the platform. */
+const PROVIDER = /\b[a-z0-9._%+-]*\s*(?:@\s*)?(?:gmail|googlemail|hotmail|outlook|yahoo|icloud|skynet|telenet|proximus|gmx|protonmail|proton\.me|live\.(?:be|fr|com|nl)|msn)\b(?:\s*(?:\.|dot|point|punt)\s*[a-z]{2,3})?(?:\s*[:=-]\s*[a-z0-9._-]{3,})?/gi
+const TLD = 'be|com|net|org|eu|fr|nl|lu|de|io|brussels|vlaanderen|gent|co|uk|ch|us|ca|au|info|biz|shop|site|online|app|dev|me|ly|link|store|pro|tech|it|es|pt|at|dk|se|fi|pl|cz|sk|hu|ro|bg|gr|hr|si|ee|lv|lt|ie|no|is'
+const LINK = new RegExp(String.raw`\b(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]{2,}\.(?:${TLD})\b(?:\/\S*)?|\b[a-z0-9-]{3,}\s+(?:point|dot|punt)\s+(?:${TLD})\b`, 'gi')
+/** Messaging apps and social networks, with what follows (a handle or a number). */
+const APPS = /\b(?:whats\s?app|wa\.me|watsap|whatsap|telegram|t\.me|signal\s?app|viber|messenger|insta(?:gram)?|facebook|fb|snap(?:chat)?|tiktok|linkedin|skype|wechat|line\s?id)\b(?:\s*[:=-]?\s*@?[a-z0-9._-]{3,})?/gi
+/** A handle: @ followed by a name, not an e-mail (that one is caught above). */
+const HANDLE = /(?:^|\s)@[a-z0-9._]{3,}/gi
 /** International (+32…, 0032…) or national (0 + 8 or 9 digits), with the usual separators. */
 const PHONE = /(?:\+|\b00)\s?\d{2}(?:[\s./()-]*\d){7,10}|\b0[1-9](?:[\s./()-]*\d){7,8}\b/g
-const DATE = /^\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}/
+/** Eight digits or more with anything short between them (« 0 4 7 0 - 12 . 34 * 56 »): a number in disguise. */
+const SPREAD = /\d(?:[^\da-z\n]{0,3}\d){7,}/gi
+const DATE = /\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}(?:\s*(?:à|a|om|at)?\s*\d{1,2}\s*(?:h|u|:)\s*\d{0,2})?/gi
+const PRICE = /\d[\d\s.,]*\s?(?:€|eur\b|euros?\b)|(?:€|eur\b)\s?\d[\d\s.,]*/gi
+/** Digits written as words, in French, Dutch and English. */
+const DIGIT_WORDS = 'z[ée]ro|nul|zero|un|une|één|een|one|deux|twee|two|trois|drie|three|quatre|vier|four|cinq|vijf|five|six|zes|sept|zeven|seven|huit|acht|eight|neuf|negen|nine|dix|tien|ten|onze|douze|treize|quatorze|quinze|seize|vingt|trente|quarante|cinquante|soixante|septante|huitante|octante|nonante|cent'
+const WORDS = new RegExp(String.raw`\b(?:(?:${DIGIT_WORDS}|\d{1,3})(?:[\s,.-]+|-?et-?)){5,}(?:${DIGIT_WORDS}|\d{1,3})\b`, 'gi')
 
-/** Replaces phone numbers, e-mail addresses and links. Returns the text and whether anything was hidden. */
+/** Replaces phone numbers, e-mail addresses, links, apps, handles and numbers in disguise. Returns the text and whether anything was hidden. */
 function maskContacts(text) {
   let masked = false
   const hide = () => {
     masked = true
     return MASK
   }
-  const out = String(text)
+  // Dates and prices are kept as they are: « le 02/01/2027 à 14 h », « 12 500 € ».
+  const kept = []
+  const keep = (found) => {
+    kept.push(found)
+    return `\u0000${kept.length - 1}\u0000`
+  }
+  let out = String(text).replace(DATE, keep).replace(PRICE, keep)
+  out = out
     .replace(EMAIL, hide)
     .replace(LINK, hide)
-    // « 02/01/2027 14 h » is an appointment, not a phone number.
-    .replace(PHONE, (found) => (DATE.test(found) ? found : hide()))
+    .replace(PROVIDER, (found) => (found.trim() ? hide() : found))
+    .replace(APPS, hide)
+    .replace(HANDLE, (found) => `${found.startsWith(' ') ? ' ' : ''}${hide()}`)
+    .replace(PHONE, hide)
+    .replace(SPREAD, hide)
+    .replace(WORDS, hide)
+  out = out.replace(/\u0000(\d+)\u0000/g, (_, i) => kept[Number(i)])
   return { text: out, masked }
 }
 

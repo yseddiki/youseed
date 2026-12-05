@@ -194,16 +194,19 @@ function legalLine() {
 }
 
 /**
- * The publisher's postal address, as on the legal page. Written only where a country's prospecting rule asks
- * for it in every e-mail (`postalAddress` in catalog.js: the United States, CAN-SPAM).
+ * Who writes, in every e-mail sent to a prospect: the publisher's name and company number, the legal page
+ * holding the rest. The Belgian Code of economic law (art. XII.13) wants the sender of an advertisement to be
+ * clearly identifiable. The street address stays off e-mails (Youssef's choice, 2 December 2026) except where a
+ * country's rule asks for it in every message (`postalAddress` in catalog.js: the United States, CAN-SPAM).
  */
-const POSTAL_ADDRESS = 'SEDDIKI.WORK (YouSeed), Boulevard Louis Mettewie 42, box 14, 1080 Brussels, Belgium'
+const SENDER_IDENTITY = 'SEDDIKI.WORK — BE0798.906.846'
+const POSTAL_ADDRESS = 'Boulevard Louis Mettewie 42/14, 1080 Brussels, Belgium'
 
 /** The sender lines of an e-mail to a prospect of this region. */
 function prospectLegal(region) {
   const country = REGIONS[region] && REGIONS[region].country
   const rule = (country && PROSPECTING[country]) || {}
-  return rule.postalAddress ? `${legalLine()}\n${POSTAL_ADDRESS}` : legalLine()
+  return `${legalLine()}\n${SENDER_IDENTITY}${rule.postalAddress ? `, ${POSTAL_ADDRESS}` : ''}`
 }
 
 function sectorName(slug, locale) {
@@ -959,7 +962,7 @@ function partnerWaitingDemand(partner, n) {
  */
 function personal({ to, subject, body, unsub, by, logId }) {
   const clean = String(body).trim()
-  const footer = [unsub && unsub.region ? prospectLegal(unsub.region) : legalLine()]
+  const footer = [unsub ? prospectLegal(unsub.region) : legalLine()]
   let headers
   if (unsub && unsub.token) {
     const token = encodeURIComponent(unsub.token)
