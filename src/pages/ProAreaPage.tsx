@@ -35,6 +35,28 @@ interface Partner {
   commissionDueCents?: number
   /** A commission is overdue: no new requests until it is paid. */
   commissionBlocked?: boolean
+  /** Receives the requests nobody took from the list in time. */
+  autoAssign?: boolean
+  /** Weekly cap on those; null = none. */
+  autoCap?: number | null
+  /** A call from the AI voice assistant when a request is given automatically. */
+  callOptIn?: boolean
+}
+
+/** A request in the list (GET /pros/market): no client name, no contact details. */
+interface MarketRequest {
+  id: string
+  sector: string
+  title: string
+  description: string
+  region: string
+  postalCode: string
+  timing: string
+  budget: string
+  tender: boolean
+  placesLeft: number
+  priceCents: number
+  openUntil: string | null
 }
 
 interface Lead {
@@ -240,6 +262,7 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
   const [saved, setSaved] = useState(false)
   const [sectors, setSectors] = useState<string[]>([])
   const [regions, setRegions] = useState<string[]>([])
+  const [market, setMarket] = useState<MarketRequest[]>([])
   // The zone chips are only seeded from the server once: a background refresh must not undo unsaved ticks.
   const seeded = useRef(false)
 
@@ -262,6 +285,9 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
         }
       })
       .catch(fail)
+    apiGet<{ requests: MarketRequest[] }>('/pros/market', undefined, session)
+      .then((data) => setMarket(data.requests))
+      .catch(() => setMarket([]))
   }, [session, fail])
 
   useEffect(load, [load])
@@ -392,6 +418,47 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
         </div>
       </section>
 
+      <section className={styles.block} aria-labelledby="market-title" id="market">
+        <h2 id="market-title">{t.proArea.marketTitle}</h2>
+        <p className="muted">{t.proArea.marketLead}</p>
+        {market.length === 0 ? (
+          <p className={styles.empty}>{t.proArea.marketEmpty}</p>
+        ) : (
+          <ul className={styles.leads}>
+            {market.map((r) => (
+              <li key={r.id} className={styles.lead}>
+                <div className={styles.marketHead}>
+                  <strong>{r.title || tr(findSector(r.sector)?.short ?? { fr: r.sector, nl: r.sector, en: r.sector })}</strong>
+                  <span className="muted">
+                    {tr(REGIONS.find((x) => x.slug === r.region)?.name ?? { fr: r.region, nl: r.region, en: r.region })}
+                    {r.postalCode ? ` — ${r.postalCode}` : ''}
+                    {r.timing ? ` · ${t.request.timings[r.timing as keyof typeof t.request.timings] ?? ''}` : ''}
+                    {r.budget ? ` · ${r.budget}` : ''}
+                  </span>
+                </div>
+                {r.description && <p className={styles.marketText}>{r.description}</p>}
+                <div className={styles.marketFoot}>
+                  <span className="muted">
+                    {t.proArea.placesLeft(r.placesLeft)}
+                    {r.openUntil && new Date(r.openUntil) > new Date()
+                      ? ` · ${t.proArea.closesAt(new Date(r.openUntil).toLocaleString(locale, { weekday: 'short', hour: '2-digit', minute: '2-digit' }))}`
+                      : ''}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-ink btn-small"
+                    disabled={busy || partner.profileComplete === false || partner.commissionBlocked}
+                    onClick={() => post('/pros/take', { requestId: r.id })}
+                  >
+                    {r.priceCents ? t.proArea.takePrice(euros(r.priceCents, locale)) : t.proArea.takeFree}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       <section className={styles.block} aria-labelledby="leads">
         <h2 id="leads">{t.proArea.leadsTitle}</h2>
         {leads.length === 0 ? (
@@ -448,6 +515,41 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
             {saved ? t.proArea.saved : t.proArea.save}
           </button>
         </div>
+      </section>
+
+      <section className={styles.block} aria-labelledby="auto">
+        <h2 id="auto">{t.proArea.autoTitle}</h2>
+        <label className={styles.check}>
+          <input type="checkbox" checked={partner.autoAssign !== false} disabled={busy} onChange={(e) => post('/pros/settings', { autoAssign: e.target.checked })} />
+          <span>
+            {t.proArea.autoAssign}
+            <small className="muted">{t.proArea.autoAssignHint}</small>
+          </span>
+        </label>
+        {partner.autoAssign !== false && (
+          <label className="field">
+            <span>{t.proArea.autoCap}</span>
+            <select
+              value={partner.autoCap == null ? '' : String(partner.autoCap)}
+              disabled={busy}
+              onChange={(e) => post('/pros/settings', { autoCap: e.target.value === '' ? null : Number(e.target.value) })}
+            >
+              <option value="">{t.proArea.autoCapNone}</option>
+              {[1, 2, 3, 5, 10, 20].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label className={styles.check}>
+          <input type="checkbox" checked={partner.callOptIn === true} disabled={busy || !partner.phone} onChange={(e) => post('/pros/settings', { callOptIn: e.target.checked })} />
+          <span>
+            {t.proArea.callOptIn}
+            <small className="muted">{t.proArea.callOptInHint}</small>
+          </span>
+        </label>
       </section>
     </div>
   )

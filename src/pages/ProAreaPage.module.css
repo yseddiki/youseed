@@ -360,3 +360,11 @@ p.contact {
   font-size: var(--step-1);
   margin: 0 0 4px;
 }
+
+/* Requests to take (GET /pros/market) */
+.marketHead { display: flex; flex-direction: column; gap: 0.2rem; }
+.marketText { margin: 0.5rem 0; white-space: pre-line; }
+.marketFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.check { display: flex; gap: 0.6rem; align-items: flex-start; margin: 0.6rem 0; }
+.check input { margin-top: 0.3rem; }
+.check span { display: flex; flex-direction: column; gap: 0.15rem; }

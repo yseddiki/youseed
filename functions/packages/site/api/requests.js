@@ -1,7 +1,7 @@
 const { ObjectId } = require('mongodb')
 const { SECTORS, REGIONS, COUNTRIES, countryOf, REQUESTER_TYPES, TIMINGS } = require('./catalog')
 const { ClientError, respond, str, clip, email, oneOf, listOf, mustConfirm, locale, clientIp, throttle, companyDomain, randomToken, maskContacts } = require('./shared')
-const { matchRequest, rematchOpen } = require('./matching')
+const { matchRequest, rematchOpen, announce } = require('./matching')
 
 const PHONE_RE = /^[+\d][\d\s./-]{5,24}$/
 
@@ -98,7 +98,8 @@ async function submit(db, input, headers) {
     )
   }
 
-  const won = request.spam ? [] : await matchRequest(db, request)
+  // Into the pros' list first; free places are given automatically when its time there is over (matching.announce).
+  const won = request.spam ? [] : await announce(db, request)
   return respond(200, { ok: true, matched: won.length })
 }
 

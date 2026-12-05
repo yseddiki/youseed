@@ -1,7 +1,8 @@
 const { ObjectId } = require('mongodb')
 const { SECTORS, REGIONS, COUNTRIES, DEFAULT_COUNTRY, OUTREACH_LANG, PAGE_LANGS, countryOf, PACKS, TEST_PACK, WELCOME_LEADS, DISPUTE_WINDOW_DAYS } = require('./catalog')
 const { ClientError, respond, str, email, listOf, mustConfirm, locale, hash, randomToken, bearer, clientIp, throttle, companyDomain, siteUrl } = require('./shared')
-const { rematchOpen, refundContact, openFor } = require('./matching')
+const matching = require('./matching')
+const { rematchOpen, refundContact, openFor } = matching
 const threads = require('./threads')
 const mail = require('./mail')
 const { checkVat } = require('./vies')
@@ -361,6 +362,9 @@ function partnerShape(p) {
     regions: p.regions,
     status: p.status,
     paused: Boolean(p.paused),
+    autoAssign: p.autoAssign !== false,
+    autoCap: Number.isInteger(p.autoCap) ? p.autoCap : null,
+    callOptIn: p.callOptIn === true,
     freeLeads: p.freeLeads || 0,
     balanceCents: p.balanceCents || 0,
     /** Youssef's own test account: a 1 € top-up is offered to try the real payment. */
@@ -444,9 +448,33 @@ async function settings(db, input, headers) {
     set.phone = phone
   }
   if (typeof input.site === 'string') set.website = str(input.site, 200)
+  // Requests given automatically when nobody took them from the list: on/off, and a weekly cap (null = no cap).
+  if (typeof input.autoAssign === 'boolean') set.autoAssign = input.autoAssign
+  if (input.autoCap === null) set.autoCap = null
+  else if (Number.isInteger(input.autoCap) && input.autoCap >= 0 && input.autoCap <= 100) set.autoCap = input.autoCap
+  // A short call from YouSeed's AI assistant when a request is given to them: only if they ask for it.
+  if (typeof input.callOptIn === 'boolean') set.callOptIn = input.callOptIn
   const updated = await db.collection('partners').findOneAndUpdate({ _id: partner._id }, { $set: set }, { returnDocument: 'after' })
   if (!updated.paused) await rematchOpen(db, openFor(updated))
   return respond(200, { ok: true, partner: partnerShape(updated) })
+}
+
+/** GET /pros/market — the requests this pro can take now (no client name or contact details). */
+async function market(db, _input, headers) {
+  const partner = await requirePro(db, headers)
+  if (partner.status !== 'active' || threads.commissionBlocked(partner)) return respond(200, { ok: true, requests: [], blocked: threads.commissionBlocked(partner) })
+  return respond(200, { ok: true, requests: await matching.market(db, partner) })
+}
+
+/** POST /pros/take { requestId } — takes a request from the list: it is paid (free contact first) and the conversation opens. */
+async function take(db, input, headers) {
+  const partner = await requirePro(db, headers)
+  if (typeof input.requestId !== 'string' || !ObjectId.isValid(input.requestId)) throw new ClientError(400, 'invalid_id')
+  if (partner.status !== 'active') throw new ClientError(400, 'not_active')
+  if (!partner.vat || !partner.phone) throw new ClientError(400, 'profile_incomplete')
+  const match = await matching.take(db, partner, new ObjectId(input.requestId))
+  if (!match) throw new ClientError(409, 'not_available')
+  return respond(200, { ok: true, matchId: String(match._id) })
 }
 
 /**
@@ -544,4 +572,4 @@ async function adminUpdate(db, input) {
   return respond(200, { ok: true })
 }
 
-module.exports = { signup, recheckVat, invite, activateRef, profile, login, session, logout, me, settings, dispute, checkout, adminList, adminUpdate, requirePro, companyDomain, createLinkToken, WELCOME_LINK_TTL_MS }
+module.exports = { signup, recheckVat, invite, activateRef, profile, login, session, logout, me, settings, market, take, dispute, checkout, adminList, adminUpdate, requirePro, companyDomain, createLinkToken, WELCOME_LINK_TTL_MS }

@@ -1,6 +1,6 @@
 const sgMail = require('@sendgrid/mail')
 const { SECTORS, REGIONS, COMMISSION_BP, OUTREACH_LANG, PROSPECTING } = require('./catalog')
-const { siteUrl } = require('./shared')
+const { siteUrl, maskContacts } = require('./shared')
 const { getDb } = require('./db')
 
 // ── Transport ───────────────────────────────────────────────────────────────
@@ -401,6 +401,44 @@ function partnerLead(partner, request, match) {
     blocks: [T.intro, { rows: requestRows(request, locale) }, request.description, { button: [T.cta, pageUrl('/espace-pro', locale)] }, { small }],
   })
   return send({ to: partner.email, subject: T.subject, html, text, category: 'lead' })
+}
+
+/**
+ * A new request in the pro's list (matching.announce): nothing is charged yet. The pro takes it from their pro
+ * area; whatever places are left after `hours` are given automatically to pros who accept that. No client name,
+ * no contact details, the description masked like in the list.
+ */
+function partnerOpportunity(partner, request, { priceCents, hours }) {
+  const locale = ['fr', 'nl', 'en'].includes(partner.locale) ? partner.locale : 'fr'
+  const price = priceCents ? euros(priceCents, locale) : null
+  const T = {
+    fr: {
+      subject: `À prendre : ${request.title || sectorName(request.sector, 'fr')} — ${regionName(request.region, 'fr')}`,
+      title: 'Une nouvelle demande dans votre zone',
+      intro: `Un client vient de déposer cette demande. Trois pros au plus la prennent : le premier qui la prend depuis son espace pro écrit au client avant les autres. Sans preneur dans les ${hours} heures, les places libres sont attribuées automatiquement.`,
+      cost: price ? `Prix du contact si vous la prenez : ${price} HTVA.` : 'Si vous la prenez, elle utilise un de vos contacts offerts.',
+      cta: 'Voir et prendre la demande',
+    },
+    nl: {
+      subject: `Te nemen: ${request.title || sectorName(request.sector, 'nl')} — ${regionName(request.region, 'nl')}`,
+      title: 'Een nieuwe aanvraag in uw regio',
+      intro: `Een klant heeft net deze aanvraag ingediend. Hoogstens drie vakmensen nemen ze: wie ze eerst neemt in de pro-ruimte, schrijft de klant als eerste. Neemt niemand ze binnen ${hours} uur, dan worden de vrije plaatsen automatisch toegewezen.`,
+      cost: price ? `Prijs van het contact als u ze neemt: ${price} excl. btw.` : 'Neemt u ze, dan gebruikt ze een van uw gratis contacten.',
+      cta: 'De aanvraag bekijken en nemen',
+    },
+    en: {
+      subject: `Up for grabs: ${request.title || sectorName(request.sector, 'en')} — ${regionName(request.region, 'en')}`,
+      title: 'A new request in your area',
+      intro: `A client has just posted this request. Three pros at most take it: whoever takes it first from their pro area writes to the client first. If nobody takes it within ${hours} hours, the free places are given automatically.`,
+      cost: price ? `Contact price if you take it: ${price} excl. VAT.` : 'If you take it, it uses one of your free contacts.',
+      cta: 'See and take the request',
+    },
+  }[locale]
+  const { html, text } = compose({
+    title: T.title,
+    blocks: [T.intro, { rows: requestRows(request, locale) }, maskContacts(request.description || '').text, { button: [T.cta, pageUrl('/espace-pro#market', locale)] }, { small: T.cost }],
+  })
+  return send({ to: partner.email, subject: T.subject, html, text, category: 'opportunity' })
 }
 
 /**
@@ -1260,6 +1298,7 @@ module.exports = {
   compose,
   requesterUpdate,
   partnerLead,
+  partnerOpportunity,
   partnerLink,
   partnerInvite,
   partnerLowBalance,

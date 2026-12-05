@@ -34,6 +34,8 @@ const PRO_ROUTES = {
   'GET /pros/me': (db, input, headers) => partners.me(db, input, headers),
   'POST /pros/settings': (db, input, headers) => partners.settings(db, input, headers),
   'POST /pros/dispute': (db, input, headers) => partners.dispute(db, input, headers),
+  'GET /pros/market': (db, input, headers) => partners.market(db, input, headers),
+  'POST /pros/take': (db, input, headers) => partners.take(db, input, headers),
   'POST /pros/checkout': (db, input, headers) => partners.checkout(db, input, headers),
   'POST /pros/logout': (db, input, headers) => partners.logout(db, input, headers),
   // A prospect who said yes gets a prepared account; this is where they complete and activate it.

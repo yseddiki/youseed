@@ -1,7 +1,7 @@
 name: Daily automation
 
 # Runs without Claude and without anyone watching:
-# - offers waiting requests to pros who joined or topped up;
+# - every hour, gives the free places of requests nobody took from the pros' list in time (2 h urgent, 24 h otherwise);
 # - sends the prospection e-mails that are due (capped server-side);
 # - reminds registered pros: account not activated, or requests waiting while the wallet is empty.
 # Secrets: YOUSEED_URL (https://youseed.eu) and YOUSEED_AGENT_KEY (created in /admin → Clés agents).
@@ -9,7 +9,7 @@ name: Daily automation
 on:
   schedule:
     - cron: '17 6 * * 1-5' # 07:17 Brussels (winter), 08:17 (summer)
-    - cron: '43 12 * * *' # midday rematch, every day
+    - cron: '43 * * * *' # every hour: requests whose time in the pros' list is over are given automatically
   workflow_dispatch:
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
           YOUSEED_AGENT_KEY: ${{ secrets.YOUSEED_AGENT_KEY }}
 
       - name: Send due prospection e-mails
-        if: github.event.schedule != '43 12 * * *'
+        if: github.event.schedule != '43 * * * *'
         run: |
           curl -fsS -X POST "$YOUSEED_URL/api/site/api/admin/prospects/send-due" \
             -H "Authorization: Bearer $YOUSEED_AGENT_KEY" -H "Content-Type: application/json" -d '{}'
@@ -35,7 +35,7 @@ jobs:
           YOUSEED_AGENT_KEY: ${{ secrets.YOUSEED_AGENT_KEY }}
 
       - name: Remind registered pros
-        if: github.event.schedule != '43 12 * * *'
+        if: github.event.schedule != '43 * * * *'
         run: |
           curl -fsS -X POST "$YOUSEED_URL/api/site/api/admin/nurture/send-due" \
             -H "Authorization: Bearer $YOUSEED_AGENT_KEY" -H "Content-Type: application/json" -d '{}'
