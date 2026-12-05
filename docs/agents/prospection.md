@@ -53,7 +53,9 @@ Le nombre d’e-mails envoyés par jour ne dépend pas de toi : le plafond est c
 tous les pays. La file se vide à ce rythme, les
 prospects en trop attendent leur tour.
 
-Une cellule où `waiting` est supérieur à 0 passe avant les autres : un client y attend un devis. Le premier e-mail
+**L’argent est là où il y a des demandes.** Une cellule où `waiting` est supérieur à 0 passe avant toutes les
+autres, puis celles où `requests30d` est le plus grand : un client y attend un devis, et chaque pro inscrit là
+reçoit un contact payant tout de suite. Le premier e-mail
 le dit de lui-même au pro (« Un client attend un devis ») : tu n’as rien à écrire, et tu ne promets jamais un
 client à un pro dans une réponse.
 
@@ -76,10 +78,32 @@ Pour chaque cellule, cherche sur le web des entreprises **actives** de ce métie
   en ligne ou des applications. Le travail se fait à distance : une demande part d’abord chez les pros du pays du
   client, puis ailleurs en Europe s’il n’y en a aucun.
 
-Sources utiles : leur propre site, les listes publiques de professionnels certifiés (RESCert, Quest, Wallonie Énergie,
-Vlaanderen Energie, Confédération Construction, Bouwunie, UGBN/ABSU pour le nettoyage, Fédération belge des
-entrepreneurs paysagistes), les annuaires de fédérations, Google. Ouvre le site de chaque entreprise et prends l’adresse
-de contact publiée sur ce site.
+### Où chercher : les sources qui rapportent le plus
+
+Une bonne source donne **des noms d’entreprises avec leur site**. L’adresse, tu la prends toujours sur le site de
+l’entreprise elle-même. Par ordre de rendement :
+
+1. **Les listes officielles d’installateurs certifiés ou agréés** — des centaines d’entreprises actives d’un coup,
+   par métier et par région : RESCert (photovoltaïque, pompes à chaleur, solaire thermique), les listes d’entrepreneurs
+   enregistrés pour les primes de Wallonie, de Bruxelles (Renolution) et de Flandre (Mijn VerbouwPremie), Quest,
+   Wallonie Énergie, Vlaanderen Energie.
+2. **Les annuaires de fédérations et de métiers** : Embuild / Confédération Construction et leurs sections
+   (couvreurs, menuisiers, façadiers, entrepreneurs de jardin), Bouwunie, UGBN/ABSU (nettoyage), la Fédération belge
+   des entrepreneurs paysagistes, les listes d’exposants de Batibouw et des salons régionaux.
+3. **Les annuaires d’entreprises** : Pages d’Or / Gouden Gids, Infobel, les fiches Google Maps (recherche
+   « couvreur Mons », « dakwerker Gent »…), Houzz, les pages d’entreprise LinkedIn et Facebook. Ils servent à trouver
+   le nom et le site, pas l’adresse.
+4. **Les plateformes concurrentes** (Bobex, TrustUp, Solvari, Werkspot, Habitissimo) : leurs fiches publiques
+   donnent des noms d’entreprises qui cherchent déjà des clients en ligne — les meilleurs candidats. Nom seulement,
+   puis le site de l’entreprise. On n’écrit jamais aux plateformes elles-mêmes.
+5. **Les recherches ciblées** : `"info@" couvreur Liège`, `"contact@" menuiserie aluminium Namur`, `offerte@ dakwerken
+   Limburg` ; une commune après l’autre dans la province (les grandes villes d’abord, puis les communes de 10 000 à
+   50 000 habitants, souvent oubliées).
+
+**Rendement.** Lance tes recherches en parallèle (une dizaine à la fois) et ne t’arrête pas à la première page.
+Si une source donne moins d’une adresse générique sur cinq entreprises, passe à la suivante. Note dans le rapport,
+pour chaque source utilisée : entreprises vues, adresses ajoutées. Le prochain passage commence par celles qui ont
+le mieux rapporté.
 
 Règles strictes :
 - **Uniquement des adresses génériques** publiées par l’entreprise (info@, contact@, hello@, offerte@…).
@@ -107,4 +131,4 @@ Si l’API est injoignable (site pas encore en ligne), arrête-toi et écris seu
 été ajouté. »
 
 Termine par un rapport court : cellules travaillées, prospects ajoutés / doublons / refusés (avec raisons),
-e-mails envoyés aujourd’hui. En cas d’erreur API, réessaie une fois puis signale-la sans bloquer le reste.
+rendement de chaque source (entreprises vues → adresses ajoutées), e-mails envoyés aujourd’hui. En cas d’erreur API, réessaie une fois puis signale-la sans bloquer le reste.

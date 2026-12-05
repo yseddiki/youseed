@@ -44,6 +44,24 @@ les plus peuplées d’abord (Île-de-France, Auvergne-Rhône-Alpes, Hauts-de-Fr
 Helsinki-Uusimaa ; Budapest ; Zahodna Slovenija ; Grad Zagreb ; Bratislavský). Ne reprends pas une cellule qui a déjà
 15 prospects en cours (`prospectsInPipe`).
 
+**D’abord là où il y a des demandes** : une cellule avec `waiting > 0` ou `requests30d > 0` passe avant les autres,
+dans chaque pays.
+
+### Où trouver les entreprises, pays par pays
+
+Une bonne source donne des noms d’entreprises avec leur site ; l’adresse, tu la prends sur le site de l’entreprise.
+- **Listes officielles de professionnels certifiés** (le meilleur rendement) : France — l’annuaire des entreprises
+  RGE (France Rénov’, données ouvertes de l’ADEME) ; Irlande — les entreprises enregistrées auprès de SEAI ;
+  Royaume-Uni — MCS (solaire, pompes à chaleur), TrustMark, NICEIC (électriciens, bornes) ; Suède — Elsäkerhetsverket
+  et les membres de Svensk Solenergi ; Finlande — Tukes ; États-Unis — les listes NABCEP (solaire) et les
+  installateurs agréés des programmes de chaque État ; Norvège — Sentralt godkjenningsregister for foretak.
+- **Annuaires de métiers et de fédérations** du pays, Pages Jaunes / Gelbe Seiten / Eniro / Fonecta selon le pays,
+  les fiches Google Maps (recherche « métier + ville » dans la langue du pays).
+- **Plateformes concurrentes locales** (Habitissimo, Checkatrade, Rated People, Angi, Houzz…) : noms d’entreprises
+  seulement, puis leur propre site. On n’écrit jamais aux plateformes.
+Recherches en parallèle, plusieurs pages ; une source qui donne moins d’une adresse générique sur cinq entreprises
+est abandonnée. Le rapport donne le rendement de chaque source.
+
 ## 3. Qui on a le droit d’écrire, pays par pays
 
 Dans tous les pays : **uniquement l’adresse générique** publiée par l’entreprise sur son propre site (info@,
