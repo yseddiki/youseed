@@ -11,6 +11,18 @@ Clés agents. Les réponses des prospects sont traitées par un autre agent (`do
 > pays ouverts sauf la Belgique, liste `open` de `GET /admin/insights`). Regarde l’heure avec
 > `TZ=Europe/Brussels date +%H`. La file d’envoi peut partir à 1 000 à 2 000 e-mails par jour : vise le volume
 > maximum autorisé par ces fichiers, en commençant par les cellules qui n’ont encore aucun prospect.
+>
+> **Volume minimum par passage (décembre 2026).** Le serveur peut envoyer environ 1 000 e-mails par jour ouvrable,
+> mais la file se vide : la semaine du 1er décembre, seuls 1 948 e-mails sont partis (5 % du forfait). Chaque passage
+> doit donc **ajouter au moins 100 prospects acceptés (`added`)**. Ne t’arrête pas avant : passe à la cellule
+> suivante, à la commune suivante, à la source suivante. Arrête-toi seulement à 100 ajouts, ou après 45 minutes de
+> travail, ou quand toutes les cellules ouvertes ont 100 prospects en file — et dis lequel des trois dans le rapport.
+> Envoie les lots à l’API au fur et à mesure (par 20 à 50), pas tout à la fin.
+>
+> **Priorités de ce mois, dans l’ordre** : (1) les cellules avec une demande en attente (`waiting > 0`) ;
+> (2) les cinq métiers du « quotidien » (serrurerie, plomberie, electricite, chauffagiste, demenagement), qui n’ont
+> encore aucun prospect, dans les grandes villes d’abord (Bruxelles, Anvers, Gand, Liège, Charleroi, Namur, Louvain,
+> Bruges, Mons, Hasselt) ; (3) les provinces où un pro est déjà actif (`activePartners ≥ 1`), pour les autres métiers.
 
 
 > **Cette tâche couvre la Belgique.** `GET /admin/insights` renvoie les cellules belges. Les autres pays ouverts à la prospection (la liste `open` de `GET /admin/insights` : France, Irlande, Suède, Finlande, Luxembourg, Lettonie, Lituanie, Hongrie, Slovénie, Croatie, Slovaquie) ont leur propre tâche : `docs/agents/prospection-europe.md`. L’API refuse tout prospect d’un pays fermé (`rejected:country_closed_to_prospecting`).

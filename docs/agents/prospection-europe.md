@@ -28,21 +28,27 @@ Base : `https://youseed.eu/api/site/api` — en-têtes `Authorization: Bearer $Y
   Résultat par ligne : `added`, `duplicate` ou `rejected:<raison>`.
 - `POST /admin/prospects/send-due` → envoie les e-mails dus.
 
-## 2. Volume : peu, et réparti
+## 2. Volume
+
+**Au moins 100 prospects acceptés (`added`) par passage** (décembre 2026 : la file d’envoi se vide, 5 % du forfait
+utilisé). Ne t’arrête pas avant : pays suivant, cellule suivante, source suivante. Arrête-toi à 100 ajouts, après
+45 minutes, ou quand tous les pays ouverts ont leurs cellules pleines, et dis lequel dans le rapport. Envoie les lots
+à l’API au fur et à mesure.
+
 
 - **Chaque pays ouvert** : autant de cellules que le temps le permet, jusqu’à 100 entreprises par cellule
   (choix de Youssef, décembre 2026).
 - Le plafond d’envoi du jour est partagé entre les pays, un e-mail chacun à tour de rôle : ce que tu ajoutes part
   dans les jours qui suivent, pas forcément le jour même.
 
-Pas plus, même s’il reste du temps : on ouvre des marchés, on n’arrose pas un pays. Si le temps manque, fais les pays
+Si le temps manque, fais les pays
 dans l’ordre de `open` un jour, dans l’ordre inverse le lendemain, et dis dans le rapport ceux que tu n’as pas faits.
 
 Choix de la cellule d’un pays : `GET /admin/insights?country=<code>`, puis le plus grand `gap`. À égalité (pays
 encore vide), fais tourner : un secteur différent chaque jour dans l’ordre de `src/data/sectors.ts`, et les régions
 les plus peuplées d’abord (Île-de-France, Auvergne-Rhône-Alpes, Hauts-de-France… ; Leinster ; Svealand ;
 Helsinki-Uusimaa ; Budapest ; Zahodna Slovenija ; Grad Zagreb ; Bratislavský). Ne reprends pas une cellule qui a déjà
-15 prospects en cours (`prospectsInPipe`).
+100 prospects en cours (`prospectsInPipe`).
 
 **D’abord là où il y a des demandes** : une cellule avec `waiting > 0` ou `requests30d > 0` passe avant les autres,
 dans chaque pays.
