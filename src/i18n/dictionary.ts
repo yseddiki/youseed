@@ -2,9 +2,9 @@ import type { Locale } from './types'
 
 const fr = {
   meta: {
-    title: 'YouSeed — Une demande, trois pros sérieux près de chez toi',
+    title: 'YouSeed — Une demande, jusqu’à trois pros sérieux près de chez toi',
     description:
-      'Pompe à chaleur, panneaux solaires, toiture, châssis, nettoyage de bureaux : décris ton besoin, YouSeed le transmet à trois professionnels de ta région. 1 € pour planter ta demande.',
+      'Pompe à chaleur, panneaux solaires, toiture, châssis, nettoyage de bureaux : décris ton besoin, YouSeed le transmet à trois professionnels au plus de ta région. 1 € pour planter ta demande.',
   },
   nav: {
     skip: 'Aller au contenu',
@@ -20,8 +20,8 @@ const fr = {
   },
   seo: {
     request: {
-      title: 'Demander trois devis — YouSeed',
-      description: 'Décris ton projet en deux minutes : travaux, énergie ou services pour ton entreprise. Trois professionnels de ta province te répondent, sans avoir ton numéro. 1 € pour planter ta demande.',
+      title: 'Demander jusqu’à trois devis — YouSeed',
+      description: 'Décris ton projet en deux minutes : travaux, énergie ou services pour ton entreprise. Jusqu’à trois professionnels de ta province te répondent, sans avoir ton numéro. 1 € pour planter ta demande.',
     },
     pros: {
       title: 'Recevoir des demandes de clients — YouSeed pour les pros',
@@ -31,7 +31,7 @@ const fr = {
     client: { title: 'Ma demande — YouSeed', description: 'Ta page privée : les messages et les devis des professionnels qui ont reçu ta demande.' },
     business: {
       title: 'Devis pour entreprises, syndics et communes — YouSeed',
-      description: 'Bornes pour votre flotte, toiture d’une copropriété, nettoyage des bureaux, espaces verts : décrivez le chantier une fois, trois professionnels vous répondent. 1 € par demande ; gratuit pour les communes.',
+      description: 'Bornes pour votre flotte, toiture d’une copropriété, nettoyage des bureaux, espaces verts : décrivez le chantier une fois, jusqu’à trois professionnels vous répondent. 1 € par demande ; gratuit pour les communes.',
     },
     about: {
       title: 'À propos — YouSeed',
@@ -40,8 +40,8 @@ const fr = {
     contact: { title: 'Contact — YouSeed', description: 'Une question sur une demande, un compte pro ou un partenariat ? Écrivez à YouSeed.' },
     unsubscribe: { title: 'Désinscription — YouSeed', description: 'Ne plus recevoir les e-mails de prospection de YouSeed.' },
     notFound: { title: 'Page introuvable — YouSeed', description: 'Cette page n’existe pas ou plus.' },
-    sector: (name: string) => `${name} : trois devis en Belgique — YouSeed`,
-    sectorIn: (name: string, region: string) => `${name} — ${region} : trois devis — YouSeed`,
+    sector: (name: string) => `${name} : jusqu’à trois devis en Belgique — YouSeed`,
+    sectorIn: (name: string, region: string) => `${name} — ${region} : jusqu’à trois devis — YouSeed`,
   },
   common: {
     back: 'Retour',
@@ -53,8 +53,8 @@ const fr = {
     genericError: 'Ça n’a pas marché. Réessaie dans un instant.',
   },
   hero: {
-    title: 'Sème ta demande. Trois pros te répondent.',
-    lead: 'Deux clics, et ton projet part chez trois pros de ta région. Ils t’écrivent en général sous 24 h. Ton numéro reste caché.',
+    title: 'Sème ta demande. Jusqu’à trois pros te répondent.',
+    lead: 'Deux clics, et ton projet part chez trois pros au plus de ta région. Ils t’écrivent en général sous 24 h. Ton numéro reste caché.',
     sectorLegend: 'Ton projet',
     needLegend: 'Ce qu’il te faut',
     cta: 'Semer ma demande',
@@ -67,7 +67,7 @@ const fr = {
     title: 'Comment ça pousse',
     steps: [
       { title: 'Tu plantes ta demande', body: 'Deux minutes, quelques clics. Pas de compte à créer.' },
-      { title: 'Trois pros la reçoivent', body: 'Trois au maximum, actifs dans ton secteur et ta région, inscrits avec un numéro d’entreprise valide.' },
+      { title: 'Jusqu’à trois pros la prennent', body: 'Trois au maximum, actifs dans ton secteur et ta région, inscrits avec un numéro d’entreprise valide.' },
       { title: 'Tu compares, tu choisis', body: 'Messages et devis arrivent sur ta page privée ; ton téléphone et ton e-mail restent cachés jusqu’à ton choix.' },
     ],
     note: 'Aucun devis ne te convient ? Tu refuses en un clic : rien à payer, personne ne te relance.',
@@ -95,7 +95,7 @@ const fr = {
   trust: {
     title: 'Ce à quoi on s’engage',
     items: [
-      { figure: '3', label: 'pros au maximum', body: 'Ta demande part chez trois professionnels, pas un de plus, chacun inscrit avec son numéro d’entreprise.' },
+      { figure: '3', label: 'pros au maximum', body: 'Ta demande part chez trois professionnels au plus, pas un de plus, chacun inscrit avec son numéro d’entreprise.' },
       { figure: 'Privé', label: 'ton téléphone, ton e-mail', body: 'Les pros t’écrivent sur ta page privée. Tes coordonnées ne vont qu’à celui dont tu acceptes le devis.' },
       { figure: '24 h', label: 'pour une première réponse', body: 'C’est le délai habituel entre ta demande et le premier message d’un pro.' },
       { figure: '1 €', label: 'pour toi', body: 'Une seule fois, pour planter ta demande. Les pros paient le reste du service.' },
@@ -105,14 +105,14 @@ const fr = {
     title: 'À qui ça s’adresse',
     lead: 'Particulier, entreprise, syndic ou commune : la demande change, le principe reste le même.',
     items: [
-      { title: 'Particuliers', body: 'Une pompe à chaleur, une borne à la maison, un toit à refaire : décris ton projet, trois pros de ta province te répondent, sans avoir ton numéro.', cta: 'Faire une demande' },
-      { title: 'Entreprises & syndics', body: 'Des bornes pour vos voitures de société, la toiture d’une copropriété, le nettoyage ou le petit-déjeuner du bureau : trois devis à présenter, sans chercher.', cta: 'Voir pour les entreprises' },
+      { title: 'Particuliers', body: 'Une pompe à chaleur, une borne à la maison, un toit à refaire : décris ton projet, jusqu’à trois pros de ta province te répondent, sans avoir ton numéro.', cta: 'Faire une demande' },
+      { title: 'Entreprises & syndics', body: 'Des bornes pour vos voitures de société, la toiture d’une copropriété, le nettoyage ou le petit-déjeuner du bureau : jusqu’à trois devis à présenter, sans chercher.', cta: 'Voir pour les entreprises' },
       { title: 'Communes, écoles, associations', body: 'Nous vous présentons des entreprises sérieuses ; vous gardez la main sur votre procédure de marché public.', cta: 'Décrire notre projet' },
     ],
   },
   closing: {
-    title: 'Prêt à comparer trois devis ?',
-    lead: 'Deux minutes pour décrire ton projet, trois professionnels pour y répondre.',
+    title: 'Prêt à comparer jusqu’à trois devis ?',
+    lead: 'Deux minutes pour décrire ton projet, jusqu’à trois professionnels pour y répondre.',
     cta: 'Faire ma demande',
     note: '1 € pour planter ta demande.',
   },
@@ -333,7 +333,7 @@ const fr = {
   sectorPage: {
     services: 'Ce qu’on couvre',
     ticket: 'Budget habituel',
-    cta: 'Demander trois devis',
+    cta: 'Demander jusqu’à trois devis',
     prosTitle: (sector: string) => `Professionnel en ${sector.toLowerCase()}\u00a0?`,
     prosCta: 'Recevoir ces demandes',
     price: 'Prix par contact pour les pros',
@@ -411,7 +411,7 @@ const fr = {
       why: 'Le prix d’une installation dépend du toit, de l’onduleur et de la batterie, et il varie beaucoup d’un installateur à l’autre. Comparer trois devis est le moyen le plus simple de payer le juste prix.',
       steps: [
         { title: 'Tu décris ton toit et ta consommation', body: 'Type de toit, orientation si tu la connais, consommation annuelle, batterie ou non.' },
-        { title: 'Trois installateurs reçoivent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Jusqu’à trois installateurs prennent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
         { title: 'Ils dimensionnent et chiffrent', body: 'Nombre de panneaux, onduleur, batterie, production estimée : compare le matériel et les garanties, pas seulement le prix.' },
       ],
       faq: [
@@ -424,7 +424,7 @@ const fr = {
       why: 'Remplacer des châssis est l’un des travaux les plus chers d’une rénovation, et les prix au mètre carré varient du simple au double selon le matériau et le vitrage. Trois devis sur les mêmes mesures permettent de comparer vraiment.',
       steps: [
         { title: 'Tu décris tes fenêtres', body: 'Nombre de châssis, matériau souhaité, vitrage, porte d’entrée ou volets à prévoir.' },
-        { title: 'Trois menuisiers reçoivent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Jusqu’à trois menuisiers prennent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
         { title: 'Ils mesurent, puis chiffrent', body: 'Un devis de châssis se fait sur mesures. Compare le profil, le vitrage, la quincaillerie et ce que la pose comprend (finitions, évacuation des anciens châssis).' },
       ],
       faq: [
@@ -437,7 +437,7 @@ const fr = {
       why: 'Les règles sur la performance énergétique des logements se durcissent dans les trois Régions : en Flandre, un logement acheté avec un label E ou F doit déjà être rénové dans les cinq ans. Isoler est le premier poste d’une rénovation énergétique, et les entreprises ont des délais.',
       steps: [
         { title: 'Tu décris le bâtiment', body: 'Type de maison, année de construction, ce que tu veux isoler (murs, sol, combles) et la surface approximative.' },
-        { title: 'Trois entreprises reçoivent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Jusqu’à trois entreprises prennent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
         { title: 'Elles viennent voir et chiffrent', body: 'L’état des murs décide de la technique. Compare l’isolant, son épaisseur, la finition et ce que le devis comprend (échafaudage, seuils, raccords).' },
       ],
       faq: [
@@ -450,7 +450,7 @@ const fr = {
       why: 'Un contrat de nettoyage se négocie sur la durée : quelques euros d’écart à l’heure font des milliers d’euros par an. Trois offres sur le même cahier des charges montrent tout de suite qui est au bon prix.',
       steps: [
         { title: 'Vous décrivez vos locaux', body: 'Surface, type de locaux, fréquence souhaitée, horaire, vitres ou non.' },
-        { title: 'Trois sociétés de nettoyage reçoivent votre demande', body: 'Actifs dans votre province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Jusqu’à trois sociétés de nettoyage prennent votre demande', body: 'Actifs dans votre province, inscrits avec leur numéro d’entreprise.' },
         { title: 'Elles visitent et chiffrent', body: 'Comparez le nombre d’heures prévu, ce qui est compris (produits, matériel, remplacement en cas d’absence) et la durée d’engagement.' },
       ],
       faq: [
@@ -463,7 +463,7 @@ const fr = {
       why: 'Les bons jardiniers remplissent leur agenda dès la fin de l’hiver. Lancer ta demande avant la saison te donne le choix, surtout pour un contrat d’entretien à l’année.',
       steps: [
         { title: 'Tu décris le terrain', body: 'Surface, ce qu’il y a à faire (tonte, haies, arbres, aménagement) et la fréquence souhaitée.' },
-        { title: 'Trois jardiniers reçoivent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Jusqu’à trois jardiniers prennent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
         { title: 'Ils passent voir et chiffrent', body: 'Compare le nombre de passages, ce qui est compris (évacuation des déchets verts, machines) et le prix à l’heure ou au forfait.' },
       ],
       faq: [
@@ -476,7 +476,7 @@ const fr = {
       why: 'Un petit-déjeuner ou un lunch livré chaque semaine, c’est un contrat sur l’année. Trois propositions sur la même commande montrent les écarts de prix et de qualité avant de s’engager.',
       steps: [
         { title: 'Vous décrivez la commande', body: 'Nombre de personnes, jour et heure de livraison, fréquence, régimes à prévoir (végétarien, sans gluten, halal).' },
-        { title: 'Trois boulangers ou traiteurs reçoivent votre demande', body: 'Actifs dans votre province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Jusqu’à trois boulangers ou traiteurs prennent votre demande', body: 'Actifs dans votre province, inscrits avec leur numéro d’entreprise.' },
         { title: 'Ils proposent une formule et un prix', body: 'Comparez le prix par personne, les frais de livraison, le minimum de commande et les conditions pour arrêter ou modifier.' },
       ],
       faq: [
@@ -489,7 +489,7 @@ const fr = {
       why: 'Un site se commande rarement deux fois : le prix, les délais et ce qui est compris varient fortement d’un prestataire à l’autre. Trois devis sur le même projet montrent qui a compris votre besoin.',
       steps: [
         { title: 'Vous décrivez le projet', body: 'Type de site, nombre de pages, fonctions attendues (rendez-vous, paiement, espace client), textes et images déjà prêts ou non.' },
-        { title: 'Trois développeurs ou agences reçoivent votre demande', body: 'De votre pays d’abord. Le travail se fait à distance : s’il n’y a personne chez vous, la demande part ailleurs en Europe.' },
+        { title: 'Jusqu’à trois développeurs ou agences prennent votre demande', body: 'De votre pays d’abord. Le travail se fait à distance : s’il n’y a personne chez vous, la demande part ailleurs en Europe.' },
         { title: 'Ils proposent un devis', body: 'Comparez ce qui est compris : design, rédaction, hébergement, maintenance, formation, et à qui appartient le code.' },
       ],
       faq: [
@@ -502,7 +502,7 @@ const fr = {
       why: 'Depuis le 1er janvier 2026, la TVA sur les pompes \u00e0 chaleur est de 6 % pour les habitations priv\u00e9es, et les installateurs qualifi\u00e9s manquent : mieux vaut lancer ta demande t\u00f4t.',
       steps: [
         { title: 'Tu d\u00e9cris ton logement', body: 'Type de maison, surface, chauffage actuel, ce que tu envisages (air-eau, air-air, g\u00e9othermie).' },
-        { title: 'Trois installateurs re\u00e7oivent ta demande', body: 'Actifs dans ta province, inscrits avec leur num\u00e9ro d\u2019entreprise.' },
+        { title: 'Jusqu’à trois installateurs prennent ta demande', body: 'Actifs dans ta province, inscrits avec leur num\u00e9ro d\u2019entreprise.' },
         { title: 'Ils viennent voir et chiffrent', body: 'Une pompe \u00e0 chaleur se dimensionne sur place : compare les devis, les marques et les garanties avant de choisir.' },
       ],
       faq: [
@@ -515,7 +515,7 @@ const fr = {
       why: 'Depuis 2026, seules les voitures de soci\u00e9t\u00e9 z\u00e9ro \u00e9mission restent enti\u00e8rement d\u00e9ductibles : les entreprises \u00e9quipent leur parking, et souvent le domicile de leurs employ\u00e9s.',
       steps: [
         { title: 'Tu d\u00e9cris l\u2019endroit', body: 'Maison, parking d\u2019entreprise, copropri\u00e9t\u00e9 ou commerce ; nombre de bornes et puissance si tu les connais.' },
-        { title: 'Trois \u00e9lectriciens re\u00e7oivent ta demande', body: 'Actifs dans ta province, inscrits avec leur num\u00e9ro d\u2019entreprise.' },
+        { title: 'Jusqu’à trois électriciens prennent ta demande', body: 'Actifs dans ta province, inscrits avec leur num\u00e9ro d\u2019entreprise.' },
         { title: 'Ils chiffrent l\u2019installation compl\u00e8te', body: 'Borne, c\u00e2blage, protection au tableau, mise en service ; pour une voiture de soci\u00e9t\u00e9, la refacturation des recharges.' },
       ],
       faq: [
@@ -528,7 +528,7 @@ const fr = {
       why: 'Le couvreur est l\u2019un des m\u00e9tiers les plus en p\u00e9nurie en Wallonie (liste Forem 2026). Trouver trois entreprises disponibles prend du temps : on le fait pour toi.',
       steps: [
         { title: 'Tu d\u00e9cris ton toit', body: 'Surface approximative, type de couverture (tuiles, ardoises, toit plat), ann\u00e9e de la maison, fuite \u00e9ventuelle.' },
-        { title: 'Trois couvreurs re\u00e7oivent ta demande', body: 'Actifs dans ta province, inscrits avec leur num\u00e9ro d\u2019entreprise.' },
+        { title: 'Jusqu’à trois couvreurs prennent ta demande', body: 'Actifs dans ta province, inscrits avec leur num\u00e9ro d\u2019entreprise.' },
         { title: 'Ils montent voir, puis chiffrent', body: 'Un toit se juge sur place. Compare ce que chaque devis comprend : isolation, zinguerie, \u00e9chafaudage, \u00e9vacuation des d\u00e9chets.' },
       ],
       faq: [
@@ -539,20 +539,20 @@ const fr = {
     },
   },
   business: {
-    title: 'Trois devis pour vos chantiers, sans chercher.',
-    lead: 'Syndics, entreprises, communes : d\u00e9crivez le chantier une fois. YouSeed le transmet \u00e0 trois professionnels de votre province, qui vous répondent en général sous 24 h, sans voir votre téléphone ni votre e-mail.',
+    title: 'Jusqu’à trois devis pour vos chantiers, sans chercher.',
+    lead: 'Syndics, entreprises, communes : d\u00e9crivez le chantier une fois. YouSeed le transmet \u00e0 trois professionnels au plus de votre province, qui vous répondent en général sous 24 h, sans voir votre téléphone ni votre e-mail.',
     cta: 'D\u00e9crire un chantier',
     note: '1 € par demande ; gratuit pour les communes. Sans engagement.',
     audiencesTitle: 'Votre situation',
     audiences: [
       { title: 'Syndics de copropri\u00e9t\u00e9', body: 'L\u2019assembl\u00e9e g\u00e9n\u00e9rale demande plusieurs devis pour la toiture ou des bornes au parking ? Vous d\u00e9crivez le chantier une fois et recevez jusqu\u2019\u00e0 trois offres \u00e0 pr\u00e9senter aux copropri\u00e9taires.', cta: 'Demander des devis pour un immeuble' },
-      { title: 'Entreprises et flottes', body: 'Depuis 2026, seules les voitures de soci\u00e9t\u00e9 z\u00e9ro \u00e9mission restent enti\u00e8rement d\u00e9ductibles. Bornes au parking, recharge au domicile des employ\u00e9s, b\u00e2timent qui consomme moins : trois installateurs vous r\u00e9pondent.', cta: 'Demander des devis pour mon entreprise' },
+      { title: 'Entreprises et flottes', body: 'Depuis 2026, seules les voitures de soci\u00e9t\u00e9 z\u00e9ro \u00e9mission restent enti\u00e8rement d\u00e9ductibles. Bornes au parking, recharge au domicile des employ\u00e9s, b\u00e2timent qui consomme moins : jusqu’à trois installateurs vous r\u00e9pondent.', cta: 'Demander des devis pour mon entreprise' },
       { title: 'Communes, \u00e9coles, associations', body: 'Vous pr\u00e9parez un projet et cherchez des prestataires \u00e0 consulter ? Nous vous pr\u00e9sentons des entreprises actives dans votre province ; vous gardez la main sur votre proc\u00e9dure de march\u00e9 public.', cta: 'D\u00e9crire notre projet' },
     ],
     howTitle: 'Comment \u00e7a se passe',
     how: [
       { title: 'Vous d\u00e9crivez le chantier', body: 'Secteur, adresse, d\u00e9lai, budget si vous l\u2019avez. Deux minutes, pas de compte \u00e0 cr\u00e9er.' },
-      { title: 'Trois professionnels le re\u00e7oivent', body: 'Actifs dans ce m\u00e9tier et dans votre province, inscrits avec leur num\u00e9ro d\u2019entreprise.' },
+      { title: 'Jusqu’à trois professionnels le prennent', body: 'Actifs dans ce m\u00e9tier et dans votre province, inscrits avec leur num\u00e9ro d\u2019entreprise.' },
       { title: 'Vous comparez et d\u00e9cidez', body: 'Ils vous écrivent et déposent leur devis sur votre page privée. Vous choisissez librement, ou personne : rien ne vous engage.' },
     ],
     costTitle: 'Ce que \u00e7a vous co\u00fbte : rien',
@@ -583,10 +583,10 @@ const fr = {
       { q: 'Qui voit nos coordonn\u00e9es ?', a: 'Personne tant que vous n’avez pas accepté un devis : les professionnels reçoivent le chantier sans votre téléphone ni votre e-mail. Seul celui dont vous acceptez le devis reçoit vos coordonnées.' },
     ],
     closingTitle: 'Un chantier \u00e0 faire chiffrer ?',
-    closingLead: 'D\u00e9crivez-le en deux minutes : trois professionnels de votre province vous r\u00e9pondent.',
+    closingLead: 'D\u00e9crivez-le en deux minutes : jusqu’à trois professionnels de votre province vous r\u00e9pondent.',
   },
   about: {
-    title: 'Une demande, trois pros. Rien de plus.',
+    title: 'Une demande, jusqu’à trois pros. Rien de plus.',
     lead: 'YouSeed est un service belge de mise en relation : quelqu\u2019un d\u00e9crit un projet, nous le transmettons \u00e0 trois professionnels au maximum, dans son secteur et sa province.',
     nameTitle: 'Pourquoi \u00ab YouSeed \u00bb',
     nameBody: 'You + seed : un clin d\u2019\u0153il \u00e0 Youssef, le fondateur, et \u00e0 la graine. Chaque demande est une graine ; notre travail est de la faire arriver chez les bonnes personnes.',
@@ -751,7 +751,7 @@ const nl: Dictionary = {
   meta: {
     title: 'YouSeed — Eén aanvraag, drie betrouwbare vakmensen in je buurt',
     description:
-      'Warmtepomp, zonnepanelen, dakwerken, ramen, kantoorschoonmaak: beschrijf je project, YouSeed bezorgt het aan drie vakmensen in je regio. 1 € om je aanvraag te planten.',
+      'Warmtepomp, zonnepanelen, dakwerken, ramen, kantoorschoonmaak: beschrijf je project, YouSeed bezorgt het aan hoogstens drie vakmensen in je regio. 1 € om je aanvraag te planten.',
   },
   nav: {
     skip: 'Naar de inhoud',
@@ -767,8 +767,8 @@ const nl: Dictionary = {
   },
   seo: {
     request: {
-      title: 'Drie offertes aanvragen — YouSeed',
-      description: 'Beschrijf je project in twee minuten: werken, energie of diensten voor je bedrijf. Drie vakmensen uit je provincie antwoorden je, zonder je nummer te zien. 1 € om je aanvraag te planten.',
+      title: 'Tot drie offertes aanvragen — YouSeed',
+      description: 'Beschrijf je project in twee minuten: werken, energie of diensten voor je bedrijf. Tot drie vakmensen uit je provincie antwoorden je, zonder je nummer te zien. 1 € om je aanvraag te planten.',
     },
     pros: {
       title: 'Klantaanvragen ontvangen — YouSeed voor vakmensen',
@@ -778,7 +778,7 @@ const nl: Dictionary = {
     client: { title: 'Mijn aanvraag — YouSeed', description: 'Je privépagina: de berichten en offertes van de vakmensen die je aanvraag ontvingen.' },
     business: {
       title: 'Offertes voor bedrijven, syndici en gemeenten — YouSeed',
-      description: 'Laadpalen voor uw vloot, het dak van een mede-eigendom, de schoonmaak van de kantoren, groenonderhoud: beschrijf de werf één keer, drie vakmensen antwoorden u. 1 € per aanvraag; gratis voor gemeenten.',
+      description: 'Laadpalen voor uw vloot, het dak van een mede-eigendom, de schoonmaak van de kantoren, groenonderhoud: beschrijf de werf één keer, tot drie vakmensen antwoorden u. 1 € per aanvraag; gratis voor gemeenten.',
     },
     about: {
       title: 'Over ons — YouSeed',
@@ -787,8 +787,8 @@ const nl: Dictionary = {
     contact: { title: 'Contact — YouSeed', description: 'Een vraag over een aanvraag, een pro-account of een samenwerking? Schrijf naar YouSeed.' },
     unsubscribe: { title: 'Uitschrijven — YouSeed', description: 'Geen prospectiemails van YouSeed meer ontvangen.' },
     notFound: { title: 'Pagina niet gevonden — YouSeed', description: 'Deze pagina bestaat niet (meer).' },
-    sector: (name: string) => `${name}: drie offertes in België — YouSeed`,
-    sectorIn: (name: string, region: string) => `${name} — ${region}: drie offertes — YouSeed`,
+    sector: (name: string) => `${name}: tot drie offertes in België — YouSeed`,
+    sectorIn: (name: string, region: string) => `${name} — ${region}: tot drie offertes — YouSeed`,
   },
   common: {
     back: 'Terug',
@@ -800,8 +800,8 @@ const nl: Dictionary = {
     genericError: 'Dat lukte niet. Probeer het zo meteen opnieuw.',
   },
   hero: {
-    title: 'Zaai je aanvraag. Drie vakmensen antwoorden.',
-    lead: 'Twee klikken, en je project gaat naar drie vakmensen in je regio. Ze schrijven je meestal binnen 24 uur. Je nummer blijft verborgen.',
+    title: 'Zaai je aanvraag. Tot drie vakmensen antwoorden.',
+    lead: 'Twee klikken, en je project gaat naar hoogstens drie vakmensen in je regio. Ze schrijven je meestal binnen 24 uur. Je nummer blijft verborgen.',
     sectorLegend: 'Je project',
     needLegend: 'Wat je nodig hebt',
     cta: 'Mijn aanvraag zaaien',
@@ -814,7 +814,7 @@ const nl: Dictionary = {
     title: 'Hoe het groeit',
     steps: [
       { title: 'Je plant je aanvraag', body: 'Twee minuten, een paar klikken. Geen account nodig.' },
-      { title: 'Drie vakmensen ontvangen ze', body: 'Maximaal drie, actief in jouw sector en regio, ingeschreven met een geldig ondernemingsnummer.' },
+      { title: 'Tot drie vakmensen nemen ze', body: 'Maximaal drie, actief in jouw sector en regio, ingeschreven met een geldig ondernemingsnummer.' },
       { title: 'Je vergelijkt, je kiest', body: 'Berichten en offertes komen op je privépagina; je telefoonnummer en e-mailadres blijven verborgen tot je kiest.' },
     ],
     note: 'Past geen enkele offerte? Je weigert met één klik: niets te betalen, niemand valt je lastig.',
@@ -842,7 +842,7 @@ const nl: Dictionary = {
   trust: {
     title: 'Wat we beloven',
     items: [
-      { figure: '3', label: 'vakmensen maximaal', body: 'Je aanvraag gaat naar drie vakmensen, niet één meer, elk ingeschreven met een ondernemingsnummer.' },
+      { figure: '3', label: 'vakmensen maximaal', body: 'Je aanvraag gaat naar hoogstens drie vakmensen, niet één meer, elk ingeschreven met een ondernemingsnummer.' },
       { figure: 'Privé', label: 'je telefoon, je e-mail', body: 'De vakmensen schrijven je op je privépagina. Je gegevens gaan alleen naar de vakman van wie je de offerte aanvaardt.' },
       { figure: '24 u', label: 'voor een eerste antwoord', body: 'Dat is de gebruikelijke tijd tussen je aanvraag en het eerste bericht van een vakman.' },
       { figure: '1 €', label: 'voor jou', body: 'Eén keer, om je aanvraag te planten. De vakmensen betalen de rest van de dienst.' },
@@ -852,14 +852,14 @@ const nl: Dictionary = {
     title: 'Voor wie is het',
     lead: 'Particulier, bedrijf, syndicus of gemeente: de aanvraag verandert, het principe blijft hetzelfde.',
     items: [
-      { title: 'Particulieren', body: 'Een warmtepomp, een laadpaal thuis, een dak dat vernieuwd moet worden: beschrijf je project, drie vakmensen uit je provincie antwoorden je, zonder je nummer te zien.', cta: 'Aanvraag doen' },
-      { title: 'Bedrijven & syndici', body: 'Laadpalen voor uw bedrijfswagens, het dak van een mede-eigendom, de schoonmaak of het ontbijt op kantoor: drie offertes om voor te leggen, zonder zoeken.', cta: 'Bekijk voor bedrijven' },
+      { title: 'Particulieren', body: 'Een warmtepomp, een laadpaal thuis, een dak dat vernieuwd moet worden: beschrijf je project, tot drie vakmensen uit je provincie antwoorden je, zonder je nummer te zien.', cta: 'Aanvraag doen' },
+      { title: 'Bedrijven & syndici', body: 'Laadpalen voor uw bedrijfswagens, het dak van een mede-eigendom, de schoonmaak of het ontbijt op kantoor: tot drie offertes om voor te leggen, zonder zoeken.', cta: 'Bekijk voor bedrijven' },
       { title: 'Gemeenten, scholen, verenigingen', body: 'Wij stellen u betrouwbare bedrijven voor; u behoudt de controle over uw overheidsopdracht.', cta: 'Ons project beschrijven' },
     ],
   },
   closing: {
-    title: 'Klaar om drie offertes te vergelijken?',
-    lead: 'Twee minuten om je project te beschrijven, drie vakmensen om erop te antwoorden.',
+    title: 'Klaar om tot drie offertes te vergelijken?',
+    lead: 'Twee minuten om je project te beschrijven, tot drie vakmensen om erop te antwoorden.',
     cta: 'Mijn aanvraag doen',
     note: '1 € om je aanvraag te planten.',
   },
@@ -1080,7 +1080,7 @@ const nl: Dictionary = {
   sectorPage: {
     services: 'Wat we dekken',
     ticket: 'Gebruikelijk budget',
-    cta: 'Drie offertes aanvragen',
+    cta: 'Tot drie offertes aanvragen',
     prosTitle: (sector: string) => `Vakman in ${sector.toLowerCase()}?`,
     prosCta: 'Deze aanvragen ontvangen',
     price: 'Prijs per contact voor vakmensen',
@@ -1158,7 +1158,7 @@ const nl: Dictionary = {
       why: 'De prijs van een installatie hangt af van het dak, de omvormer en de batterij, en verschilt sterk van installateur tot installateur. Drie offertes vergelijken is de eenvoudigste manier om de juiste prijs te betalen.',
       steps: [
         { title: 'Je beschrijft je dak en je verbruik', body: 'Type dak, oriëntatie als je die kent, jaarverbruik, met of zonder batterij.' },
-        { title: 'Drie installateurs ontvangen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Tot drie installateurs nemen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze dimensioneren en maken een offerte', body: 'Aantal panelen, omvormer, batterij, geschatte opbrengst: vergelijk materiaal en garanties, niet alleen de prijs.' },
       ],
       faq: [
@@ -1171,7 +1171,7 @@ const nl: Dictionary = {
       why: 'Ramen vervangen is een van de duurste posten van een renovatie, en de prijs per vierkante meter kan verdubbelen naargelang het materiaal en het glas. Drie offertes op dezelfde afmetingen laten je echt vergelijken.',
       steps: [
         { title: 'Je beschrijft je ramen', body: 'Aantal ramen, gewenst materiaal, beglazing, voordeur of rolluiken erbij.' },
-        { title: 'Drie schrijnwerkers ontvangen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Tot drie schrijnwerkers nemen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze meten op en maken een offerte', body: 'Een offerte voor ramen wordt op maat gemaakt. Vergelijk het profiel, het glas, het beslag en wat de plaatsing omvat (afwerking, afvoer van de oude ramen).' },
       ],
       faq: [
@@ -1184,7 +1184,7 @@ const nl: Dictionary = {
       why: 'De regels rond de energieprestatie van woningen worden in de drie gewesten strenger: in Vlaanderen moet een woning die met label E of F gekocht is al binnen vijf jaar gerenoveerd worden. Isoleren is de eerste stap van een energierenovatie, en bedrijven hebben wachttijden.',
       steps: [
         { title: 'Je beschrijft het gebouw', body: 'Type woning, bouwjaar, wat je wilt isoleren (muren, vloer, zolder) en de geschatte oppervlakte.' },
-        { title: 'Drie bedrijven ontvangen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Tot drie bedrijven nemen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze komen kijken en maken een offerte', body: 'De staat van de muren bepaalt de techniek. Vergelijk het isolatiemateriaal, de dikte, de afwerking en wat de offerte omvat (stelling, dorpels, aansluitingen).' },
       ],
       faq: [
@@ -1197,7 +1197,7 @@ const nl: Dictionary = {
       why: 'Over een schoonmaakcontract onderhandelt u voor lange tijd: enkele euro’s verschil per uur zijn duizenden euro’s per jaar. Drie offertes op hetzelfde lastenboek tonen meteen wie de juiste prijs geeft.',
       steps: [
         { title: 'U beschrijft uw lokalen', body: 'Oppervlakte, type lokalen, gewenste frequentie, tijdstip, ramen of niet.' },
-        { title: 'Drie schoonmaakbedrijven ontvangen uw aanvraag', body: 'Actief in uw provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Tot drie schoonmaakbedrijven nemen uw aanvraag', body: 'Actief in uw provincie, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze komen langs en maken een offerte', body: 'Vergelijk het aantal voorziene uren, wat inbegrepen is (producten, materiaal, vervanging bij afwezigheid) en de looptijd.' },
       ],
       faq: [
@@ -1210,7 +1210,7 @@ const nl: Dictionary = {
       why: 'Goede tuiniers hebben hun agenda vol zodra de winter voorbij is. Wie zijn aanvraag vóór het seizoen doet, kan kiezen, zeker voor een jaarcontract.',
       steps: [
         { title: 'Je beschrijft het terrein', body: 'Oppervlakte, wat er moet gebeuren (maaien, hagen, bomen, aanleg) en de gewenste frequentie.' },
-        { title: 'Drie tuiniers ontvangen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Tot drie tuiniers nemen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze komen kijken en maken een offerte', body: 'Vergelijk het aantal beurten, wat inbegrepen is (afvoer van groenafval, machines) en de prijs per uur of forfaitair.' },
       ],
       faq: [
@@ -1223,7 +1223,7 @@ const nl: Dictionary = {
       why: 'Een ontbijt of lunch die elke week geleverd wordt, is een contract voor een jaar. Drie voorstellen voor dezelfde bestelling tonen de verschillen in prijs en kwaliteit voor u zich engageert.',
       steps: [
         { title: 'U beschrijft de bestelling', body: 'Aantal personen, dag en uur van levering, frequentie, dieetwensen (vegetarisch, glutenvrij, halal).' },
-        { title: 'Drie bakkers of cateraars ontvangen uw aanvraag', body: 'Actief in uw provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Tot drie bakkers of cateraars nemen uw aanvraag', body: 'Actief in uw provincie, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze stellen een formule en een prijs voor', body: 'Vergelijk de prijs per persoon, de leveringskosten, de minimumbestelling en de voorwaarden om te stoppen of te wijzigen.' },
       ],
       faq: [
@@ -1236,7 +1236,7 @@ const nl: Dictionary = {
       why: 'Een website bestelt u zelden twee keer: prijs, termijn en wat inbegrepen is, lopen sterk uiteen. Drie offertes voor hetzelfde project tonen wie uw behoefte begrepen heeft.',
       steps: [
         { title: 'U beschrijft het project', body: 'Soort site, aantal pagina’s, verwachte functies (afspraken, betaling, klantenzone), teksten en beelden al klaar of niet.' },
-        { title: 'Drie ontwikkelaars of bureaus ontvangen uw aanvraag', body: 'Eerst uit uw land. Het werk gebeurt op afstand: is er niemand bij u, dan gaat de aanvraag elders in Europa.' },
+        { title: 'Tot drie ontwikkelaars of bureaus nemen uw aanvraag', body: 'Eerst uit uw land. Het werk gebeurt op afstand: is er niemand bij u, dan gaat de aanvraag elders in Europa.' },
         { title: 'Ze bezorgen een offerte', body: 'Vergelijk wat inbegrepen is: design, teksten, hosting, onderhoud, opleiding, en van wie de code is.' },
       ],
       faq: [
@@ -1249,7 +1249,7 @@ const nl: Dictionary = {
       why: 'Sinds 1 januari 2026 geldt 6 % btw op warmtepompen voor privéwoningen, en gekwalificeerde installateurs zijn schaars: je doet je aanvraag best vroeg.',
       steps: [
         { title: 'Je beschrijft je woning', body: 'Type woning, oppervlakte, huidige verwarming, wat je overweegt (lucht-water, lucht-lucht, geothermie).' },
-        { title: 'Drie installateurs ontvangen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Tot drie installateurs nemen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze komen kijken en maken een offerte', body: 'Een warmtepomp wordt ter plaatse gedimensioneerd: vergelijk offertes, merken en garanties voor je kiest.' },
       ],
       faq: [
@@ -1262,7 +1262,7 @@ const nl: Dictionary = {
       why: 'Sinds 2026 zijn alleen emissievrije bedrijfswagens nog volledig aftrekbaar: bedrijven rusten hun parking uit, en vaak ook de woning van hun werknemers.',
       steps: [
         { title: 'Je beschrijft de plek', body: 'Woning, bedrijfsparking, mede-eigendom of handelszaak; aantal laadpalen en vermogen als je die kent.' },
-        { title: 'Drie elektriciens ontvangen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Tot drie elektriciens nemen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze begroten de volledige installatie', body: 'Laadpaal, bekabeling, beveiliging in de zekeringkast, indienststelling; voor een bedrijfswagen ook de terugbetaling van het laden.' },
       ],
       faq: [
@@ -1275,7 +1275,7 @@ const nl: Dictionary = {
       why: 'Dakdekkers horen tot de moeilijkst te vinden vakmensen; in Wallonië staat het beroep bij de grootste knelpuntberoepen (Forem-lijst 2026). Drie beschikbare bedrijven zoeken kost tijd: wij doen het voor jou.',
       steps: [
         { title: 'Je beschrijft je dak', body: 'Geschatte oppervlakte, type dakbedekking (pannen, leien, plat dak), bouwjaar, eventueel lek.' },
-        { title: 'Drie dakdekkers ontvangen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Tot drie dakdekkers nemen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze komen kijken, dan volgt de offerte', body: 'Een dak beoordeel je ter plaatse. Vergelijk wat elke offerte omvat: isolatie, zinkwerk, stelling, afvoer van afval.' },
       ],
       faq: [
@@ -1286,8 +1286,8 @@ const nl: Dictionary = {
     },
   },
   business: {
-    title: 'Drie offertes voor uw werven, zonder zoeken.',
-    lead: 'Syndici, bedrijven, gemeenten: beschrijf de werf één keer. YouSeed bezorgt ze aan drie vakmensen uit uw provincie, die u meestal binnen 24 uur antwoorden, zonder uw telefoonnummer of e-mailadres te zien.',
+    title: 'Tot drie offertes voor uw werven, zonder zoeken.',
+    lead: 'Syndici, bedrijven, gemeenten: beschrijf de werf één keer. YouSeed bezorgt ze aan hoogstens drie vakmensen uit uw provincie, die u meestal binnen 24 uur antwoorden, zonder uw telefoonnummer of e-mailadres te zien.',
     cta: 'Een werf beschrijven',
     note: '1 € om uw aanvraag te planten. Gratis voor gemeenten.',
     audiencesTitle: 'Uw situatie',
@@ -1299,7 +1299,7 @@ const nl: Dictionary = {
     howTitle: 'Hoe het verloopt',
     how: [
       { title: 'U beschrijft de werf', body: 'Sector, adres, termijn, budget als u dat hebt. Twee minuten, geen account nodig.' },
-      { title: 'Drie vakmensen ontvangen ze', body: 'Actief in dat vak en in uw provincie, ingeschreven met hun ondernemingsnummer.' },
+      { title: 'Tot drie vakmensen nemen ze', body: 'Actief in dat vak en in uw provincie, ingeschreven met hun ondernemingsnummer.' },
       { title: 'U vergelijkt en beslist', body: 'Ze schrijven u en bezorgen hun offerte op uw privépagina. U kiest vrij, of niemand: u zit nergens aan vast.' },
     ],
     costTitle: 'Wat het u kost: niets',
@@ -1330,10 +1330,10 @@ const nl: Dictionary = {
       { q: 'Wie ziet onze gegevens?', a: 'Niemand zolang u geen offerte aanvaard hebt: de vakmensen ontvangen de werf zonder uw telefoonnummer of e-mailadres. Alleen de vakman van wie u de offerte aanvaardt, krijgt uw gegevens.' },
     ],
     closingTitle: 'Een werf waarvoor u offertes zoekt?',
-    closingLead: 'Beschrijf ze in twee minuten: drie vakmensen uit uw provincie antwoorden u.',
+    closingLead: 'Beschrijf ze in twee minuten: tot drie vakmensen uit uw provincie antwoorden u.',
   },
   about: {
-    title: 'Eén aanvraag, drie vakmensen. Meer niet.',
+    title: 'Eén aanvraag, tot drie vakmensen. Meer niet.',
     lead: 'YouSeed is een Belgische dienst die mensen met een project in contact brengt met maximaal drie vakmensen, in hun sector en hun provincie.',
     nameTitle: 'Waarom ‘YouSeed’',
     nameBody: 'You + seed: een knipoog naar Youssef, de oprichter, en naar het zaadje. Elke aanvraag is een zaadje; ons werk is ervoor zorgen dat het bij de juiste mensen terechtkomt.',
@@ -1496,7 +1496,7 @@ const en: Dictionary = {
   meta: {
     title: 'YouSeed — One request, three trusted pros near you',
     description:
-      'Heat pumps, solar panels, roofing, windows, office cleaning: describe your project and YouSeed sends it to three professionals in your area. €1 to plant your request.',
+      'Heat pumps, solar panels, roofing, windows, office cleaning: describe your project and YouSeed sends it to at most three professionals in your area. €1 to plant your request.',
   },
   nav: {
     skip: 'Skip to content',
@@ -1512,8 +1512,8 @@ const en: Dictionary = {
   },
   seo: {
     request: {
-      title: 'Get three quotes — YouSeed',
-      description: 'Describe your project in two minutes: building works, energy or services for your company. Three professionals in your province reply, without seeing your number. €1 to plant your request.',
+      title: 'Get up to three quotes — YouSeed',
+      description: 'Describe your project in two minutes: building works, energy or services for your company. Up to three professionals in your province reply, without seeing your number. €1 to plant your request.',
     },
     pros: {
       title: 'Get client requests — YouSeed for pros',
@@ -1523,7 +1523,7 @@ const en: Dictionary = {
     client: { title: 'My request — YouSeed', description: 'Your private page: messages and quotes from the professionals who received your request.' },
     business: {
       title: 'Quotes for companies, building managers and municipalities — YouSeed',
-      description: 'Chargers for your fleet, the roof of an apartment building, office cleaning, grounds maintenance: describe the job once and three professionals reply. €1 per request; free for municipalities.',
+      description: 'Chargers for your fleet, the roof of an apartment building, office cleaning, grounds maintenance: describe the job once and up to three professionals reply. €1 per request; free for municipalities.',
     },
     about: {
       title: 'About — YouSeed',
@@ -1532,8 +1532,8 @@ const en: Dictionary = {
     contact: { title: 'Contact — YouSeed', description: 'A question about a request, a pro account or a partnership? Write to YouSeed.' },
     unsubscribe: { title: 'Unsubscribe — YouSeed', description: 'Stop receiving prospecting emails from YouSeed.' },
     notFound: { title: 'Page not found — YouSeed', description: 'This page doesn’t exist (anymore).' },
-    sector: (name: string) => `${name}: three quotes in Belgium — YouSeed`,
-    sectorIn: (name: string, region: string) => `${name} — ${region}: three quotes — YouSeed`,
+    sector: (name: string) => `${name}: up to three quotes in Belgium — YouSeed`,
+    sectorIn: (name: string, region: string) => `${name} — ${region}: up to three quotes — YouSeed`,
   },
   common: {
     back: 'Back',
@@ -1545,8 +1545,8 @@ const en: Dictionary = {
     genericError: 'That didn’t work. Try again in a moment.',
   },
   hero: {
-    title: 'Plant your request. Three pros reply.',
-    lead: 'Two clicks, and your project goes to three pros in your area. They usually write within 24 hours. Your number stays hidden.',
+    title: 'Plant your request. Up to three pros reply.',
+    lead: 'Two clicks, and your project goes to at most three pros in your area. They usually write within 24 hours. Your number stays hidden.',
     sectorLegend: 'Your project',
     needLegend: 'What you need',
     cta: 'Plant my request',
@@ -1559,7 +1559,7 @@ const en: Dictionary = {
     title: 'How it grows',
     steps: [
       { title: 'You plant your request', body: 'Two minutes, a few clicks. No account to create.' },
-      { title: 'Three pros receive it', body: 'Three at most, active in your sector and area, registered with a valid company number.' },
+      { title: 'Up to three pros take it', body: 'Three at most, active in your sector and area, registered with a valid company number.' },
       { title: 'You compare, you choose', body: 'Messages and quotes arrive on your private page; your phone number and email stay hidden until you choose.' },
     ],
     note: 'No quote suits you? Decline in one click: nothing to pay, nobody chases you.',
@@ -1587,7 +1587,7 @@ const en: Dictionary = {
   trust: {
     title: 'What we commit to',
     items: [
-      { figure: '3', label: 'pros at most', body: 'Your request goes to three professionals, not one more, each registered with a company number.' },
+      { figure: '3', label: 'pros at most', body: 'Your request goes to at most three professionals, not one more, each registered with a company number.' },
       { figure: 'Private', label: 'your phone, your email', body: 'Pros write to you on your private page. Your details only go to the one whose quote you accept.' },
       { figure: '24 h', label: 'for a first reply', body: 'That is the usual time between your request and a pro’s first message.' },
       { figure: '€1', label: 'for you', body: 'Once, to plant your request. The pros pay for the rest of the service.' },
@@ -1597,14 +1597,14 @@ const en: Dictionary = {
     title: 'Who it’s for',
     lead: 'Individual, company, building manager or municipality: the request changes, the principle stays the same.',
     items: [
-      { title: 'Individuals', body: 'A heat pump, a charger at home, a roof to redo: describe your project and three pros in your province reply, without seeing your number.', cta: 'Make a request' },
-      { title: 'Companies & building managers', body: 'Chargers for your company cars, the roof of an apartment building, office cleaning or breakfast: three quotes to put on the table, no searching.', cta: 'See for companies' },
+      { title: 'Individuals', body: 'A heat pump, a charger at home, a roof to redo: describe your project and up to three pros in your province reply, without seeing your number.', cta: 'Make a request' },
+      { title: 'Companies & building managers', body: 'Chargers for your company cars, the roof of an apartment building, office cleaning or breakfast: up to three quotes to put on the table, no searching.', cta: 'See for companies' },
       { title: 'Municipalities, schools, non-profits', body: 'We introduce reliable companies; you stay in control of your public procurement.', cta: 'Describe our project' },
     ],
   },
   closing: {
-    title: 'Ready to compare three quotes?',
-    lead: 'Two minutes to describe your project, three professionals to answer it.',
+    title: 'Ready to compare up to three quotes?',
+    lead: 'Two minutes to describe your project, up to three professionals to answer it.',
     cta: 'Make my request',
     note: '€1 to plant your request.',
   },
@@ -1825,7 +1825,7 @@ const en: Dictionary = {
   sectorPage: {
     services: 'What we cover',
     ticket: 'Usual budget',
-    cta: 'Get three quotes',
+    cta: 'Get up to three quotes',
     prosTitle: (sector: string) => `${sector} professional?`,
     prosCta: 'Get these requests',
     price: 'Price per contact for pros',
@@ -1903,7 +1903,7 @@ const en: Dictionary = {
       why: 'The price of a system depends on the roof, the inverter and the battery, and varies a lot from one installer to the next. Comparing three quotes is the simplest way to pay a fair price.',
       steps: [
         { title: 'You describe your roof and your usage', body: 'Roof type, orientation if you know it, yearly consumption, battery or not.' },
-        { title: 'Three installers receive your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'Up to three installers take your request', body: 'Active in your province, registered with their company number.' },
         { title: 'They size the system and quote', body: 'Number of panels, inverter, battery, estimated output: compare equipment and warranties, not only the price.' },
       ],
       faq: [
@@ -1916,7 +1916,7 @@ const en: Dictionary = {
       why: 'Replacing windows is one of the most expensive jobs in a renovation, and the price per square metre can double depending on material and glazing. Three quotes on the same measurements let you really compare.',
       steps: [
         { title: 'You describe your windows', body: 'Number of windows, material wanted, glazing, front door or shutters to include.' },
-        { title: 'Three joiners receive your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'Up to three joiners take your request', body: 'Active in your province, registered with their company number.' },
         { title: 'They measure, then quote', body: 'Window quotes are made to measure. Compare the profile, the glazing, the hardware and what fitting includes (finishing, removal of the old frames).' },
       ],
       faq: [
@@ -1929,7 +1929,7 @@ const en: Dictionary = {
       why: 'Energy performance rules for homes are tightening in all three Regions: in Flanders, a home bought with an E or F label already has to be renovated within five years. Insulation is the first step of an energy retrofit, and companies have waiting lists.',
       steps: [
         { title: 'You describe the building', body: 'Type of house, year built, what you want to insulate (walls, floor, loft) and the rough area.' },
-        { title: 'Three companies receive your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'Up to three companies take your request', body: 'Active in your province, registered with their company number.' },
         { title: 'They visit and quote', body: 'The state of the walls decides the technique. Compare the insulation material, its thickness, the finish and what the quote includes (scaffolding, sills, junctions).' },
       ],
       faq: [
@@ -1942,7 +1942,7 @@ const en: Dictionary = {
       why: 'A cleaning contract runs for years: a few euros’ difference per hour adds up to thousands a year. Three offers on the same specification show at once who is priced right.',
       steps: [
         { title: 'You describe your premises', body: 'Area, type of premises, frequency wanted, time of day, windows or not.' },
-        { title: 'Three cleaning companies receive your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'Up to three cleaning companies take your request', body: 'Active in your province, registered with their company number.' },
         { title: 'They visit and quote', body: 'Compare the hours planned, what is included (products, equipment, cover for absences) and the contract length.' },
       ],
       faq: [
@@ -1955,7 +1955,7 @@ const en: Dictionary = {
       why: 'Good gardeners fill their diaries as soon as winter ends. Sending your request before the season gives you a choice, especially for a yearly maintenance contract.',
       steps: [
         { title: 'You describe the grounds', body: 'Size, what needs doing (mowing, hedges, trees, landscaping) and how often.' },
-        { title: 'Three gardeners receive your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'Up to three gardeners take your request', body: 'Active in your province, registered with their company number.' },
         { title: 'They visit and quote', body: 'Compare the number of visits, what is included (green waste removal, machinery) and the hourly or fixed price.' },
       ],
       faq: [
@@ -1968,7 +1968,7 @@ const en: Dictionary = {
       why: 'A breakfast or lunch delivered every week is a year-long contract. Three proposals for the same order show the gaps in price and quality before you commit.',
       steps: [
         { title: 'You describe the order', body: 'Number of people, delivery day and time, frequency, diets to cater for (vegetarian, gluten-free, halal).' },
-        { title: 'Three bakers or caterers receive your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'Up to three bakers or caterers take your request', body: 'Active in your province, registered with their company number.' },
         { title: 'They propose a formula and a price', body: 'Compare the price per person, delivery fees, minimum order and the terms for stopping or changing.' },
       ],
       faq: [
@@ -1981,7 +1981,7 @@ const en: Dictionary = {
       why: 'You rarely order a website twice: price, timing and what is included vary widely. Three quotes on the same project show who understood what you need.',
       steps: [
         { title: 'You describe the project', body: 'Type of site, number of pages, features expected (booking, payment, client area), copy and images ready or not.' },
-        { title: 'Three developers or agencies receive your request', body: 'From your country first. The work is done remotely: if nobody is available there, the request goes elsewhere in Europe.' },
+        { title: 'Up to three developers or agencies take your request', body: 'From your country first. The work is done remotely: if nobody is available there, the request goes elsewhere in Europe.' },
         { title: 'They send a quote', body: 'Compare what is included: design, copywriting, hosting, maintenance, training, and who owns the code.' },
       ],
       faq: [
@@ -1994,7 +1994,7 @@ const en: Dictionary = {
       why: 'Since 1 January 2026, VAT on heat pumps is 6% for private homes, and qualified installers are scarce: better to send your request early.',
       steps: [
         { title: 'You describe your home', body: 'Type of house, floor area, current heating, what you have in mind (air-to-water, air-to-air, geothermal).' },
-        { title: 'Three installers receive your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'Up to three installers take your request', body: 'Active in your province, registered with their company number.' },
         { title: 'They visit and quote', body: 'A heat pump is sized on site: compare quotes, brands and warranties before you choose.' },
       ],
       faq: [
@@ -2007,7 +2007,7 @@ const en: Dictionary = {
       why: 'Since 2026, only zero-emission company cars remain fully tax-deductible: companies are equipping their car parks, and often their employees’ homes.',
       steps: [
         { title: 'You describe the location', body: 'Home, company car park, apartment building or shop; number of chargers and power if you know them.' },
-        { title: 'Three electricians receive your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'Up to three electricians take your request', body: 'Active in your province, registered with their company number.' },
         { title: 'They quote the full installation', body: 'Charger, cabling, protection in the fuse box, commissioning; for a company car, reimbursement of charging costs.' },
       ],
       faq: [
@@ -2020,7 +2020,7 @@ const en: Dictionary = {
       why: 'Roofer is one of the trades in shortest supply in Wallonia (Forem 2026 list). Finding three available companies takes time: we do it for you.',
       steps: [
         { title: 'You describe your roof', body: 'Approximate area, type of covering (tiles, slates, flat roof), year the house was built, any leak.' },
-        { title: 'Three roofers receive your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'Up to three roofers take your request', body: 'Active in your province, registered with their company number.' },
         { title: 'They take a look, then quote', body: 'A roof is assessed on site. Compare what each quote includes: insulation, flashing, scaffolding, waste removal.' },
       ],
       faq: [
@@ -2031,8 +2031,8 @@ const en: Dictionary = {
     },
   },
   business: {
-    title: 'Three quotes for your jobs, no searching.',
-    lead: 'Building managers, companies, municipalities: describe the job once. YouSeed sends it to three professionals in your province, who usually reply within 24 hours, without seeing your phone number or email.',
+    title: 'Up to three quotes for your jobs, no searching.',
+    lead: 'Building managers, companies, municipalities: describe the job once. YouSeed sends it to at most three professionals in your province, who usually reply within 24 hours, without seeing your phone number or email.',
     cta: 'Describe a job',
     note: '€1 to plant your request.',
     audiencesTitle: 'Your situation',
@@ -2044,7 +2044,7 @@ const en: Dictionary = {
     howTitle: 'How it works',
     how: [
       { title: 'You describe the job', body: 'Sector, address, timing, budget if you have one. Two minutes, no account to create.' },
-      { title: 'Three professionals receive it', body: 'Active in that trade and in your province, registered with their company number.' },
+      { title: 'Up to three professionals take it', body: 'Active in that trade and in your province, registered with their company number.' },
       { title: 'You compare and decide', body: 'They write to you and post their quote on your private page. You choose freely, or nobody: there is no commitment.' },
     ],
     costTitle: 'What it costs you: nothing',
@@ -2075,10 +2075,10 @@ const en: Dictionary = {
       { q: 'Who sees our contact details?', a: 'Nobody until you accept a quote: the professionals receive the job without your phone number or email. Only the one whose quote you accept gets your details.' },
     ],
     closingTitle: 'A job that needs quotes?',
-    closingLead: 'Describe it in two minutes: three professionals in your province get back to you.',
+    closingLead: 'Describe it in two minutes: up to three professionals in your province get back to you.',
   },
   about: {
-    title: 'One request, three pros. Nothing more.',
+    title: 'One request, up to three pros. Nothing more.',
     lead: 'YouSeed is a Belgian matchmaking service: someone describes a project, and we send it to at most three professionals in their sector and province.',
     nameTitle: 'Why “YouSeed”',
     nameBody: 'You + seed: a nod to Youssef, the founder, and to the seed. Every request is a seed; our job is to get it to the right people.',
