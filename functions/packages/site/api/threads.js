@@ -34,7 +34,7 @@ function quoteShape(q) {
 /** As the pro sees it: open (talk and quote), won, lost (another pro was chosen) or closed (refunded lead). */
 function proState(match, request) {
   if (match.deal) return 'won'
-  if (match.status !== 'sent') return 'closed'
+  if (match.status !== 'sent' || request.status === 'dead') return 'closed'
   if (request.dealMatchId) return 'lost'
   return 'open'
 }
@@ -42,8 +42,17 @@ function proState(match, request) {
 /** As the client sees it. */
 function clientState(match, request) {
   if (match.deal) return 'accepted'
-  if (match.status !== 'sent' || request.dealMatchId) return 'closed'
+  if (match.status !== 'sent' || request.dealMatchId || request.status === 'dead') return 'closed'
   return 'open'
+}
+
+/**
+ * Contact details change hands once the commission of the accepted quote is settled (paid, or waived by the
+ * admin) — Youssef, 5 December 2026. Deals from before that rule (`gated` absent) were revealed at acceptance.
+ */
+function revealed(match) {
+  const deal = match.deal
+  return Boolean(deal && (!deal.gated || deal.commissionStatus !== 'due'))
 }
 
 function commissionShape(match) {
@@ -130,7 +139,7 @@ async function proMessage(db, partner, input) {
   const { match, request, state } = await loadForPro(db, partner, input)
   if (state !== 'open' && state !== 'won') throw new ClientError(400, 'thread_closed')
   await throttle(db, `thread:${match._id}:pro`, 20)
-  const { text, masked } = clean(input.text, 2000, state === 'won')
+  const { text, masked } = clean(input.text, 2000, revealed(match))
   const message = await addMessage(db, match, 'pro', 'text', text, { masked })
   if (!match.firstReplyAt) await db.collection('matches').updateOne({ _id: match._id }, { $set: { firstReplyAt: message.at } })
   await notify(mail.threadToClient(request, partner, { text }), 'thread')
@@ -146,7 +155,8 @@ async function proQuote(db, partner, input) {
   await throttle(db, `quote:${match._id}`, 6)
   const amountCents = Math.round(Number(input.amount) * 100)
   if (!Number.isFinite(amountCents) || amountCents < MIN_QUOTE_CENTS || amountCents > MAX_QUOTE_CENTS) throw new ClientError(400, 'invalid_amount')
-  const { text, masked } = clean(input.description, 2000, false)
+  // A price is enough: what it covers is optional.
+  const { text, masked } = typeof input.description === 'string' && input.description.trim() ? clean(input.description, 2000, false) : { text: '', masked: false }
   const now = new Date()
   await db.collection('matches').updateOne({ _id: match._id }, { $set: { quote: { amountCents, description: text, status: 'pending', at: now }, firstReplyAt: match.firstReplyAt || now } })
   await addMessage(db, match, 'pro', 'quote', text, { amountCents, masked })
@@ -163,7 +173,7 @@ async function proThreads(db, matches) {
     const state = proState(match, request)
     return {
       thread: { state, messages: byMatch.get(String(match._id)) || [], quote: quoteShape(match.quote) },
-      contact: state === 'won' ? { name: request.name, organisation: request.organisation || '', email: request.email, phone: request.phone } : null,
+      contact: revealed(match) ? { name: request.name, organisation: request.organisation || '', email: request.email, phone: request.phone } : null,
       commission: commissionShape(match),
     }
   }
@@ -225,6 +235,8 @@ async function clientView(db, input) {
       formal: Boolean(request.requesterType && request.requesterType !== 'particulier'),
       // How many more times the client may swap a declined pro for another one.
       replacementsLeft: Math.max(0, MAX_REPLACEMENTS_PER_REQUEST - (request.replacements || 0)),
+      // Five pros had it and every quote was declined: the request is over.
+      dead: request.status === 'dead',
       // The search, as the seed picture shows it: pros told (a count), whether the 1 € is in and the list still open.
       search: {
         notified: request.notifiedCount || 0,
@@ -248,7 +260,7 @@ async function clientView(db, input) {
           // The client's own mark, once the quote is accepted: given once.
           review: m.review ? { rating: m.review.rating, text: m.review.text || '' } : null,
           thread: { state, messages: byMatch.get(String(m._id)) || [], quote: quoteShape(m.quote) },
-          contact: state === 'accepted' ? { company: m.p.company, contactName: m.p.contactName, phone: m.p.phone, email: m.p.email, website: m.p.website || '', vat: m.p.vat } : null,
+          contact: revealed(m) ? { company: m.p.company, contactName: m.p.contactName, phone: m.p.phone, email: m.p.email, website: m.p.website || '', vat: m.p.vat } : null,
         }
       }),
   })
@@ -259,7 +271,7 @@ async function clientMessage(db, input) {
   const { request, match, partner, state } = await loadForClient(db, input)
   if (state === 'closed') throw new ClientError(400, 'thread_closed')
   await throttle(db, `thread:${match._id}:client`, 20)
-  const { text, masked } = clean(input.text, 2000, state === 'accepted')
+  const { text, masked } = clean(input.text, 2000, revealed(match))
   const message = await addMessage(db, match, 'client', 'text', text, { masked })
   await notify(mail.threadToPro(partner, request, { text }), 'thread')
   return respond(200, { ok: true, message: messageShape(message) })
@@ -267,8 +279,9 @@ async function clientMessage(db, input) {
 
 /**
  * POST /client/quote { t, matchId, accept } — the client's decision on a quote.
- * Accepting is final for the request: it reveals both contacts, makes the
- * commission due and closes the other pros' conversations.
+ * Accepting is final for the request: it makes the commission due and closes the other pros' conversations.
+ * Both contacts are revealed once the pro has paid that commission (`releaseContacts`).
+ * Declining the last possible quote (five pros had the request) ends the request: `dead`.
  */
 async function clientQuote(db, input) {
   const { request, match, partner, state } = await loadForClient(db, input)
@@ -282,6 +295,11 @@ async function clientQuote(db, input) {
     if (!declined) throw new ClientError(400, 'no_quote')
     await addMessage(db, match, 'system', 'declined', '')
     await notify(mail.quoteDecisionToPro(partner, request, match, { accepted: false }), 'quote decision')
+    // Five pros at most (three, then two replacements): once they are used and every quote is declined, it is over.
+    if ((request.replacements || 0) >= MAX_REPLACEMENTS_PER_REQUEST) {
+      const alive = await matches.countDocuments({ requestId: request._id, status: 'sent', 'quote.status': { $ne: 'declined' } })
+      if (alive === 0) await db.collection('requests').updateOne({ _id: request._id, dealMatchId: null }, { $set: { status: 'dead', deadAt: now, updatedAt: now } })
+    }
     return respond(200, { ok: true })
   }
 
@@ -295,6 +313,8 @@ async function clientQuote(db, input) {
     commissionBp: COMMISSION_BP,
     commissionCents: Math.round((amountCents * COMMISSION_BP) / 10000),
     commissionStatus: 'due',
+    // The contact details wait for the commission (see `revealed`).
+    gated: true,
     commissionDueAt: new Date(now.getTime() + COMMISSION_DUE_DAYS * DAY),
     acceptedAt: now,
   }
@@ -310,8 +330,9 @@ async function clientQuote(db, input) {
   const others = await matches.find({ requestId: request._id, _id: { $ne: match._id }, status: 'sent' }).toArray()
   for (const other of others) await addMessage(db, other, 'system', 'closed', '')
 
+  // No contact details yet: the pro is asked for the commission, the client is told what happens next.
   await notify(mail.quoteDecisionToPro(partner, request, won, { accepted: true }), 'deal')
-  await notify(mail.dealToClient(request, partner, won), 'deal')
+  await notify(mail.dealToClient(request, partner, won, { contacts: false }), 'deal')
   return respond(200, { ok: true })
 }
 
@@ -452,10 +473,34 @@ async function adminDealUpdate(db, input) {
   if (!match) throw new ClientError(400, 'nothing_due')
   await db.collection('ledger').insertOne({ partnerId: match.partnerId, kind: status === 'paid' ? 'commission_paid' : 'commission_waived', deltaCents: 0, paidCents: status === 'paid' ? match.deal.commissionCents : 0, manual: true, matchId: id, at: now })
   await refreshCommission(db, match.partnerId)
+  await releaseContacts(db)
   return respond(200, { ok: true })
 }
 
+/**
+ * Commission settled (Stripe webhook, or the admin): both sides receive the other's contact details by e-mail,
+ * once. Called with the hourly run, which the webhook triggers right after a payment.
+ */
+async function releaseContacts(db) {
+  const matches = db.collection('matches')
+  const due = await matches.find({ 'deal.gated': true, 'deal.commissionStatus': { $in: ['paid', 'waived'] }, 'deal.contactsSentAt': { $exists: false } }).limit(50).toArray()
+  let released = 0
+  for (const match of due) {
+    const claimed = await matches.findOneAndUpdate({ _id: match._id, 'deal.contactsSentAt': { $exists: false } }, { $set: { 'deal.contactsSentAt': new Date() } }, { returnDocument: 'after' })
+    if (!claimed) continue
+    const [request, partner] = await Promise.all([db.collection('requests').findOne({ _id: match.requestId }), db.collection('partners').findOne({ _id: match.partnerId })])
+    if (!request || !partner) continue
+    await addMessage(db, claimed, 'system', 'contacts', '')
+    await notify(mail.contactsToPro(partner, request, claimed), 'contacts')
+    await notify(mail.dealToClient(request, partner, claimed, { contacts: true }), 'contacts')
+    released++
+  }
+  return released
+}
+
 module.exports = {
+  releaseContacts,
+  revealed,
   maskContacts,
   firstName,
   proMessage,

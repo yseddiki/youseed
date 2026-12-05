@@ -27,7 +27,7 @@ interface Pro {
 }
 
 interface ClientData {
-  request: { title: string; description: string; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; formal: boolean; replacementsLeft: number; search?: { notified: number; paying: boolean; paid: boolean; openUntil: string | null } }
+  request: { title: string; description: string; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; dead?: boolean; formal: boolean; replacementsLeft: number; search?: { notified: number; paying: boolean; paid: boolean; openUntil: string | null } }
   pros: Pro[]
 }
 
@@ -183,7 +183,7 @@ export function ClientPage() {
         {request.description !== request.title && <p className={styles.recapText}>{request.description}</p>}
       </section>
 
-      {!request.decided && talking < 3 && (
+      {!request.decided && !request.dead && talking < 3 && (
         <section className={styles.search} aria-live="polite">
           {planted && <h2 className={styles.plantedTitle}>{c.plantedTitle}</h2>}
           <SeedSearch
@@ -194,6 +194,15 @@ export function ClientPage() {
             label={c.seedLabel(region ? tr(region.name) : request.region)}
           />
           <p>{request.search?.paying ? c.paying : c.seen(request.search?.notified ?? 0)}</p>
+        </section>
+      )}
+
+      {request.dead && (
+        <section className="notice">
+          <p>{c.dead}</p>
+          <Link to={`/demande?s=${request.sector}`} className="btn btn-pollen">
+            {c.deadCta}
+          </Link>
         </section>
       )}
 
@@ -303,6 +312,8 @@ function ProBlock({ pro, c, busy, confirming, onConfirm, onMessage, onDecide, on
           </span>
         )}
       </div>
+
+      {thread.state === 'accepted' && !contact && <p className="notice">{c.waitingContacts(pro.company)}</p>}
 
       {contact && (
         <div className={styles.contact}>

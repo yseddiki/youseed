@@ -300,7 +300,9 @@ async function list(db, input) {
 /** POST /admin/requests/rematch — offers open requests to newly available pros. */
 async function rematch(db) {
   const fees = await settleFees(db)
-  return respond(200, { ok: true, fees, ...(await rematchOpen(db)) })
+  // Commissions paid since the last run: both sides get the other's contact details.
+  const contacts = await require('./threads').releaseContacts(db)
+  return respond(200, { ok: true, fees, contacts, ...(await rematchOpen(db)) })
 }
 
 /** POST /admin/requests/spam { id, spam } */

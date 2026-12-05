@@ -634,7 +634,7 @@ function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onPayCo
           <strong>
             {p.client} : {r.firstName || '—'}
           </strong>
-          <span className="muted">{p.hiddenNote}</span>
+          <span className="muted">{lead.thread?.state === 'won' ? p.payToSee : p.hiddenNote}</span>
         </p>
       )}
 
@@ -726,7 +726,7 @@ function QuoteForm({ replacing, busy, onQuote }: { replacing: boolean; busy: boo
         </label>
         <label className="field">
           <span>{p.quoteDescription}</span>
-          <textarea className="input" required maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} />
+          <textarea className="input" maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} />
         </label>
       </div>
       <p className="muted">{p.quoteHint(commissionLabel(locale))}</p>

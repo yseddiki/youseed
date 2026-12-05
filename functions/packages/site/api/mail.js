@@ -1204,35 +1204,64 @@ function quoteDecisionToPro(partner, request, match, { accepted }) {
     fr: {
       subject: `Devis accepté — ${about}`,
       title: 'Votre devis est accepté',
-      body: `Le client a accepté votre devis de ${amount} HTVA. Voici ses coordonnées pour signer le contrat et planifier le chantier :`,
-      commission: `Commission YouSeed : ${commission} HTVA (${rate} du devis), à régler avant le ${due} depuis votre espace pro.`,
+      body: `Le client a accepté votre devis de ${amount} HTVA.`,
+      commission: `Réglez la commission YouSeed de ${commission} HTVA (${rate} du devis) depuis votre espace pro : les coordonnées du client s’y affichent aussitôt et vous sont envoyées par e-mail, et il reçoit les vôtres. À régler avant le ${due}.`,
       cta: 'Régler la commission',
       small: 'Le chantier ne se fait finalement pas ? Répondez à cet e-mail : la commission est annulée après vérification.',
     },
     nl: {
       subject: `Offerte aanvaard — ${about}`,
       title: 'Uw offerte is aanvaard',
-      body: `De klant heeft uw offerte van ${amount} excl. btw aanvaard. Dit zijn de contactgegevens om het contract te tekenen en de werf te plannen:`,
-      commission: `YouSeed-commissie: ${commission} excl. btw (${rate} van de offerte), te betalen vóór ${due} via uw pro-ruimte.`,
+      body: `De klant heeft uw offerte van ${amount} excl. btw aanvaard.`,
+      commission: `Betaal de YouSeed-commissie van ${commission} excl. btw (${rate} van de offerte) in uw pro-ruimte: de contactgegevens van de klant verschijnen daar meteen en komen per e-mail, en de klant krijgt de uwe. Te betalen vóór ${due}.`,
       cta: 'De commissie betalen',
       small: 'Gaat de werf uiteindelijk niet door? Antwoord op deze e-mail: na controle vervalt de commissie.',
     },
     en: {
       subject: `Quote accepted — ${about}`,
       title: 'Your quote is accepted',
-      body: `The client accepted your quote of ${amount} excl. VAT. Here are their contact details to sign the contract and plan the job:`,
-      commission: `YouSeed commission: ${commission} excl. VAT (${rate} of the quote), payable before ${due} from your pro area.`,
+      body: `The client accepted your quote of ${amount} excl. VAT.`,
+      commission: `Pay the YouSeed commission of ${commission} excl. VAT (${rate} of the quote) from your pro area: the client’s contact details appear there at once and are emailed to you, and the client receives yours. Payable before ${due}.`,
       cta: 'Pay the commission',
       small: 'The job isn’t going ahead after all? Reply to this email: the commission is cancelled once checked.',
     },
   }[locale]
-  const rows = [[l.name, request.name], [l.org, request.organisation], [l.email, request.email], [l.phone, request.phone]]
-  const { html, text } = compose({ title: T.title, blocks: [T.body, { rows }, T.commission, { button: [T.cta, url] }, { small: T.small }] })
+  const { html, text } = compose({ title: T.title, blocks: [T.body, T.commission, { button: [T.cta, url] }, { small: T.small }] })
   return send({ to: partner.email, subject: T.subject, html, text, category: 'deal' })
 }
 
-/** The client accepted a quote: the one e-mail that gives them the pro's contact details. */
-function dealToClient(request, partner, match) {
+/** The commission is settled (threads.releaseContacts): the one e-mail that gives the pro the client's contact details. */
+function contactsToPro(partner, request, match) {
+  const locale = partner.locale
+  const l = L[locale]
+  const about = String(request.title || '').slice(0, 50)
+  const T = {
+    fr: { subject: `Coordonnées du client — ${about}`, title: 'Les coordonnées de votre client', body: 'La commission est réglée, merci. Voici les coordonnées du client pour signer le contrat et planifier le chantier ; il a reçu les vôtres.', cta: 'Ouvrir mon espace pro' },
+    nl: { subject: `Gegevens van de klant — ${about}`, title: 'De gegevens van uw klant', body: 'De commissie is betaald, dank u. Dit zijn de contactgegevens van de klant om het contract te tekenen en de werf te plannen; de klant kreeg de uwe.', cta: 'Mijn pro-ruimte openen' },
+    en: { subject: `Client’s contact details — ${about}`, title: 'Your client’s contact details', body: 'The commission is settled, thank you. Here are the client’s contact details to sign the contract and plan the job; they have received yours.', cta: 'Open my pro area' },
+  }[locale]
+  const rows = [[l.name, request.name], [l.org, request.organisation], [l.email, request.email], [l.phone, request.phone]]
+  const { html, text } = compose({ title: T.title, blocks: [T.body, { rows }, { button: [T.cta, pageUrl('/espace-pro', locale)] }] })
+  return send({ to: partner.email, subject: T.subject, html, text, category: 'deal' })
+}
+
+/**
+ * The client accepted a quote. `contacts: false` (at acceptance): what happens next, no contact details.
+ * `contacts: true` (commission settled): the one e-mail that gives them the pro's contact details.
+ */
+function dealToClient(request, partner, match, { contacts }) {
+  if (!contacts) {
+    const amountNow = euros(match.deal.amountCents, request.locale)
+    const W = {
+      fr: { subject: `Tu as choisi ${partner.company}`, body: `Bonjour ${request.name},\n\nTu as accepté le devis de ${partner.company} (${amountNow} HTVA). Ce professionnel règle maintenant la commission de YouSeed : dès que c’est fait, tu reçois ses coordonnées par e-mail et sur ta page, et il reçoit les tiennes. Les autres professionnels ont été prévenus.`, cta: 'Ouvrir ma page' },
+      frPro: { subject: `Vous avez choisi ${partner.company}`, body: `Bonjour ${request.name},\n\nVous avez accepté le devis de ${partner.company} (${amountNow} HTVA). Ce professionnel règle maintenant la commission de YouSeed : dès que c’est fait, vous recevez ses coordonnées par e-mail et sur votre page, et il reçoit les vôtres. Les autres professionnels ont été prévenus.`, cta: 'Ouvrir ma page' },
+      nl: { subject: `Je koos ${partner.company}`, body: `Hallo ${request.name},\n\nJe hebt de offerte van ${partner.company} aanvaard (${amountNow} excl. btw). Deze vakman betaalt nu de commissie van YouSeed: zodra dat gebeurd is, krijg je zijn contactgegevens per e-mail en op je pagina, en krijgt hij de jouwe. De andere vakmensen zijn verwittigd.`, cta: 'Mijn pagina openen' },
+      nlPro: { subject: `U koos ${partner.company}`, body: `Dag ${request.name},\n\nU hebt de offerte van ${partner.company} aanvaard (${amountNow} excl. btw). Deze vakman betaalt nu de commissie van YouSeed: zodra dat gebeurd is, krijgt u zijn contactgegevens per e-mail en op uw pagina, en krijgt hij de uwe. De andere vakmensen zijn verwittigd.`, cta: 'Mijn pagina openen' },
+      en: { subject: `You chose ${partner.company}`, body: `Hi ${request.name},\n\nYou accepted the quote from ${partner.company} (${amountNow} excl. VAT). This professional now pays the YouSeed commission: as soon as that is done, you receive their contact details by email and on your page, and they receive yours. The other professionals have been told.`, cta: 'Open my page' },
+    }[voice(request)]
+    const waiting = compose({ title: W.subject, blocks: [W.body, { button: [W.cta, clientPage(request)] }] })
+    return send({ to: request.email, subject: W.subject, html: waiting.html, text: waiting.text, category: 'deal' })
+  }
   const locale = request.locale
   const amount = euros(match.deal.amountCents, locale)
   const T = {
@@ -1326,6 +1355,7 @@ module.exports = {
   threadToPro,
   quoteDecisionToPro,
   dealToClient,
+  contactsToPro,
   commissionReminder,
   commissionRate,
   prospectOutreach,
