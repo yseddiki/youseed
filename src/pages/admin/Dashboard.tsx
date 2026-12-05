@@ -112,6 +112,10 @@ function Balance({ country, rows, sector }: { country: string; rows: ({ slug: st
 export function Dashboard(props: PanelProps) {
   // '' = every country together; a code narrows every figure of the screen to that market.
   const [country, setCountry] = useState('')
+  const [world, setWorld] = useState(false)
+  const [allCells, setAllCells] = useState(false)
+  // A country that only the world map draws (United States, Canada, Australia) opens the world map.
+  const worldView = world || ['us', 'ca', 'au'].includes(country)
   // '' = every market; a sector narrows the map and the two journeys (not the money) to that market.
   const [sector, setSector] = useState('')
   const { data, error } = useAdmin<Overview>(props, '/admin/overview', country || sector ? { ...(country ? { country } : {}), ...(sector ? { sector } : {}) } : undefined)
@@ -174,8 +178,22 @@ export function Dashboard(props: PanelProps) {
         <span className="muted">30 derniers jours{c ? ` · ${c.sentToday} e-mail${c.sentToday > 1 ? 's' : ''} parti${c.sentToday > 1 ? 's' : ''} aujourd’hui` : ''}</span>
       </div>
 
+      <div className={styles.segmented} role="group" aria-label="Carte">
+        <button
+          aria-pressed={!worldView}
+          onClick={() => {
+            setWorld(false)
+            if (['us', 'ca', 'au'].includes(country)) setCountry('')
+          }}
+        >
+          Europe
+        </button>
+        <button aria-pressed={worldView} onClick={() => setWorld(true)}>
+          Monde
+        </button>
+      </div>
       <Suspense fallback={<p className="muted">Chargement de la carte…</p>}>
-        <EuropeMap countries={Object.fromEntries(data.countries.map((row) => [row.code, row]))} regions={Object.fromEntries((data.regions ?? []).map((row) => [row.slug, row]))} selected={country} onSelect={setCountry} />
+        <EuropeMap world={worldView} countries={Object.fromEntries(data.countries.map((row) => [row.code, row]))} regions={Object.fromEntries((data.regions ?? []).map((row) => [row.slug, row]))} selected={country} onSelect={setCountry} />
       </Suspense>
 
       {country && <Balance country={country} rows={data.regions ?? []} sector={sector} />}
@@ -309,8 +327,7 @@ export function Dashboard(props: PanelProps) {
       <table className={styles.table}>
         <thead>
           <tr>
-            <th>Secteur</th>
-            <th>Province</th>
+            <th>Secteur et zone</th>
             <th>Demandes 30 j</th>
             <th>En attente</th>
             <th>Pros actifs</th>
@@ -319,10 +336,11 @@ export function Dashboard(props: PanelProps) {
           </tr>
         </thead>
         <tbody>
-          {cells.map((cell) => (
+          {(allCells ? cells : cells.slice(0, 8)).map((cell) => (
             <tr key={`${cell.sector}-${cell.region}`}>
-              <td>{sectorName(cell.sector)}</td>
-              <td>{regionName(cell.region)}</td>
+              <td className={styles.cardTitle}>
+                <strong>{sectorName(cell.sector)}</strong> · {regionName(cell.region)}
+              </td>
               <td>{cell.requests30d}</td>
               <td>{cell.waiting}</td>
               <td>{cell.activePartners}</td>
@@ -332,6 +350,11 @@ export function Dashboard(props: PanelProps) {
           ))}
         </tbody>
       </table>
+      {cells.length > 8 && (
+        <button className="btn btn-ghost btn-small" onClick={() => setAllCells(!allCells)}>
+          {allCells ? 'Voir seulement les 8 premières' : `Voir les ${cells.length - 8} autres`}
+        </button>
+      )}
     </div>
   )
 }

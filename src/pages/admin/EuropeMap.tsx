@@ -1,6 +1,6 @@
 import { COUNTRIES, REGIONS } from '../../data/sectors'
 import styles from '../AdminPage.module.css'
-import { EUROPE_MAP } from './europeMap'
+import { EUROPE_MAP, WORLD_MAP } from './europeMap'
 import { CLIENT_STAGES, Glyph, PRO_STAGES, StageIcon, type Growth, type Stage } from './growth'
 import { countryName, regionName } from './lib'
 
@@ -10,16 +10,21 @@ interface Props {
   regions: Record<string, Growth>
   selected: string
   onSelect: (country: string) => void
+  /** The whole world (United States, Canada, Australia…) instead of Europe. */
+  world?: boolean
 }
 
 type Shape = { d: string; at: readonly [number, number]; box: readonly [number, number, number, number] }
-const SHAPES = EUROPE_MAP.countries as unknown as Record<string, Shape>
-const POINTS = EUROPE_MAP.regionPoints as unknown as Record<string, readonly [number, number]>
-/** The frame of the whole map: the 27 countries with a margin, not the empty ocean around them. */
-const ALL = Object.values(SHAPES).reduce((b, c) => [Math.min(b[0], c.box[0] - 24), Math.min(b[1], c.box[1] - 24), Math.max(b[2], c.box[2] + 24), Math.max(b[3], c.box[3] + 24)], [Infinity, Infinity, -Infinity, -Infinity])
+type MapData = { width: number; height: number; context: string; countries: Record<string, Shape>; regionPoints: Record<string, readonly [number, number]> }
 
-/** The countries the map draws: those outside Europe's frame (United States, Canada, Australia…) are listed, not drawn. */
-const MAPPED = COUNTRIES.filter((c) => SHAPES[c.code])
+/** A map ready to draw: its shapes, its towns, its frame (the countries with a margin, not the empty ocean). */
+function prepare(data: unknown) {
+  const map = data as MapData
+  const ALL = Object.values(map.countries).reduce((b, c) => [Math.min(b[0], c.box[0] - 24), Math.min(b[1], c.box[1] - 24), Math.max(b[2], c.box[2] + 24), Math.max(b[3], c.box[3] + 24)], [Infinity, Infinity, -Infinity, -Infinity])
+  return { map, SHAPES: map.countries, POINTS: map.regionPoints, ALL, MAPPED: COUNTRIES.filter((c) => map.countries[c.code]) }
+}
+const EUROPE = prepare(EUROPE_MAP)
+const WORLD = prepare(WORLD_MAP)
 
 type State = 'empty' | 'sown' | 'thirsty' | 'ready' | 'growing'
 
@@ -167,17 +172,18 @@ function Marker({ x, y, count, scale, label }: { x: number; y: number; count: Gr
  * the clients grow from seed to flower and the pros who feed them stand among
  * them. Clicking a country selects it for the whole dashboard and zooms on it.
  */
-export default function EuropeMap({ countries, regions, selected, onSelect }: Props) {
+export default function EuropeMap({ countries, regions, selected, onSelect, world = false }: Props) {
+  const { map, SHAPES, POINTS, ALL, MAPPED } = world ? WORLD : EUROPE
   const focus = selected ? SHAPES[selected] : undefined
   // Close-up: the country's box with some air around it, never tighter than a sixth of the map.
   let view = `${ALL[0]} ${ALL[1]} ${ALL[2] - ALL[0]} ${ALL[3] - ALL[1]}`
-  let zoom = (ALL[2] - ALL[0]) / EUROPE_MAP.width
+  let zoom = (ALL[2] - ALL[0]) / map.width
   if (focus) {
     const [x0, y0, x1, y1] = focus.box
     const side = Math.max(x1 - x0, (y1 - y0) * 1.25, 60) * 1.5
     const height = side / 1.25
     view = `${(x0 + x1) / 2 - side / 2} ${(y0 + y1) / 2 - height / 2} ${side} ${height}`
-    zoom = side / EUROPE_MAP.width
+    zoom = side / map.width
   }
   const order = [...MAPPED].sort((a, b) => Number(a.code === selected) - Number(b.code === selected))
   const points = focus ? REGIONS.filter((r) => r.country === selected && POINTS[r.slug]) : []
@@ -197,8 +203,8 @@ export default function EuropeMap({ countries, regions, selected, onSelect }: Pr
 
   return (
     <figure className={styles.map}>
-      <svg viewBox={view} role="img" aria-label="Carte de l’Union européenne : où en sont les clients (graine, pousse, plante, fleur) et les pros (contactés, en discussion, actifs) dans chaque pays">
-        <path d={EUROPE_MAP.context} className={styles.mapContext} />
+      <svg viewBox={view} role="img" aria-label={`Carte ${world ? 'du monde' : 'de l’Europe'} : où en sont les clients (graine, pousse, plante, fleur) et les pros (contactés, en discussion, actifs) dans chaque pays`}>
+        <path d={map.context} className={styles.mapContext} />
         {order.map((c) => (
           <path
             key={c.code}
@@ -242,14 +248,14 @@ export default function EuropeMap({ countries, regions, selected, onSelect }: Pr
             </span>
           ))}
         </p>
-        <span data-state="empty">Rien encore ({byState('empty').length} pays)</span>
+        <span data-state="empty">Rien encore ({byState('empty').length} pays sur cette carte)</span>
         <span data-state="sown">Semé, pas encore de pro{names(byState('sown'))}</span>
         <span data-state="thirsty">Des demandes, aucun pro{names(byState('thirsty'))}</span>
         <span data-state="ready">Des pros, pas de demande{names(byState('ready'))}</span>
         <span data-state="growing">Demandes et pros{names(byState('growing'))}</span>
         {focus ? (
           <button className="btn btn-ghost btn-small" onClick={() => onSelect('')}>
-            Revoir toute l’Europe
+            Revoir toute la carte
           </button>
         ) : (
           <span className={styles.mapKey}>Clique un pays pour zoomer.</span>

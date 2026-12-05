@@ -1,43 +1,72 @@
-// Draws the white map of the admin dashboard: Natural Earth 1:50m (public domain, via world-atlas),
-// conic conformal projection centred on Europe, coordinates rounded. Writes src/pages/admin/europeMap.ts.
-// To run again: npm i --no-save world-atlas topojson-client d3-geo && node scripts/europe-map.cjs
+// Draws the white maps of the admin dashboard: Natural Earth 1:50m for Europe, 1:110m for the world (public domain, via world-atlas).
+// - EUROPE_MAP: conic conformal projection centred on Europe — the EU, the United Kingdom, Switzerland,
+//   Norway and Iceland.
+// - WORLD_MAP: Natural Earth projection — every country YouSeed is open in, the United States, Canada and
+//   Australia included, the rest of the world in grey.
+// Coordinates rounded. Writes src/pages/admin/europeMap.ts.
+// To run again: npm i --no-save world-atlas topojson-client d3-geo && node scripts/europe-map.cjs src/pages/admin/europeMap.ts
 const fs = require('node:fs')
 const { feature } = require('topojson-client')
 const topo = require('world-atlas/countries-50m.json')
+// The world view is small on screen: the 1:110m outlines are enough and keep the file light.
+const topoWorld = require('world-atlas/countries-110m.json')
 const W = 1000, H = 800
-const EU = { '040': 'at', '056': 'be', 100: 'bg', 191: 'hr', 196: 'cy', 203: 'cz', 208: 'dk', 233: 'ee', 246: 'fi', 250: 'fr', 276: 'de', 300: 'gr', 348: 'hu', 372: 'ie', 380: 'it', 428: 'lv', 440: 'lt', 442: 'lu', 470: 'mt', 528: 'nl', 616: 'pl', 620: 'pt', 642: 'ro', 703: 'sk', 705: 'si', 724: 'es', 752: 'se' }
+// ISO 3166 numeric → YouSeed country code (catalog.js).
+const OPEN = { '040': 'at', '056': 'be', 100: 'bg', 191: 'hr', 196: 'cy', 203: 'cz', 208: 'dk', 233: 'ee', 246: 'fi', 250: 'fr', 276: 'de', 300: 'gr', 348: 'hu', 372: 'ie', 380: 'it', 428: 'lv', 440: 'lt', 442: 'lu', 470: 'mt', 528: 'nl', 616: 'pl', 620: 'pt', 642: 'ro', 703: 'sk', 705: 'si', 724: 'es', 752: 'se', 826: 'gb', 756: 'ch', 578: 'no', 352: 'is', 840: 'us', 124: 'ca', '036': 'au' }
+const FAR = new Set(['us', 'ca', 'au'])
 // Where the markers of Belgium's provinces sit (their main town), [longitude, latitude].
 const POINTS = { bruxelles: [4.35, 50.85], antwerpen: [4.6, 51.25], limburg: [5.45, 51.0], 'oost-vlaanderen': [3.8, 51.05], 'west-vlaanderen': [3.05, 51.0], 'vlaams-brabant': [4.75, 50.95], 'brabant-wallon': [4.6, 50.67], hainaut: [3.95, 50.45], liege: [5.7, 50.5], luxembourg: [5.5, 49.95], namur: [4.85, 50.25] }
+const codeOf = (f) => OPEN[f.id] || OPEN[Number(f.id)]
+
 ;(async () => {
-  const { geoConicConformal, geoPath } = await import('d3-geo')
-  const corners = { type: 'MultiPoint', coordinates: [[-10.5, 35], [-10.5, 69], [34.5, 35], [34.5, 69], [12, 71.2], [12, 34.3]] }
-  const projection = geoConicConformal().parallels([40, 64]).rotate([-12, 0]).fitExtent([[8, 8], [W - 8, H - 8]], corners).clipExtent([[0, 0], [W, H]])
-  const path = geoPath(projection).digits(1)
-  const all = feature(topo, topo.objects.countries).features
-  // Keeps the rings big enough to be seen (and always the largest one), so islands don't bloat the file.
-  const trim = (f, min) => {
-    const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates
-    const sized = polys.map((c) => ({ c, a: path.area({ type: 'Polygon', coordinates: c }) })).filter((p) => p.a > 0).sort((x, y) => y.a - x.a)
-    const kept = sized.filter((p, i) => i === 0 || p.a >= min)
-    return { main: kept[0] && { type: 'Polygon', coordinates: kept[0].c }, geometry: { type: 'MultiPolygon', coordinates: kept.map((p) => p.c) } }
-  }
+  const { geoConicConformal, geoNaturalEarth1, geoPath } = await import('d3-geo')
+  const fine = feature(topo, topo.objects.countries).features.filter((f) => f.id !== '010') // no Antarctica
+  const coarse = feature(topoWorld, topoWorld.objects.countries).features.filter((f) => f.id !== '010')
   const r = (n) => Math.round(n * 10) / 10
-  const countries = {}
-  for (const f of all) {
-    const code = EU[f.id] || EU[Number(f.id)]
-    if (!code) continue
-    const t = trim(f, code === 'mt' ? 0 : 3)
-    const [cx, cy] = path.centroid(t.main)
-    const [[x0, y0], [x1, y1]] = path.bounds(t.geometry)
-    countries[code] = { d: path(t.geometry), at: [r(cx), r(cy)], box: [r(x0), r(y0), r(x1), r(y1)] }
+
+  function draw(all, projection, keep, minArea, contextMin) {
+    const path = geoPath(projection).digits(1)
+    // Keeps the rings big enough to be seen (and always the largest one), so islands don't bloat the file.
+    const trim = (f, min) => {
+      const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates
+      const sized = polys.map((c) => ({ c, a: path.area({ type: 'Polygon', coordinates: c }) })).filter((p) => p.a > 0).sort((x, y) => y.a - x.a)
+      const kept = sized.filter((p, i) => i === 0 || p.a >= min)
+      return { main: kept[0] && { type: 'Polygon', coordinates: kept[0].c }, geometry: { type: 'MultiPolygon', coordinates: kept.map((p) => p.c) } }
+    }
+    const countries = {}
+    for (const f of all) {
+      const code = codeOf(f)
+      if (!code || !keep(code)) continue
+      const t = trim(f, code === 'mt' ? 0 : minArea)
+      if (!t.main) continue
+      const [cx, cy] = path.centroid(t.main)
+      const [[x0, y0], [x1, y1]] = path.bounds(t.geometry)
+      countries[code] = { d: path(t.geometry), at: [r(cx), r(cy)], box: [r(x0), r(y0), r(x1), r(y1)] }
+    }
+    const others = all.filter((f) => !(codeOf(f) && keep(codeOf(f)))).map((f) => trim(f, contextMin)).filter((t) => t.main)
+    const context = geoPath(projection).digits(0)({ type: 'GeometryCollection', geometries: others.map((t) => t.geometry) }) || ''
+    return { width: W, height: H, context, countries }
   }
-  const others = all.filter((f) => !(EU[f.id] || EU[Number(f.id)])).map((f) => trim(f, 6)).filter((t) => t.main)
-  const context = geoPath(projection).digits(0)({ type: 'GeometryCollection', geometries: others.map((t) => t.geometry) }) || ''
-  const regionPoints = Object.fromEntries(Object.entries(POINTS).map(([slug, ll]) => [slug, projection(ll).map(r)]))
+
+  // Europe, Iceland included.
+  const europeCorners = { type: 'MultiPoint', coordinates: [[-24.5, 35], [-24.5, 69], [34.5, 35], [34.5, 69], [12, 71.2], [12, 34.3]] }
+  const europe = geoConicConformal().parallels([40, 64]).rotate([-8, 0]).fitExtent([[8, 8], [W - 8, H - 8]], europeCorners).clipExtent([[0, 0], [W, H]])
+  const EUROPE = draw(fine, europe, (code) => !FAR.has(code), 3, 6)
+  EUROPE.regionPoints = Object.fromEntries(Object.entries(POINTS).map(([slug, ll]) => [slug, europe(ll).map(r)]))
+
+  // The world, cut at 58° south and 78° north: no empty ice.
+  const worldFrame = { type: 'MultiPoint', coordinates: [[-170, 78], [180, 78], [-170, -50], [180, -50], [0, 78], [0, -50]] }
+  const world = geoNaturalEarth1().fitExtent([[6, 6], [W - 6, H * 0.62 - 6]], worldFrame).clipExtent([[0, 0], [W, H * 0.62]])
+  const WORLD = draw(coarse, world, () => true, 4, 20)
+  WORLD.height = Math.round(H * 0.62)
+  WORLD.regionPoints = {}
+
   const out = `// Generated by scripts/europe-map.cjs — do not edit by hand.
-// Natural Earth 1:50m (public domain) through world-atlas, conic conformal projection centred on Europe.
-export const EUROPE_MAP = ${JSON.stringify({ width: W, height: H, context, countries, regionPoints })} as const
+// Natural Earth 1:50m (public domain) through world-atlas.
+// EUROPE_MAP: conic conformal projection centred on Europe. WORLD_MAP: Natural Earth projection.
+export const EUROPE_MAP = ${JSON.stringify(EUROPE)} as const
+export const WORLD_MAP = ${JSON.stringify(WORLD)} as const
 `
   fs.writeFileSync(process.argv[2] || 'europeMap.ts', out)
-  console.log('countries', Object.keys(countries).length, 'bytes', out.length, 'context', context.length, 'be', JSON.stringify(countries.be.at), JSON.stringify(countries.be.box), 'mt', countries.mt.d.length, JSON.stringify(regionPoints.bruxelles))
+  console.log('europe', Object.keys(EUROPE.countries).length, 'world', Object.keys(WORLD.countries).length, 'bytes', out.length)
 })()

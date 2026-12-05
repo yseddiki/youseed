@@ -74,7 +74,7 @@ function Workspace({ adminKey, logout }: { adminKey: string; logout: () => void 
     const label = () => {
       frame = 0
       for (const table of root.querySelectorAll('table')) {
-        const heads = [...table.querySelectorAll('thead th')].map((th) => th.textContent?.trim() ?? '')
+        const heads = [...table.querySelectorAll('thead th')].map((th) => th.textContent?.trim() || th.getAttribute('aria-label') || (th.getAttribute('title') ?? '').split(' : ')[0])
         for (const row of table.querySelectorAll('tbody tr')) {
           ;[...row.children].forEach((cell, i) => {
             const text = heads[i] ?? ''

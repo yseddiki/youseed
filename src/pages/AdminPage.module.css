@@ -894,8 +894,14 @@ button.tile:hover {
 }
 
 @media (max-width: 520px) {
+  /* Two figures side by side on a phone: the whole picture in one screen. */
   .kpis {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .kpi {
+    padding: 12px 14px;
   }
 
   .journey li {
