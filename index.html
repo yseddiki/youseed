@@ -29,6 +29,17 @@
         YouSeed met en relation, en Belgique, ceux qui ont un projet (travaux, énergie, services aux entreprises) et trois professionnels au maximum. Ce site a besoin de JavaScript pour fonctionner.
       </p>
     </noscript>
+    <!-- Metricool visit tracker (no cookie). Public pages only: private pages carry a personal link in their address. -->
+    <script>
+      if (!/^\/(ma-demande|espace-pro|admin|desinscription)/.test(location.pathname)) {
+        var s = document.createElement('script')
+        s.src = 'https://tracker.metricool.com/resources/be.js'
+        s.onload = function () {
+          beTracker.t({ hash: 'aa0a1cc1055c5decfa8ed606a10563d' })
+        }
+        document.head.appendChild(s)
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

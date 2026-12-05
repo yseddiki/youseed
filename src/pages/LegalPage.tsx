@@ -37,7 +37,7 @@ const PAGES = {
       ['Prospection B2B', 'Nous écrivons à des adresses génériques d’entreprises (info@, contact@…) publiées sur leur site, pour présenter le service aux professionnels. Base légale : intérêt légitime. Chaque e-mail contient un lien de désinscription en un clic ; l’adresse est alors placée définitivement sur notre liste d’opposition.'],
       ['Destinataires', 'Les professionnels choisis pour ta demande reçoivent ton projet, ta province, ton prénom et l’initiale de ton nom, sans ton téléphone ni ton e-mail. Le professionnel dont tu acceptes le devis reçoit tes coordonnées, et tu reçois les siennes. Nos sous-traitants techniques (DigitalOcean, SendGrid, Stripe) sont liés par contrat. Aucune revente de données.'],
       ['Tes droits', `Accès, rectification, effacement, opposition, limitation et portabilité : écris à ${CONTACT_EMAIL}. Tu peux aussi introduire une plainte auprès de l’Autorité de protection des données (autoriteprotectiondonnees.be).`],
-      ['Cookies', 'Ce site n’utilise aucun cookie publicitaire ni de mesure d’audience tiers. Seuls la langue choisie et la session de l’espace pro sont gardées dans ton navigateur.'],
+      ['Cookies', 'Ce site n’utilise aucun cookie publicitaire. Seuls la langue choisie et la session de l’espace pro sont gardées dans ton navigateur. Les visites des pages publiques sont comptées avec l’outil de Metricool (Metricool Software S.L., Espagne), sans cookie ; les pages privées (ta demande, l’espace pro) ne sont pas mesurées.'],
     ],
   },
   terms: {
