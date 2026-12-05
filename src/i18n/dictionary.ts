@@ -73,7 +73,8 @@ const fr = {
   },
   sectors: {
     title: 'Les marchés qu’on couvre',
-    lead: 'Travaux, énergie et services aux entreprises : des métiers où l’on compare avant de signer, et où trouver trois pros disponibles prend du temps.',
+    lead: 'La maison et l’énergie, les dépannages du quotidien et les services aux entreprises : des métiers où l’on compare avant de signer, et où trouver trois pros disponibles prend du temps.',
+    universes: { maison: 'Maison & énergie', quotidien: 'Le quotidien', entreprises: 'Entreprises' },
     ticket: 'Projet type',
     ask: 'Demander des devis',
     more: 'En savoir plus',
@@ -189,7 +190,7 @@ const fr = {
     howTitle: 'Ce que vous recevez',
     how: [
       { title: 'Une demande détaillée', body: 'Secteur, besoin, précisions techniques, province, délai et budget : de quoi répondre sans premier coup de fil.' },
-      { title: 'Au plus deux concurrents', body: 'Chaque demande part chez trois pros maximum à la fois, choisis à tour de rôle. Si le client refuse un devis, il peut demander qu’un autre pro prenne cette place.' },
+      { title: 'Au plus deux concurrents', body: 'Chaque demande est prise par trois pros maximum à la fois : vous la voyez dans votre espace pro et vous la prenez avant toute attribution automatique. Si le client refuse un devis, il peut demander qu’un autre pro prenne cette place.' },
       { title: 'Un échange direct sur YouSeed', body: 'Vous écrivez au client et déposez votre devis depuis votre espace pro. Quand il accepte votre devis, vous recevez son téléphone et son e-mail, et lui les vôtres.' },
       { title: 'Un client qui ne répond pas ? Recrédité', body: 'Signalez-le sous 7 jours depuis votre espace pro : le contact est remboursé automatiquement.' },
     ],
@@ -343,6 +344,66 @@ const fr = {
     faqTitle: 'Questions fr\u00e9quentes',
   },
   sectorContent: {
+    'serrurerie': {
+      why: 'Un serrurier appelé en urgence, sans comparer, peut coûter très cher. Quelques minutes pour décrire la porte et la situation, et tu vois les prix avant que quelqu’un se déplace.',
+      steps: [
+        { title: 'Tu décris la porte', body: 'Porte d’entrée, d’appartement ou de garage, ce qui se passe, et si c’est urgent.' },
+        { title: 'Les serruriers de ta région la voient', body: 'Ils la prennent depuis leur espace pro ; pour une urgence, la demande leur reste réservée deux heures.' },
+        { title: 'Ils te répondent avec un prix', body: 'Compare le déplacement, la main-d’œuvre et la pièce avant de dire oui.' },
+      ],
+      faq: [
+        { q: 'Faut-il casser la porte pour l’ouvrir ?', a: 'Le plus souvent non : une porte simplement claquée s’ouvre sans dégât. Dis-le dans ta demande, le serrurier sait quoi prévoir.' },
+        { q: 'Et après une effraction ?', a: 'Choisis « Remise en état après effraction ». Garde les pièces abîmées et la déclaration de police : ton assurance peut les demander.' },
+      ],
+    },
+    'plomberie': {
+      why: 'Une fuite n’attend pas, mais un dépannage se paie au prix fort quand on prend le premier numéro trouvé. Décris le problème : les plombiers de ta région te répondent, souvent vite pour une urgence.',
+      steps: [
+        { title: 'Tu décris le problème', body: 'Ce qui fuit ou ce qui est bouché, où, depuis quand. Une phrase suffit.' },
+        { title: 'Les plombiers de ta région la voient', body: 'Ils la prennent depuis leur espace pro ; pour une urgence, la demande leur reste réservée deux heures.' },
+        { title: 'Ils te proposent un prix', body: 'Compare le déplacement, l’heure de main-d’œuvre et les pièces.' },
+      ],
+      faq: [
+        { q: 'Que faire en attendant le plombier ?', a: 'Coupe l’eau au compteur ou au robinet d’arrêt le plus proche, et l’électricité si l’eau coule près d’une prise.' },
+        { q: 'Vous faites aussi les salles de bain ?', a: 'Oui : choisis « Salle de bain à rénover » et décris ce que tu veux. Les devis se font en général après une visite.' },
+      ],
+    },
+    'electricite': {
+      why: 'Un électricien disponible se trouve difficilement, surtout pour un petit travail. Une demande claire, et ce sont les électriciens de ta région qui viennent vers toi.',
+      steps: [
+        { title: 'Tu décris le besoin', body: 'La panne, ce qu’il faut ajouter ou déplacer, ou la mise en ordre à faire.' },
+        { title: 'Les électriciens de ta région la voient', body: 'Ils la prennent depuis leur espace pro ; une panne urgente leur reste réservée deux heures.' },
+        { title: 'Ils te répondent avec un prix', body: 'Compare ce qui est compris : déplacement, matériel, attestation si besoin.' },
+      ],
+      faq: [
+        { q: 'Le différentiel saute sans arrêt, c’est grave ?', a: 'Ça signale souvent un appareil ou un circuit en défaut. Débranche ce qui a été branché en dernier et fais vérifier : n’ouvre pas le tableau toi-même.' },
+        { q: 'Je vends ma maison, l’installation doit être contrôlée ?', a: 'En Belgique, oui : une installation électrique doit être contrôlée avant la vente. Choisis « Mise en conformité » et dis-le dans ta demande.' },
+      ],
+    },
+    'chauffagiste': {
+      why: 'Quand la chaudière lâche en plein hiver, tous les chauffagistes sont occupés. En décrivant ta chaudière et la panne, tu touches d’un coup ceux de ta région qui ont de la place.',
+      steps: [
+        { title: 'Tu décris la chaudière', body: 'Gaz ou mazout, la marque si tu la connais, le message ou le code affiché.' },
+        { title: 'Les chauffagistes de ta région la voient', body: 'Ils la prennent depuis leur espace pro ; une panne urgente leur reste réservée deux heures.' },
+        { title: 'Ils te proposent un prix', body: 'Compare le déplacement, la réparation ou l’entretien, et les pièces.' },
+      ],
+      faq: [
+        { q: 'L’entretien de la chaudière est-il obligatoire ?', a: 'Oui, en Belgique la chaudière doit être entretenue régulièrement ; le rythme dépend de la Région et du combustible. Le chauffagiste te le dit et te remet l’attestation.' },
+        { q: 'Et pour remplacer la chaudière ?', a: 'Choisis « Remplacer la chaudière ». Pour passer à une pompe à chaleur, fais plutôt une demande « Pompe à chaleur ».' },
+      ],
+    },
+    'demenagement': {
+      why: 'Les prix des déménageurs varient du simple au double pour le même volume. Trois prix sur la même description, et tu sais où tu en es avant de réserver.',
+      steps: [
+        { title: 'Tu décris le déménagement', body: 'Le volume, les étages et l’ascenseur, la distance et la date.' },
+        { title: 'Les déménageurs de ta région la voient', body: 'Ils la prennent depuis leur espace pro, trois au plus.' },
+        { title: 'Ils te proposent un prix', body: 'Compare ce qui est compris : lift, emballage, démontage, assurance.' },
+      ],
+      faq: [
+        { q: 'Faut-il une autorisation pour stationner le camion ?', a: 'Souvent oui en ville : la commune délivre une autorisation de stationnement. Demande au déménageur s’il s’en occupe.' },
+        { q: 'Et un monte-meubles ?', a: 'Choisis « Lift ou monte-meubles » si les meubles ne passent pas par l’escalier : le déménageur vérifie l’accès.' },
+      ],
+    },
     'panneaux-solaires': {
       why: 'Le prix d’une installation dépend du toit, de l’onduleur et de la batterie, et il varie beaucoup d’un installateur à l’autre. Comparer trois devis est le moyen le plus simple de payer le juste prix.',
       steps: [
@@ -537,7 +598,7 @@ const fr = {
     selection: [
       { title: 'Un num\u00e9ro d\u2019entreprise', body: 'Chaque professionnel s\u2019inscrit avec son num\u00e9ro d\u2019entreprise et accepte nos conditions.' },
       { title: 'Le bon m\u00e9tier, la bonne province', body: 'Un pro ne re\u00e7oit que les demandes des secteurs et des provinces qu\u2019il a choisis.' },
-      { title: '\u00c0 tour de r\u00f4le', body: 'Les trois pros d\u2019une demande sont choisis \u00e0 tour de r\u00f4le parmi ceux qui sont disponibles : personne ne paie pour passer devant.' },
+      { title: 'Premier arrivé', body: 'Une demande est d’abord visible de tous les pros de la zone, qui la prennent eux-mêmes ; les places encore libres après le délai vont aux pros qui ont accepté l’attribution automatique. Personne ne paie pour passer devant.' },
       { title: 'Des plaintes ? Dehors', body: 'Un compte qui cumule les plaintes de clients est suspendu.' },
     ],
     commitmentsTitle: 'Nos engagements',
@@ -757,7 +818,8 @@ const nl: Dictionary = {
   },
   sectors: {
     title: 'De markten die we dekken',
-    lead: 'Werken, energie en diensten voor bedrijven: vakgebieden waar je vergelijkt voor je tekent, en waar drie beschikbare vakmensen vinden tijd kost.',
+    lead: 'Woning en energie, dagelijkse herstellingen en diensten voor bedrijven: vakgebieden waar je vergelijkt voor je tekent, en waar drie beschikbare vakmensen vinden tijd kost.',
+    universes: { maison: 'Woning & energie', quotidien: 'Dagelijks', entreprises: 'Bedrijven' },
     ticket: 'Typisch project',
     ask: 'Offertes aanvragen',
     more: 'Meer weten',
@@ -873,7 +935,7 @@ const nl: Dictionary = {
     howTitle: 'Wat u ontvangt',
     how: [
       { title: 'Een gedetailleerde aanvraag', body: 'Sector, nood, technische details, provincie, termijn en budget: genoeg om te antwoorden zonder eerste telefoontje.' },
-      { title: 'Hoogstens twee concurrenten', body: 'Elke aanvraag gaat naar maximaal drie vakmensen tegelijk, beurtelings gekozen. Weigert de klant een offerte, dan kan hij vragen dat een andere vakman die plaats inneemt.' },
+      { title: 'Hoogstens twee concurrenten', body: 'Elke aanvraag wordt door maximaal drie vakmensen tegelijk genomen: u ziet ze in uw pro-ruimte en neemt ze vóór elke automatische toewijzing. Weigert de klant een offerte, dan kan hij vragen dat een andere vakman die plaats inneemt.' },
       { title: 'Rechtstreeks overleg via YouSeed', body: 'U schrijft de klant en bezorgt uw offerte vanuit uw pro-ruimte. Aanvaardt hij uw offerte, dan krijgt u zijn telefoonnummer en e-mailadres, en hij de uwe.' },
       { title: 'Klant die niet antwoordt? Teruggestort', body: 'Meld het binnen 7 dagen in uw pro-ruimte: het contact wordt automatisch terugbetaald.' },
     ],
@@ -1027,6 +1089,66 @@ const nl: Dictionary = {
     faqTitle: 'Veelgestelde vragen',
   },
   sectorContent: {
+    'serrurerie': {
+      why: 'Een slotenmaker die je in nood belt zonder te vergelijken, kan duur uitvallen. Beschrijf de deur en de situatie in een paar minuten, en je ziet de prijzen voor er iemand komt.',
+      steps: [
+        { title: 'Je beschrijft de deur', body: 'Voordeur, appartementsdeur of garage, wat er gebeurt en of het dringend is.' },
+        { title: 'Slotenmakers uit je regio zien ze', body: 'Ze nemen ze in hun pro-ruimte; bij nood blijft de aanvraag twee uur voor hen.' },
+        { title: 'Ze antwoorden met een prijs', body: 'Vergelijk verplaatsing, werkuren en onderdelen voor je ja zegt.' },
+      ],
+      faq: [
+        { q: 'Moet de deur kapot om ze te openen?', a: 'Meestal niet: een dichtgevallen deur gaat open zonder schade. Zeg het in je aanvraag, de slotenmaker weet wat mee te brengen.' },
+        { q: 'En na een inbraak?', a: 'Kies “Herstel na inbraak”. Bewaar de beschadigde onderdelen en het proces-verbaal: je verzekering kan ze vragen.' },
+      ],
+    },
+    'plomberie': {
+      why: 'Een lek wacht niet, maar een herstelling is duur als je het eerste nummer belt. Beschrijf het probleem: loodgieters uit je regio antwoorden, bij nood vaak snel.',
+      steps: [
+        { title: 'Je beschrijft het probleem', body: 'Wat lekt of verstopt is, waar en sinds wanneer. Eén zin volstaat.' },
+        { title: 'Loodgieters uit je regio zien ze', body: 'Ze nemen ze in hun pro-ruimte; bij nood blijft de aanvraag twee uur voor hen.' },
+        { title: 'Ze stellen een prijs voor', body: 'Vergelijk verplaatsing, uurloon en onderdelen.' },
+      ],
+      faq: [
+        { q: 'Wat doe ik in afwachting?', a: 'Sluit het water af aan de meter of de dichtstbijzijnde kraan, en de stroom als het water bij een stopcontact komt.' },
+        { q: 'Doen jullie ook badkamers?', a: 'Ja: kies “Badkamer renoveren” en beschrijf wat je wilt. Offertes volgen meestal na een bezoek.' },
+      ],
+    },
+    'electricite': {
+      why: 'Een beschikbare elektricien vinden is moeilijk, zeker voor een klein werk. Met een duidelijke aanvraag komen de elektriciens uit je regio naar jou.',
+      steps: [
+        { title: 'Je beschrijft wat nodig is', body: 'De storing, wat bij moet of verplaatst, of wat in orde moet.' },
+        { title: 'Elektriciens uit je regio zien ze', body: 'Ze nemen ze in hun pro-ruimte; een dringende storing blijft twee uur voor hen.' },
+        { title: 'Ze antwoorden met een prijs', body: 'Vergelijk wat inbegrepen is: verplaatsing, materiaal, attest indien nodig.' },
+      ],
+      faq: [
+        { q: 'De verliesstroomschakelaar springt steeds, is dat erg?', a: 'Vaak wijst het op een toestel of kring met een fout. Trek uit wat je laatst aansloot en laat het nakijken: open de zekeringkast niet zelf.' },
+        { q: 'Ik verkoop mijn huis, moet de installatie gekeurd worden?', a: 'In België wel: een elektrische installatie moet gekeurd worden voor de verkoop. Kies “In orde brengen voor de keuring” en vermeld het.' },
+      ],
+    },
+    'chauffagiste': {
+      why: 'Valt de ketel uit in de winter, dan zijn alle technici bezet. Met een beschrijving van je ketel en de panne bereik je in één keer wie in je regio nog plaats heeft.',
+      steps: [
+        { title: 'Je beschrijft de ketel', body: 'Gas of stookolie, het merk als je het weet, de melding of code op het scherm.' },
+        { title: 'Technici uit je regio zien ze', body: 'Ze nemen ze in hun pro-ruimte; een dringende panne blijft twee uur voor hen.' },
+        { title: 'Ze stellen een prijs voor', body: 'Vergelijk verplaatsing, herstelling of onderhoud, en onderdelen.' },
+      ],
+      faq: [
+        { q: 'Is onderhoud van de ketel verplicht?', a: 'Ja, in België moet de ketel regelmatig onderhouden worden; het ritme hangt af van het gewest en de brandstof. De technicus zegt het je en geeft het attest.' },
+        { q: 'En om de ketel te vervangen?', a: 'Kies “Ketel vervangen”. Voor een warmtepomp doe je beter een aanvraag “Warmtepomp”.' },
+      ],
+    },
+    'demenagement': {
+      why: 'Verhuisprijzen kunnen voor hetzelfde volume het dubbele zijn. Drie prijzen op dezelfde beschrijving, en je weet waar je staat voor je reserveert.',
+      steps: [
+        { title: 'Je beschrijft de verhuis', body: 'Het volume, verdiepingen en lift, de afstand en de datum.' },
+        { title: 'Verhuizers uit je regio zien ze', body: 'Ze nemen ze in hun pro-ruimte, hoogstens drie.' },
+        { title: 'Ze stellen een prijs voor', body: 'Vergelijk wat inbegrepen is: verhuislift, inpakken, demonteren, verzekering.' },
+      ],
+      faq: [
+        { q: 'Heb ik een parkeervergunning nodig voor de vrachtwagen?', a: 'In de stad vaak wel: de gemeente geeft een parkeervergunning. Vraag of de verhuizer het regelt.' },
+        { q: 'En een verhuislift?', a: 'Kies “Verhuislift” als de meubels niet langs de trap kunnen: de verhuizer controleert de toegang.' },
+      ],
+    },
     'panneaux-solaires': {
       why: 'De prijs van een installatie hangt af van het dak, de omvormer en de batterij, en verschilt sterk van installateur tot installateur. Drie offertes vergelijken is de eenvoudigste manier om de juiste prijs te betalen.',
       steps: [
@@ -1221,7 +1343,7 @@ const nl: Dictionary = {
     selection: [
       { title: 'Een ondernemingsnummer', body: 'Elke vakman schrijft zich in met zijn ondernemingsnummer en aanvaardt onze voorwaarden.' },
       { title: 'Het juiste vak, de juiste provincie', body: 'Een vakman ontvangt alleen aanvragen uit de sectoren en provincies die hij gekozen heeft.' },
-      { title: 'Om de beurt', body: 'De drie vakmensen van een aanvraag worden om de beurt gekozen uit wie beschikbaar is: niemand betaalt om voor te gaan.' },
+      { title: 'Wie eerst komt', body: 'Een aanvraag is eerst zichtbaar voor alle vakmensen uit de regio, die ze zelf nemen; plaatsen die na de termijn vrij blijven, gaan naar vakmensen die automatische toewijzing aanvaardden. Niemand betaalt om voor te gaan.' },
       { title: 'Klachten? Dan stopt het', body: 'Een account dat klachten van klanten opstapelt, wordt geschorst.' },
     ],
     commitmentsTitle: 'Wat we beloven',
@@ -1439,7 +1561,8 @@ const en: Dictionary = {
   },
   sectors: {
     title: 'The markets we cover',
-    lead: 'Building works, energy and services for companies: trades where you compare before signing, and where finding three available pros takes time.',
+    lead: 'Home and energy, everyday repairs and services for companies: trades where you compare before signing, and where finding three available pros takes time.',
+    universes: { maison: 'Home & energy', quotidien: 'Everyday', entreprises: 'Business' },
     ticket: 'Typical project',
     ask: 'Get quotes',
     more: 'Learn more',
@@ -1555,7 +1678,7 @@ const en: Dictionary = {
     howTitle: 'What you get',
     how: [
       { title: 'A detailed request', body: 'Sector, need, technical details, province, timing and budget: enough to answer without a first phone call.' },
-      { title: 'Two competitors at most', body: 'Each request goes to three pros at most at a time, picked in turn. If the client declines a quote, they can ask for another pro to take that place.' },
+      { title: 'Two competitors at most', body: 'Each request is taken by three pros at most at a time: you see it in your pro area and take it before any automatic assignment. If the client declines a quote, they can ask for another pro to take that place.' },
       { title: 'A direct exchange on YouSeed', body: 'You write to the client and post your quote from your pro area. When they accept it, you get their phone number and email, and they get yours.' },
       { title: 'Client not answering? Credited back', body: 'Flag it within 7 days in your pro area and the contact is refunded automatically.' },
     ],
@@ -1709,6 +1832,66 @@ const en: Dictionary = {
     faqTitle: 'Frequently asked questions',
   },
   sectorContent: {
+    'serrurerie': {
+      why: 'A locksmith called in a hurry without comparing can be very expensive. Describe the door and what happened in a few minutes, and you see the prices before anyone comes out.',
+      steps: [
+        { title: 'You describe the door', body: 'Front door, flat door or garage, what is going on, and whether it is urgent.' },
+        { title: 'Locksmiths near you see it', body: 'They take it from their pro area; an urgent request stays theirs for two hours.' },
+        { title: 'They reply with a price', body: 'Compare the call-out, the labour and the parts before you say yes.' },
+      ],
+      faq: [
+        { q: 'Does the door have to be broken to open it?', a: 'Usually not: a door that has just slammed shut opens without damage. Say so in your request and the locksmith knows what to bring.' },
+        { q: 'And after a break-in?', a: 'Choose “Repair after a break-in”. Keep the damaged parts and the police report: your insurer may ask for them.' },
+      ],
+    },
+    'plomberie': {
+      why: 'A leak won’t wait, but an emergency call-out costs a lot when you ring the first number you find. Describe the problem: plumbers near you reply, often quickly for an emergency.',
+      steps: [
+        { title: 'You describe the problem', body: 'What is leaking or blocked, where, and since when. One sentence is enough.' },
+        { title: 'Plumbers near you see it', body: 'They take it from their pro area; an urgent request stays theirs for two hours.' },
+        { title: 'They offer a price', body: 'Compare the call-out, the hourly rate and the parts.' },
+      ],
+      faq: [
+        { q: 'What should I do while I wait?', a: 'Turn the water off at the meter or the nearest stopcock, and the electricity if water is near a socket.' },
+        { q: 'Do you also do bathrooms?', a: 'Yes: choose “Bathroom renovation” and describe what you want. Quotes usually follow a visit.' },
+      ],
+    },
+    'electricite': {
+      why: 'An available electrician is hard to find, especially for a small job. Post a clear request and the electricians near you come to you.',
+      steps: [
+        { title: 'You describe what you need', body: 'The fault, what to add or move, or what needs bringing up to standard.' },
+        { title: 'Electricians near you see it', body: 'They take it from their pro area; an urgent fault stays theirs for two hours.' },
+        { title: 'They reply with a price', body: 'Compare what is included: call-out, materials, certificate if needed.' },
+      ],
+      faq: [
+        { q: 'The RCD keeps tripping, is it serious?', a: 'It often points to a faulty appliance or circuit. Unplug what you plugged in last and have it checked: don’t open the fuse box yourself.' },
+        { q: 'I am selling my house, does the wiring need inspecting?', a: 'In Belgium, yes: the electrical installation must be inspected before a sale. Choose “Bringing up to standard” and mention it.' },
+      ],
+    },
+    'chauffagiste': {
+      why: 'When the boiler fails in winter, every heating engineer is busy. Describe your boiler and the fault and you reach, in one go, the ones near you who still have room.',
+      steps: [
+        { title: 'You describe the boiler', body: 'Gas or oil, the brand if you know it, the message or code on display.' },
+        { title: 'Heating engineers near you see it', body: 'They take it from their pro area; an urgent breakdown stays theirs for two hours.' },
+        { title: 'They offer a price', body: 'Compare the call-out, the repair or service, and the parts.' },
+      ],
+      faq: [
+        { q: 'Is boiler servicing compulsory?', a: 'In Belgium, yes, the boiler must be serviced regularly; how often depends on the region and the fuel. The engineer tells you and gives you the certificate.' },
+        { q: 'And to replace the boiler?', a: 'Choose “Boiler replacement”. To switch to a heat pump, post a “Heat pump” request instead.' },
+      ],
+    },
+    'demenagement': {
+      why: 'Movers’ prices can double for the same volume. Three prices on the same description and you know where you stand before booking.',
+      steps: [
+        { title: 'You describe the move', body: 'The volume, floors and lift, the distance and the date.' },
+        { title: 'Movers near you see it', body: 'They take it from their pro area, three at most.' },
+        { title: 'They offer a price', body: 'Compare what is included: furniture lift, packing, dismantling, insurance.' },
+      ],
+      faq: [
+        { q: 'Do I need a parking permit for the van?', a: 'Often yes in town: the municipality issues a parking permit. Ask whether the mover arranges it.' },
+        { q: 'What about a furniture lift?', a: 'Choose “Furniture lift” if the furniture won’t go down the stairs: the mover checks the access.' },
+      ],
+    },
     'panneaux-solaires': {
       why: 'The price of a system depends on the roof, the inverter and the battery, and varies a lot from one installer to the next. Comparing three quotes is the simplest way to pay a fair price.',
       steps: [
@@ -1903,7 +2086,7 @@ const en: Dictionary = {
     selection: [
       { title: 'A company number', body: 'Every professional signs up with their company number and accepts our terms.' },
       { title: 'The right trade, the right province', body: 'A pro only receives requests from the sectors and provinces they picked.' },
-      { title: 'In turn', body: 'The three pros for a request are picked in turn among those available: nobody pays to jump the queue.' },
+      { title: 'First come', body: 'A request is first visible to every pro in the area, who take it themselves; places still free after the delay go to pros who accepted automatic assignment. Nobody pays to jump the queue.' },
       { title: 'Complaints? Out', body: 'An account that piles up client complaints is suspended.' },
     ],
     commitmentsTitle: 'What we commit to',

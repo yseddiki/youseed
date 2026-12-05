@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { Logo } from '../../brand/Logo'
-import { SECTORS } from '../../data/sectors'
+import { SECTORS, UNIVERSES } from '../../data/sectors'
 import { useI18n } from '../../i18n/useI18n'
 import { LOCALES, LOCALE_LABELS } from '../../i18n/types'
 import styles from './Header.module.css'
@@ -74,12 +74,19 @@ export function Header() {
               <span className={styles.caret} aria-hidden="true" />
             </button>
             <ul id="nav-sectors" className={styles.panel} hidden={!sectorsOpen}>
-              {SECTORS.map((s) => (
-                <li key={s.slug}>
-                  <NavLink to={`/secteurs/${s.slug}`} className={styles.panelLink}>
-                    <span className={styles.seed} data-packet={s.packet} aria-hidden="true" />
-                    {tr(s.short)}
-                  </NavLink>
+              {UNIVERSES.map((u) => (
+                <li key={u} className={styles.panelGroup}>
+                  <span className={styles.panelGroupTitle}>{t.sectors.universes[u]}</span>
+                  <ul className={styles.panelList}>
+                    {SECTORS.filter((s) => s.universe === u).map((s) => (
+                      <li key={s.slug}>
+                        <NavLink to={`/secteurs/${s.slug}`} className={styles.panelLink}>
+                          <span className={styles.seed} data-packet={s.packet} aria-hidden="true" />
+                          {tr(s.short)}
+                        </NavLink>
+                      </li>
+                    ))}
+                  </ul>
                 </li>
               ))}
             </ul>

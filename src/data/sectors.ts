@@ -27,7 +27,14 @@ export interface Sector {
   /** Price of one qualified contact for the pro, in cents (HTVA). */
   leadPriceCents: number
   packet: 'indigo' | 'pollen' | 'leaf'
+  /** Where the trade sits on the site: home & energy, everyday repairs and moves, or services to companies. */
+  universe: Universe
+  /** An everyday repair: the request stays 2 hours in the pros' list instead of 24. */
+  quick?: boolean
 }
+
+export type Universe = 'maison' | 'quotidien' | 'entreprises'
+export const UNIVERSES: Universe[] = ['maison', 'quotidien', 'entreprises']
 
 export interface Question {
   key: string
@@ -38,6 +45,7 @@ export interface Question {
 export const SECTORS: Sector[] = [
   {
     slug: 'pompe-a-chaleur',
+    universe: 'maison',
     packet: 'leaf',
     name: { fr: 'Pompe à chaleur & rénovation énergétique', nl: 'Warmtepomp & energierenovatie', en: 'Heat pumps & energy retrofits' },
     short: { fr: 'Pompe à chaleur', nl: 'Warmtepomp', en: 'Heat pump' },
@@ -117,6 +125,7 @@ export const SECTORS: Sector[] = [
   },
   {
     slug: 'bornes-de-recharge',
+    universe: 'maison',
     packet: 'pollen',
     name: { fr: 'Bornes de recharge', nl: 'Laadpalen', en: 'EV charging points' },
     short: { fr: 'Borne de recharge', nl: 'Laadpaal', en: 'EV charger' },
@@ -196,6 +205,7 @@ export const SECTORS: Sector[] = [
   },
   {
     slug: 'toiture',
+    universe: 'maison',
     packet: 'indigo',
     name: { fr: 'Toiture & isolation du toit', nl: 'Dakwerken & dakisolatie', en: 'Roofing & roof insulation' },
     short: { fr: 'Toiture', nl: 'Dakwerken', en: 'Roofing' },
@@ -276,6 +286,7 @@ export const SECTORS: Sector[] = [
   },
   {
     slug: 'panneaux-solaires',
+    universe: 'maison',
     packet: 'pollen',
     name: { fr: 'Panneaux solaires & batteries', nl: 'Zonnepanelen & thuisbatterijen', en: 'Solar panels & batteries' },
     short: { fr: 'Panneaux solaires', nl: 'Zonnepanelen', en: 'Solar panels' },
@@ -351,6 +362,7 @@ export const SECTORS: Sector[] = [
   },
   {
     slug: 'chassis',
+    universe: 'maison',
     packet: 'indigo',
     name: { fr: 'Châssis, portes & fenêtres', nl: 'Ramen & deuren', en: 'Windows & doors' },
     short: { fr: 'Châssis', nl: 'Ramen en deuren', en: 'Windows' },
@@ -428,6 +440,7 @@ export const SECTORS: Sector[] = [
   },
   {
     slug: 'isolation-facade',
+    universe: 'maison',
     packet: 'leaf',
     name: { fr: 'Isolation & façade', nl: 'Isolatie & gevel', en: 'Insulation & façades' },
     short: { fr: 'Isolation & façade', nl: 'Isolatie & gevel', en: 'Insulation' },
@@ -498,6 +511,7 @@ export const SECTORS: Sector[] = [
   },
   {
     slug: 'nettoyage',
+    universe: 'entreprises',
     packet: 'indigo',
     name: { fr: 'Nettoyage de bureaux & d’immeubles', nl: 'Schoonmaak van kantoren & gebouwen', en: 'Office & building cleaning' },
     short: { fr: 'Nettoyage', nl: 'Schoonmaak', en: 'Cleaning' },
@@ -557,6 +571,7 @@ export const SECTORS: Sector[] = [
   },
   {
     slug: 'jardin',
+    universe: 'quotidien',
     packet: 'leaf',
     name: { fr: 'Jardins & espaces verts', nl: 'Tuinen & groenonderhoud', en: 'Gardens & grounds' },
     short: { fr: 'Jardin', nl: 'Tuin', en: 'Garden' },
@@ -617,6 +632,7 @@ export const SECTORS: Sector[] = [
   },
   {
     slug: 'traiteur',
+    universe: 'entreprises',
     packet: 'pollen',
     name: { fr: 'Traiteur & petits-déjeuners d’entreprise', nl: 'Catering & bedrijfsontbijt', en: 'Catering & office breakfasts' },
     short: { fr: 'Traiteur', nl: 'Catering', en: 'Catering' },
@@ -675,6 +691,7 @@ export const SECTORS: Sector[] = [
   },
   {
     slug: 'developpement-web',
+    universe: 'entreprises',
     packet: 'indigo',
     // Done at a distance: the pro does not have to be in the client's region (see `remote` in catalog.js).
     remote: true,
@@ -730,6 +747,209 @@ export const SECTORS: Sector[] = [
     ],
     ticket: { fr: '1 500 – 12 000 €', nl: '1.500 – 12.000 €', en: '€1,500 – 12,000' },
     leadPriceCents: 2500,
+  },
+  {
+    slug: 'serrurerie',
+    universe: 'quotidien',
+    quick: true,
+    packet: 'indigo',
+    name: { fr: 'Serrurerie & ouverture de porte', nl: 'Slotenmaker & deuropening', en: 'Locksmith & door opening' },
+    short: { fr: 'Serrurier', nl: 'Slotenmaker', en: 'Locksmith' },
+    services: [
+      { key: 'ouverture', label: { fr: 'Ouverture de porte', nl: 'Deur openen', en: 'Door opening' } },
+      { key: 'cylindre', label: { fr: 'Changement de cylindre ou de serrure', nl: 'Cilinder of slot vervangen', en: 'Cylinder or lock replacement' } },
+      { key: 'multipoint', label: { fr: 'Serrure 3 points', nl: 'Driepuntsslot', en: 'Multi-point lock' } },
+      { key: 'porte-blindee', label: { fr: 'Porte blindée', nl: 'Veiligheidsdeur', en: 'Security door' } },
+      { key: 'apres-effraction', label: { fr: 'Remise en état après effraction', nl: 'Herstel na inbraak', en: 'Repair after a break-in' } },
+    ],
+    example: { fr: 'Porte d’entrée claquée, clés à l’intérieur, maison 2 façades', nl: 'Voordeur dichtgevallen, sleutels binnen, rijwoning', en: 'Front door slammed shut with the keys inside, terraced house' },
+    pitch: { fr: 'Porte claquée, clé perdue, serrure à changer après une effraction : des serruriers de ta région, avec leur prix avant de venir.', nl: 'Deur dichtgevallen, sleutel kwijt, slot vervangen na een inbraak: slotenmakers uit je regio, met hun prijs vooraf.', en: 'Door slammed shut, lost key, a lock to replace after a break-in: locksmiths near you, with their price before they come.' },
+    questions: [
+      {
+        key: 'porte',
+        label: { fr: 'La porte', nl: 'De deur', en: 'The door' },
+        options: [
+          { key: 'entree', label: { fr: 'Porte d’entrée de maison', nl: 'Voordeur van een woning', en: 'Front door of a house' } },
+          { key: 'appartement', label: { fr: 'Porte d’appartement', nl: 'Appartementsdeur', en: 'Apartment door' } },
+          { key: 'garage', label: { fr: 'Garage ou cave', nl: 'Garage of kelder', en: 'Garage or cellar' } },
+          { key: 'commerce', label: { fr: 'Commerce ou bureau', nl: 'Winkel of kantoor', en: 'Shop or office' } },
+        ],
+      },
+      {
+        key: 'situation',
+        label: { fr: 'La situation', nl: 'De situatie', en: 'The situation' },
+        options: [
+          { key: 'dehors', label: { fr: 'Je suis enfermé dehors', nl: 'Ik sta buitengesloten', en: 'Locked out' } },
+          { key: 'cle', label: { fr: 'Clé cassée ou perdue', nl: 'Sleutel gebroken of kwijt', en: 'Key broken or lost' } },
+          { key: 'effraction', label: { fr: 'Après une effraction', nl: 'Na een inbraak', en: 'After a break-in' } },
+          { key: 'projet', label: { fr: 'Projet, pas urgent', nl: 'Project, niet dringend', en: 'Planned, not urgent' } },
+        ],
+      },
+    ],
+    ticket: { fr: '90 – 600 €', nl: '90 – 600 €', en: '€90 – 600' },
+    leadPriceCents: 1500,
+  },
+  {
+    slug: 'plomberie',
+    universe: 'quotidien',
+    quick: true,
+    packet: 'pollen',
+    name: { fr: 'Plomberie & débouchage', nl: 'Loodgieter & ontstopping', en: 'Plumbing & drain unblocking' },
+    short: { fr: 'Plombier', nl: 'Loodgieter', en: 'Plumber' },
+    services: [
+      { key: 'fuite', label: { fr: 'Fuite d’eau', nl: 'Waterlek', en: 'Water leak' } },
+      { key: 'debouchage', label: { fr: 'Débouchage (WC, évier, égout)', nl: 'Ontstopping (wc, gootsteen, riool)', en: 'Unblocking (toilet, sink, sewer)' } },
+      { key: 'chauffe-eau', label: { fr: 'Chauffe-eau ou boiler', nl: 'Boiler of geiser', en: 'Water heater' } },
+      { key: 'sanitaire', label: { fr: 'WC, lavabo, douche à poser', nl: 'Wc, lavabo, douche plaatsen', en: 'Toilet, basin or shower to fit' } },
+      { key: 'salle-de-bain', label: { fr: 'Salle de bain à rénover', nl: 'Badkamer renoveren', en: 'Bathroom renovation' } },
+      { key: 'canalisation', label: { fr: 'Canalisations à remplacer', nl: 'Leidingen vervangen', en: 'Pipes to replace' } },
+    ],
+    example: { fr: 'Fuite sous l’évier de la cuisine, l’eau coule dans le meuble', nl: 'Lek onder de gootsteen, het water loopt in de kast', en: 'Leak under the kitchen sink, water running into the cupboard' },
+    pitch: { fr: 'Fuite, WC bouché, boiler en panne ou salle de bain à refaire : des plombiers de ta région te répondent, souvent dans l’heure pour une urgence.', nl: 'Lek, verstopte wc, boiler stuk of badkamer te vernieuwen: loodgieters uit je regio antwoorden je, bij nood vaak binnen het uur.', en: 'A leak, a blocked toilet, a broken water heater or a bathroom to redo: plumbers near you reply, often within the hour for an emergency.' },
+    questions: [
+      {
+        key: 'lieu',
+        label: { fr: 'Où ?', nl: 'Waar?', en: 'Where?' },
+        options: [
+          { key: 'maison', label: { fr: 'Maison', nl: 'Woning', en: 'House' } },
+          { key: 'appartement', label: { fr: 'Appartement', nl: 'Appartement', en: 'Apartment' } },
+          { key: 'commerce', label: { fr: 'Commerce, bureau ou immeuble', nl: 'Winkel, kantoor of gebouw', en: 'Shop, office or building' } },
+        ],
+      },
+      {
+        key: 'probleme',
+        label: { fr: 'Le problème', nl: 'Het probleem', en: 'The problem' },
+        options: [
+          { key: 'fuite', label: { fr: 'Ça fuit', nl: 'Er is een lek', en: 'Something is leaking' } },
+          { key: 'bouche', label: { fr: 'C’est bouché', nl: 'Het is verstopt', en: 'Something is blocked' } },
+          { key: 'eau-chaude', label: { fr: 'Plus d’eau chaude', nl: 'Geen warm water meer', en: 'No hot water' } },
+          { key: 'installation', label: { fr: 'Installation ou rénovation', nl: 'Plaatsing of renovatie', en: 'New fitting or renovation' } },
+        ],
+      },
+    ],
+    ticket: { fr: '100 – 2 500 €', nl: '100 – 2 500 €', en: '€100 – 2,500' },
+    leadPriceCents: 1500,
+  },
+  {
+    slug: 'electricite',
+    universe: 'quotidien',
+    quick: true,
+    packet: 'leaf',
+    name: { fr: 'Électricité & dépannage', nl: 'Elektriciteit & herstellingen', en: 'Electrical work & repairs' },
+    short: { fr: 'Électricien', nl: 'Elektricien', en: 'Electrician' },
+    services: [
+      { key: 'panne', label: { fr: 'Panne de courant', nl: 'Stroomstoring', en: 'Power failure' } },
+      { key: 'tableau', label: { fr: 'Tableau électrique', nl: 'Zekeringkast', en: 'Fuse box' } },
+      { key: 'prises', label: { fr: 'Prises, interrupteurs, éclairage', nl: 'Stopcontacten, schakelaars, verlichting', en: 'Sockets, switches, lighting' } },
+      { key: 'conformite', label: { fr: 'Mise en conformité', nl: 'In orde brengen voor de keuring', en: 'Bringing up to standard' } },
+      { key: 'renovation', label: { fr: 'Installation complète (rénovation)', nl: 'Volledige installatie (renovatie)', en: 'Full rewiring' } },
+      { key: 'domotique', label: { fr: 'Domotique', nl: 'Domotica', en: 'Home automation' } },
+    ],
+    example: { fr: 'Le différentiel saute dès qu’on allume le four, maison de 1970', nl: 'De verliesstroomschakelaar springt zodra de oven aangaat, woning uit 1970', en: 'The RCD trips as soon as the oven is switched on, house from 1970' },
+    pitch: { fr: 'Une panne, des prises à ajouter, un tableau à remplacer ou une installation à mettre en ordre avant une vente : des électriciens de ta région.', nl: 'Een storing, stopcontacten bij te plaatsen, een zekeringkast te vervangen of een installatie in orde te brengen voor een verkoop: elektriciens uit je regio.', en: 'A fault, sockets to add, a fuse box to replace or wiring to bring up to standard before a sale: electricians near you.' },
+    questions: [
+      {
+        key: 'besoin',
+        label: { fr: 'Le besoin', nl: 'De vraag', en: 'What you need' },
+        options: [
+          { key: 'panne', label: { fr: 'Une panne', nl: 'Een storing', en: 'A fault' } },
+          { key: 'ajout', label: { fr: 'Ajouter ou déplacer', nl: 'Bijplaatsen of verplaatsen', en: 'Add or move something' } },
+          { key: 'conformite', label: { fr: 'Conformité, vente du bien', nl: 'Keuring, verkoop van de woning', en: 'Inspection or sale of the property' } },
+          { key: 'renovation', label: { fr: 'Rénovation', nl: 'Renovatie', en: 'Renovation' } },
+        ],
+      },
+      {
+        key: 'batiment',
+        label: { fr: 'Le bâtiment', nl: 'Het gebouw', en: 'The building' },
+        options: [
+          { key: 'maison', label: { fr: 'Maison', nl: 'Woning', en: 'House' } },
+          { key: 'appartement', label: { fr: 'Appartement', nl: 'Appartement', en: 'Apartment' } },
+          { key: 'pro', label: { fr: 'Commerce ou bureau', nl: 'Winkel of kantoor', en: 'Shop or office' } },
+        ],
+      },
+    ],
+    ticket: { fr: '150 – 8 000 €', nl: '150 – 8 000 €', en: '€150 – 8,000' },
+    leadPriceCents: 1500,
+  },
+  {
+    slug: 'chauffagiste',
+    universe: 'quotidien',
+    quick: true,
+    packet: 'indigo',
+    name: { fr: 'Chauffagiste : panne & entretien de chaudière', nl: 'Verwarmingstechnicus: panne & onderhoud van de ketel', en: 'Heating engineer: boiler repair & servicing' },
+    short: { fr: 'Chauffagiste', nl: 'Verwarming', en: 'Heating' },
+    services: [
+      { key: 'panne', label: { fr: 'Chaudière en panne', nl: 'Ketel in panne', en: 'Boiler breakdown' } },
+      { key: 'entretien', label: { fr: 'Entretien de chaudière', nl: 'Onderhoud van de ketel', en: 'Boiler servicing' } },
+      { key: 'remplacement', label: { fr: 'Remplacer la chaudière', nl: 'Ketel vervangen', en: 'Boiler replacement' } },
+      { key: 'radiateurs', label: { fr: 'Radiateurs, purge, vannes', nl: 'Radiatoren, ontluchten, kranen', en: 'Radiators, bleeding, valves' } },
+      { key: 'conversion', label: { fr: 'Passer du mazout au gaz', nl: 'Van stookolie naar gas', en: 'Switch from oil to gas' } },
+    ],
+    example: { fr: 'Chaudière au gaz en sécurité depuis ce matin, plus d’eau chaude', nl: 'Gasketel staat sinds vanochtend in storing, geen warm water meer', en: 'Gas boiler locked out since this morning, no hot water' },
+    pitch: { fr: 'Plus de chauffage, entretien à faire ou chaudière à remplacer : des chauffagistes de ta région, pour une maison, un appartement ou un immeuble.', nl: 'Geen verwarming, onderhoud nodig of een ketel te vervangen: verwarmingstechnici uit je regio, voor een woning, een appartement of een gebouw.', en: 'No heating, a service due or a boiler to replace: heating engineers near you, for a house, a flat or a building.' },
+    questions: [
+      {
+        key: 'energie',
+        label: { fr: 'La chaudière', nl: 'De ketel', en: 'The boiler' },
+        options: [
+          { key: 'gaz', label: { fr: 'Gaz', nl: 'Gas', en: 'Gas' } },
+          { key: 'mazout', label: { fr: 'Mazout', nl: 'Stookolie', en: 'Heating oil' } },
+          { key: 'autre', label: { fr: 'Autre ou je ne sais pas', nl: 'Andere of weet ik niet', en: 'Other or not sure' } },
+        ],
+      },
+      {
+        key: 'besoin',
+        label: { fr: 'Le besoin', nl: 'De vraag', en: 'What you need' },
+        options: [
+          { key: 'panne', label: { fr: 'Plus de chauffage', nl: 'Geen verwarming meer', en: 'No heating' } },
+          { key: 'entretien', label: { fr: 'Entretien', nl: 'Onderhoud', en: 'Servicing' } },
+          { key: 'remplacement', label: { fr: 'Remplacement', nl: 'Vervanging', en: 'Replacement' } },
+        ],
+      },
+    ],
+    ticket: { fr: '120 – 6 000 €', nl: '120 – 6 000 €', en: '€120 – 6,000' },
+    leadPriceCents: 1500,
+  },
+  {
+    slug: 'demenagement',
+    universe: 'quotidien',
+    packet: 'pollen',
+    name: { fr: 'Déménagement', nl: 'Verhuizen', en: 'Moving' },
+    short: { fr: 'Déménagement', nl: 'Verhuizen', en: 'Moving' },
+    services: [
+      { key: 'complet', label: { fr: 'Déménagement complet', nl: 'Volledige verhuizing', en: 'Full move' } },
+      { key: 'transport', label: { fr: 'Transport seul', nl: 'Enkel transport', en: 'Transport only' } },
+      { key: 'monte-meubles', label: { fr: 'Lift ou monte-meubles', nl: 'Verhuislift', en: 'Furniture lift' } },
+      { key: 'emballage', label: { fr: 'Emballage et cartons', nl: 'Inpakken en dozen', en: 'Packing and boxes' } },
+      { key: 'garde-meubles', label: { fr: 'Garde-meubles', nl: 'Opslag', en: 'Storage' } },
+      { key: 'bureaux', label: { fr: 'Bureaux ou commerce', nl: 'Kantoor of winkel', en: 'Office or shop' } },
+    ],
+    example: { fr: 'Déménagement d’un appartement 2 chambres au 3e étage sans ascenseur, fin du mois', nl: 'Verhuis van een appartement met 2 slaapkamers op de 3e verdieping zonder lift, eind van de maand', en: 'Moving a 2-bedroom flat on the 3rd floor with no lift, end of the month' },
+    pitch: { fr: 'Un appartement, une maison ou des bureaux : des déménageurs de ta région chiffrent ton déménagement, lift compris si besoin.', nl: 'Een appartement, een woning of een kantoor: verhuizers uit je regio maken een prijs voor je verhuis, verhuislift inbegrepen als het nodig is.', en: 'A flat, a house or an office: movers near you price your move, furniture lift included if needed.' },
+    questions: [
+      {
+        key: 'volume',
+        label: { fr: 'Ce qu’il y a à déménager', nl: 'Wat er verhuisd moet worden', en: 'What needs moving' },
+        options: [
+          { key: 'studio', label: { fr: 'Studio ou 1 chambre', nl: 'Studio of 1 slaapkamer', en: 'Studio or 1 bedroom' } },
+          { key: '2-3-ch', label: { fr: '2 ou 3 chambres', nl: '2 of 3 slaapkamers', en: '2 or 3 bedrooms' } },
+          { key: 'maison', label: { fr: 'Maison complète', nl: 'Volledige woning', en: 'Whole house' } },
+          { key: 'bureaux', label: { fr: 'Bureaux', nl: 'Kantoor', en: 'Offices' } },
+        ],
+      },
+      {
+        key: 'distance',
+        label: { fr: 'La distance', nl: 'De afstand', en: 'The distance' },
+        options: [
+          { key: 'ville', label: { fr: 'Même ville', nl: 'Zelfde stad', en: 'Same town' } },
+          { key: 'region', label: { fr: 'Même région', nl: 'Zelfde regio', en: 'Same region' } },
+          { key: 'pays', label: { fr: 'Ailleurs dans le pays', nl: 'Elders in het land', en: 'Elsewhere in the country' } },
+          { key: 'etranger', label: { fr: 'À l’étranger', nl: 'Naar het buitenland', en: 'Abroad' } },
+        ],
+      },
+    ],
+    ticket: { fr: '400 – 3 000 €', nl: '400 – 3 000 €', en: '€400 – 3,000' },
+    leadPriceCents: 2000,
   },
 ]
 

@@ -77,6 +77,17 @@ Pour chaque cellule, cherche sur le web des entreprises **actives** de ce métie
 - developpement-web : agences web, studios et développeurs constitués en société qui créent des sites, des boutiques
   en ligne ou des applications. Le travail se fait à distance : une demande part d’abord chez les pros du pays du
   client, puis ailleurs en Europe s’il n’y en a aucun.
+- serrurerie : serruriers et entreprises de serrurerie constitués en société (ouverture de porte, cylindres, portes
+  blindées). Méfie-toi des « serruriers » sans adresse, sans numéro d’entreprise ou qui affichent seulement un
+  numéro surtaxé : ne les ajoute pas.
+- plomberie : plombiers, entreprises de sanitaire et de débouchage (égouts, canalisations).
+- electricite : électriciens et entreprises d’installation électrique (dépannage, mise en conformité, rénovation).
+- chauffagiste : chauffagistes, techniciens de chaudières gaz et mazout (dépannage, entretien, remplacement).
+- demenagement : sociétés de déménagement, location de lift avec opérateur, garde-meubles.
+
+Ces cinq métiers (l’univers « Le quotidien ») vivent de petites interventions rapides : dans l’e-mail, le bon
+argument est que la demande attend deux heures dans leur liste avant d’être attribuée, et qu’ils la prennent
+eux-mêmes. Priorité aux villes où une demande « quotidien » attend déjà (même règle « un client attend » que partout).
 
 ### Où chercher : les sources qui rapportent le plus
 

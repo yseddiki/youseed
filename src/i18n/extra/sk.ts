@@ -16,7 +16,7 @@ const sk: ProPages = {
     howTitle: 'Čo získate',
     how: [
       { title: 'Podrobný dopyt', body: 'Oblasť, potreba, technické údaje, región, termín a rozpočet: dosť na to, aby ste odpovedali bez prvého telefonátu.' },
-      { title: 'Najviac dvaja konkurenti', body: 'Každý dopyt ide naraz najviac trom firmám, vyberaným postupne. Ak zákazník ponuku odmietne, môže požiadať, aby toto miesto zaujala iná firma.' },
+      { title: 'Najviac dvaja konkurenti', body: 'Každý dopyt ide naraz najviac trom firmám. Vidíte ho vo svojom účte a beriete si ho sami skôr, než sa voľné miesta pridelia automaticky. Ak zákazník ponuku odmietne, môže požiadať, aby toto miesto zaujala iná firma.' },
       { title: 'Priama komunikácia na YouSeed', body: 'Zákazníkovi píšete a cenovú ponuku vkladáte zo svojho účtu. Keď ju zákazník prijme, dostanete jeho telefónne číslo a e-mail a on dostane vaše.' },
       { title: 'Zákazník neodpovedá? Kontakt vám vrátime', body: 'Nahláste to do 7 dní vo svojom účte a kontakt sa automaticky vráti.' },
     ],
@@ -93,6 +93,11 @@ const sk: ProPages = {
     jardin: { name: 'Záhrady & zeleň', short: 'Záhrada' },
     traiteur: { name: 'Catering & firemné raňajky', short: 'Catering' },
     'developpement-web': { name: 'Webové stránky & vývoj', short: 'Webová stránka' },
+    'serrurerie': { name: 'Zámočník a otváranie dverí', short: 'Zámočník' },
+    'plomberie': { name: 'Inštalatérstvo a čistenie odpadov', short: 'Inštalatér' },
+    'electricite': { name: 'Elektroinštalácie a poruchy', short: 'Elektrikár' },
+    'chauffagiste': { name: 'Kúrenie: poruchy a servis kotla', short: 'Kúrenie' },
+    'demenagement': { name: 'Sťahovanie', short: 'Sťahovanie' },
   },
   englishNote: 'Aktivačný e-mail, váš účet a zvyšok stránky sú v angličtine.',
 }

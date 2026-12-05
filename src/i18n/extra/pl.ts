@@ -13,7 +13,7 @@ const pl: ProPages = {
     howTitle: 'Co Państwo otrzymują',
     how: [
       { title: 'Szczegółowe zapytanie', body: 'Branża, potrzeba, dane techniczne, region, termin i budżet: wystarczająco, by odpowiedzieć bez pierwszej rozmowy telefonicznej.' },
-      { title: 'Najwyżej dwóch konkurentów', body: 'Każde zapytanie trafia jednocześnie najwyżej do trzech firm, wybieranych po kolei. Jeśli klient odrzuci ofertę, może poprosić, by to miejsce zajęła inna firma.' },
+      { title: 'Najwyżej dwóch konkurentów', body: 'Każde zapytanie trafia jednocześnie najwyżej do trzech firm. Widzą je Państwo na swoim koncie i biorą samodzielnie, zanim wolne miejsca zostaną przydzielone automatycznie. Jeśli klient odrzuci ofertę, może poprosić, by to miejsce zajęła inna firma.' },
       { title: 'Bezpośredni kontakt w YouSeed', body: 'Piszą Państwo do klienta i zamieszczają ofertę ze swojego konta. Gdy klient ją przyjmie, otrzymują Państwo jego telefon i e-mail, a on Państwa dane.' },
       { title: 'Klient nie odpowiada? Zwrot kontaktu', body: 'Wystarczy zgłosić to w ciągu 7 dni na koncie, a kontakt zostanie zwrócony automatycznie.' },
     ],
@@ -84,6 +84,11 @@ const pl: ProPages = {
     'jardin': { name: 'Ogrody i tereny zielone', short: 'Ogród' },
     'traiteur': { name: 'Catering i śniadania firmowe', short: 'Catering' },
     'developpement-web': { name: 'Strony internetowe i programowanie', short: 'Strona internetowa' },
+    'serrurerie': { name: 'Ślusarz i otwieranie drzwi', short: 'Ślusarz' },
+    'plomberie': { name: 'Hydraulika i udrażnianie', short: 'Hydraulik' },
+    'electricite': { name: 'Elektryka i awarie', short: 'Elektryk' },
+    'chauffagiste': { name: 'Ogrzewanie: awarie i serwis kotłów', short: 'Ogrzewanie' },
+    'demenagement': { name: 'Przeprowadzki', short: 'Przeprowadzki' },
   },
   englishNote: 'Wiadomość aktywacyjna, konto i pozostała część serwisu są w języku angielskim.',
 }

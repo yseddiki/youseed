@@ -5,7 +5,7 @@ import { GrowStory } from '../components/home/GrowStory'
 import { Hero } from '../components/home/Hero'
 import { SectorPacket } from '../components/home/SectorPacket'
 import { SITE_URL } from '../data/company'
-import { SECTORS, commissionLabel, euros, guessCountry, leadPriceFor } from '../data/sectors'
+import { SECTORS, UNIVERSES, commissionLabel, euros, guessCountry, leadPriceFor } from '../data/sectors'
 import { useI18n } from '../i18n/useI18n'
 import { faqJsonLd, useSeo } from '../lib/seo'
 import styles from './HomePage.module.css'
@@ -75,11 +75,16 @@ export function HomePage() {
             <h2 id="sectors-title">{t.sectors.title}</h2>
             <p className="lead">{t.sectors.lead}</p>
           </div>
-          <div className={styles.packets}>
-            {SECTORS.map((s) => (
-              <SectorPacket key={s.slug} sector={s} />
-            ))}
-          </div>
+          {UNIVERSES.map((u) => (
+            <div key={u} className={styles.universe}>
+              <h3 className={styles.universeTitle}>{t.sectors.universes[u]}</h3>
+              <div className={styles.packets}>
+                {SECTORS.filter((s) => s.universe === u).map((s) => (
+                  <SectorPacket key={s.slug} sector={s} />
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 

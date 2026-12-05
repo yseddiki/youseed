@@ -16,7 +16,7 @@ const lt: ProPages = {
     howTitle: 'Ką gaunate',
     how: [
       { title: 'Išsami užklausa', body: 'Sritis, poreikis, techniniai duomenys, regionas, terminas ir biudžetas: pakankamai, kad atsakytumėte be pirmojo skambučio.' },
-      { title: 'Ne daugiau kaip du konkurentai', body: 'Kiekviena užklausa vienu metu perduodama ne daugiau kaip trims įmonėms, parenkamoms paeiliui. Jei klientas atmeta pasiūlymą, jis gali paprašyti, kad šią vietą užimtų kita įmonė.' },
+      { title: 'Ne daugiau kaip du konkurentai', body: 'Kiekviena užklausa vienu metu perduodama ne daugiau kaip trims įmonėms. Ją matote savo paskyroje ir pasiimate patys, kol laisvos vietos nepaskirstomos automatiškai. Jei klientas atmeta pasiūlymą, jis gali paprašyti, kad šią vietą užimtų kita įmonė.' },
       { title: 'Tiesioginis bendravimas per YouSeed', body: 'Rašote klientui ir pateikiate pasiūlymą iš savo paskyros. Kai klientas jį priima, gaunate jo telefono numerį ir el. pašto adresą, o jis gauna jūsų.' },
       { title: 'Klientas neatsako? Kontaktas grąžinamas', body: 'Praneškite apie tai per 7 dienas savo paskyroje, ir kontaktas grąžinamas automatiškai.' },
     ],
@@ -93,6 +93,11 @@ const lt: ProPages = {
     jardin: { name: 'Sodai & želdynai', short: 'Sodas' },
     traiteur: { name: 'Maitinimas & įmonių pusryčiai', short: 'Maitinimas' },
     'developpement-web': { name: 'Svetainės & programavimas', short: 'Svetainė' },
+    'serrurerie': { name: 'Spynų meistras ir durų atrakinimas', short: 'Spynų meistras' },
+    'plomberie': { name: 'Santechnika ir užsikimšimų šalinimas', short: 'Santechnikas' },
+    'electricite': { name: 'Elektros darbai ir gedimai', short: 'Elektrikas' },
+    'chauffagiste': { name: 'Šildymas: katilo gedimai ir priežiūra', short: 'Šildymas' },
+    'demenagement': { name: 'Perkraustymas', short: 'Perkraustymas' },
   },
   englishNote: 'Aktyvavimo laiškas, jūsų paskyra ir likusi svetainės dalis yra anglų kalba.',
 }

@@ -13,7 +13,7 @@ const de: ProPages = {
     howTitle: 'Was Sie bekommen',
     how: [
       { title: 'Eine detaillierte Anfrage', body: 'Branche, Bedarf, technische Angaben, Region, Zeitrahmen und Budget: genug, um ohne ein erstes Telefonat zu antworten.' },
-      { title: 'Höchstens zwei Mitbewerber', body: 'Jede Anfrage geht gleichzeitig an höchstens drei Betriebe, die reihum ausgewählt werden. Lehnt der Kunde ein Angebot ab, kann er bitten, dass ein anderer Betrieb diesen Platz einnimmt.' },
+      { title: 'Höchstens zwei Mitbewerber', body: 'Jede Anfrage geht gleichzeitig an höchstens drei Betriebe. Sie sehen sie in Ihrem Konto und nehmen sie selbst, bevor freie Plätze automatisch vergeben werden. Lehnt der Kunde ein Angebot ab, kann er bitten, dass ein anderer Betrieb diesen Platz einnimmt.' },
       { title: 'Direkter Austausch auf YouSeed', body: 'Sie schreiben dem Kunden und stellen Ihr Angebot in Ihrem Konto ein. Nimmt er es an, erhalten Sie seine Telefonnummer und E-Mail-Adresse, und er erhält Ihre.' },
       { title: 'Der Kunde antwortet nicht? Gutschrift', body: 'Melden Sie es innerhalb von 7 Tagen in Ihrem Konto, und der Kontakt wird automatisch erstattet.' },
     ],
@@ -84,6 +84,11 @@ const de: ProPages = {
     'jardin': { name: 'Garten- & Grünpflege', short: 'Garten' },
     'traiteur': { name: 'Catering & Firmenfrühstück', short: 'Catering' },
     'developpement-web': { name: 'Websites & Webentwicklung', short: 'Website' },
+    'serrurerie': { name: 'Schlüsseldienst & Türöffnung', short: 'Schlüsseldienst' },
+    'plomberie': { name: 'Sanitär & Rohrreinigung', short: 'Sanitär' },
+    'electricite': { name: 'Elektroarbeiten & Störungen', short: 'Elektriker' },
+    'chauffagiste': { name: 'Heizung: Störung & Kesselwartung', short: 'Heizung' },
+    'demenagement': { name: 'Umzug', short: 'Umzug' },
   },
   englishNote: 'Die Aktivierungs-E-Mail, Ihr Konto und der Rest der Website sind auf Englisch.',
 }

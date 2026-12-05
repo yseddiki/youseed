@@ -16,7 +16,7 @@ const hr: ProPages = {
     howTitle: 'Što dobivate',
     how: [
       { title: 'Detaljan upit', body: 'Područje, potreba, tehnički podaci, regija, rok i budžet: dovoljno da odgovorite bez prvog telefonskog poziva.' },
-      { title: 'Najviše dva konkurenta', body: 'Svaki upit odlazi istodobno najviše trima tvrtkama, odabranima redom. Ako klijent odbije ponudu, može zatražiti da to mjesto preuzme druga tvrtka.' },
+      { title: 'Najviše dva konkurenta', body: 'Svaki upit odlazi istodobno najviše trima tvrtkama. Vidite ga u svom računu i preuzimate ga sami prije bilo kakve automatske dodjele. Ako klijent odbije ponudu, može zatražiti da to mjesto preuzme druga tvrtka.' },
       { title: 'Izravan razgovor na YouSeedu', body: 'Klijentu pišete i ponudu predajete sa svog računa. Kada je klijent prihvati, dobivate njegov broj telefona i e-adresu, a on vaše.' },
       { title: 'Klijent ne odgovara? Kontakt vam vraćamo', body: 'Prijavite to u roku od 7 dana na svom računu i kontakt se automatski vraća.' },
     ],
@@ -93,6 +93,11 @@ const hr: ProPages = {
     jardin: { name: 'Vrtovi & zelene površine', short: 'Vrt' },
     traiteur: { name: 'Catering & poslovni doručci', short: 'Catering' },
     'developpement-web': { name: 'Web stranice & razvoj', short: 'Web stranica' },
+    'serrurerie': { name: 'Bravarija i otvaranje vrata', short: 'Bravar' },
+    'plomberie': { name: 'Vodoinstalacije i odčepljivanje', short: 'Vodoinstalater' },
+    'electricite': { name: 'Elektroinstalacije i kvarovi', short: 'Električar' },
+    'chauffagiste': { name: 'Grijanje: kvarovi i servis kotla', short: 'Grijanje' },
+    'demenagement': { name: 'Selidbe', short: 'Selidbe' },
   },
   englishNote: 'Poruka za aktivaciju, vaš račun i ostatak stranice na engleskom su jeziku.',
 }

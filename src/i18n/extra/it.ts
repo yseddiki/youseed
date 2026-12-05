@@ -13,7 +13,7 @@ const it: ProPages = {
     howTitle: 'Che cosa ricevete',
     how: [
       { title: 'Una richiesta dettagliata', body: 'Settore, esigenza, dati tecnici, regione, tempi e budget: abbastanza per rispondere senza una prima telefonata.' },
-      { title: 'Due concorrenti al massimo', body: 'Ogni richiesta arriva a tre professionisti al massimo per volta, scelti a turno. Se il cliente rifiuta un preventivo, può chiedere che un altro professionista prenda quel posto.' },
+      { title: 'Due concorrenti al massimo', body: 'Ogni richiesta arriva a tre professionisti al massimo per volta. La vede nella sua area pro e la prende prima di qualsiasi assegnazione automatica. Se il cliente rifiuta un preventivo, può chiedere che un altro professionista prenda quel posto.' },
       { title: 'Uno scambio diretto su YouSeed', body: 'Scrivete al cliente e pubblicate il preventivo dal vostro account. Quando lo accetta, ricevete il suo telefono e la sua e-mail, e lui riceve i vostri.' },
       { title: 'Il cliente non risponde? Contatto riaccreditato', body: 'Segnalatelo entro 7 giorni nel vostro account e il contatto viene rimborsato automaticamente.' },
     ],
@@ -84,6 +84,11 @@ const it: ProPages = {
     'jardin': { name: 'Giardini e aree verdi', short: 'Giardino' },
     'traiteur': { name: 'Catering e colazioni aziendali', short: 'Catering' },
     'developpement-web': { name: 'Siti web e sviluppo', short: 'Sito web' },
+    'serrurerie': { name: 'Fabbro e apertura porte', short: 'Fabbro' },
+    'plomberie': { name: 'Idraulica e spurghi', short: 'Idraulico' },
+    'electricite': { name: 'Impianti elettrici e guasti', short: 'Elettricista' },
+    'chauffagiste': { name: 'Riscaldamento: guasti e manutenzione caldaie', short: 'Riscaldamento' },
+    'demenagement': { name: 'Traslochi', short: 'Traslochi' },
   },
   englishNote: 'L’e-mail di attivazione, il vostro account e il resto del sito sono in inglese.',
 }

@@ -16,7 +16,7 @@ const sl: ProPages = {
     howTitle: 'Kaj dobite',
     how: [
       { title: 'Podrobno povpraševanje', body: 'Področje, potreba, tehnični podatki, regija, rok in proračun: dovolj, da odgovorite brez prvega telefonskega klica.' },
-      { title: 'Največ dva konkurenta', body: 'Vsako povpraševanje gre hkrati k največ trem podjetjem, izbranim po vrsti. Če stranka ponudbo zavrne, lahko zaprosi, da to mesto prevzame drugo podjetje.' },
+      { title: 'Največ dva konkurenta', body: 'Vsako povpraševanje gre hkrati k največ trem podjetjem. Vidite ga v svojem računu in ga prevzamete sami, preden se prosta mesta dodelijo samodejno. Če stranka ponudbo zavrne, lahko zaprosi, da to mesto prevzame drugo podjetje.' },
       { title: 'Neposreden pogovor na YouSeed', body: 'Stranki pišete in ponudbo oddate iz svojega računa. Ko jo stranka sprejme, dobite njeno telefonsko številko in e-poštni naslov, ona pa vašega.' },
       { title: 'Stranka ne odgovarja? Kontakt vam vrnemo', body: 'To sporočite v 7 dneh v svojem računu in kontakt se samodejno povrne.' },
     ],
@@ -93,6 +93,11 @@ const sl: ProPages = {
     jardin: { name: 'Vrtovi & zelene površine', short: 'Vrt' },
     traiteur: { name: 'Catering & poslovni zajtrki', short: 'Catering' },
     'developpement-web': { name: 'Spletne strani & razvoj', short: 'Spletna stran' },
+    'serrurerie': { name: 'Ključavničar in odpiranje vrat', short: 'Ključavničar' },
+    'plomberie': { name: 'Vodovodne inštalacije in odmaševanje', short: 'Vodovodar' },
+    'electricite': { name: 'Elektroinštalacije in okvare', short: 'Električar' },
+    'chauffagiste': { name: 'Ogrevanje: okvare in servis kotla', short: 'Ogrevanje' },
+    'demenagement': { name: 'Selitve', short: 'Selitve' },
   },
   englishNote: 'Aktivacijsko sporočilo, vaš račun in preostali del spletne strani so v angleščini.',
 }

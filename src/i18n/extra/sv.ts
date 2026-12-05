@@ -16,7 +16,7 @@ const sv: ProPages = {
     howTitle: 'Det här får ni',
     how: [
       { title: 'En detaljerad förfrågan', body: 'Bransch, behov, tekniska uppgifter, region, tidsplan och budget: tillräckligt för att svara utan ett första telefonsamtal.' },
-      { title: 'Högst två konkurrenter', body: 'Varje förfrågan går till högst tre företag åt gången, valda i tur och ordning. Om kunden tackar nej till en offert kan kunden be att ett annat företag tar den platsen.' },
+      { title: 'Högst två konkurrenter', body: 'Varje förfrågan går till högst tre företag åt gången. Ni ser den i ert konto och tar den själva innan lediga platser fördelas automatiskt. Om kunden tackar nej till en offert kan kunden be att ett annat företag tar den platsen.' },
       { title: 'Direkt dialog på YouSeed', body: 'Ni skriver till kunden och lägger upp er offert från ert konto. När kunden accepterar den får ni kundens telefonnummer och e-postadress, och kunden får era.' },
       { title: 'Svarar inte kunden? Kontakten krediteras', body: 'Anmäl det inom 7 dagar på ert konto så återbetalas kontakten automatiskt.' },
     ],
@@ -93,6 +93,11 @@ const sv: ProPages = {
     jardin: { name: 'Trädgård & grönytor', short: 'Trädgård' },
     traiteur: { name: 'Catering & företagsfrukost', short: 'Catering' },
     'developpement-web': { name: 'Webbplatser & webbutveckling', short: 'Webbplats' },
+    'serrurerie': { name: 'Låssmed och dörröppning', short: 'Låssmed' },
+    'plomberie': { name: 'VVS och avloppsrensning', short: 'Rörmokare' },
+    'electricite': { name: 'El-arbeten och felsökning', short: 'Elektriker' },
+    'chauffagiste': { name: 'Värme: pannfel och service', short: 'Värme' },
+    'demenagement': { name: 'Flytt', short: 'Flytt' },
   },
   englishNote: 'Aktiveringsmejlet, ert konto och resten av webbplatsen är på engelska.',
 }

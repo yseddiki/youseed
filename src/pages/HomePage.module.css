@@ -238,3 +238,14 @@
     border-top: 0;
   }
 }
+
+/* The trades in three universes: home & energy, everyday, business. */
+.universe + .universe {
+  margin-top: 40px;
+}
+
+.universeTitle {
+  margin-bottom: 16px;
+  font-size: var(--step-1);
+  color: var(--indigo);
+}

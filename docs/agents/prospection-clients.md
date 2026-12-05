@@ -57,6 +57,8 @@ leurs clients, particuliers compris, font alors leur demande eux-mêmes.
 | Fiduciaires et bureaux comptables | developpement-web, nettoyage |
 | Guichets d’entreprise, espaces de coworking, centres d’affaires | developpement-web, nettoyage, traiteur |
 | Gestionnaires de flotte, sociétés de leasing | bornes-de-recharge |
+| Agences de location et de gestion locative, syndics | serrurerie, plomberie, electricite, chauffagiste |
+| Agences immobilières (vente, état des lieux de sortie) | demenagement, electricite (contrôle avant la vente) |
 
 Un prescripteur = une ligne, avec le marché le plus utile à ses clients. Une étude de notaire ou une
 administration communale : non (professions réglementées et organismes publics, on ne leur écrit pas).
@@ -78,6 +80,8 @@ Un signal = une raison d’écrire maintenant. Tu le notes dans le rapport ; l�
 | nettoyage, jardin, traiteur | Nouveau bâtiment, déménagement, extension, ouverture d’un établissement ; sociétés des zonings et parcs d’activités ; maisons de repos, hôtels, écoles privées. |
 | toiture, panneaux-solaires | Sociétés avec de grands toits (logistique, ateliers, commerces de périphérie), maisons de repos, hôtels. |
 | pompe-a-chaleur, isolation-facade, chassis | Sociétés propriétaires de leurs bureaux, sociétés immobilières, résidences-services. |
+| serrurerie, plomberie, electricite, chauffagiste | Gestionnaires de parc locatif, hôtels, maisons de repos, écoles privées, commerces à plusieurs implantations : des dépannages toute l’année. |
+| demenagement | Société qui annonce un déménagement, une nouvelle implantation ou un regroupement de bureaux. |
 
 Sources : le site de l’organisation, la presse locale et économique, les listes des zonings des intercommunales
 de développement, les offres d’emploi publiques (le Forem publie les siennes en open data : c’est un signal, pas

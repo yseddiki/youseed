@@ -16,7 +16,7 @@ const lv: ProPages = {
     howTitle: 'Ko jūs saņemat',
     how: [
       { title: 'Detalizēts pieprasījums', body: 'Nozare, vajadzība, tehniskie dati, reģions, termiņš un budžets: pietiekami, lai atbildētu bez pirmā tālruņa zvana.' },
-      { title: 'Ne vairāk kā divi konkurenti', body: 'Katrs pieprasījums vienlaikus nonāk ne vairāk kā pie trim uzņēmumiem, kas izvēlēti pēc kārtas. Ja klients noraida piedāvājumu, viņš var lūgt, lai šo vietu ieņem cits uzņēmums.' },
+      { title: 'Ne vairāk kā divi konkurenti', body: 'Katrs pieprasījums vienlaikus nonāk ne vairāk kā pie trim uzņēmumiem. Jūs to redzat savā kontā un paņemat pats, pirms brīvās vietas tiek piešķirtas automātiski. Ja klients noraida piedāvājumu, viņš var lūgt, lai šo vietu ieņem cits uzņēmums.' },
       { title: 'Tieša saziņa platformā YouSeed', body: 'Jūs rakstāt klientam un ievietojat piedāvājumu no sava konta. Kad klients to pieņem, jūs saņemat viņa tālruņa numuru un e-pasta adresi, un viņš saņem jūsējos.' },
       { title: 'Klients neatbild? Kontakts tiek atmaksāts', body: 'Paziņojiet par to 7 dienu laikā savā kontā, un kontakts tiek atmaksāts automātiski.' },
     ],
@@ -93,6 +93,11 @@ const lv: ProPages = {
     jardin: { name: 'Dārzi & zaļās zonas', short: 'Dārzs' },
     traiteur: { name: 'Ēdināšana & uzņēmumu brokastis', short: 'Ēdināšana' },
     'developpement-web': { name: 'Tīmekļa vietnes & izstrāde', short: 'Tīmekļa vietne' },
+    'serrurerie': { name: 'Atslēdznieks un durvju atvēršana', short: 'Atslēdznieks' },
+    'plomberie': { name: 'Santehnika un aizsērējumu likvidēšana', short: 'Santehniķis' },
+    'electricite': { name: 'Elektrodarbi un bojājumi', short: 'Elektriķis' },
+    'chauffagiste': { name: 'Apkure: katla bojājumi un apkope', short: 'Apkure' },
+    'demenagement': { name: 'Pārvākšanās', short: 'Pārvākšanās' },
   },
   englishNote: 'Aktivizācijas e-pasts, jūsu konts un pārējā vietne ir angļu valodā.',
 }

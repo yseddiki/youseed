@@ -3,6 +3,7 @@
 
 const SECTORS = {
   'pompe-a-chaleur': {
+    universe: 'maison',
     leadPriceCents: 3500,
     services: ['pac-air-eau', 'pac-air-air', 'geothermie', 'chauffe-eau', 'hybride', 'chaudiere', 'ventilation', 'entretien'],
     /** Optional qualifying questions: canonical keys only, labels live in src/data/sectors.ts. */
@@ -14,6 +15,7 @@ const SECTORS = {
     short: { fr: 'pompe à chaleur', nl: 'warmtepomp', en: 'Heat pump' },
   },
   'bornes-de-recharge': {
+    universe: 'maison',
     leadPriceCents: 2500,
     services: ['maison', 'entreprise', 'copropriete', 'public', 'charge-rapide', 'gestion-charge', 'depannage'],
     /** Optional qualifying questions: canonical keys only, labels live in src/data/sectors.ts. */
@@ -23,6 +25,7 @@ const SECTORS = {
     short: { fr: 'bornes de recharge', nl: 'laadpalen', en: 'EV charger' },
   },
   toiture: {
+    universe: 'maison',
     leadPriceCents: 4000,
     services: ['renovation', 'reparation', 'isolation', 'toit-plat', 'zinguerie', 'charpente', 'fenetre-toit', 'demoussage', 'toiture-verte'],
     /** Optional qualifying questions: canonical keys only, labels live in src/data/sectors.ts. */
@@ -32,6 +35,7 @@ const SECTORS = {
     short: { fr: 'toiture', nl: 'dakwerken', en: 'Roofing' },
   },
   'panneaux-solaires': {
+    universe: 'maison',
     leadPriceCents: 3000,
     services: ['panneaux', 'batterie', 'extension', 'entretien', 'toit-pro', 'carport', 'nettoyage'],
     questions: { batiment: ['maison', 'immeuble', 'pro'], toit: ['pente', 'plat', 'inconnu'], conso: ['lt3500', '3500-7000', 'gt7000', 'inconnu'], batterie: ['oui', 'non', 'inconnu'], statut: ['proprietaire', 'locataire', 'gestionnaire'] },
@@ -40,6 +44,7 @@ const SECTORS = {
     short: { fr: 'panneaux solaires', nl: 'zonnepanelen', en: 'Solar panels' },
   },
   chassis: {
+    universe: 'maison',
     leadPriceCents: 3000,
     services: ['fenetres', 'porte', 'baie', 'vitrage', 'volets', 'porte-garage', 'veranda', 'reparation'],
     questions: { nombre: ['1-3', '4-8', '9-15', 'gt15'], materiau: ['pvc', 'alu', 'bois', 'inconnu'], vitrage: ['double', 'triple', 'inconnu'], batiment: ['maison', 'appartement', 'pro'], statut: ['proprietaire', 'locataire', 'gestionnaire'] },
@@ -48,6 +53,7 @@ const SECTORS = {
     short: { fr: 'châssis', nl: 'ramen en deuren', en: 'Windows' },
   },
   'isolation-facade': {
+    universe: 'maison',
     leadPriceCents: 3500,
     services: ['murs-ext', 'murs-creux', 'sol', 'combles', 'facade', 'bardage', 'humidite', 'audit'],
     questions: { batiment: ['maison-4f', 'maison-23f', 'immeuble', 'pro'], surface: ['lt50', '50-100', '100-200', 'gt200', 'inconnu'], annee: ['avant-1945', '1945-1985', 'apres-1985', 'inconnu'], statut: ['proprietaire', 'locataire', 'gestionnaire'] },
@@ -56,6 +62,7 @@ const SECTORS = {
     short: { fr: 'isolation et façade', nl: 'isolatie en gevel', en: 'Insulation' },
   },
   nettoyage: {
+    universe: 'entreprises',
     leadPriceCents: 1500,
     services: ['bureaux', 'communs', 'vitres', 'apres-travaux', 'commerce', 'industriel', 'sols', 'desinfection'],
     questions: { frequence: ['ponctuel', 'hebdo', '2-3-semaine', 'quotidien'], surface: ['lt100', '100-300', '300-1000', 'gt1000'], horaire: ['journee', 'hors-heures', 'indifferent'] },
@@ -64,6 +71,7 @@ const SECTORS = {
     short: { fr: 'nettoyage', nl: 'schoonmaak', en: 'Cleaning' },
   },
   jardin: {
+    universe: 'quotidien',
     leadPriceCents: 1500,
     services: ['entretien', 'haies', 'amenagement', 'terrasse', 'abattage', 'pelouse', 'arrosage', 'deneigement'],
     questions: { lieu: ['maison', 'copropriete', 'entreprise', 'public'], surface: ['lt100', '100-500', '500-2000', 'gt2000'], frequence: ['ponctuel', 'saison', 'mensuel', 'contrat'] },
@@ -72,6 +80,7 @@ const SECTORS = {
     short: { fr: 'jardins et espaces verts', nl: 'tuin en groen', en: 'Gardening' },
   },
   traiteur: {
+    universe: 'entreprises',
     leadPriceCents: 1000,
     services: ['petit-dejeuner', 'lunch', 'fruits', 'evenement', 'patisserie', 'repas-chauds', 'boissons'],
     questions: { personnes: ['lt10', '10-30', '30-100', 'gt100'], frequence: ['ponctuel', 'mensuel', 'hebdo', 'quotidien'], service: ['livraison', 'installation', 'sur-place'] },
@@ -80,6 +89,7 @@ const SECTORS = {
     short: { fr: 'traiteur d’entreprise', nl: 'bedrijfscatering', en: 'Catering' },
   },
   'developpement-web': {
+    universe: 'entreprises',
     leadPriceCents: 2500,
     /**
      * Done at a distance: the client's region does not matter. A request goes
@@ -92,6 +102,64 @@ const SECTORS = {
     name: { fr: 'Sites web & développement', nl: 'Websites & webontwikkeling', en: 'Websites & web development' },
     trade: { fr: 'création de sites web et développement', nl: 'websites en webontwikkeling', en: 'websites and web development' },
     short: { fr: 'sites web', nl: 'websites', en: 'Websites' },
+  },
+  serrurerie: {
+    leadPriceCents: 1500,
+    /** The « Le quotidien » universe: repairs and moves. */
+    universe: 'quotidien',
+    /** An everyday repair: 2 hours in the pros' list instead of 24 (matching.listHours). */
+    quick: true,
+    services: ['ouverture', 'cylindre', 'multipoint', 'porte-blindee', 'apres-effraction'],
+    questions: { porte: ['entree', 'appartement', 'garage', 'commerce'], situation: ['dehors', 'cle', 'effraction', 'projet'] },
+    name: { fr: 'Serrurerie & ouverture de porte', nl: 'Slotenmaker & deuropening', en: 'Locksmith & door opening' },
+    trade: { fr: 'serrurerie', nl: 'slotenmakerij', en: 'locksmith work' },
+    short: { fr: 'serrurerie', nl: 'slotenmaker', en: 'Locksmith' },
+  },
+  plomberie: {
+    leadPriceCents: 1500,
+    /** The « Le quotidien » universe: repairs and moves. */
+    universe: 'quotidien',
+    /** An everyday repair: 2 hours in the pros' list instead of 24 (matching.listHours). */
+    quick: true,
+    services: ['fuite', 'debouchage', 'chauffe-eau', 'sanitaire', 'salle-de-bain', 'canalisation'],
+    questions: { lieu: ['maison', 'appartement', 'commerce'], probleme: ['fuite', 'bouche', 'eau-chaude', 'installation'] },
+    name: { fr: 'Plomberie & débouchage', nl: 'Loodgieter & ontstopping', en: 'Plumbing & drain unblocking' },
+    trade: { fr: 'plomberie et débouchage', nl: 'loodgieterswerk en ontstopping', en: 'plumbing and drain unblocking' },
+    short: { fr: 'plomberie', nl: 'loodgieter', en: 'Plumbing' },
+  },
+  electricite: {
+    leadPriceCents: 1500,
+    /** The « Le quotidien » universe: repairs and moves. */
+    universe: 'quotidien',
+    /** An everyday repair: 2 hours in the pros' list instead of 24 (matching.listHours). */
+    quick: true,
+    services: ['panne', 'tableau', 'prises', 'conformite', 'renovation', 'domotique'],
+    questions: { besoin: ['panne', 'ajout', 'conformite', 'renovation'], batiment: ['maison', 'appartement', 'pro'] },
+    name: { fr: 'Électricité & dépannage', nl: 'Elektriciteit & herstellingen', en: 'Electrical work & repairs' },
+    trade: { fr: 'électricité et dépannage électrique', nl: 'elektriciteitswerken en herstellingen', en: 'electrical work and repairs' },
+    short: { fr: 'électricité', nl: 'elektricien', en: 'Electrician' },
+  },
+  chauffagiste: {
+    leadPriceCents: 1500,
+    /** The « Le quotidien » universe: repairs and moves. */
+    universe: 'quotidien',
+    /** An everyday repair: 2 hours in the pros' list instead of 24 (matching.listHours). */
+    quick: true,
+    services: ['panne', 'entretien', 'remplacement', 'radiateurs', 'conversion'],
+    questions: { energie: ['gaz', 'mazout', 'autre'], besoin: ['panne', 'entretien', 'remplacement'] },
+    name: { fr: 'Chauffagiste : panne & entretien de chaudière', nl: 'Verwarmingstechnicus: panne & onderhoud van de ketel', en: 'Heating engineer: boiler repair & servicing' },
+    trade: { fr: 'chauffage, dépannage et entretien de chaudières', nl: 'verwarming, herstelling en onderhoud van ketels', en: 'heating, boiler repair and servicing' },
+    short: { fr: 'chauffagiste', nl: 'verwarming', en: 'Heating' },
+  },
+  demenagement: {
+    leadPriceCents: 2000,
+    /** The « Le quotidien » universe: repairs and moves. */
+    universe: 'quotidien',
+    services: ['complet', 'transport', 'monte-meubles', 'emballage', 'garde-meubles', 'bureaux'],
+    questions: { volume: ['studio', '2-3-ch', 'maison', 'bureaux'], distance: ['ville', 'region', 'pays', 'etranger'] },
+    name: { fr: 'Déménagement', nl: 'Verhuizen', en: 'Moving' },
+    trade: { fr: 'déménagement', nl: 'verhuizingen', en: 'removals' },
+    short: { fr: 'déménagement', nl: 'verhuizen', en: 'Moving' },
   },
 }
 

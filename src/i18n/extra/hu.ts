@@ -16,7 +16,7 @@ const hu: ProPages = {
     howTitle: 'Amit kapnak',
     how: [
       { title: 'Részletes ajánlatkérés', body: 'Szakterület, igény, műszaki adatok, régió, határidő és költségkeret: elegendő ahhoz, hogy első telefonhívás nélkül válaszoljanak.' },
-      { title: 'Legfeljebb két versenytárs', body: 'Minden ajánlatkérés egyszerre legfeljebb három vállalkozáshoz kerül, amelyeket sorban választunk ki. Ha az ügyfél elutasít egy árajánlatot, kérheti, hogy másik vállalkozás lépjen a helyére.' },
+      { title: 'Legfeljebb két versenytárs', body: 'Minden ajánlatkérés egyszerre legfeljebb három vállalkozáshoz kerül. Ön a fiókjában látja, és maga veszi át, mielőtt a szabad helyeket automatikusan kiosztanánk. Ha az ügyfél elutasít egy árajánlatot, kérheti, hogy másik vállalkozás lépjen a helyére.' },
       { title: 'Közvetlen egyeztetés a YouSeeden', body: 'Önök írnak az ügyfélnek, és a fiókjukból töltik fel az árajánlatot. Amikor az ügyfél elfogadja, megkapják a telefonszámát és az e-mail-címét, ő pedig az Önökét.' },
       { title: 'Nem válaszol az ügyfél? Jóváírjuk', body: 'Jelezzék 7 napon belül a fiókjukban, és a kapcsolatfelvétel díját automatikusan visszatérítjük.' },
     ],
@@ -93,6 +93,11 @@ const hu: ProPages = {
     jardin: { name: 'Kertek & zöldterületek', short: 'Kert' },
     traiteur: { name: 'Catering & céges reggeli', short: 'Catering' },
     'developpement-web': { name: 'Weboldalak & webfejlesztés', short: 'Weboldal' },
+    'serrurerie': { name: 'Lakatos és ajtónyitás', short: 'Lakatos' },
+    'plomberie': { name: 'Vízszerelés és duguláselhárítás', short: 'Vízszerelő' },
+    'electricite': { name: 'Villanyszerelés és hibaelhárítás', short: 'Villanyszerelő' },
+    'chauffagiste': { name: 'Fűtés: kazánhiba és karbantartás', short: 'Fűtés' },
+    'demenagement': { name: 'Költöztetés', short: 'Költöztetés' },
   },
   englishNote: 'Az aktiváló e-mail, a fiókjuk és az oldal többi része angol nyelvű.',
 }

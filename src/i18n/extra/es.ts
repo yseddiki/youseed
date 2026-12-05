@@ -13,7 +13,7 @@ const es: ProPages = {
     howTitle: 'Lo que recibe',
     how: [
       { title: 'Una solicitud detallada', body: 'Sector, necesidad, datos técnicos, región, plazo y presupuesto: lo suficiente para responder sin una primera llamada.' },
-      { title: 'Dos competidores como máximo', body: 'Cada solicitud llega a tres profesionales como máximo a la vez, elegidos por turno. Si el cliente rechaza un presupuesto, puede pedir que otro profesional ocupe ese lugar.' },
+      { title: 'Dos competidores como máximo', body: 'Cada solicitud llega a tres profesionales como máximo a la vez. Usted la ve en su espacio profesional y la toma antes de cualquier asignación automática. Si el cliente rechaza un presupuesto, puede pedir que otro profesional ocupe ese lugar.' },
       { title: 'Un intercambio directo en YouSeed', body: 'Usted escribe al cliente y publica su presupuesto desde su cuenta. Cuando lo acepta, usted recibe su teléfono y su correo, y él recibe los suyos.' },
       { title: '¿El cliente no responde? Se le abona', body: 'Indíquelo en un plazo de 7 días en su cuenta y el contacto se le devuelve automáticamente.' },
     ],
@@ -84,6 +84,11 @@ const es: ProPages = {
     'jardin': { name: 'Jardines y zonas verdes', short: 'Jardín' },
     'traiteur': { name: 'Catering y desayunos de empresa', short: 'Catering' },
     'developpement-web': { name: 'Sitios web y desarrollo', short: 'Sitio web' },
+    'serrurerie': { name: 'Cerrajería y apertura de puertas', short: 'Cerrajero' },
+    'plomberie': { name: 'Fontanería y desatascos', short: 'Fontanero' },
+    'electricite': { name: 'Electricidad y averías', short: 'Electricista' },
+    'chauffagiste': { name: 'Calefacción: averías y mantenimiento de calderas', short: 'Calefacción' },
+    'demenagement': { name: 'Mudanzas', short: 'Mudanzas' },
   },
   englishNote: 'El correo de activación, su cuenta y el resto del sitio están en inglés.',
 }

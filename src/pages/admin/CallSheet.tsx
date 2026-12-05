@@ -155,7 +155,7 @@ export function CallSheet({ data }: { data: Sheet }) {
             <dt>« Il y a un abonnement ? »</dt>
             <dd>Non. Il ne paie que les contacts reçus, et la commission de {commission} si un client accepte son devis.</dd>
             <dt>« Combien de concurrents sur une demande ? »</dt>
-            <dd>{MAX_PROS_PER_REQUEST} pros au plus, choisis à tour de rôle.</dd>
+            <dd>{MAX_PROS_PER_REQUEST} pros au plus. La demande attend 24 h (2 h si urgente ou dépannage) dans la liste où les pros la prennent ; ensuite, attribution automatique aux pros qui l’acceptent.</dd>
             <dt>« Et si le client ne répond jamais ? »</dt>
             <dd>Il le signale dans son espace pro sous 7 jours : le contact est recrédité automatiquement.</dd>
             <dt>« Pourquoi je n’ai pas son téléphone ? »</dt>

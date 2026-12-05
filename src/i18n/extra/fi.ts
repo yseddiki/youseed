@@ -16,7 +16,7 @@ const fi: ProPages = {
     howTitle: 'Tämän saatte',
     how: [
       { title: 'Yksityiskohtainen tarjouspyyntö', body: 'Ala, tarve, tekniset tiedot, alue, aikataulu ja budjetti: riittävästi, jotta voitte vastata ilman ensimmäistä puhelua.' },
-      { title: 'Enintään kaksi kilpailijaa', body: 'Jokainen tarjouspyyntö menee kerrallaan enintään kolmelle yritykselle, jotka valitaan vuorotellen. Jos asiakas hylkää tarjouksen, hän voi pyytää toista yritystä tilalle.' },
+      { title: 'Enintään kaksi kilpailijaa', body: 'Jokainen tarjouspyyntö menee kerrallaan enintään kolmelle yritykselle. Näet sen tililläsi ja otat sen itse ennen kuin vapaat paikat jaetaan automaattisesti. Jos asiakas hylkää tarjouksen, hän voi pyytää toista yritystä tilalle.' },
       { title: 'Suora keskustelu YouSeedissä', body: 'Kirjoitatte asiakkaalle ja jätätte tarjouksenne omalta tililtänne. Kun asiakas hyväksyy sen, saatte hänen puhelinnumeronsa ja sähköpostiosoitteensa, ja hän saa teidän.' },
       { title: 'Eikö asiakas vastaa? Yhteydenotto hyvitetään', body: 'Ilmoittakaa siitä 7 päivän kuluessa tilillänne, niin yhteydenotto hyvitetään automaattisesti.' },
     ],
@@ -93,6 +93,11 @@ const fi: ProPages = {
     jardin: { name: 'Pihat & viheralueet', short: 'Piha' },
     traiteur: { name: 'Catering & yritysaamiaiset', short: 'Catering' },
     'developpement-web': { name: 'Verkkosivut & web-kehitys', short: 'Verkkosivut' },
+    'serrurerie': { name: 'Lukkoseppä ja oven avaus', short: 'Lukkoseppä' },
+    'plomberie': { name: 'Putkityöt ja viemärien avaus', short: 'Putkimies' },
+    'electricite': { name: 'Sähkötyöt ja viat', short: 'Sähköasentaja' },
+    'chauffagiste': { name: 'Lämmitys: kattilan viat ja huolto', short: 'Lämmitys' },
+    'demenagement': { name: 'Muutot', short: 'Muutto' },
   },
   englishNote: 'Aktivointiviesti, tilinne ja muu sivusto ovat englanniksi.',
 }

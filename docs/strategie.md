@@ -70,6 +70,23 @@ valeur de départ : pas de grille publique des concurrents trouvée.
 |---|---|---|---|
 | Sites web & applications | 1 500 – 12 000 € (site vitrine à boutique en ligne) | 25 € | Le métier de Youssef : il est le premier pro inscrit et connaît d’autres développeurs. Fourchette et prix du contact posés par défaut, à revoir avec les premiers devis |
 
+### L’univers « Le quotidien » (décembre 2026)
+
+Le site est rangé en trois univers : **Maison & énergie** (PAC, bornes, toiture, solaire, châssis, isolation),
+**Le quotidien** (jardin, serrurier, plombier, électricien, chauffagiste, déménagement) et **Entreprises**
+(nettoyage, traiteur, sites web). Le champ `universe` est dans les deux catalogues.
+
+| Secteur | Ticket client | Prix du contact | Pourquoi |
+|---|---|---|---|
+| Serrurerie & ouverture de porte | 90 – 600 € | 15 € | Urgence fréquente, prix opaques ; la demande reste 2 h dans la liste (`quick`) |
+| Plomberie & débouchage | 100 – 2 500 € | 15 € | Idem ; des salles de bain pour les gros tickets |
+| Électricité & dépannage | 150 – 8 000 € | 15 € | Contrôle obligatoire avant la vente d’un logement en Belgique : un besoin récurrent |
+| Chauffagiste (panne & entretien de chaudière) | 120 – 6 000 € | 15 € | Pic chaque hiver ; l’entretien périodique ramène les clients |
+| Déménagement | 400 – 3 000 € | 20 € | Comparaison naturelle ; prescripteurs : agences immobilières et de location |
+
+Fourchettes et prix posés par défaut, à revoir avec les premiers devis. Les métiers `quick` restent 2 h dans la liste
+des pros au lieu de 24 (`matching.listHours`).
+
 **Travail à distance** (`remote: true` dans les deux catalogues) : la province du client ne filtre pas. La demande
 va d’abord aux pros du **pays** du client ; s’il n’y en a aucun et que personne n’a encore reçu la demande, elle va
 aux pros inscrits **ailleurs en Europe**. Toujours trois pros au plus. Les autres marchés restent locaux : un
