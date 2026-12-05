@@ -349,8 +349,20 @@ function requesterUpdate(request, partners, { first }) {
     },
   }[voice(request)]
   const tip = request.feeCents && request.feePaidAt ? T.tipPaid : T.tip
+  // Confirmation on a durable medium of the consent to start at once and of the acknowledgement (Directive 2011/83, art. 8.7).
+  const when = request.waiverAt ? longDate(request.waiverAt, ['fr', 'nl', 'en'].includes(locale) ? locale : 'fr') : ''
+  const paidAmount = request.feeCents ? euros(request.feeCents, locale) : ''
+  const confirm = request.feePaidAt
+    ? {
+        fr: `Confirmation : le ${when}, tu as payé ${paidAmount} et demandé que ta demande soit publiée auprès des pros dès le paiement, en reconnaissant perdre ton droit de rétractation de 14 jours une fois qu’elle l’est. Si aucun pro ne la prend en 7 jours, ce montant t’est remboursé automatiquement.`,
+        frPro: `Confirmation : le ${when}, vous avez payé ${paidAmount} et demandé que la demande soit publiée auprès des pros dès le paiement, en reconnaissant perdre le droit de rétractation de 14 jours une fois qu’elle l’est. Si aucun pro ne la prend en 7 jours, ce montant vous est remboursé automatiquement.`,
+        nl: `Bevestiging: op ${when} betaalde je ${paidAmount} en vroeg je dat je aanvraag meteen na de betaling bij de vakmensen verschijnt, met de erkenning dat je je herroepingsrecht van 14 dagen verliest zodra dat gebeurd is. Neemt geen vakman ze binnen 7 dagen, dan krijg je dit bedrag automatisch terug.`,
+        nlPro: `Bevestiging: op ${when} betaalde u ${paidAmount} en vroeg u dat de aanvraag meteen na de betaling bij de vakmensen verschijnt, met de erkenning dat het herroepingsrecht van 14 dagen vervalt zodra dat gebeurd is. Neemt geen vakman ze binnen 7 dagen, dan krijgt u dit bedrag automatisch terug.`,
+        en: `Confirmation: on ${when} you paid ${paidAmount} and asked for your request to be published to pros as soon as you paid, acknowledging that you lose your 14-day right of withdrawal once it is. If no pro takes it within 7 days, this amount is refunded automatically.`,
+      }[voice(request)]
+    : ''
   const blocks = partners.length ? [T.found, list, tip] : [T.none]
-  blocks.push({ button: [T.cta, clientPage(request)] }, { small: `${T.keep}\n${T.recap} : ${request.description}` })
+  blocks.push({ button: [T.cta, clientPage(request)] }, { small: `${confirm ? `${confirm}\n` : ''}${T.keep}\n${T.recap} : ${request.description}` })
   const { html, text } = compose({ title: T.title, blocks })
   // The body carries the private link: not kept in the journal.
   return send({ to: request.email, subject: T.subject, html, text, category: 'requester' })
