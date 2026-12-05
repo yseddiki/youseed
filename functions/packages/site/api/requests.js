@@ -1,6 +1,7 @@
 const { ObjectId } = require('mongodb')
 const { SECTORS, REGIONS, COUNTRIES, countryOf, REQUESTER_TYPES, TIMINGS } = require('./catalog')
-const { ClientError, respond, str, clip, email, oneOf, listOf, mustConfirm, locale, clientIp, throttle, companyDomain, randomToken, maskContacts } = require('./shared')
+const { ClientError, respond, str, clip, email, oneOf, listOf, mustConfirm, locale, clientIp, throttle, companyDomain, randomToken, maskContacts, hash, siteUrl } = require('./shared')
+const mail = require('./mail')
 const { matchRequest, rematchOpen, announce } = require('./matching')
 
 const PHONE_RE = /^[+\d][\d\s./-]{5,24}$/
@@ -24,7 +25,24 @@ function looksLikeSpam(text) {
   return (text.match(/https?:\/\//gi) || []).length > 2
 }
 
-/** POST /requests — the public request form. Matching runs immediately. */
+/**
+ * The client's 1 € (« planter sa demande »), off until Youssef sets it in the admin (Réglages: `clientFeeCents`,
+ * 100 = 1 €, VAT included). `clientFeeShare` (0–100, default 100) is the share of addresses asked to pay, to compare
+ * both ways: the same address always lands on the same side. Public bodies never pay (no card); spam is never asked.
+ */
+async function feeOf(db, request) {
+  const settings = (await db.collection('settings').findOne({ _id: 'crm' })) || {}
+  const cents = Number.isInteger(settings.clientFeeCents) ? settings.clientFeeCents : 0
+  if (!(cents > 0) || request.requesterType === 'public' || request.spam) return { feeCents: 0, feeVariant: null }
+  const share = Number.isInteger(settings.clientFeeShare) ? Math.min(100, Math.max(0, settings.clientFeeShare)) : 100
+  const bucket = Number.parseInt(hash(`fee:${request.email}`).slice(0, 8), 16) % 100
+  return bucket < share ? { feeCents: cents, feeVariant: 'paid' } : { feeCents: 0, feeVariant: 'free' }
+}
+
+/** Days after which a paid request that no pro took is refunded automatically. */
+const FEE_REFUND_DAYS = 7
+
+/** POST /requests — the public request form. The request goes into the pros' list (or waits for its 1 € first). */
 async function submit(db, input, headers) {
   if (typeof input.website === 'string' && input.website.trim()) return respond(200, { ok: true }) // honeypot
   await throttle(db, `request:${clientIp(headers)}`, 5)
@@ -74,6 +92,14 @@ async function submit(db, input, headers) {
     updatedAt: now,
   }
 
+  const fee = await feeOf(db, request)
+  if (fee.feeVariant) Object.assign(request, fee)
+  if (fee.feeCents) {
+    // Nothing reaches the pros before the payment (POST /requests/checkout, then the Stripe webhook).
+    request.status = 'unpaid'
+    request.payToken = randomToken()
+  }
+
   // Same person, same sector, within a day: keep the first request. A syndic,
   // a company or a commune may have several jobs at once (one per building):
   // for them only the very same text is a duplicate.
@@ -81,6 +107,8 @@ async function submit(db, input, headers) {
     email: request.email,
     sector,
     createdAt: { $gte: new Date(now.getTime() - 24 * 3600 * 1000) },
+    // An unpaid request was left at the payment step: a new one is made rather than handing out the old one's link.
+    status: { $ne: 'unpaid' },
     ...(requesterType === 'particulier' ? {} : { description }),
   })
   if (duplicate) return respond(200, { ok: true, matched: duplicate.matchedCount || 0 })
@@ -98,9 +126,82 @@ async function submit(db, input, headers) {
     )
   }
 
+  // To pay first: the form shows the payment step, with the token that only opens a Checkout for this request.
+  if (request.status === 'unpaid') return respond(200, { ok: true, matched: 0, pay: { token: request.payToken, cents: request.feeCents, formal: requesterType !== 'particulier' } })
+
   // Into the pros' list first; free places are given automatically when its time there is over (matching.announce).
   const won = request.spam ? [] : await announce(db, request)
   return respond(200, { ok: true, matched: won.length })
+}
+
+/**
+ * POST /requests/checkout { token, waiver } — the 1 € by Stripe Checkout. `waiver`: the client asks for the search
+ * to start at once and acknowledges losing the 14-day withdrawal right once it has started (Code de droit
+ * économique, art. VI.53, 1°) — the refund after 7 days without a pro is YouSeed's own promise on top.
+ */
+async function checkout(db, input, headers) {
+  await throttle(db, `request-pay:${clientIp(headers)}`, 10)
+  const token = str(input.token, 100, { required: true })
+  if (input.waiver !== true) throw new ClientError(400, 'waiver_required')
+  const request = await db.collection('requests').findOne({ payToken: token, status: 'unpaid' })
+  if (!request) throw new ClientError(400, 'link_expired')
+  if (!process.env.STRIPE_SECRET_KEY) throw new ClientError(503, 'payments_unavailable')
+  await db.collection('requests').updateOne({ _id: request._id }, { $set: { waiverAt: new Date(), waiverText: 'immediate_start_v1', updatedAt: new Date() } })
+  const Stripe = require('stripe')
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
+  const names = { fr: 'YouSeed — recherche de professionnels', nl: 'YouSeed — zoektocht naar vakmensen', en: 'YouSeed — search for professionals' }
+  const session = await stripe.checkout.sessions.create({
+    mode: 'payment',
+    locale: request.locale,
+    customer_email: request.email,
+    line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: request.feeCents, tax_behavior: 'inclusive', product_data: { name: names[request.locale] || names.fr } } }],
+    automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === 'true' },
+    metadata: { app: 'youseed', kind: 'client_fee', requestId: String(request._id) },
+    payment_intent_data: { metadata: { app: 'youseed', kind: 'client_fee', requestId: String(request._id) } },
+    // Back on their private page, where the seed is planted (ClientPage, `planted`).
+    success_url: siteUrl(`/ma-demande?t=${encodeURIComponent(request.clientToken)}&planted=1`),
+    cancel_url: siteUrl('/demande?unpaid=1'),
+  })
+  return respond(200, { ok: true, url: session.url })
+}
+
+/**
+ * Hourly (with the rematch): paid requests enter the pros' list (the webhook only marks them `paid`), and those
+ * that no pro took within FEE_REFUND_DAYS are refunded, with a word to the client.
+ */
+async function settleFees(db) {
+  let announced = 0
+  let refunded = 0
+  const paid = await db.collection('requests').find({ status: 'paid' }).limit(50).toArray()
+  for (const request of paid) {
+    const claimed = await db.collection('requests').findOneAndUpdate({ _id: request._id, status: 'paid' }, { $set: { status: 'waiting', updatedAt: new Date() } }, { returnDocument: 'after' })
+    if (!claimed) continue
+    await announce(db, claimed)
+    announced++
+  }
+  const due = await db
+    .collection('requests')
+    .find({ feePaidAt: { $lte: new Date(Date.now() - FEE_REFUND_DAYS * 24 * 3600 * 1000) }, feePaymentIntent: { $type: 'string' }, feeRefundedAt: { $exists: false }, matchedCount: 0, dealMatchId: null })
+    .limit(20)
+    .toArray()
+  if (due.length && process.env.STRIPE_SECRET_KEY) {
+    const Stripe = require('stripe')
+    const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
+    for (const request of due) {
+      const claimed = await db.collection('requests').findOneAndUpdate({ _id: request._id, feeRefundedAt: { $exists: false } }, { $set: { feeRefundedAt: new Date() } })
+      if (!claimed) continue
+      try {
+        await stripe.refunds.create({ payment_intent: request.feePaymentIntent, metadata: { app: 'youseed', kind: 'client_fee_refund', requestId: String(request._id) } }, { idempotencyKey: `fee-refund-${request._id}` })
+        await db.collection('ledger').insertOne({ kind: 'client_fee_refund', requestId: request._id, deltaCents: 0, paidCents: -request.feeCents, at: new Date() })
+        refunded++
+        await mail.requesterRefund(request).catch((err) => console.error('refund e-mail failed', err))
+      } catch (err) {
+        console.error('fee refund failed', err)
+        await db.collection('requests').updateOne({ _id: request._id }, { $unset: { feeRefundedAt: '' } })
+      }
+    }
+  }
+  return { announced, refunded }
 }
 
 /**
@@ -227,7 +328,8 @@ async function list(db, input) {
 
 /** POST /admin/requests/rematch — offers open requests to newly available pros. */
 async function rematch(db) {
-  return respond(200, { ok: true, ...(await rematchOpen(db)) })
+  const fees = await settleFees(db)
+  return respond(200, { ok: true, fees, ...(await rematchOpen(db)) })
 }
 
 /** POST /admin/requests/spam { id, spam } */
@@ -237,4 +339,4 @@ async function markSpam(db, input) {
   return respond(200, { ok: true })
 }
 
-module.exports = { submit, ingestTender, list, rematch, markSpam }
+module.exports = { submit, checkout, settleFees, ingestTender, list, rematch, markSpam, feeOf, FEE_REFUND_DAYS }

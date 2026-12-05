@@ -86,6 +86,30 @@ async function settleCommission(session) {
   return true
 }
 
+/**
+ * A client paid the 1 € of their request (site requests.checkout, `kind: client_fee`): it is marked `paid`, once.
+ * The site's hourly run (or the rematch triggered just after) puts it into the pros' list and e-mails the client.
+ */
+async function settleClientFee(session) {
+  const meta = session.metadata || {}
+  if (!ObjectId.isValid(meta.requestId)) return false
+  const db = await getDb()
+  const requestId = new ObjectId(meta.requestId)
+  const now = new Date()
+  try {
+    await db.collection('ledger').insertOne({ kind: 'client_fee', requestId, deltaCents: 0, paidCents: session.amount_total || 0, stripeSessionId: session.id, at: now })
+  } catch (err) {
+    if (err && err.code === 11000) return false // already recorded (Stripe retries)
+    throw err
+  }
+  const paymentIntent = typeof session.payment_intent === 'string' ? session.payment_intent : (session.payment_intent && session.payment_intent.id) || ''
+  await db.collection('requests').updateOne(
+    { _id: requestId, status: 'unpaid' },
+    { $set: { status: 'paid', feePaidAt: now, feePaidCents: session.amount_total || 0, feeSessionId: session.id, feePaymentIntent: paymentIntent, updatedAt: now } },
+  )
+  return true
+}
+
 /** Lets waiting requests reach the pro who just topped up or settled an overdue commission (best effort). */
 async function triggerRematch() {
   const site = (process.env.SITE_URL || '').replace(/\/$/, '')
@@ -121,8 +145,9 @@ exports.main = async function main(event) {
       const session = stripeEvent.data.object
       // The Stripe account is shared with other projects: their sessions reach this endpoint too.
       if (session.payment_status === 'paid' && (session.metadata || {}).app === 'youseed') {
-        const commission = (session.metadata || {}).kind === 'commission'
-        if (await (commission ? settleCommission(session) : creditWallet(session))) await triggerRematch()
+        const kind = (session.metadata || {}).kind
+        const settle = kind === 'commission' ? settleCommission : kind === 'client_fee' ? settleClientFee : creditWallet
+        if (await settle(session)) await triggerRematch()
       }
     }
     return { statusCode: 200, body: { received: true } }

@@ -298,6 +298,7 @@ function requesterUpdate(request, partners, { first }) {
       found: `Bonjour ${request.name},\n\n${many ? 'Ces professionnels ont' : 'Ce professionnel a'} reçu ta demande. Les messages et les devis arrivent sur ta page privée, en général sous 24 h :`,
       none: `Bonjour ${request.name},\n\nTa demande est enregistrée. Nous cherchons en ce moment les meilleurs pros de ta région : tu recevras un e-mail dès qu’un professionnel la reçoit. Si personne n’est disponible dans les 48 heures, nous te le dirons franchement.`,
       tip: 'Ton téléphone et ton e-mail restent cachés : tu ne les donnes qu’au professionnel dont tu acceptes le devis. Compare calmement, le service est gratuit pour toi.',
+      tipPaid: 'Ton téléphone et ton e-mail restent cachés : tu ne les donnes qu’au professionnel dont tu acceptes le devis. Compare calmement : rien d’autre à payer que le 1 € déjà réglé, remboursé si aucun pro ne prend ta demande en 7 jours.',
       cta: 'Ouvrir ma page',
       keep: 'Garde cet e-mail : ce lien est ta clé pour suivre ta demande.',
       recap: 'Ta demande',
@@ -308,6 +309,7 @@ function requesterUpdate(request, partners, { first }) {
       found: `Hallo ${request.name},\n\n${many ? 'Deze vakmensen hebben' : 'Deze vakman heeft'} je aanvraag ontvangen. Berichten en offertes komen op je privépagina, meestal binnen 24 uur:`,
       none: `Hallo ${request.name},\n\nJe aanvraag is geregistreerd. We zoeken nu de beste vakmensen in je regio: je krijgt een e-mail zodra een vakman ze ontvangt. Is er binnen 48 uur niemand beschikbaar, dan zeggen we je dat eerlijk.`,
       tip: 'Je telefoonnummer en e-mailadres blijven verborgen: je geeft ze alleen aan de vakman van wie je de offerte aanvaardt. Vergelijk rustig, de dienst is gratis voor jou.',
+      tipPaid: 'Je telefoonnummer en e-mailadres blijven verborgen: je geeft ze alleen aan de vakman van wie je de offerte aanvaardt. Vergelijk rustig: niets anders te betalen dan de 1 € die je al betaalde, terugbetaald als geen vakman je aanvraag binnen 7 dagen neemt.',
       cta: 'Mijn pagina openen',
       keep: 'Bewaar deze e-mail: deze link is je sleutel om je aanvraag te volgen.',
       recap: 'Je aanvraag',
@@ -318,6 +320,7 @@ function requesterUpdate(request, partners, { first }) {
       found: `Bonjour ${request.name},\n\n${many ? 'Ces professionnels ont' : 'Ce professionnel a'} reçu votre demande. Les messages et les devis arrivent sur votre page privée, en général sous 24 h :`,
       none: `Bonjour ${request.name},\n\nVotre demande est enregistrée. Nous cherchons en ce moment les meilleurs pros de votre région : vous recevrez un e-mail dès qu’un professionnel la reçoit. Si personne n’est disponible dans les 48 heures, nous vous le dirons franchement.`,
       tip: 'Votre téléphone et votre e-mail restent cachés : vous ne les donnez qu’au professionnel dont vous acceptez le devis. Comparez à votre rythme, le service est gratuit pour vous.',
+      tipPaid: 'Votre téléphone et votre e-mail restent cachés : vous ne les donnez qu’au professionnel dont vous acceptez le devis. Comparez à votre rythme : rien d’autre à payer que le 1 € déjà réglé, remboursé si aucun pro ne prend votre demande en 7 jours.',
       cta: 'Ouvrir ma page',
       keep: 'Gardez cet e-mail : ce lien est votre clé pour suivre votre demande.',
       recap: 'Votre demande',
@@ -328,6 +331,7 @@ function requesterUpdate(request, partners, { first }) {
       found: `Dag ${request.name},\n\n${many ? 'Deze vakmensen hebben' : 'Deze vakman heeft'} uw aanvraag ontvangen. Berichten en offertes komen op uw privépagina, meestal binnen 24 uur:`,
       none: `Dag ${request.name},\n\nUw aanvraag is geregistreerd. We zoeken nu de beste vakmensen in uw regio: u krijgt een e-mail zodra een vakman ze ontvangt. Is er binnen 48 uur niemand beschikbaar, dan zeggen we u dat eerlijk.`,
       tip: 'Uw telefoonnummer en e-mailadres blijven verborgen: u geeft ze alleen aan de vakman van wie u de offerte aanvaardt. Vergelijk rustig, de dienst is gratis voor u.',
+      tipPaid: 'Uw telefoonnummer en e-mailadres blijven verborgen: u geeft ze alleen aan de vakman van wie u de offerte aanvaardt. Vergelijk rustig: niets anders te betalen dan de 1 € die u al betaalde, terugbetaald als geen vakman uw aanvraag binnen 7 dagen neemt.',
       cta: 'Mijn pagina openen',
       keep: 'Bewaar deze e-mail: deze link is uw sleutel om uw aanvraag te volgen.',
       recap: 'Uw aanvraag',
@@ -338,16 +342,32 @@ function requesterUpdate(request, partners, { first }) {
       found: `Hi ${request.name},\n\n${many ? 'These professionals have' : 'This professional has'} received your request. Messages and quotes arrive on your private page, usually within 24 hours:`,
       none: `Hi ${request.name},\n\nYour request is saved. We’re now finding the best pros in your area: you’ll get an email as soon as one receives it. If nobody is available within 48 hours, we will tell you plainly.`,
       tip: 'Your phone number and email stay hidden: you only share them with the professional whose quote you accept. Compare at your own pace, the service is free for you.',
+      tipPaid: 'Your phone number and email stay hidden: you only share them with the professional whose quote you accept. Compare at your own pace: nothing else to pay beyond the €1 already paid, refunded if no pro takes your request within 7 days.',
       cta: 'Open my page',
       keep: 'Keep this email: the link is your key to follow your request.',
       recap: 'Your request',
     },
   }[voice(request)]
-  const blocks = partners.length ? [T.found, list, T.tip] : [T.none]
+  const tip = request.feeCents && request.feePaidAt ? T.tipPaid : T.tip
+  const blocks = partners.length ? [T.found, list, tip] : [T.none]
   blocks.push({ button: [T.cta, clientPage(request)] }, { small: `${T.keep}\n${T.recap} : ${request.description}` })
   const { html, text } = compose({ title: T.title, blocks })
   // The body carries the private link: not kept in the journal.
   return send({ to: request.email, subject: T.subject, html, text, category: 'requester' })
+}
+
+/** No pro took a paid request within 7 days (requests.settleFees): the 1 € is refunded, said plainly. */
+function requesterRefund(request) {
+  const amount = euros(request.feeCents, request.locale)
+  const T = {
+    fr: { subject: 'Ton 1 € est remboursé', title: 'Remboursé', body: `Bonjour ${request.name},\n\nAucun pro n’a pris ta demande en 7 jours : nous t’avons remboursé ${amount}, sur la carte utilisée. Le remboursement apparaît sous 5 à 10 jours selon ta banque.\n\nTa demande reste visible des pros de ta région : si l’un d’eux la prend, tu reçois un e-mail.` },
+    frPro: { subject: 'Votre 1 € est remboursé', title: 'Remboursé', body: `Bonjour ${request.name},\n\nAucun pro n’a pris votre demande en 7 jours : nous vous avons remboursé ${amount}, sur la carte utilisée. Le remboursement apparaît sous 5 à 10 jours selon votre banque.\n\nVotre demande reste visible des pros de votre région : si l’un d’eux la prend, vous recevez un e-mail.` },
+    nl: { subject: 'Je 1 € is terugbetaald', title: 'Terugbetaald', body: `Hallo ${request.name},\n\nGeen vakman nam je aanvraag binnen 7 dagen: we betaalden je ${amount} terug op de gebruikte kaart. Afhankelijk van je bank zie je het binnen 5 tot 10 dagen.\n\nJe aanvraag blijft zichtbaar voor de vakmensen in je regio: neemt er een ze, dan krijg je een e-mail.` },
+    nlPro: { subject: 'Uw 1 € is terugbetaald', title: 'Terugbetaald', body: `Dag ${request.name},\n\nGeen vakman nam uw aanvraag binnen 7 dagen: we betaalden u ${amount} terug op de gebruikte kaart. Afhankelijk van uw bank ziet u het binnen 5 tot 10 dagen.\n\nUw aanvraag blijft zichtbaar voor de vakmensen in uw regio: neemt er een ze, dan krijgt u een e-mail.` },
+    en: { subject: 'Your €1 has been refunded', title: 'Refunded', body: `Hi ${request.name},\n\nNo pro took your request within 7 days, so we refunded ${amount} to the card you used. It shows up within 5 to 10 days depending on your bank.\n\nYour request stays visible to pros in your area: if one takes it, you get an email.` },
+  }[voice(request)]
+  const { html, text } = compose({ title: T.title, blocks: [T.body] })
+  return send({ to: request.email, subject: T.subject, html, text, category: 'requester', keepBody: true })
 }
 
 /**
@@ -1299,6 +1319,7 @@ module.exports = {
   requesterUpdate,
   partnerLead,
   partnerOpportunity,
+  requesterRefund,
   partnerLink,
   partnerInvite,
   partnerLowBalance,

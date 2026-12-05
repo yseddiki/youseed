@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CountrySelect } from '../components/common/CountrySelect'
-import { REQUESTER_TYPES, SECTORS, TIMINGS, findSector, guessCountry, regionsOf, type CountryCode, type RequesterType, type Timing } from '../data/sectors'
+import { REQUESTER_TYPES, SECTORS, TIMINGS, euros, findSector, guessCountry, regionsOf, type CountryCode, type RequesterType, type Timing } from '../data/sectors'
 import { apiPost, errorText } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
@@ -34,6 +34,9 @@ export function RequestPage() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'error'>('idle')
   const [error, setError] = useState('')
   const [matched, setMatched] = useState<number | null>(null)
+  /** The request waits for its 1 € (« planter ») before reaching the pros. */
+  const [pay, setPay] = useState<{ token: string; cents: number; formal: boolean } | null>(null)
+  const [waiver, setWaiver] = useState(false)
   // Only narrows the list of regions: the request itself carries its region.
   const [country, setCountry] = useState<CountryCode>(guessCountry)
   const [form, setForm] = useState<Form>(() => {
@@ -101,13 +104,53 @@ export function RequestPage() {
     const honeypot = (element.elements.namedItem('website') as HTMLInputElement | null)?.value ?? ''
     setStatus('sending')
     try {
-      const res = await apiPost<{ matched: number }>('/requests', { ...form, description: describe(), locale, website: honeypot })
-      setMatched(res.matched)
+      const res = await apiPost<{ matched: number; pay?: { token: string; cents: number; formal: boolean } }>('/requests', { ...form, description: describe(), locale, website: honeypot })
+      if (res.pay) setPay(res.pay)
+      else setMatched(res.matched)
       setStatus('idle')
     } catch (err) {
       setStatus('error')
       setError(errorText(err, t.errors, t.common.genericError))
     }
+  }
+
+  async function plant(event: FormEvent) {
+    event.preventDefault()
+    if (!pay) return
+    setStatus('sending')
+    try {
+      const res = await apiPost<{ url: string }>('/requests/checkout', { token: pay.token, waiver })
+      window.location.assign(res.url)
+    } catch (err) {
+      setStatus('error')
+      setError(errorText(err, t.errors, t.common.genericError))
+    }
+  }
+
+  if (pay) {
+    const p = pay.formal ? t.request.payFormal : t.request.pay
+    const price = euros(pay.cents, locale)
+    return (
+      <div className={`wrap ${styles.page}`}>
+        <form className={`${styles.card} ${styles.narrow}`} onSubmit={plant}>
+          <h2>{p.title}</h2>
+          <p className="lead">{p.lead(price)}</p>
+          <p className="muted">{p.refund}</p>
+          <label className="check">
+            <input type="checkbox" required checked={waiver} onChange={(e) => setWaiver(e.target.checked)} />
+            <span>{p.waiver}</span>
+          </label>
+          {status === 'error' && error && (
+            <p className="notice notice-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button type="submit" className="btn btn-pollen" disabled={status === 'sending' || !waiver}>
+            {status === 'sending' ? t.common.sending : p.button(price)}
+          </button>
+        </form>
+      </div>
+    )
   }
 
   if (matched !== null) {
@@ -143,6 +186,7 @@ export function RequestPage() {
         </aside>
 
         <form className={styles.card} onSubmit={next} noValidate={false}>
+          {params.get('unpaid') === '1' && <p className="notice notice-error">{t.request.pay.cancelled}</p>}
           <div>
             <div className={styles.progress} aria-hidden="true">
               {Array.from({ length: TOTAL }, (_, i) => (

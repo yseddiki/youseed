@@ -4,7 +4,8 @@ const { COUNTRIES, DEFAULT_COUNTRY, SECTORS } = require('./catalog')
 
 const AGENT_PREFIX = 'ysk_'
 /** Ledger entries that are money received: wallet top-ups and commissions paid. */
-const CASH_IN = ['topup', 'commission_paid']
+// client_fee: the clients' 1 € (refunds count as client_fee_refund, negative).
+const CASH_IN = ['topup', 'commission_paid', 'client_fee', 'client_fee_refund']
 
 /** The dashboard signs in with ADMIN_KEY (environment variable, never in the repo). */
 function requireAdmin(headers) {

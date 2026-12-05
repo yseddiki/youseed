@@ -3,7 +3,7 @@ import styles from '../AdminPage.module.css'
 import { date, useAdmin, type PanelProps } from './lib'
 
 interface CrmSettings {
-  settings: { agentReplies: 'draft' | 'auto'; mailCopyTo: string }
+  settings: { agentReplies: 'draft' | 'auto'; mailCopyTo: string; clientFeeCents: number; clientFeeShare: number }
   sender: { service: string; personal: string; name: string; owner: string; prospectDailyCap: number; agentReplyDailyCap: number }
 }
 
@@ -98,6 +98,43 @@ export function Settings(props: PanelProps) {
           <button className="btn btn-ink btn-small">Enregistrer</button>
           <span className="muted">{copyTo ? `Copie active vers ${copyTo}` : 'Aucune copie'}</span>
         </form>
+      )}
+
+      <h2>Le 1 € des clients</h2>
+      <p className="muted">
+        Le client paie pour « planter » sa demande avant qu’elle parte chez les pros (TVA comprise, par Stripe). Il coche qu’il veut que la recherche commence tout de suite ; s’il n’a aucun pro en 7 jours, il est remboursé
+        automatiquement. Les communes ne paient jamais. La part sert à comparer : 50 % = une adresse sur deux paie, l’autre non.
+      </p>
+      {crm.data && (
+        <div className={styles.toolbar}>
+          <label>
+            Montant{' '}
+            <select
+              className="input"
+              value={crm.data.settings.clientFeeCents}
+              onChange={(e) => {
+                const cents = Number(e.target.value)
+                if (cents === 0 || window.confirm(`Demander ${cents / 100} € aux clients à partir de maintenant ?`)) crm.post('/admin/crm/settings', { clientFeeCents: cents })
+              }}
+            >
+              <option value={0}>Désactivé (gratuit)</option>
+              <option value={100}>1 €</option>
+              <option value={200}>2 €</option>
+              <option value={500}>5 €</option>
+            </select>
+          </label>
+          <label>
+            Part des clients{' '}
+            <select className="input" value={crm.data.settings.clientFeeShare} onChange={(e) => crm.post('/admin/crm/settings', { clientFeeShare: Number(e.target.value) })}>
+              {[100, 75, 50, 25].map((n) => (
+                <option key={n} value={n}>
+                  {n} %
+                </option>
+              ))}
+            </select>
+          </label>
+          <span className="muted">{crm.data.settings.clientFeeCents ? `Actif : ${crm.data.settings.clientFeeCents / 100} € pour ${crm.data.settings.clientFeeShare} % des clients` : 'Les demandes restent gratuites'}</span>
+        </div>
       )}
 
       <h2>Clés agents</h2>

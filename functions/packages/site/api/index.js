@@ -10,6 +10,7 @@ const threads = require('./threads')
 
 const PUBLIC_ROUTES = {
   'POST /requests': (db, input, headers) => requests.submit(db, input, headers),
+  'POST /requests/checkout': (db, input, headers) => requests.checkout(db, input, headers),
   'POST /contact': (db, input, headers) => crm.contactForm(db, input, headers),
   'POST /pros/signup': (db, input, headers) => partners.signup(db, input, headers),
   'POST /pros/login': (db, input, headers) => partners.login(db, input, headers),

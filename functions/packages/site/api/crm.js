@@ -513,7 +513,12 @@ async function completeTask(db, input) {
 
 async function getSettings(db) {
   const doc = await db.collection('settings').findOne({ _id: 'crm' })
-  return { agentReplies: doc && doc.agentReplies === 'auto' ? 'auto' : 'draft', mailCopyTo: doc && typeof doc.mailCopyTo === 'string' ? doc.mailCopyTo : '' }
+  return {
+    agentReplies: doc && doc.agentReplies === 'auto' ? 'auto' : 'draft',
+    mailCopyTo: doc && typeof doc.mailCopyTo === 'string' ? doc.mailCopyTo : '',
+    clientFeeCents: doc && Number.isInteger(doc.clientFeeCents) ? doc.clientFeeCents : 0,
+    clientFeeShare: doc && Number.isInteger(doc.clientFeeShare) ? doc.clientFeeShare : 100,
+  }
 }
 
 /**
@@ -639,7 +644,7 @@ async function readSettings(db) {
 }
 
 /**
- * POST /admin/crm/settings { agentReplies?: draft|auto, mailCopyTo?: address or '' } — admin only.
+ * POST /admin/crm/settings { agentReplies?: draft|auto, mailCopyTo?: address or '', clientFeeCents?, clientFeeShare? } — admin only.
  * `mailCopyTo` receives a blind copy of the e-mails whose body the journal keeps
  * (prospection, replies, reminders) — never one that carries a login link.
  */
@@ -647,6 +652,15 @@ async function saveSettings(db, input) {
   const set = {}
   if (input.agentReplies !== undefined) set.agentReplies = oneOf(input.agentReplies, ['draft', 'auto'])
   if (input.mailCopyTo !== undefined) set.mailCopyTo = input.mailCopyTo === '' ? '' : email(input.mailCopyTo)
+  // The clients' 1 € (requests.feeOf): 0 = off, at most 5 €; and the share of addresses asked to pay.
+  if (input.clientFeeCents !== undefined) {
+    if (!Number.isInteger(input.clientFeeCents) || input.clientFeeCents < 0 || input.clientFeeCents > 500) throw new ClientError(400, 'invalid_choice')
+    set.clientFeeCents = input.clientFeeCents
+  }
+  if (input.clientFeeShare !== undefined) {
+    if (!Number.isInteger(input.clientFeeShare) || input.clientFeeShare < 0 || input.clientFeeShare > 100) throw new ClientError(400, 'invalid_choice')
+    set.clientFeeShare = input.clientFeeShare
+  }
   if (!Object.keys(set).length) throw new ClientError(400, 'missing_fields')
   await db.collection('settings').updateOne({ _id: 'crm' }, { $set: { ...set, updatedAt: new Date() } }, { upsert: true })
   mail.forgetCopyAddress()
