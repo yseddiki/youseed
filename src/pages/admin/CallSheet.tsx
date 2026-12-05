@@ -32,7 +32,7 @@ export function CallSheet({ data }: { data: Sheet }) {
   const isClient = c.kind === 'client' || c.kind === 'requester'
   const sectors = SECTORS.filter((s) => c.sectors.includes(s.slug))
   const priced = (sectors.length ? sectors : SECTORS).map((s) => ({ name: sectorName(s.slug), cents: leadPriceFor(s, country) }))
-  const lastIn = data.timeline.find((e) => e.type === 'inbound')
+  const lastIn = data.timeline.find((e) => e.type === 'inbound' && e.detail.trim())
   const lastOut = data.timeline.find((e) => e.type === 'email')
   const lastCall = data.timeline.find((e) => e.type === 'call')
   const p = data.partner

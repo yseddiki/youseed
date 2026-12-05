@@ -68,6 +68,7 @@ const AGENT_ROUTES = {
   'GET /admin/crm/contacts': (db, input) => crm.contacts(db, input),
   'GET /admin/crm/contact': (db, input) => crm.contact(db, input),
   'POST /admin/crm/contacts': (db, input, actor) => crm.saveContact(db, input, actor),
+  'POST /admin/crm/merge': (db, input, actor) => crm.merge(db, input, actor),
   'POST /admin/crm/notes': (db, input, actor) => crm.addNote(db, input, actor),
   'GET /admin/crm/tasks': (db, input) => crm.listTasks(db, input),
   'POST /admin/crm/tasks': (db, input, actor) => crm.addTask(db, input, actor),

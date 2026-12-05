@@ -177,6 +177,10 @@ function unified() {
     { $group: { _id: '$email', doc: { $first: '$$ROOT' }, sources: { $addToSet: '$source' } } },
     { $replaceRoot: { newRoot: { $mergeObjects: ['$doc', { sources: '$sources' }] } } },
     { $project: { prio: 0 } },
+    // An address merged into another one (same company, two addresses) is shown only under the other.
+    { $lookup: { from: 'crm_contacts', localField: 'email', foreignField: 'email', as: 'merge' } },
+    { $match: { $expr: { $eq: [{ $size: { $filter: { input: '$merge', cond: { $gt: [{ $ifNull: ['$$this.mergedInto', ''] }, ''] } } } }, 0] } } },
+    { $project: { merge: 0 } },
   ]
 }
 
@@ -277,10 +281,14 @@ function stageOf({ prospect, partner, crmContact }, paidCents) {
 
 /** GET /admin/crm/contact?email= — the record: identity, linked objects, timeline. */
 async function contact(db, input) {
-  const address = email(input.email)
+  let address = email(input.email)
+  // An address merged into another opens the other's record.
+  const merged = await db.collection('crm_contacts').findOne({ email: address, mergedInto: { $nin: [null, ''] } })
+  if (merged) address = merged.mergedInto
   const rel = await relations(db, address)
   const { prospect, partner, requests, crmContact, suppression } = rel
-  const addresses = [...new Set([address, prospect && prospect.email, partner && partner.email].filter(Boolean))]
+  const aliases = (crmContact && crmContact.aliases) || []
+  const addresses = [...new Set([address, prospect && prospect.email, partner && partner.email, ...aliases].filter(Boolean))]
   const [emails, notes, tasks, leads, topups] = await Promise.all([
     db.collection('emails').find({ to: { $in: addresses } }).sort({ createdAt: -1 }).limit(60).toArray(),
     db.collection('crm_notes').find({ email: { $in: addresses } }).sort({ at: -1 }).limit(100).toArray(),
@@ -353,6 +361,8 @@ async function contact(db, input) {
       /** '' when a one-to-one e-mail is allowed, otherwise why not. */
       emailBlocked: blocked,
       manual: Boolean(crmContact) && !partner && !prospect,
+      /** Other addresses of the same company, merged into this record. */
+      aliases,
     },
     prospect: prospect && { id: String(prospect._id), email: prospect.email, status: prospect.status, step: prospect.step, audience: prospect.audience || 'pro', segment: prospect.segment || '', source: prospect.source, lastSentAt: prospect.lastSentAt, nextSendAt: prospect.nextSendAt },
     partner: partner && {
@@ -412,6 +422,37 @@ async function saveContact(db, input, actor) {
   for (const key of Object.keys(set)) delete defaults[key]
   await db.collection('crm_contacts').updateOne({ email: address }, { $set: set, $setOnInsert: defaults }, { upsert: true })
   return respond(200, { ok: true })
+}
+
+/**
+ * POST /admin/crm/merge { from, into } — two addresses of the same company (« Pro Fenêtres » and
+ * « Profenêtres »): `from` disappears from the lists and its notes and tasks move to `into`, whose record shows
+ * the e-mails of both. Prospection is untouched: each address keeps its own sequence and opt-out.
+ */
+async function merge(db, input, actor) {
+  const from = email(input.from)
+  const into = email(input.into)
+  if (from === into) throw new ClientError(400, 'same_contact')
+  const target = await db.collection('crm_contacts').findOne({ email: into })
+  if (target && target.mergedInto) throw new ClientError(400, 'target_merged')
+  const [rel, source] = await Promise.all([relations(db, into), db.collection('crm_contacts').findOne({ email: from })])
+  if (!rel.prospect && !rel.partner && !rel.requests.length && !target) throw new ClientError(404, 'not_found')
+  const now = new Date()
+  // What the merged record knew (a name, a phone) completes the other one, never overwrites it.
+  const fill = {}
+  for (const field of ['name', 'phone', 'website', 'city', 'company']) if (source && source[field] && !(target && target[field])) fill[field] = source[field]
+  await db.collection('crm_contacts').updateOne(
+    { email: into },
+    { $set: { ...fill, updatedAt: now }, $addToSet: { aliases: { $each: [from, ...((source && source.aliases) || [])] } }, $setOnInsert: { email: into, kind: 'other', stage: 'new', country: DEFAULT_COUNTRY, source: 'merge', by: actor.by, createdAt: now } },
+    { upsert: true },
+  )
+  await db.collection('crm_contacts').updateOne({ email: from }, { $set: { mergedInto: into, aliases: [], updatedAt: now }, $setOnInsert: { email: from, kind: 'other', stage: 'new', country: DEFAULT_COUNTRY, source: 'merge', by: actor.by, createdAt: now } }, { upsert: true })
+  // Records merged into `from` follow it.
+  await db.collection('crm_contacts').updateMany({ mergedInto: from }, { $set: { mergedInto: into } })
+  await db.collection('crm_notes').updateMany({ email: from }, { $set: { email: into } })
+  await db.collection('crm_tasks').updateMany({ email: from }, { $set: { email: into } })
+  await db.collection('crm_notes').insertOne({ email: into, kind: 'note', text: `Fusionné : ${from} est la même entreprise.`, by: actor.by, at: now })
+  return respond(200, { ok: true, into })
 }
 
 /**
@@ -689,6 +730,7 @@ module.exports = {
   board,
   contact,
   saveContact,
+  merge,
   addNote,
   listTasks,
   addTask,

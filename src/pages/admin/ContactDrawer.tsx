@@ -34,6 +34,7 @@ interface ContactRecord {
     manual: boolean
     ownDomain: boolean
     country?: string
+    aliases?: string[]
   }
   prospect: { email: string; status: string; step: number; audience: string; segment: string; source: string; lastSentAt: string | null; nextSendAt: string | null } | null
   partner: { email: string; status: string; paused: boolean; vat: string; balanceCents: number; freeLeads: number; leadsReceived: number; commissionDueCents: number; paidCents: number; createdAt: string } | null
@@ -260,6 +261,26 @@ export function ContactDrawer({ email, adminKey, onExpired, onClose, onChanged }
                 )}
               </div>
             )}
+
+            {c.aliases && c.aliases.length > 0 && <p className="muted">Aussi sous : {c.aliases.join(', ')}</p>}
+            <details className={styles.mergeBox}>
+              <summary>Même entreprise qu’un autre contact ?</summary>
+              <form
+                className={styles.inline}
+                onSubmit={async (event) => {
+                  event.preventDefault()
+                  const into = String(new FormData(event.currentTarget).get('into') ?? '').trim().toLowerCase()
+                  if (!into) return
+                  if (await act('/admin/crm/merge', { from: c.email, into }, `Rattaché à ${into}.`)) onClose()
+                }}
+              >
+                <input name="into" type="email" className="input" required placeholder="e-mail du contact à garder" aria-label="E-mail du contact à garder" />
+                <button className="btn btn-ghost btn-small" disabled={busy}>
+                  Rattacher
+                </button>
+              </form>
+              <p className="muted">Cette fiche disparaît des listes ; ses notes, tâches et e-mails passent sur l’autre.</p>
+            </details>
 
             {openTasks.length > 0 && (
               <div>
