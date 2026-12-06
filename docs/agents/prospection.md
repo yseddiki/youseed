@@ -134,6 +134,7 @@ pour chaque source utilisée : entreprises vues, adresses ajoutées. Le prochain
 le mieux rapporté.
 
 Règles strictes :
+- **Jamais rien de lié à CBRE** (règle de Youssef, la plus importante) : ni CBRE, ni ses marques et filiales (CBRE GWS, Turner & Townsend, Trammell Crow, Telford Homes…), ni une organisation dont un dirigeant ou un associé visible vient de CBRE, ni un immeuble ou un client qu’elle gère. Au moindre doute, on n’ajoute pas. L’API refuse aussi ces noms (`rejected:excluded_org`).
 - **Uniquement des adresses génériques** publiées par l’entreprise (info@, contact@, hello@, offerte@…).
   Jamais une adresse nominative (prenom.nom@), même si elle est publiée : l’API la refusera de toute façon.
 - Pas de grands groupes nationaux ni de plateformes concurrentes (Bobex, TrustUp, Solvari…).

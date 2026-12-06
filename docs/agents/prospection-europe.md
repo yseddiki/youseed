@@ -73,6 +73,7 @@ est abandonnée. Le rapport donne le rendement de chaque source.
 
 ## 3. Qui on a le droit d’écrire, pays par pays
 
+- **Jamais rien de lié à CBRE** (règle de Youssef, la plus importante) : ni CBRE, ni ses marques et filiales (CBRE GWS, Turner & Townsend, Trammell Crow, Telford Homes…), ni une organisation dont un dirigeant ou un associé visible vient de CBRE. Au moindre doute, on n’ajoute pas. L’API refuse aussi ces noms (`rejected:excluded_org`).
 Dans tous les pays : **uniquement l’adresse générique** publiée par l’entreprise sur son propre site (info@,
 contact@, hello@, kontakt@, asiakaspalvelu@, iroda@, biuras@, birojs@, pisarna@, ured@…), jamais une adresse
 nominative, jamais une adresse Gmail ou Outlook. Une entreprise active dans le métier de la cellule et dans la région
