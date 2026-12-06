@@ -35,6 +35,7 @@ const hr: ProPages = {
         a: `Samo kada klijent na YouSeedu prihvati vašu ponudu: ${rate} iznosa bez PDV-a, plativo u roku od ${days} dana. Nema prihvaćene ponude, nema provizije. Ako se posao ipak ne realizira, pišite nam: nakon provjere provizija se poništava.`,
       },
     ],
+    successNote: (rate) => `Ne želite plaćati kontakte? Model po uspjehu: 0 € po kontaktu, samo ${rate} kada klijent prihvati vašu ponudu. Bira se u vašem profesionalnom prostoru.`,
     commissionNote: (rate, days) => `Provizija od ${rate} odnosi se na iznos bez PDV-a ponude koju klijent prihvati na YouSeedu. Plaća se u roku od ${days} dana; ako nijedna ponuda nije prihvaćena, ne plaćate ništa.`,
     packsTitle: 'Nadoplatite stanje',
     packs: {

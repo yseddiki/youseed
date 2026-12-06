@@ -35,6 +35,7 @@ const sv: ProPages = {
         a: `Bara när en kund accepterar er offert på YouSeed: ${rate} av beloppet exkl. moms, att betala inom ${days} dagar. Ingen accepterad offert, ingen provision. Om jobbet ändå inte blir av, skriv till oss: provisionen stryks efter kontroll.`,
       },
     ],
+    successNote: (rate) => `Vill ni hellre inte betala per kontakt? Framgångsmodellen: 0 € per kontakt, bara ${rate} när en kund accepterar er offert. Väljs i ert proffsutrymme.`,
     commissionNote: (rate, days) => `Provisionen på ${rate} gäller beloppet exkl. moms på den offert kunden accepterar på YouSeed. Den ska betalas inom ${days} dagar; inget ska betalas om ingen offert accepteras.`,
     packsTitle: 'Fyll på ert saldo',
     packs: {

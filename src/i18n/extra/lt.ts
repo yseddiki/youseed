@@ -35,6 +35,7 @@ const lt: ProPages = {
         a: `Tik tada, kai klientas per YouSeed priima jūsų pasiūlymą: ${rate} nuo sumos be PVM, sumokėti per ${days} dienų. Nėra priimto pasiūlymo — nėra komisinio mokesčio. Jei darbas vis dėlto neįvyksta, parašykite mums: patikrinus komisinis mokestis anuliuojamas.`,
       },
     ],
+    successNote: (rate) => `Nenorite mokėti už kontaktus? Sėkmės modelis: 0 € už kontaktą, tik ${rate}, kai klientas priima jūsų pasiūlymą. Pasirenkama specialisto paskyroje.`,
     commissionNote: (rate, days) => `${rate} komisinis mokestis taikomas pasiūlymo, kurį klientas priima per YouSeed, sumai be PVM. Jis sumokamas per ${days} dienų; jei nepriimamas joks pasiūlymas, nieko mokėti nereikia.`,
     packsTitle: 'Papildykite likutį',
     packs: {

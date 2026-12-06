@@ -26,6 +26,7 @@ const it: ProPages = {
       { q: 'Come organizzo un sopralluogo prima del preventivo?', a: `Proponetelo in un messaggio: il cliente risponde sulla sua pagina privata. Poi pubblicate il preventivo su YouSeed.` },
       { q: 'Quando si paga la commissione?', a: `Solo quando un cliente accetta il vostro preventivo su YouSeed: ${rate} dell’importo IVA esclusa, da pagare entro ${days} giorni. Nessun preventivo accettato, nessuna commissione. Se poi il lavoro non si fa, scriveteci: dopo una verifica la commissione viene annullata.` },
     ],
+    successNote: (rate) => `Preferite non pagare i contatti? Formula a successo: 0 € per contatto, ${rate} solo quando un cliente accetta il vostro preventivo. Si sceglie nell’area professionisti.`,
     commissionNote: (rate, days) => `La commissione del ${rate} si applica all’importo IVA esclusa del preventivo che il cliente accetta su YouSeed. Va pagata entro ${days} giorni; nulla è dovuto se nessun preventivo viene accettato.`,
     packsTitle: 'Ricaricate il saldo',
     packs: {

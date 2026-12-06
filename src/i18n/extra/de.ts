@@ -26,6 +26,7 @@ const de: ProPages = {
       { q: 'Wie vereinbare ich einen Vor-Ort-Termin vor dem Angebot?', a: `Schlagen Sie ihn in einer Nachricht vor: Der Kunde antwortet auf seiner privaten Seite. Danach stellen Sie Ihr Angebot auf YouSeed ein.` },
       { q: 'Wann wird die Provision fällig?', a: `Nur wenn ein Kunde Ihr Angebot auf YouSeed annimmt: ${rate} des Nettobetrags, zahlbar innerhalb von ${days} Tagen. Kein angenommenes Angebot, keine Provision. Kommt der Auftrag doch nicht zustande, schreiben Sie uns: Nach Prüfung wird die Provision storniert.` },
     ],
+    successNote: (rate) => `Lieber nichts pro Kontakt zahlen? Erfolgsmodell: 0 € pro Kontakt, ${rate} nur, wenn ein Kunde Ihr Angebot annimmt. In Ihrem Profi-Bereich wählbar.`,
     commissionNote: (rate, days) => `Die Provision von ${rate} bezieht sich auf den Nettobetrag des Angebots, das der Kunde auf YouSeed annimmt. Sie ist innerhalb von ${days} Tagen zahlbar; ohne angenommenes Angebot fällt nichts an.`,
     packsTitle: 'Guthaben aufladen',
     packs: {

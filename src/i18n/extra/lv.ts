@@ -35,6 +35,7 @@ const lv: ProPages = {
         a: `Tikai tad, kad klients platformā YouSeed pieņem jūsu piedāvājumu: ${rate} no summas bez PVN, jāsamaksā ${days} dienu laikā. Nav pieņemta piedāvājuma — nav komisijas. Ja darbs tomēr nenotiek, rakstiet mums: pēc pārbaudes komisija tiek atcelta.`,
       },
     ],
+    successNote: (rate) => `Nevēlaties maksāt par kontaktiem? Panākumu modelis: 0 € par kontaktu, tikai ${rate}, kad klients pieņem jūsu piedāvājumu. Izvēlas profesionāļa kontā.`,
     commissionNote: (rate, days) => `Komisija ${rate} attiecas uz tā piedāvājuma summu bez PVN, kuru klients pieņem platformā YouSeed. Tā jāsamaksā ${days} dienu laikā; ja neviens piedāvājums nav pieņemts, nekas nav jāmaksā.`,
     packsTitle: 'Papildiniet atlikumu',
     packs: {

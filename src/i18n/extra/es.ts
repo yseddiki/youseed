@@ -26,6 +26,7 @@ const es: ProPages = {
       { q: '¿Cómo organizo una visita antes de presupuestar?', a: `Propóngala en un mensaje: el cliente responde en su página privada. Después publique su presupuesto en YouSeed.` },
       { q: '¿Cuándo se paga la comisión?', a: `Solo cuando un cliente acepta su presupuesto en YouSeed: ${rate} del importe sin IVA, a pagar en ${days} días. Sin presupuesto aceptado no hay comisión. Si finalmente el trabajo no se realiza, escríbanos: tras comprobarlo, la comisión se anula.` },
     ],
+    successNote: (rate) => `¿Prefiere no pagar por contacto? Fórmula de éxito: 0 € por contacto, ${rate} solo cuando un cliente acepta su presupuesto. Se elige en su área profesional.`,
     commissionNote: (rate, days) => `La comisión del ${rate} se aplica al importe sin IVA del presupuesto que el cliente acepta en YouSeed. Se paga en ${days} días; no se debe nada si no se acepta ningún presupuesto.`,
     packsTitle: 'Recargue su saldo',
     packs: {

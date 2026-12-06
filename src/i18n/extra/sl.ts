@@ -35,6 +35,7 @@ const sl: ProPages = {
         a: `Samo ko stranka na YouSeed sprejme vašo ponudbo: ${rate} zneska brez DDV, plačljivo v ${days} dneh. Brez sprejete ponudbe ni provizije. Če do dela vseeno ne pride, nam pišite: po preverjanju provizijo prekličemo.`,
       },
     ],
+    successNote: (rate) => `Ne želite plačevati stikov? Model po uspehu: 0 € na stik, samo ${rate}, ko stranka sprejme vašo ponudbo. Izberete ga v svojem prostoru za strokovnjake.`,
     commissionNote: (rate, days) => `Provizija ${rate} velja za znesek brez DDV tiste ponudbe, ki jo stranka sprejme na YouSeed. Plačljiva je v ${days} dneh; če ni sprejeta nobena ponudba, ne plačate ničesar.`,
     packsTitle: 'Napolnite dobroimetje',
     packs: {

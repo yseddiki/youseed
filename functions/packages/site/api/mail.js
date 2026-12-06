@@ -1,5 +1,5 @@
 const sgMail = require('@sendgrid/mail')
-const { SECTORS, REGIONS, COMMISSION_BP, OUTREACH_LANG, PROSPECTING } = require('./catalog')
+const { SECTORS, REGIONS, COMMISSION_BP, COMMISSION_SUCCESS_BP, OUTREACH_LANG, PROSPECTING } = require('./catalog')
 const { siteUrl, maskContacts } = require('./shared')
 const { getDb } = require('./db')
 
@@ -676,13 +676,15 @@ function prospectOutreach(prospect, { step, demand, waiting = 0 }) {
   const oneClick = siteUrl(`/api/site/api/unsubscribe?t=${encodeURIComponent(prospect.unsubToken)}`)
   const signup = pageUrl(`/pros?s=${encodeURIComponent(prospect.sector)}&r=${encodeURIComponent(prospect.region)}&ref=${encodeURIComponent(prospect.unsubToken.slice(0, 12))}`, lang)
   const rate = `${COMMISSION_BP / 100}`.replace('.', ',')
+  // The « au succès » formula, offered next to the usual one: no contact fee, a higher commission.
+  const success = lang === 'en' ? `${COMMISSION_SUCCESS_BP / 100}%` : `${COMMISSION_SUCCESS_BP / 100}\u00a0%`
   const T = {
     fr: {
       subject: step === 0 ? `Demandes ${short} à ${region}` : `Relance : ${short} à ${region}`,
       title: step === 0 ? `Des demandes en ${sector} près de chez vous` : 'Je me permets de relancer',
       hello: `Bonjour l’équipe ${prospect.company},`,
       body0: `YouSeed reçoit des demandes de particuliers, d’entreprises et de communes qui cherchent un professionnel en ${sector}. ${demand > 0 ? `Ce mois-ci, ${demand} demande${demand > 1 ? 's' : ''} sont arrivées pour la région ${region}.` : `Nous ouvrons la région ${region} et cherchons quelques pros de confiance.`}`,
-      body1: `Le principe : vous recevez les demandes qui correspondent à vos services et à votre zone, vous échangez avec le client et lui envoyez votre devis sur YouSeed. Pas d’abonnement : vous payez le contact reçu (les 2 premiers sont offerts) et une commission de ${commissionRate('fr')} seulement si le client accepte votre devis.`,
+      body1: `Le principe : vous recevez les demandes qui correspondent à vos services et à votre zone, vous échangez avec le client et lui envoyez votre devis sur YouSeed. Pas d’abonnement : vous payez le contact reçu (les 2 premiers sont offerts) et une commission de ${commissionRate('fr')} seulement si le client accepte votre devis. Ou, si vous préférez, la formule au succès : aucun contact à payer, ${success} seulement quand un client accepte votre devis.`,
       bodyF: `Je reviens vers vous au sujet des demandes en ${sector} à ${region}. Votre compte est déjà préparé : un clic l’active, et vos 2 premiers contacts sont offerts.`,
       cta: 'Recevoir les demandes',
       sign: 'Youssef — Project Lead chez YouSeed',
@@ -693,7 +695,7 @@ function prospectOutreach(prospect, { step, demand, waiting = 0 }) {
       title: step === 0 ? `Aanvragen voor ${sector} in uw buurt` : 'Even een herinnering',
       hello: `Beste team van ${prospect.company},`,
       body0: `YouSeed ontvangt aanvragen van particulieren, bedrijven en gemeenten die een vakman zoeken voor ${sector}. ${demand > 0 ? `Deze maand kwamen er ${demand} aanvra${demand > 1 ? 'gen' : 'ag'} binnen voor ${region}.` : `We openen de regio ${region} en zoeken enkele betrouwbare vakmensen.`}`,
-      body1: `Het principe: u ontvangt de aanvragen die bij uw diensten en zone passen, u overlegt met de klant en bezorgt uw offerte via YouSeed. Geen abonnement: u betaalt het ontvangen contact (de eerste 2 zijn gratis) en een commissie van ${commissionRate('nl')} alleen als de klant uw offerte aanvaardt.`,
+      body1: `Het principe: u ontvangt de aanvragen die bij uw diensten en zone passen, u overlegt met de klant en bezorgt uw offerte via YouSeed. Geen abonnement: u betaalt het ontvangen contact (de eerste 2 zijn gratis) en een commissie van ${commissionRate('nl')} alleen als de klant uw offerte aanvaardt. Of, als u dat verkiest, de succesformule: geen contact te betalen, alleen ${success} wanneer een klant uw offerte aanvaardt.`,
       bodyF: `Ik kom terug op de aanvragen voor ${sector} in ${region}. Uw account staat al klaar: één klik activeert het, en uw eerste 2 contacten zijn gratis.`,
       cta: 'Aanvragen ontvangen',
       sign: 'Youssef — Project Lead bij YouSeed',
@@ -704,7 +706,7 @@ function prospectOutreach(prospect, { step, demand, waiting = 0 }) {
       title: step === 0 ? `Requests for ${sector} near you` : 'A quick follow-up',
       hello: `Hello ${prospect.company} team,`,
       body0: `YouSeed receives requests from individuals, companies and municipalities looking for a ${sector} professional. ${demand > 0 ? `This month, ${demand} request${demand > 1 ? 's' : ''} came in for ${region}.` : `We’re opening ${region} and looking for a few trusted pros.`}`,
-      body1: `How it works: you receive the requests that match your services and area, talk to the client and send your quote on YouSeed. No subscription: you pay for each contact received (the first 2 are free) and a ${commissionRate('en')} commission only if the client accepts your quote.`,
+      body1: `How it works: you receive the requests that match your services and area, talk to the client and send your quote on YouSeed. No subscription: you pay for each contact received (the first 2 are free) and a ${commissionRate('en')} commission only if the client accepts your quote. Or, if you prefer, the success plan: no contact to pay, only ${success} when a client accepts your quote.`,
       bodyF: `Following up about ${sector} requests in ${region}. Your account is already prepared: one click switches it on, and your first 2 contacts are free.`,
       cta: 'Get the requests',
       sign: 'Youssef — Project Lead at YouSeed',
@@ -715,7 +717,7 @@ function prospectOutreach(prospect, { step, demand, waiting = 0 }) {
       title: step === 0 ? `Förfrågningar nära er: ${sector}` : 'En kort uppföljning',
       hello: `Hej ${prospect.company},`,
       body0: `YouSeed tar emot förfrågningar från privatpersoner, företag och kommuner som söker ett företag att anlita (område: ${sector}). ${demand > 0 ? `Antal förfrågningar den här månaden i regionen (${region}): ${demand}.` : `Vi öppnar en ny region (${region}) och söker några pålitliga företag.`}`,
-      body1: `Så fungerar det: ni får de förfrågningar som matchar era tjänster och ert område, ni pratar med kunden och skickar er offert via YouSeed. Inget abonnemang: ni betalar för varje kontakt ni får (de 2 första är gratis) och en provision på ${rate} % endast om kunden accepterar er offert.`,
+      body1: `Så fungerar det: ni får de förfrågningar som matchar era tjänster och ert område, ni pratar med kunden och skickar er offert via YouSeed. Inget abonnemang: ni betalar för varje kontakt ni får (de 2 första är gratis) och en provision på ${rate} % endast om kunden accepterar er offert. Eller, om ni föredrar det, framgångsmodellen: inga kontakter att betala, bara ${success} när en kund accepterar er offert.`,
       bodyF: `Jag återkommer om förfrågningarna (${sector}, ${region}). Ert konto är redan förberett: ett klick aktiverar det, och era 2 första kontakter är gratis.`,
       cta: 'Ta emot förfrågningar',
       sign: 'Youssef — Project Lead, YouSeed',
@@ -726,7 +728,7 @@ function prospectOutreach(prospect, { step, demand, waiting = 0 }) {
       title: step === 0 ? `Tarjouspyyntöjä lähellänne: ${sector}` : 'Lyhyt muistutus',
       hello: `Hei ${prospect.company},`,
       body0: `YouSeed vastaanottaa tarjouspyyntöjä yksityishenkilöiltä, yrityksiltä ja kunnilta, jotka etsivät ammattilaista (ala: ${sector}). ${demand > 0 ? `Tarjouspyyntöjä tässä kuussa alueella (${region}): ${demand}.` : `Olemme avaamassa uutta aluetta (${region}) ja etsimme muutamaa luotettavaa yritystä.`}`,
-      body1: `Näin se toimii: saatte palveluihinne ja toiminta-alueeseenne sopivat tarjouspyynnöt, keskustelette asiakkaan kanssa ja lähetätte tarjouksenne YouSeedissä. Ei kuukausimaksua: maksatte jokaisesta saamastanne yhteydenotosta (2 ensimmäistä ovat ilmaisia) ja ${rate} %:n välityspalkkion vain, jos asiakas hyväksyy tarjouksenne.`,
+      body1: `Näin se toimii: saatte palveluihinne ja toiminta-alueeseenne sopivat tarjouspyynnöt, keskustelette asiakkaan kanssa ja lähetätte tarjouksenne YouSeedissä. Ei kuukausimaksua: maksatte jokaisesta saamastanne yhteydenotosta (2 ensimmäistä ovat ilmaisia) ja ${rate} %:n välityspalkkion vain, jos asiakas hyväksyy tarjouksenne. Tai halutessanne onnistumismalli: ei maksua yhteydenotoista, vain ${success}, kun asiakas hyväksyy tarjouksenne.`,
       bodyF: `Palaan vielä tarjouspyyntöihin (${sector}, ${region}). Tilinne on jo valmiina: yksi napsautus aktivoi sen, ja 2 ensimmäistä yhteydenottoa ovat ilmaisia.`,
       cta: 'Vastaanota tarjouspyyntöjä',
       sign: 'Youssef — Project Lead, YouSeed',
@@ -737,7 +739,7 @@ function prospectOutreach(prospect, { step, demand, waiting = 0 }) {
       title: step === 0 ? `Pieprasījumi jūsu tuvumā: ${sector}` : 'Īss atgādinājums',
       hello: `Labdien, ${prospect.company} komanda!`,
       body0: `YouSeed saņem pieprasījumus no privātpersonām, uzņēmumiem un pašvaldībām, kas meklē profesionāli (nozare: ${sector}). ${demand > 0 ? `Šomēnes saņemto pieprasījumu skaits reģionā (${region}): ${demand}.` : `Mēs atveram jaunu reģionu (${region}) un meklējam dažus uzticamus uzņēmumus.`}`,
-      body1: `Kā tas darbojas: jūs saņemat pieprasījumus, kas atbilst jūsu pakalpojumiem un darbības zonai, sazināties ar klientu un nosūtāt piedāvājumu platformā YouSeed. Bez abonementa: jūs maksājat par katru saņemto kontaktu (pirmie 2 ir bez maksas) un ${rate} % komisiju tikai tad, ja klients pieņem jūsu piedāvājumu.`,
+      body1: `Kā tas darbojas: jūs saņemat pieprasījumus, kas atbilst jūsu pakalpojumiem un darbības zonai, sazināties ar klientu un nosūtāt piedāvājumu platformā YouSeed. Bez abonementa: jūs maksājat par katru saņemto kontaktu (pirmie 2 ir bez maksas) un ${rate} % komisiju tikai tad, ja klients pieņem jūsu piedāvājumu. Vai, ja vēlaties, panākumu modelis: par kontaktiem nav jāmaksā, tikai ${success}, kad klients pieņem jūsu piedāvājumu.`,
       bodyF: `Atgriežos pie pieprasījumiem (${sector}, ${region}). Jūsu konts jau ir sagatavots: viens klikšķis to aktivizē, un pirmie 2 kontakti ir bez maksas.`,
       cta: 'Saņemt pieprasījumus',
       sign: 'Youssef — Project Lead, YouSeed',
@@ -748,7 +750,7 @@ function prospectOutreach(prospect, { step, demand, waiting = 0 }) {
       title: step === 0 ? `Užklausos netoli jūsų: ${sector}` : 'Trumpas priminimas',
       hello: `Laba diena, ${prospect.company} komanda,`,
       body0: `YouSeed gauna užklausas iš privačių asmenų, įmonių ir savivaldybių, ieškančių specialisto (sritis: ${sector}). ${demand > 0 ? `Šį mėnesį gautų užklausų skaičius regione (${region}): ${demand}.` : `Atveriame naują regioną (${region}) ir ieškome kelių patikimų įmonių.`}`,
-      body1: `Kaip tai veikia: gaunate užklausas, atitinkančias jūsų paslaugas ir veiklos zoną, bendraujate su klientu ir siunčiate pasiūlymą per YouSeed. Jokio abonemento: mokate už kiekvieną gautą kontaktą (pirmieji 2 nemokami) ir ${rate} % komisinį mokestį tik tuo atveju, jei klientas priima jūsų pasiūlymą.`,
+      body1: `Kaip tai veikia: gaunate užklausas, atitinkančias jūsų paslaugas ir veiklos zoną, bendraujate su klientu ir siunčiate pasiūlymą per YouSeed. Jokio abonemento: mokate už kiekvieną gautą kontaktą (pirmieji 2 nemokami) ir ${rate} % komisinį mokestį tik tuo atveju, jei klientas priima jūsų pasiūlymą. Arba, jei pageidaujate, sėkmės modelis: už kontaktus mokėti nereikia, tik ${success}, kai klientas priima jūsų pasiūlymą.`,
       bodyF: `Grįžtu dėl užklausų (${sector}, ${region}). Jūsų paskyra jau paruošta: vienas paspaudimas ją aktyvuoja, o pirmieji 2 kontaktai nemokami.`,
       cta: 'Gauti užklausas',
       sign: 'Youssef — Project Lead, YouSeed',
@@ -759,7 +761,7 @@ function prospectOutreach(prospect, { step, demand, waiting = 0 }) {
       title: step === 0 ? `Ajánlatkérések az Önök közelében: ${sector}` : 'Rövid emlékeztető',
       hello: `Tisztelt ${prospect.company} csapata!`,
       body0: `A YouSeed magánszemélyektől, vállalatoktól és önkormányzatoktól kap ajánlatkéréseket, akik szakembert keresnek (terület: ${sector}). ${demand > 0 ? `Ebben a hónapban beérkezett ajánlatkérések száma a régióban (${region}): ${demand}.` : `Most nyitunk egy új régiót (${region}), és néhány megbízható vállalkozást keresünk.`}`,
-      body1: `Így működik: Önök megkapják a szolgáltatásaiknak és működési területüknek megfelelő ajánlatkéréseket, egyeztetnek az ügyféllel, és a YouSeeden küldik el az árajánlatukat. Nincs előfizetés: minden kapott kapcsolatfelvételért fizetnek (az első 2 ingyenes), ${rate}%-os jutalékot pedig csak akkor, ha az ügyfél elfogadja az árajánlatukat.`,
+      body1: `Így működik: Önök megkapják a szolgáltatásaiknak és működési területüknek megfelelő ajánlatkéréseket, egyeztetnek az ügyféllel, és a YouSeeden küldik el az árajánlatukat. Nincs előfizetés: minden kapott kapcsolatfelvételért fizetnek (az első 2 ingyenes), ${rate}%-os jutalékot pedig csak akkor, ha az ügyfél elfogadja az árajánlatukat. Vagy ha úgy kívánják, a sikerdíjas modell: a kapcsolatokért nem kell fizetni, csak ${success}, ha az ügyfél elfogadja az ajánlatukat.`,
       bodyF: `Visszatérek az ajánlatkérésekre (${sector}, ${region}). A fiókjukat már előkészítettük: egy kattintással aktiválható, és az első 2 kapcsolatfelvétel ingyenes.`,
       cta: 'Ajánlatkérések fogadása',
       sign: 'Youssef — Project Lead, YouSeed',
@@ -770,7 +772,7 @@ function prospectOutreach(prospect, { step, demand, waiting = 0 }) {
       title: step === 0 ? `Dopyty vo vašom okolí: ${sector}` : 'Krátka pripomienka',
       hello: `Dobrý deň, tím ${prospect.company},`,
       body0: `YouSeed dostáva dopyty od jednotlivcov, firiem a obcí, ktorí hľadajú odborníka (oblasť: ${sector}). ${demand > 0 ? `Počet dopytov tento mesiac v regióne (${region}): ${demand}.` : `Otvárame nový región (${region}) a hľadáme niekoľko spoľahlivých firiem.`}`,
-      body1: `Ako to funguje: dostanete dopyty, ktoré zodpovedajú vašim službám a oblasti pôsobenia, dohodnete sa so zákazníkom a cenovú ponuku mu pošlete cez YouSeed. Žiadne predplatné: platíte za každý prijatý kontakt (prvé 2 sú zadarmo) a ${rate} % províziu iba vtedy, ak zákazník vašu ponuku prijme.`,
+      body1: `Ako to funguje: dostanete dopyty, ktoré zodpovedajú vašim službám a oblasti pôsobenia, dohodnete sa so zákazníkom a cenovú ponuku mu pošlete cez YouSeed. Žiadne predplatné: platíte za každý prijatý kontakt (prvé 2 sú zadarmo) a ${rate} % províziu iba vtedy, ak zákazník vašu ponuku prijme. Alebo, ak chcete, model za úspech: za kontakty neplatíte nič, iba ${success}, keď klient prijme vašu ponuku.`,
       bodyF: `Vraciam sa k dopytom (${sector}, ${region}). Váš účet je už pripravený: aktivujete ho jedným kliknutím a prvé 2 kontakty sú zadarmo.`,
       cta: 'Dostávať dopyty',
       sign: 'Youssef — Project Lead, YouSeed',
@@ -781,7 +783,7 @@ function prospectOutreach(prospect, { step, demand, waiting = 0 }) {
       title: step === 0 ? `Upiti u vašoj blizini: ${sector}` : 'Kratak podsjetnik',
       hello: `Poštovani tim tvrtke ${prospect.company},`,
       body0: `YouSeed prima upite privatnih osoba, tvrtki i općina koje traže stručnjaka (područje: ${sector}). ${demand > 0 ? `Broj upita ovog mjeseca u regiji (${region}): ${demand}.` : `Otvaramo novu regiju (${region}) i tražimo nekoliko pouzdanih tvrtki.`}`,
-      body1: `Kako funkcionira: primate upite koji odgovaraju vašim uslugama i području rada, dogovarate se s klijentom i šaljete mu ponudu putem YouSeeda. Bez pretplate: plaćate svaki primljeni kontakt (prva 2 su besplatna) i proviziju od ${rate} % samo ako klijent prihvati vašu ponudu.`,
+      body1: `Kako funkcionira: primate upite koji odgovaraju vašim uslugama i području rada, dogovarate se s klijentom i šaljete mu ponudu putem YouSeeda. Bez pretplate: plaćate svaki primljeni kontakt (prva 2 su besplatna) i proviziju od ${rate} % samo ako klijent prihvati vašu ponudu. Ili, ako želite, model po uspjehu: kontakti se ne plaćaju, samo ${success} kada klijent prihvati vašu ponudu.`,
       bodyF: `Javljam se ponovno u vezi s upitima (${sector}, ${region}). Vaš je račun već pripremljen: aktivirate ga jednim klikom, a prva 2 kontakta su besplatna.`,
       cta: 'Primajte upite',
       sign: 'Youssef — Project Lead, YouSeed',
@@ -792,7 +794,7 @@ function prospectOutreach(prospect, { step, demand, waiting = 0 }) {
       title: step === 0 ? `Povpraševanja v vaši bližini: ${sector}` : 'Kratek opomnik',
       hello: `Pozdravljeni, ekipa ${prospect.company},`,
       body0: `YouSeed prejema povpraševanja posameznikov, podjetij in občin, ki iščejo strokovnjaka (področje: ${sector}). ${demand > 0 ? `Število povpraševanj ta mesec v regiji (${region}): ${demand}.` : `Odpiramo novo regijo (${region}) in iščemo nekaj zanesljivih podjetij.`}`,
-      body1: `Kako deluje: prejmete povpraševanja, ki ustrezajo vašim storitvam in območju, se pogovorite s stranko in ji ponudbo pošljete prek YouSeed. Brez naročnine: plačate za vsak prejeti kontakt (prva 2 sta brezplačna) in ${rate}-odstotno provizijo samo, če stranka sprejme vašo ponudbo.`,
+      body1: `Kako deluje: prejmete povpraševanja, ki ustrezajo vašim storitvam in območju, se pogovorite s stranko in ji ponudbo pošljete prek YouSeed. Brez naročnine: plačate za vsak prejeti kontakt (prva 2 sta brezplačna) in ${rate}-odstotno provizijo samo, če stranka sprejme vašo ponudbo. Ali, če želite, model po uspehu: stikov ne plačate, samo ${success}, ko stranka sprejme vašo ponudbo.`,
       bodyF: `Vračam se k povpraševanjem (${sector}, ${region}). Vaš račun je že pripravljen: aktivirate ga z enim klikom, prva 2 kontakta pa sta brezplačna.`,
       cta: 'Prejemajte povpraševanja',
       sign: 'Youssef — Project Lead, YouSeed',

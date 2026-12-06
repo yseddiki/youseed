@@ -35,6 +35,7 @@ const sk: ProPages = {
         a: `Iba vtedy, keď zákazník na YouSeed prijme vašu ponuku: ${rate} zo sumy bez DPH, splatná do ${days} dní. Žiadna prijatá ponuka, žiadna provízia. Ak sa zákazka napokon neuskutoční, napíšte nám: po overení províziu zrušíme.`,
       },
     ],
+    successNote: (rate) => `Nechcete platiť za kontakty? Model za úspech: 0 € za kontakt, iba ${rate}, keď klient prijme vašu ponuku. Vyberiete si ho vo svojom profesionálnom účte.`,
     commissionNote: (rate, days) => `Provízia ${rate} sa vzťahuje na sumu bez DPH tej ponuky, ktorú zákazník prijme na YouSeed. Je splatná do ${days} dní; ak nie je prijatá žiadna ponuka, neplatíte nič.`,
     packsTitle: 'Dobite si zostatok',
     packs: {

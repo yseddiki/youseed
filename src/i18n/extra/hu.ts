@@ -35,6 +35,7 @@ const hu: ProPages = {
         a: `Csak akkor, ha az ügyfél a YouSeeden elfogadja az árajánlatukat: a jutalék az áfa nélküli összeg után ${rate}, és ${days} napon belül fizetendő. Nincs elfogadott árajánlat, nincs jutalék. Ha a munka mégsem valósul meg, írjanak nekünk: ellenőrzés után a jutalékot töröljük.`,
       },
     ],
+    successNote: (rate) => `Nem szeretnének kapcsolatonként fizetni? Sikerdíjas modell: 0 € kapcsolatonként, csak ${rate}, ha az ügyfél elfogadja az ajánlatukat. A szakemberfiókban választható.`,
     commissionNote: (rate, days) => `A jutalék (${rate}) annak az árajánlatnak az áfa nélküli összegére vonatkozik, amelyet az ügyfél a YouSeeden elfogad. ${days} napon belül fizetendő; ha egyetlen árajánlatot sem fogadnak el, nincs fizetnivaló.`,
     packsTitle: 'Egyenleg feltöltése',
     packs: {

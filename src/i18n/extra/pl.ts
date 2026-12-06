@@ -26,6 +26,7 @@ const pl: ProPages = {
       { q: 'Jak umówić wizję lokalną przed ofertą?', a: `Proszę zaproponować ją w wiadomości: klient odpowiada na swojej prywatnej stronie. Następnie zamieszczają Państwo ofertę w YouSeed.` },
       { q: 'Kiedy płaci się prowizję?', a: `Tylko wtedy, gdy klient przyjmie Państwa ofertę w YouSeed: ${rate} kwoty netto, płatne w ciągu ${days} dni. Brak przyjętej oferty oznacza brak prowizji. Jeśli zlecenie jednak nie dojdzie do skutku, prosimy do nas napisać: po sprawdzeniu prowizja zostanie anulowana.` },
     ],
+    successNote: (rate) => `Wolą Państwo nie płacić za kontakty? Model za sukces: 0 € za kontakt, ${rate} tylko wtedy, gdy klient zaakceptuje Państwa ofertę. Do wyboru w strefie profesjonalisty.`,
     commissionNote: (rate, days) => `Prowizja ${rate} dotyczy kwoty netto oferty, którą klient przyjmie w YouSeed. Jest płatna w ciągu ${days} dni; jeśli żadna oferta nie zostanie przyjęta, nic się nie należy.`,
     packsTitle: 'Doładowanie salda',
     packs: {

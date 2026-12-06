@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CountrySelect } from '../components/common/CountrySelect'
-import { COMMISSION_DUE_DAYS, COUNTRIES, PACKS, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, guessCountry, leadPriceFor, regionsOf, type CountryCode } from '../data/sectors'
+import { COMMISSION_DUE_DAYS, COMMISSION_SUCCESS_BP, COUNTRIES, PACKS, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, guessCountry, leadPriceFor, regionsOf, type CountryCode } from '../data/sectors'
 import { apiGet, apiPost, errorText, store } from '../lib/api'
 import { COUNTRY_LANG } from '../i18n/extra/types'
 import { useI18n } from '../i18n/useI18n'
@@ -224,6 +224,7 @@ export function ProsPage() {
             </table>
             <p className="muted">{t.prosPage.priceNote}</p>
             <p className={`muted ${styles.commissionNote}`}>{t.prosPage.commissionNote(commissionLabel(locale), COMMISSION_DUE_DAYS)}</p>
+            <p className="notice">{t.prosPage.successNote(commissionLabel(locale, COMMISSION_SUCCESS_BP))}</p>
           </div>
           <div>
             <h2>{t.prosPage.packsTitle}</h2>

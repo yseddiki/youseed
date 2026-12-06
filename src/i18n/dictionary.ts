@@ -214,6 +214,7 @@ const fr = {
         a: `Seulement quand un client accepte votre devis sur YouSeed : ${rate} de son montant HTVA, payable sous ${days} jours. Pas de devis accepté, pas de commission. Si le chantier n’a finalement pas lieu, écrivez-nous : la commission est annulée après vérification.`,
       },
     ],
+    successNote: (rate: string) => `Vous préférez ne rien payer par contact ? Formule au succès : 0 € par contact, ${rate} seulement quand un client accepte votre devis. À choisir dans votre espace pro.`,
     commissionNote: (rate: string, days: number) =>
       `La commission de ${rate} porte sur le montant HTVA du devis que le client accepte sur YouSeed. Elle est payable sous ${days} jours ; rien n’est dû si aucun devis n’est accepté.`,
     packsTitle: 'Rechargez votre solde',
@@ -1010,6 +1011,7 @@ const nl: Dictionary = {
         a: `Alleen wanneer een klant uw offerte aanvaardt via YouSeed: ${rate} van het bedrag excl. btw, betaalbaar binnen ${days} dagen. Geen aanvaarde offerte, geen commissie. Gaat de werf uiteindelijk niet door, schrijf ons dan: de commissie wordt na controle geannuleerd.`,
       },
     ],
+    successNote: (rate: string) => `Betaalt u liever niets per contact? Succesformule: 0 € per contact, alleen ${rate} wanneer een klant uw offerte aanvaardt. Te kiezen in uw vakmanzone.`,
     commissionNote: (rate: string, days: number) =>
       `De commissie van ${rate} wordt berekend op het bedrag excl. btw van de offerte die de klant via YouSeed aanvaardt. Ze is betaalbaar binnen ${days} dagen; zonder aanvaarde offerte is niets verschuldigd.`,
     packsTitle: 'Laad uw saldo op',
@@ -1804,6 +1806,7 @@ const en: Dictionary = {
         a: `Only when a client accepts your quote on YouSeed: ${rate} of its amount excl. VAT, payable within ${days} days. No accepted quote, no commission. If the job does not go ahead after all, write to us: the commission is cancelled after a check.`,
       },
     ],
+    successNote: (rate: string) => `Rather not pay per contact? Success plan: €0 per contact, only ${rate} when a client accepts your quote. Choose it in your pro area.`,
     commissionNote: (rate: string, days: number) =>
       `The ${rate} commission applies to the amount excl. VAT of the quote the client accepts on YouSeed. It is payable within ${days} days; nothing is due if no quote is accepted.`,
     packsTitle: 'Top up your balance',

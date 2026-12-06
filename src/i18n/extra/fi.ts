@@ -35,6 +35,7 @@ const fi: ProPages = {
         a: `Vain silloin, kun asiakas hyväksyy tarjouksenne YouSeedissä: ${rate} tarjouksen arvonlisäverottomasta summasta, maksuaika ${days} päivää. Ei hyväksyttyä tarjousta, ei välityspalkkiota. Jos työ ei sittenkään toteudu, kirjoittakaa meille: välityspalkkio perutaan tarkistuksen jälkeen.`,
       },
     ],
+    successNote: (rate) => `Ettekö halua maksaa yhteydenotoista? Onnistumismalli: 0 € per yhteydenotto, vain ${rate}, kun asiakas hyväksyy tarjouksenne. Valitaan ammattilaisen omalla sivulla.`,
     commissionNote: (rate, days) => `Välityspalkkio (${rate}) lasketaan sen tarjouksen arvonlisäverottomasta summasta, jonka asiakas hyväksyy YouSeedissä. Se maksetaan ${days} päivän kuluessa; mitään ei makseta, jos yhtään tarjousta ei hyväksytä.`,
     packsTitle: 'Ladatkaa saldoa',
     packs: {
