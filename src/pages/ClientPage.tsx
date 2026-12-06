@@ -27,7 +27,7 @@ interface Pro {
 }
 
 interface ClientData {
-  request: { title: string; description: string; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; dead?: boolean; analysis?: { status: 'offer' | 'pending' | 'done' | 'refunded'; cents?: number; text?: string } | null; formal: boolean; replacementsLeft: number; search?: { express?: boolean; notified: number; paying: boolean; paid: boolean; openUntil: string | null } }
+  request: { title: string; description: string; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; pool?: number; dead?: boolean; analysis?: { status: 'offer' | 'pending' | 'done'; cents?: number; text?: string } | null; formal: boolean; replacementsLeft: number; search?: { express?: boolean; notified: number; paying: boolean; paid: boolean; openUntil: string | null } }
   pros: Pro[]
   /** The same person's requests (this one included), newest first. */
   plants?: { t: string; current: boolean; title: string; sector: string; region: string; createdAt: string; pros: number; state: 'searching' | 'talking' | 'chosen' | 'dead' }[]
@@ -203,10 +203,10 @@ export function ClientPage() {
             }))}
             zone={region ? tr(region.name) : request.region}
             animate={planted && !request.search?.paying}
-            searching={!request.decided && talking < 3}
+            searching={!request.decided && talking < (request.pool ?? 3)}
             label={c.seedLabel(region ? tr(region.name) : request.region)}
           />
-          {!request.decided && talking < 3 && <p>{request.search?.paying ? c.paying : c.seen(request.search?.notified ?? 0)}</p>}
+          {!request.decided && talking < (request.pool ?? 3) && <p>{request.search?.paying ? c.paying : c.seen(request.search?.notified ?? 0)}</p>}
         </section>
       )}
 
@@ -542,8 +542,6 @@ function Analysis({ analysis, formalVoice, token }: { analysis: NonNullable<Clie
         </>
       ) : analysis.status === 'pending' ? (
         <p className="notice">{a.pending}</p>
-      ) : analysis.status === 'refunded' ? (
-        <p className="notice">{a.refunded}</p>
       ) : (
         <form onSubmit={pay}>
           <p>{a.offer(euros(analysis.cents ?? 500, locale))}</p>

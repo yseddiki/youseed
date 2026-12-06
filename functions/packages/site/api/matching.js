@@ -1,4 +1,4 @@
-const { SECTORS, MAX_PROS_PER_REQUEST, REMATCH_WINDOW_DAYS, DEFAULT_COUNTRY, leadPrice, countryOf } = require('./catalog')
+const { SECTORS, REGIONS, MAX_PROS_PER_REQUEST, REMATCH_WINDOW_DAYS, DEFAULT_COUNTRY, leadPrice, countryOf } = require('./catalog')
 const mail = require('./mail')
 const calls = require('./calls')
 const { notBlockedFilter } = require('./threads')
@@ -14,12 +14,18 @@ const { maskContacts } = require('./shared')
  * another pro instead (`released`, see threads.clientReplace): the client never
  * talks to more than MAX_PROS_PER_REQUEST pros at a time, and a pro never comes back.
  */
+/** Pros a request can have at a time: three, or EXPRESS_POOL for a « plante express » (what its client paid for). */
+const EXPRESS_POOL = 10
+function poolOf(request) {
+  return request.express ? EXPRESS_POOL : MAX_PROS_PER_REQUEST
+}
+
 async function matchRequest(db, request, { partnerId = null } = {}) {
   const matches = db.collection('matches')
   const partners = db.collection('partners')
   const already = await matches.find({ requestId: request._id }).toArray()
   const active = already.filter((m) => m.status !== 'released')
-  const need = MAX_PROS_PER_REQUEST - active.length
+  const need = poolOf(request) - active.length
   // The client already chose a pro for this request: nobody else should pay for it.
   if (need <= 0 || request.dealMatchId) return []
 
@@ -49,7 +55,8 @@ async function matchRequest(db, request, { partnerId = null } = {}) {
   let candidates
   if (partnerId) {
     // A pro took it from the list: only them, if the request is theirs to take (sector, zone, wallet).
-    const where = remote ? { $and: [...solvent] } : { regions: request.region, $and: solvent }
+    // An express request can be taken by any pro of the trade in the client's country, not only of the region.
+    const where = remote ? { $and: [...solvent] } : request.express ? { $and: [...solvent, inCountry] } : { regions: request.region, $and: solvent }
     candidates = await partners.find({ ...able, ...where, _id: partnerId }).limit(1).toArray()
     if (already.some((m) => String(m.partnerId) === String(partnerId))) candidates = []
   } else {
@@ -86,7 +93,7 @@ async function matchRequest(db, request, { partnerId = null } = {}) {
       partnerId: partner._id,
       priceCents: paidWith === 'free' ? 0 : price,
       paidWith,
-      poolSize: MAX_PROS_PER_REQUEST,
+      poolSize: poolOf(request),
       status: 'sent',
       /** `chosen` = the pro took it from the list; `auto` = given after the list's delay. */
       how: partnerId ? 'chosen' : 'auto',
@@ -130,7 +137,7 @@ async function matchRequest(db, request, { partnerId = null } = {}) {
     {
       $set: {
         matchedCount: total,
-        status: total >= MAX_PROS_PER_REQUEST ? 'matched' : total > 0 ? 'partial' : 'waiting',
+        status: total >= poolOf(request) ? 'matched' : total > 0 ? 'partial' : 'waiting',
         updatedAt: new Date(),
       },
     },
@@ -204,11 +211,12 @@ async function announce(db, request) {
       'vatCheck.state': { $ne: 'invalid' },
       sectors: request.sector,
       email: { $ne: request.email || '' },
-      ...(remote ? { $or: [{ country }, ...(country === DEFAULT_COUNTRY ? [{ country: { $exists: false } }] : [])] } : { regions: request.region }),
+      // Express: every pro of the trade in the country is told, the region's first in the list below.
+      ...(remote || request.express ? { $or: [{ country }, ...(country === DEFAULT_COUNTRY ? [{ country: { $exists: false } }] : [])] } : { regions: request.region }),
       $and: [{ $or: [{ freeLeads: { $gt: 0 } }, { balanceCents: { $gte: price } }] }, notBlockedFilter()],
     })
     .sort({ lastLeadAt: 1, createdAt: 1 })
-    .limit(10)
+    .limit(request.express ? 40 : 10)
     .toArray()
   // The client's page shows how many pros of the trade saw it (a number only).
   await db.collection('requests').updateOne({ _id: request._id }, { $set: { notifiedCount: pros.length, announcedAt: new Date() } })
@@ -254,7 +262,7 @@ async function market(db, partner) {
   const taken = await db.collection('matches').find({ partnerId: partner._id }).project({ requestId: 1 }).toArray()
   const requests = await db
     .collection('requests')
-    .find({ ...openFor(partner), status: { $in: ['waiting', 'partial'] }, spam: { $ne: true }, dealMatchId: null, createdAt: { $gte: since }, _id: { $nin: taken.map((m) => m.requestId) }, email: { $ne: partner.email } })
+    .find({ $and: [listFor(partner)], status: { $in: ['waiting', 'partial'] }, spam: { $ne: true }, dealMatchId: null, createdAt: { $gte: since }, _id: { $nin: taken.map((m) => m.requestId) }, email: { $ne: partner.email } })
     .sort({ express: -1, createdAt: -1 })
     .limit(50)
     .toArray()
@@ -270,7 +278,8 @@ async function market(db, partner) {
     budget: r.budget || '',
     requesterType: r.requesterType,
     tender: r.source === 'tender',
-    placesLeft: Math.max(0, MAX_PROS_PER_REQUEST - (r.matchedCount || 0)),
+    placesLeft: Math.max(0, poolOf(r) - (r.matchedCount || 0)),
+    pool: poolOf(r),
     priceCents: partner.freeLeads > 0 ? 0 : leadPrice(r.sector, r.country || countryOf(r.region)),
     openUntil: r.openUntil || null,
     createdAt: r.createdAt,
@@ -314,6 +323,13 @@ function openFor(partner) {
   return remote.length ? { $or: [local, { sector: { $in: remote } }] } : local
 }
 
+/** What a pro sees in the list: their zone, plus the express requests of their trade anywhere in their country. */
+function listFor(partner) {
+  const country = partner.country || DEFAULT_COUNTRY
+  const regions = Object.keys(REGIONS).filter((slug) => REGIONS[slug].country === country)
+  return { $or: [openFor(partner), { express: true, sector: { $in: partner.sectors || [] }, region: { $in: regions } }] }
+}
+
 /** Gives the free places of still-open recent requests whose time in the list is over (hourly, and when a pro joins or tops up). */
 async function rematchOpen(db, filter = {}) {
   const since = new Date(Date.now() - REMATCH_WINDOW_DAYS * 24 * 3600 * 1000)
@@ -329,4 +345,4 @@ async function rematchOpen(db, filter = {}) {
   return { checked: open.length, contacts }
 }
 
-module.exports = { matchRequest, rematchOpen, refundContact, openFor, announce, market, take, listHours }
+module.exports = { poolOf, EXPRESS_POOL, matchRequest, rematchOpen, refundContact, openFor, announce, market, take, listHours }

@@ -251,6 +251,8 @@ async function clientView(db, input) {
       formal: Boolean(request.requesterType && request.requesterType !== 'particulier'),
       // How many more times the client may swap a declined pro for another one.
       replacementsLeft: Math.max(0, MAX_REPLACEMENTS_PER_REQUEST - (request.replacements || 0)),
+      // Pros this request can have at a time: three, ten for a « plante express ».
+      pool: require('./matching').poolOf(request),
       // The paid AI price analysis: offered, being written, or its text (analysis.js).
       analysis: require('./analysis').shape(request),
       // Five pros had it and every quote was declined: the request is over.
@@ -315,7 +317,9 @@ async function clientQuote(db, input) {
     await addMessage(db, match, 'system', 'declined', '')
     await notify(mail.quoteDecisionToPro(partner, request, match, { accepted: false }), 'quote decision')
     // Five pros at most (three, then two replacements): once they are used and every quote is declined, it is over.
-    if ((request.replacements || 0) >= MAX_REPLACEMENTS_PER_REQUEST) {
+    // An express request ends once its ten pros had it; the others after three pros and two replacements.
+    const spent = request.express ? (await matches.countDocuments({ requestId: request._id })) >= require('./matching').EXPRESS_POOL : (request.replacements || 0) >= MAX_REPLACEMENTS_PER_REQUEST
+    if (spent) {
       const alive = await matches.countDocuments({ requestId: request._id, status: 'sent', 'quote.status': { $ne: 'declined' } })
       if (alive === 0) await db.collection('requests').updateOne({ _id: request._id, dealMatchId: null }, { $set: { status: 'dead', deadAt: now, updatedAt: now } })
     }

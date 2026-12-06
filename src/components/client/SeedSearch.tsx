@@ -12,7 +12,7 @@ export interface SeedPro {
 interface Props {
   /** Pros of the trade and zone told about the request (e-mail « à prendre »). */
   notified: number
-  /** The pros who took the request (five at most over its life). */
+  /** The pros who took the request (five at most over its life, ten for an express one). */
   pros: SeedPro[]
   /** Zone name, shown under the seed. */
   zone: string
@@ -28,10 +28,10 @@ const CY = 150
 
 /** Where the pros stand around the seed: named pros on the inner ring (either side of the sprout), the others outside. */
 function spot(i: number, named: boolean) {
-  const inner = [-30, -150, 55, 125, 90]
+  const inner = [-30, -150, 55, 125, 90, -62, -118, 8, 172, 28]
   const outer = [-62, -118, 8, 172, -8, -172, 28, 152]
   const a = ((named ? inner[i % inner.length] : outer[i % outer.length]) * Math.PI) / 180
-  const r = named ? 104 : 128
+  const r = named ? (i < 5 ? 104 : 128) : 128
   return { x: CX + Math.cos(a) * r * 1.22, y: CY + Math.sin(a) * r * 0.8 }
 }
 
@@ -43,7 +43,7 @@ const short = (name: string) => (name.length > 16 ? `${name.slice(0, 15)}…` : 
  * the pros who only saw it. The planting plays once (`animate`); while the search goes on the seed pulses.
  */
 export function SeedSearch({ notified, pros, zone, animate, searching, label }: Props) {
-  const others = Math.max(0, Math.min(8, notified - pros.length))
+  const others = pros.length > 5 ? 0 : Math.max(0, Math.min(8, notified - pros.length))
   return (
     <figure className={styles.figure} data-animate={animate || undefined} data-searching={(searching && !animate) || undefined}>
       <svg viewBox="0 0 360 290" role="img" aria-label={label} className={styles.svg}>
@@ -57,7 +57,7 @@ export function SeedSearch({ notified, pros, zone, animate, searching, label }: 
             </g>
           )
         })}
-        {pros.slice(0, 5).map((p, i) => {
+        {pros.slice(0, 10).map((p, i) => {
           const d = spot(i, true)
           const below = d.y > CY + 40
           return (

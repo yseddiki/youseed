@@ -12,7 +12,7 @@ const { SECTORS, REGIONS, COUNTRIES, countryOf } = require('./catalog')
 
 const ANALYSIS_CENTS = 500
 const MODEL = process.env.ANALYSIS_MODEL || 'claude-haiku-5-5'
-/** Hours after which an analysis that could not be written is refunded. */
+/** Hours after which Youssef is told that a paid analysis is still not written. */
 const GIVE_UP_HOURS = 24
 
 function available() {
@@ -24,7 +24,6 @@ function shape(request) {
   const a = request.analysis
   if (a && a.status === 'done') return { status: 'done', text: a.text, at: a.doneAt }
   if (a && a.status === 'paid') return { status: 'pending' }
-  if (a && a.status === 'refunded') return { status: 'refunded' }
   return available() && request.status !== 'unpaid' && request.status !== 'dead' ? { status: 'offer', cents: ANALYSIS_CENTS } : null
 }
 
@@ -103,12 +102,11 @@ async function write(request, quotes) {
   return maskContacts(text.slice(0, 4000)).text
 }
 
-/** Hourly (and right after a payment): writes the analyses that were paid; refunds one that cannot be written. */
+/** Hourly (and right after a payment): writes the analyses that were paid, and keeps trying until each one is. */
 async function run(db) {
   const requests = db.collection('requests')
   const due = await requests.find({ 'analysis.status': 'paid' }).limit(10).toArray()
   let done = 0
-  let refunded = 0
   for (const request of due) {
     if (!process.env.ANTHROPIC_API_KEY) break
     try {
@@ -119,23 +117,18 @@ async function run(db) {
     } catch (err) {
       console.error('analysis failed', err && err.message)
       await requests.updateOne({ _id: request._id }, { $inc: { 'analysis.tries': 1 } })
+      // No refund (Youssef, 6 December 2026): the analysis stays owed and is tried again every hour. After a
+      // day without success Youssef is told once, so that a client is never left paying for nothing.
       const old = request.analysis.paidAt && new Date(request.analysis.paidAt).getTime() < Date.now() - GIVE_UP_HOURS * 3600 * 1000
-      if (old && request.analysis.paymentIntent && process.env.STRIPE_SECRET_KEY) {
-        const claimed = await requests.findOneAndUpdate({ _id: request._id, 'analysis.status': 'paid' }, { $set: { 'analysis.status': 'refunded', 'analysis.refundedAt': new Date() } })
-        if (!claimed) continue
-        try {
-          const Stripe = require('stripe')
-          await new Stripe(process.env.STRIPE_SECRET_KEY).refunds.create({ payment_intent: request.analysis.paymentIntent }, { idempotencyKey: `analysis-refund-${request._id}` })
-          await db.collection('ledger').insertOne({ kind: 'client_analysis_refund', requestId: request._id, deltaCents: 0, paidCents: -(request.analysis.paidCents || ANALYSIS_CENTS), at: new Date() })
-          refunded++
-        } catch (refundErr) {
-          console.error('analysis refund failed', refundErr)
-          await requests.updateOne({ _id: request._id }, { $set: { 'analysis.status': 'paid' } })
-        }
+      if (old && !request.analysis.alertedAt) {
+        await requests.updateOne({ _id: request._id }, { $set: { 'analysis.alertedAt': new Date() } })
+        await require('./mail')
+          .ownerNotice({ subject: 'Analyse IA payée mais pas livrée', title: 'Une analyse IA attend depuis 24 h', blocks: [`${request.title || request.sector} — ${request.region}`, `Le client a payé, mais le modèle n’a pas répondu (${String(err && err.message).slice(0, 120)}). Le site réessaie chaque heure : vérifie la clé ANTHROPIC_API_KEY et le crédit du compte.`] })
+          .catch(() => undefined)
       }
     }
   }
-  return { done, refunded }
+  return { done }
 }
 
 module.exports = { checkout, run, shape, available, brief, ANALYSIS_CENTS }

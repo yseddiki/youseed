@@ -55,6 +55,7 @@ interface MarketRequest {
   budget: string
   tender: boolean
   express?: boolean
+  pool?: number
   placesLeft: number
   priceCents: number
   openUntil: string | null
@@ -442,7 +443,7 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
                 {r.description && <p className={styles.marketText}>{r.description}</p>}
                 <div className={styles.marketFoot}>
                   <span className="muted">
-                    {t.proArea.placesLeft(r.placesLeft)}
+                    {t.proArea.placesLeft(r.placesLeft, r.pool)}
                     {r.openUntil && new Date(r.openUntil) > new Date()
                       ? ` · ${t.proArea.closesAt(new Date(r.openUntil).toLocaleString(locale, { weekday: 'short', hour: '2-digit', minute: '2-digit' }))}`
                       : ''}
