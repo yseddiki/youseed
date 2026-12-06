@@ -283,6 +283,7 @@ async function clientView(db, input) {
     request: {
       title: request.title,
       description: request.description,
+      photos: require('./photos').idsOf(request),
       sector: request.sector,
       region: request.region,
       postalCode: request.postalCode,
@@ -415,8 +416,15 @@ async function clientReview(db, input) {
   const rating = Number(input.rating)
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new ClientError(400, 'invalid_rating')
   const text = typeof input.text === 'string' && input.text.trim() ? maskContacts(str(input.text, 600)).text : ''
-  const saved = await db.collection('matches').findOneAndUpdate({ _id: match._id, review: { $exists: false } }, { $set: { review: { rating, text, at: new Date() } } })
+  // What the client paid in the end, excl. VAT (optional): never shown to the pro, it tells YouSeed when a job ended far above the accepted quote.
+  const paid = Number(input.paidAmount)
+  const paidCents = Number.isFinite(paid) && paid > 0 && paid <= 10_000_000 ? Math.round(paid * 100) : null
+  const saved = await db.collection('matches').findOneAndUpdate({ _id: match._id, review: { $exists: false } }, { $set: { review: { rating, text, ...(paidCents ? { paidCents } : {}), at: new Date() } } })
   if (!saved) throw new ClientError(400, 'already_reviewed')
+  const quoted = match.deal && match.deal.amountCents
+  if (paidCents && quoted && paidCents > quoted * 1.2) {
+    await notify(mail.ownerNotice({ subject: 'Prix final au-dessus du devis accepté', title: 'Un client a payé plus que le devis accepté', blocks: [`Devis accepté : ${(quoted / 100).toFixed(2)} € HTVA`, `Payé selon le client : ${(paidCents / 100).toFixed(2)} € HTVA`, `Match : ${match._id}`] }), 'paid above quote')
+  }
   return respond(200, { ok: true })
 }
 

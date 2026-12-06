@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Composer, Messages, QuoteCard, type ThreadLabels } from '../components/thread/Thread'
 import { formatWhen, type Quote, type ThreadMessage } from '../components/thread/types'
 import { SeedSearch } from '../components/client/SeedSearch'
+import { Photos } from '../components/common/Photos'
 import { REGIONS, euros, findSector } from '../data/sectors'
 import { ApiError, apiGet, apiPost, errorText } from '../lib/api'
 import { formalClientArea, type Dictionary } from '../i18n/dictionary'
@@ -27,7 +28,7 @@ interface Pro {
 }
 
 interface ClientData {
-  request: { title: string; description: string; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; pool?: number; dead?: boolean; analysis?: { status: 'offer' | 'pending' | 'done'; cents?: number; text?: string } | null; formal: boolean; replacementsLeft: number; search?: { express?: boolean; notified: number; paying: boolean; paid: boolean; openUntil: string | null } }
+  request: { title: string; description: string; photos?: string[]; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; pool?: number; dead?: boolean; analysis?: { status: 'offer' | 'pending' | 'done'; cents?: number; text?: string } | null; formal: boolean; replacementsLeft: number; search?: { express?: boolean; notified: number; paying: boolean; paid: boolean; openUntil: string | null } }
   pros: Pro[]
   /** The same person's requests (this one included), newest first. */
   plants?: { t: string; current: boolean; title: string; sector: string; region: string; createdAt: string; pros: number; state: 'searching' | 'talking' | 'chosen' | 'dead' }[]
@@ -188,6 +189,16 @@ export function ClientPage() {
         </p>
         <h2>{request.title}</h2>
         {request.description !== request.title && <p className={styles.recapText}>{request.description}</p>}
+        {/* Photos of the job: a pro can give a price without coming over. */}
+        {!request.dead && (
+          <Photos
+            ids={request.photos ?? []}
+            load={async (id) => (await apiGet<{ data: string }>('/client/photo', { t: token, id })).data}
+            onAdd={request.decided ? undefined : async (data) => void (await post('/client/photo', { data }))}
+            onRemove={request.decided ? undefined : async (id) => void (await post('/client/photo/remove', { id }))}
+            labels={{ title: c.photosTitle, hint: request.decided ? undefined : c.photosHint, add: c.photosAdd, remove: c.photosRemove, photo: c.photoN, failed: c.photosFailed }}
+          />
+        )}
       </section>
 
       {/* The client's map: the seed in their zone and a root to each pro, whatever the stage. */}
@@ -289,7 +300,7 @@ export function ClientPage() {
                 return ok
               }}
               onReplace={request.replacementsLeft > 0 && !request.decided ? () => replace(pro.matchId) : undefined}
-              onReview={(rating, text) => post('/client/review', { matchId: pro.matchId, rating, text })}
+              onReview={(rating, text, paidAmount) => post('/client/review', { matchId: pro.matchId, rating, text, ...(paidAmount ? { paidAmount } : {}) })}
             />
           ))}
         </section>
@@ -335,13 +346,15 @@ interface ProBlockProps {
   onDecide: (accept: boolean) => Promise<boolean>
   /** Set while the client may still swap this pro for another one (after declining their quote). */
   onReplace?: () => Promise<boolean>
-  onReview: (rating: number, text: string) => Promise<boolean>
+  onReview: (rating: number, text: string, paidAmount: number) => Promise<boolean>
 }
 
 function ProBlock({ pro, c, busy, confirming, onConfirm, onMessage, onDecide, onReplace, onReview }: ProBlockProps) {
   const { locale } = useI18n()
   const [stars, setStars] = useState(0)
   const [word, setWord] = useState('')
+  // What the job cost in the end (optional, for YouSeed only).
+  const [paid, setPaid] = useState('')
   const [replacing, setReplacing] = useState(false)
   const { thread, contact } = pro
   const quote = thread.quote
@@ -429,7 +442,7 @@ function ProBlock({ pro, c, busy, confirming, onConfirm, onMessage, onDecide, on
             className={styles.review}
             onSubmit={(event) => {
               event.preventDefault()
-              if (stars) void onReview(stars, word.trim())
+              if (stars) void onReview(stars, word.trim(), Number(paid.replace(',', '.')) || 0)
             }}
           >
             <h4>{c.reviewTitle}</h4>
@@ -444,6 +457,10 @@ function ProBlock({ pro, c, busy, confirming, onConfirm, onMessage, onDecide, on
             <label className="field">
               <span className="visually-hidden">{c.reviewPlaceholder}</span>
               <textarea className="input" maxLength={600} value={word} placeholder={c.reviewPlaceholder} onChange={(e) => setWord(e.target.value)} />
+            </label>
+            <label className="field">
+              <span>{c.reviewPaid}</span>
+              <input className="input" inputMode="decimal" maxLength={12} value={paid} onChange={(e) => setPaid(e.target.value.replace(/[^\d.,]/g, ''))} />
             </label>
             <div>
               <button type="submit" className="btn btn-ink btn-small" disabled={busy || !stars}>

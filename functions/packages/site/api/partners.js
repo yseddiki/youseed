@@ -417,6 +417,7 @@ async function me(db, _input, headers) {
         services: m.r.services,
         title: m.r.title,
         description: m.r.description,
+        photos: require('./photos').idsOf(m.r),
         region: m.r.region,
         postalCode: m.r.postalCode,
         timing: m.r.timing,

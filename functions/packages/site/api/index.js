@@ -8,6 +8,7 @@ const admin = require('./admin')
 const crm = require('./crm')
 const nurture = require('./nurture')
 const threads = require('./threads')
+const photos = require('./photos')
 
 const PUBLIC_ROUTES = {
   'POST /requests': (db, input, headers) => requests.submit(db, input, headers),
@@ -30,6 +31,10 @@ const PUBLIC_ROUTES = {
   'POST /client/replace': (db, input) => threads.clientReplace(db, input),
   // After the job: the client's mark for the pro they chose.
   'POST /client/review': (db, input) => threads.clientReview(db, input),
+  // Photos of the job, added by the client and seen by the pros who hold the request.
+  'POST /client/photo': (db, input) => photos.add(db, input),
+  'POST /client/photo/remove': (db, input) => photos.remove(db, input),
+  'GET /client/photo': (db, input) => photos.clientPhoto(db, input),
   'POST /sendgrid/events': (db, input) => prospects.sendgridEvents(db, input),
 }
 
@@ -47,6 +52,7 @@ const PRO_ROUTES = {
   'POST /pros/profile': (db, input, headers) => partners.profile(db, input, headers),
   // Conversation with the client, quote, and the commission once a quote is accepted.
   'POST /pros/messages': async (db, input, headers) => threads.proMessage(db, await partners.requirePro(db, headers), input),
+  'GET /pros/photo': async (db, input, headers) => photos.proPhoto(db, await partners.requirePro(db, headers), input),
   'POST /pros/quote/smart': async (db, input, headers) => threads.proSmartQuote(db, await partners.requirePro(db, headers), input),
   'POST /pros/quote': async (db, input, headers) => threads.proQuote(db, await partners.requirePro(db, headers), input),
   'POST /pros/commission/checkout': async (db, input, headers) => threads.commissionCheckout(db, await partners.requirePro(db, headers), input),

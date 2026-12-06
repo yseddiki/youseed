@@ -293,6 +293,8 @@ async function market(db, partner) {
     sector: r.sector,
     title: r.title,
     description: maskContacts(r.description || '').text,
+    // How many photos the client added: the pictures themselves come once the pro holds the request.
+    photoCount: Array.isArray(r.photoIds) ? r.photoIds.length : 0,
     region: r.region,
     postalCode: r.postalCode || '',
     timing: r.timing,

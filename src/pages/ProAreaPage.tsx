@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Composer, Messages, QuoteCard, type ThreadLabels } from '../components/thread/Thread'
 import { dateLocale, type Quote, type ThreadMessage } from '../components/thread/types'
+import { Photos } from '../components/common/Photos'
 import { COMMISSION_BP, COMMISSION_STEPS_BP, COMMISSION_SUCCESS_BP, PACKS, TEST_PACK, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, regionsOf } from '../data/sectors'
 import { ApiError, apiGet, apiPost, errorText, store } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
@@ -56,6 +57,7 @@ interface MarketRequest {
   timing: string
   budget: string
   tender: boolean
+  photoCount?: number
   express?: boolean
   pool?: number
   placesLeft: number
@@ -78,6 +80,8 @@ interface Lead {
     services: string[]
     title: string
     description: string
+    /** Ids of the photos the client added (fetched one by one). */
+    photos?: string[]
     region: string
     postalCode: string
     timing: string
@@ -443,6 +447,7 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
                   </span>
                 </div>
                 {r.description && <p className={styles.marketText}>{r.description}</p>}
+                {(r.photoCount ?? 0) > 0 && <p className="muted">{t.proArea.photoCount(r.photoCount ?? 0)}</p>}
                 <div className={styles.marketFoot}>
                   <span className="muted">
                     {t.proArea.placesLeft(r.placesLeft, r.pool)}
@@ -482,6 +487,7 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
                 onQuote={(amount, description) => post('/pros/quote', { matchId: lead.matchId, amount, description })}
                 onSmartQuote={(amount, hints) => post('/pros/quote/smart', { matchId: lead.matchId, amount, hints })}
                 onPayCommission={() => checkout('/pros/commission/checkout', { matchId: lead.matchId })}
+                loadPhoto={async (id) => (await apiGet<{ data: string }>('/pros/photo', { matchId: lead.matchId, id }, session)).data}
               />
             ))}
           </ul>
@@ -588,9 +594,10 @@ interface LeadCardProps {
   onQuote: (amount: number, description: string) => Promise<boolean>
   onSmartQuote: (amount: number, hints: string) => Promise<boolean>
   onPayCommission: () => void
+  loadPhoto: (id: string) => Promise<string>
 }
 
-function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onSmartQuote, onPayCommission }: LeadCardProps) {
+function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onSmartQuote, onPayCommission, loadPhoto }: LeadCardProps) {
   const { t, tr, locale } = useI18n()
   const p = t.proArea
   const r = lead.request
@@ -626,6 +633,7 @@ function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onSmart
       <h3 className={styles.leadTitle}>{r.title}</h3>
       {/* A short request is its own title: don't print it twice. */}
       {r.description !== r.title && <p className={styles.leadText}>{r.description}</p>}
+      <Photos ids={r.photos ?? []} load={loadPhoto} labels={{ title: p.photosTitle, photo: p.photoN }} />
 
       {details.length > 0 && (
         <dl className={styles.details} aria-label={p.details}>
