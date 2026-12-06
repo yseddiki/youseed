@@ -212,6 +212,29 @@ async function announce(db, request) {
     .toArray()
   // The client's page shows how many pros of the trade saw it (a number only).
   await db.collection('requests').updateOne({ _id: request._id }, { $set: { notifiedCount: pros.length, announcedAt: new Date() } })
+  // « Plante express »: Youssef is told at once (he can call the pros himself), and the pros who asked to be
+  // called get a short call saying an express request is waiting in their list (calls.js, off until configured).
+  if (request.express) {
+    const called = []
+    for (const partner of pros) {
+      const res = await calls.leadCall(db, partner, request).catch(() => ({ called: false }))
+      if (res.called) called.push(partner.company)
+    }
+    await mail
+      .ownerNotice({
+        subject: `Plante express — ${request.title || request.sector}`,
+        title: 'Une plante express vient d’être payée',
+        blocks: [
+          `${request.title || ''}\n${request.sector} — ${request.region}${request.postalCode ? ` (${request.postalCode})` : ''}`,
+          pros.length
+            ? `${pros.length} pro${pros.length > 1 ? 's' : ''} prévenu${pros.length > 1 ? 's' : ''} par e-mail : ${pros.map((p) => `${p.company}${p.phone ? ` (${p.phone})` : ''}`).join(', ')}.`
+            : 'Aucun pro actif dans cette zone pour ce métier : la prospection locale passe en priorité au prochain passage des agents.',
+          called.length ? `Appelés par l’assistant vocal : ${called.join(', ')}.` : 'Aucun appel automatique (assistant vocal éteint, ou aucun pro ne l’a demandé) : un coup de fil de ta part aux pros ci-dessus aide.',
+          { button: ['Ouvrir l’admin', require('./shared').siteUrl('/admin')] },
+        ],
+      })
+      .catch((err) => console.error('express notice failed', err))
+  }
   for (const partner of pros) {
     try {
       await mail.partnerOpportunity(partner, request, { priceCents: partner.freeLeads > 0 ? 0 : price, hours, express: request.express === true })

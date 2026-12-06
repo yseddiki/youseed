@@ -29,3 +29,21 @@
   background: var(--leaf);
   border: 2px solid var(--ink);
 }
+
+.cards {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cards li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  background: var(--air);
+  border-radius: var(--radius-field, 12px);
+}

@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '../../i18n/useI18n'
 import { apiGet } from '../../lib/api'
+import { findSector } from '../../data/sectors'
 import styles from './LocalPros.module.css'
 
 interface Coverage {
   active: number
   cities: string[]
   invited: number
+  /** One per active pro (six at most): proof without a name. */
+  cards?: { city: string; verified: boolean; since: string | null; rating: { average: number; count: number } | null }[]
 }
 
 /**
@@ -15,7 +18,8 @@ interface Coverage {
  * has not joined is never shown as if it had. Nothing is drawn while there is nothing to say.
  */
 export function LocalPros({ sector, region, heading = true }: { sector: string; region: string; heading?: boolean }) {
-  const { t } = useI18n()
+  const { t, tr, locale } = useI18n()
+  const trade = tr(findSector(sector)?.short ?? { fr: sector, nl: sector, en: sector })
   const [data, setData] = useState<Coverage | null>(null)
 
   useEffect(() => {
@@ -41,7 +45,30 @@ export function LocalPros({ sector, region, heading = true }: { sector: string; 
             <span className={styles.dot} aria-hidden="true" />
             {s.localActive(data.active)}
           </p>
-          {data.cities.length > 0 && <p className="muted">{s.localCities(data.cities.join(', '))}</p>}
+          {data.cards && data.cards.length > 0 ? (
+            <ul className={styles.cards}>
+              {data.cards.map((card, i) => (
+                <li key={i}>
+                  <strong>
+                    {trade}
+                    {card.city ? ` · ${card.city}` : ''}
+                  </strong>
+                  <span className="muted">
+                    {[
+                      card.verified ? `✓ ${s.localVerified}` : '',
+                      card.since ? s.localSince(new Date(card.since).toLocaleDateString(locale, { month: 'long', year: 'numeric' })) : '',
+                      card.rating ? `★ ${s.localRating(card.rating.average.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), card.rating.count)}` : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            data.cities.length > 0 && <p className="muted">{s.localCities(data.cities.join(', '))}</p>
+          )}
+          <p className="muted">{s.localHidden}</p>
           {data.invited > 0 && <p className="muted">{s.localInvited(data.invited)}</p>}
         </>
       ) : (

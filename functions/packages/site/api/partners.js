@@ -471,11 +471,22 @@ async function coverage(db, input, headers) {
   const region = String(input.region || '')
   if (!SECTORS[sector] || !REGIONS[region]) throw new ClientError(400, 'invalid_choice')
   const [pros, invited] = await Promise.all([
-    db.collection('partners').find({ status: 'active', paused: { $ne: true }, sectors: sector, regions: region }).project({ city: 1 }).limit(200).toArray(),
+    db.collection('partners').find({ status: 'active', paused: { $ne: true }, sectors: sector, regions: region }).project({ city: 1, vatCheck: 1, createdAt: 1 }).sort({ createdAt: 1 }).limit(200).toArray(),
     db.collection('prospects').countDocuments({ sector, region, audience: { $ne: 'client' }, step: { $gte: 1 }, status: { $in: ['contacted', 'done'] } }),
   ])
   const cities = [...new Set(pros.map((p) => String(p.city || '').trim()).filter((c) => c && c.length <= 40 && !/[\d@]/.test(c)))].slice(0, 5)
-  return respond(200, { ok: true, active: pros.length, cities, invited })
+  // Proof without a name: town, checked company number, since when, and the mark earlier clients gave.
+  const ratings = await threads.ratingsOf(db, pros.slice(0, 6).map((p) => p._id))
+  const cards = pros.slice(0, 6).map((p) => {
+    const city = String(p.city || '').trim()
+    return {
+      city: city && city.length <= 40 && !/[\d@]/.test(city) ? city : '',
+      verified: Boolean(p.vatCheck && ['valid', 'manual'].includes(p.vatCheck.state)),
+      since: p.createdAt || null,
+      rating: ratings.get(String(p._id)) || null,
+    }
+  })
+  return respond(200, { ok: true, active: pros.length, cities, invited, cards })
 }
 
 /** GET /pros/market — the requests this pro can take now (no client name or contact details). */
