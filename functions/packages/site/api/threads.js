@@ -221,8 +221,24 @@ async function clientView(db, input) {
     .toArray()
   const byMatch = await messagesOf(db, matches.map((m) => m._id))
   const ratings = await ratingsOf(db, matches.map((m) => m.partnerId))
+  // « Mes plantes »: the other requests of the same person — same e-mail and same phone, so that knowing an
+  // address is not enough to open someone else's requests.
+  const siblings = request.email && request.phone
+    ? await db.collection('requests').find({ email: request.email, phone: request.phone, spam: { $ne: true }, status: { $ne: 'unpaid' }, source: { $ne: 'tender' } }).sort({ createdAt: -1 }).limit(20).toArray()
+    : [request]
+  const plants = siblings.map((r) => ({
+    t: r.clientToken,
+    current: String(r._id) === String(request._id),
+    title: r.title,
+    sector: r.sector,
+    region: r.region,
+    createdAt: r.createdAt,
+    pros: r.matchedCount || 0,
+    state: r.status === 'dead' ? 'dead' : r.dealMatchId ? 'chosen' : (r.matchedCount || 0) > 0 ? 'talking' : 'searching',
+  }))
   return respond(200, {
     ok: true,
+    plants,
     request: {
       title: request.title,
       description: request.description,

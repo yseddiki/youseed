@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Composer, Messages, QuoteCard, type ThreadLabels } from '../components/thread/Thread'
 import { formatWhen, type Quote, type ThreadMessage } from '../components/thread/types'
 import { SeedSearch } from '../components/client/SeedSearch'
-import { REGIONS, findSector } from '../data/sectors'
+import { REGIONS, euros, findSector } from '../data/sectors'
 import { ApiError, apiGet, apiPost, errorText } from '../lib/api'
 import { formalClientArea, type Dictionary } from '../i18n/dictionary'
 import { useI18n } from '../i18n/useI18n'
@@ -29,6 +29,8 @@ interface Pro {
 interface ClientData {
   request: { title: string; description: string; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; dead?: boolean; formal: boolean; replacementsLeft: number; search?: { express?: boolean; notified: number; paying: boolean; paid: boolean; openUntil: string | null } }
   pros: Pro[]
+  /** The same person's requests (this one included), newest first. */
+  plants?: { t: string; current: boolean; title: string; sector: string; region: string; createdAt: string; pros: number; state: 'searching' | 'talking' | 'chosen' | 'dead' }[]
 }
 
 /** While the page is open and visible, new messages and quotes show up without a manual reload. */
@@ -153,6 +155,7 @@ export function ClientPage() {
   }
 
   const { request, pros } = data
+  const plants = data.plants ?? []
   // A company, a property manager or a municipality reads the same page, addressed formally.
   const c = request.formal ? formalClientArea[locale] : t.clientArea
   const quotes = pros.filter((p) => p.thread.quote).length
@@ -166,6 +169,8 @@ export function ClientPage() {
   // Accepted, but the pro has not paid the commission yet: no contact details to call with.
   const exchanged = pros.some((p) => p.contact)
   const now = request.decided ? (exchanged ? c.nowDecided : c.nowCommission) : pending > 0 ? c.nowQuotes(pending) : talking > 0 ? c.nowWaiting(talking) : c.nowSearching
+  // Prices still on the table (not declined, conversation not closed), cheapest first.
+  const priced = pros.filter((p) => p.thread.quote && p.thread.quote.status !== 'declined' && p.thread.state !== 'closed').sort((x, y) => x.thread.quote!.amountCents - y.thread.quote!.amountCents)
   const sector = findSector(request.sector)
   const region = REGIONS.find((r) => r.slug === request.region)
 
@@ -185,17 +190,42 @@ export function ClientPage() {
         {request.description !== request.title && <p className={styles.recapText}>{request.description}</p>}
       </section>
 
-      {!request.decided && !request.dead && talking < 3 && (
+      {/* The client's map: the seed in their zone and a root to each pro, whatever the stage. */}
+      {!request.dead && (
         <section className={styles.search} aria-live="polite">
           {planted && <h2 className={styles.plantedTitle}>{c.plantedTitle}</h2>}
           <SeedSearch
             notified={request.search?.notified ?? 0}
-            taken={talking}
+            pros={pros.map((p) => ({
+              name: p.company,
+              tone: p.thread.state === 'accepted' ? 'accepted' : p.thread.state === 'closed' || p.thread.quote?.status === 'declined' ? 'out' : p.thread.quote ? 'quoted' : 'talking',
+              price: p.thread.quote ? euros(p.thread.quote.amountCents, locale) : undefined,
+            }))}
             zone={region ? tr(region.name) : request.region}
             animate={planted && !request.search?.paying}
+            searching={!request.decided && talking < 3}
             label={c.seedLabel(region ? tr(region.name) : request.region)}
           />
-          <p>{request.search?.paying ? c.paying : c.seen(request.search?.notified ?? 0)}</p>
+          {!request.decided && talking < 3 && <p>{request.search?.paying ? c.paying : c.seen(request.search?.notified ?? 0)}</p>}
+        </section>
+      )}
+
+      {/* Every price on the table, cheapest first. */}
+      {priced.length > 1 && (
+        <section className={styles.prices} aria-labelledby="client-prices">
+          <h2 id="client-prices">{c.pricesTitle}</h2>
+          <ul>
+            {priced.map((p, i) => (
+              <li key={p.matchId}>
+                <span className={styles.priceName}>
+                  {p.company}
+                  {i === 0 && <em>{c.cheapest}</em>}
+                </span>
+                <strong>{euros(p.thread.quote!.amountCents, locale)}</strong>
+                <a href={`#pro-${p.matchId}`}>{c.seePro}</a>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
@@ -263,6 +293,29 @@ export function ClientPage() {
           ))}
         </section>
       )}
+
+      {/* « Mes plantes »: every request of this person, and a way to plant another. */}
+      <section className={styles.plants} aria-labelledby="client-plants">
+        <h2 id="client-plants">{c.plantsTitle}</h2>
+        <ul>
+          {plants.map((plant) => (
+            <li key={plant.t} data-current={plant.current || undefined}>
+              <span className={styles.plantTitle}>
+                {plant.current ? plant.title : <Link to={`/ma-demande?t=${encodeURIComponent(plant.t)}`}>{plant.title}</Link>}
+                <small className="muted">
+                  {tr(findSector(plant.sector)?.short ?? { fr: plant.sector, nl: plant.sector, en: plant.sector })} · {new Date(plant.createdAt).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}
+                </small>
+              </span>
+              <span className={styles.plantState} data-state={plant.state}>
+                {plant.current ? c.plantHere : c.plantStates[plant.state]}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <Link to="/demande" className="btn btn-ink btn-small">
+          {c.plantNew}
+        </Link>
+      </section>
      </div>
     </div>
   )
@@ -294,7 +347,7 @@ function ProBlock({ pro, c, busy, confirming, onConfirm, onMessage, onDecide, on
   const site = contact?.website ? (/^https?:\/\//i.test(contact.website) ? contact.website : `https://${contact.website}`) : ''
 
   return (
-    <article className={styles.pro} data-state={thread.state}>
+    <article className={styles.pro} data-state={thread.state} id={`pro-${pro.matchId}`}>
       <div className={styles.proHead}>
         <h3>{pro.company}</h3>
         {pro.city && <span className="muted">{pro.city}</span>}

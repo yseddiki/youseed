@@ -44,10 +44,78 @@
   stroke-dasharray: 0.02 0.03;
 }
 
-.pro {
-  fill: var(--pollen);
+.disc {
+  fill: var(--paper);
   stroke: var(--ink);
   stroke-width: 2;
+}
+
+[data-tone='quoted'] .disc {
+  fill: var(--leaf);
+}
+
+[data-tone='accepted'] .disc {
+  fill: var(--pollen);
+}
+
+[data-tone='out'] .disc {
+  fill: var(--air);
+  stroke: var(--ink-faint);
+}
+
+[data-tone='out'] .root {
+  stroke: var(--ink-faint);
+  stroke-width: 1.5;
+}
+
+[data-tone='out'] .proName,
+[data-tone='out'] .initial {
+  fill: var(--ink-faint);
+}
+
+.initial {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.proName {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.proPrice {
+  font-family: var(--font-body);
+  font-size: 11px;
+  fill: var(--ink-soft);
+}
+
+/* While the search goes on: a ring leaves the seed, slowly. */
+.pulse {
+  fill: none;
+  stroke: var(--indigo);
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.figure[data-searching] .pulse {
+  animation: ring 2.8s ease-out infinite;
+}
+
+@keyframes ring {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(5);
+  }
 }
 
 .proFaint {
@@ -139,6 +207,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .figure[data-searching] .pulse {
+    animation: none;
+  }
   .figure[data-animate] * {
     animation: none !important;
     stroke-dashoffset: 0 !important;

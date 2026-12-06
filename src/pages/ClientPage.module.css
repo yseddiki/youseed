@@ -340,3 +340,78 @@
   font-size: var(--step-2);
   color: var(--indigo);
 }
+
+/* Prices on the table, cheapest first. */
+.prices ul,
+.plants ul {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.prices li,
+.plants li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--paper);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-packet);
+}
+
+.prices li:first-child {
+  border-color: var(--leaf);
+}
+
+.priceName {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.priceName em {
+  padding: 1px 8px;
+  border-radius: var(--radius-seed);
+  background: var(--leaf);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-style: normal;
+}
+
+/* « Mes plantes ». */
+.plants li[data-current] {
+  border-color: var(--indigo);
+}
+
+.plantTitle {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-weight: 700;
+  min-width: 0;
+}
+
+.plantTitle small {
+  font-weight: 400;
+}
+
+.plantState {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: var(--radius-seed);
+  background: var(--air);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.plantState[data-state='chosen'] {
+  background: var(--pollen);
+}
