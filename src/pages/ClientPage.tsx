@@ -302,7 +302,7 @@ export function ClientPage() {
               }}
               onReplace={request.replacementsLeft > 0 && !request.decided ? () => replace(pro.matchId) : undefined}
               onVisit={(accept) => post('/client/visit', { matchId: pro.matchId, accept })}
-              onReview={(rating, text, paidAmount) => post('/client/review', { matchId: pro.matchId, rating, text, ...(paidAmount ? { paidAmount } : {}) })}
+              onReview={(rating, text, paidAmount, publish) => post('/client/review', { matchId: pro.matchId, rating, text, publish, ...(paidAmount ? { paidAmount } : {}) })}
             />
           ))}
         </section>
@@ -349,7 +349,7 @@ interface ProBlockProps {
   /** Set while the client may still swap this pro for another one (after declining their quote). */
   onReplace?: () => Promise<boolean>
   onVisit?: (accept: boolean) => Promise<boolean>
-  onReview: (rating: number, text: string, paidAmount: number) => Promise<boolean>
+  onReview: (rating: number, text: string, paidAmount: number, publish: boolean) => Promise<boolean>
 }
 
 function ProBlock({ pro, c, busy, confirming, onConfirm, onMessage, onDecide, onReplace, onVisit, onReview }: ProBlockProps) {
@@ -358,6 +358,8 @@ function ProBlock({ pro, c, busy, confirming, onConfirm, onMessage, onDecide, on
   const [word, setWord] = useState('')
   // What the job cost in the end (optional, for YouSeed only).
   const [paid, setPaid] = useState('')
+  // Off by default: the comment goes on the site only with the client's own tick.
+  const [publish, setPublish] = useState(false)
   const [replacing, setReplacing] = useState(false)
   const { thread, contact } = pro
   const quote = thread.quote
@@ -461,7 +463,7 @@ function ProBlock({ pro, c, busy, confirming, onConfirm, onMessage, onDecide, on
             className={styles.review}
             onSubmit={(event) => {
               event.preventDefault()
-              if (stars) void onReview(stars, word.trim(), Number(paid.replace(',', '.')) || 0)
+              if (stars) void onReview(stars, word.trim(), Number(paid.replace(',', '.')) || 0, publish && Boolean(word.trim()))
             }}
           >
             <h4>{c.reviewTitle}</h4>
@@ -477,6 +479,12 @@ function ProBlock({ pro, c, busy, confirming, onConfirm, onMessage, onDecide, on
               <span className="visually-hidden">{c.reviewPlaceholder}</span>
               <textarea className="input" maxLength={600} value={word} placeholder={c.reviewPlaceholder} onChange={(e) => setWord(e.target.value)} />
             </label>
+            {word.trim() && (
+              <label className="check">
+                <input type="checkbox" checked={publish} onChange={(e) => setPublish(e.target.checked)} />
+                <span>{c.reviewPublish}</span>
+              </label>
+            )}
             <label className="field">
               <span>{c.reviewPaid}</span>
               <input className="input" inputMode="decimal" maxLength={12} value={paid} onChange={(e) => setPaid(e.target.value.replace(/[^\d.,]/g, ''))} />

@@ -1,0 +1,49 @@
+.reviews {
+  padding: clamp(56px, 8vw, 96px) 0 0;
+}
+
+.list {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-packet);
+}
+
+.card blockquote {
+  margin: 0;
+  flex: 1;
+}
+
+.stars {
+  margin: 0;
+  color: var(--pollen);
+  letter-spacing: 2px;
+  -webkit-text-stroke: 1px var(--ink);
+}
+
+.stars span {
+  color: transparent;
+}
+
+.meta,
+.note {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.note {
+  margin-top: 16px;
+}

@@ -92,6 +92,11 @@ const fr = {
     perLead: 'par contact',
     commission: (rate: string) => `+ ${rate} sur les devis acceptés`,
   },
+  reviews: {
+    title: 'Ce que des clients en disent',
+    note: 'Une sélection faite par YouSeed parmi les avis de clients qui ont accepté un devis ici. Elle ne résume pas tous les avis. Ni le nom du client ni celui du professionnel ne sont publiés.',
+    stars: (n: number) => `${n} sur 5`,
+  },
   trust: {
     title: 'Ce à quoi on s’engage',
     items: [
@@ -741,6 +746,7 @@ const fr = {
     reviewStar: (n: number) => `${n} sur 5`,
     reviewPlaceholder: 'Un mot sur le travail, les délais, le contact (facultatif, lu par le professionnel)',
     reviewSend: 'Envoyer mon avis',
+    reviewPublish: 'J’accepte que mon commentaire soit publié sur youseed.eu, sans mon nom ni celui du professionnel.',
     reviewPaid: 'Montant payé au final, HTVA (facultatif, vu par YouSeed seulement)',
     photosTitle: 'Photos du chantier',
     visitTitle: (company: string) => `${company} demande à venir voir sur place`,
@@ -923,6 +929,11 @@ const nl: Dictionary = {
     from: 'Vanaf',
     perLead: 'per contact',
     commission: (rate: string) => `+ ${rate} op aanvaarde offertes`,
+  },
+  reviews: {
+    title: 'Wat klanten zeggen',
+    note: 'Een selectie door YouSeed uit de beoordelingen van klanten die hier een offerte aanvaardden. Ze geeft niet alle beoordelingen weer. De naam van de klant en die van de vakman worden niet gepubliceerd.',
+    stars: (n: number) => `${n} op 5`,
   },
   trust: {
     title: 'Wat we beloven',
@@ -1573,6 +1584,7 @@ const nl: Dictionary = {
     reviewStar: (n: number) => `${n} op 5`,
     reviewPlaceholder: 'Een woord over het werk, de termijn, het contact (optioneel, gelezen door de vakman)',
     reviewSend: 'Mijn beoordeling versturen',
+    reviewPublish: 'Ik ga ermee akkoord dat mijn commentaar op youseed.eu verschijnt, zonder mijn naam of die van de vakman.',
     reviewPaid: 'Uiteindelijk betaald bedrag, excl. btw (optioneel, alleen voor YouSeed)',
     photosTitle: 'Foto’s van de klus',
     visitTitle: (company: string) => `${company} vraagt om ter plaatse te komen kijken`,
@@ -1753,6 +1765,11 @@ const en: Dictionary = {
     from: 'From',
     perLead: 'per contact',
     commission: (rate: string) => `+ ${rate} on accepted quotes`,
+  },
+  reviews: {
+    title: 'What clients say',
+    note: 'A selection made by YouSeed from the reviews of clients who accepted a quote here. It does not sum up all reviews. Neither the client’s name nor the professional’s is published.',
+    stars: (n: number) => `${n} out of 5`,
   },
   trust: {
     title: 'What we commit to',
@@ -2403,6 +2420,7 @@ const en: Dictionary = {
     reviewStar: (n: number) => `${n} out of 5`,
     reviewPlaceholder: 'A word about the work, the timing, the contact (optional, read by the professional)',
     reviewSend: 'Send my review',
+    reviewPublish: 'I agree that my comment may be published on youseed.eu, without my name or the professional’s.',
     reviewPaid: 'Amount paid in the end, excl. VAT (optional, seen by YouSeed only)',
     photosTitle: 'Photos of the job',
     visitTitle: (company: string) => `${company} asks to come and see on site`,

@@ -32,6 +32,8 @@ const PUBLIC_ROUTES = {
   'POST /client/replace': (db, input) => threads.clientReplace(db, input),
   // After the job: the client's mark for the pro they chose.
   'POST /client/review': (db, input) => threads.clientReview(db, input),
+  // The few reviews the admin chose to show on the home page, with the client's yes, anonymous.
+  'GET /reviews': (db) => threads.featuredReviews(db),
   'POST /client/visit': (db, input) => threads.clientVisit(db, input),
   // Photos of the job, added by the client and seen by the pros who hold the request.
   'POST /client/photo': (db, input) => photos.add(db, input),
@@ -113,6 +115,8 @@ const ADMIN_ROUTES = {
   'GET /admin/deals': (db) => threads.adminDeals(db),
   'GET /admin/thread': (db, input) => threads.adminThread(db, input),
   'POST /admin/deals/update': (db, input) => threads.adminDealUpdate(db, input),
+  // Choosing which review the site shows is an editorial decision: admin only.
+  'POST /admin/reviews/feature': (db, input) => threads.adminFeatureReview(db, input),
   'POST /admin/partners/update': (db, input) => partners.adminUpdate(db, input),
   'POST /admin/requests/spam': (db, input) => requests.markSpam(db, input),
   'GET /admin/disputes': (db) => admin.listDisputes(db),

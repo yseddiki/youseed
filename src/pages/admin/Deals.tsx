@@ -16,6 +16,7 @@ interface Deal {
   deal: { amountCents: number; commissionCents: number; commissionStatus: string; commissionDueAt: string; acceptedAt: string } | null
   /** Phone numbers, e-mail addresses or links the server hid in this conversation. */
   maskedCount: number
+  review: { rating: number; text: string; publishOk: boolean; featured: boolean } | null
   at: string
 }
 
@@ -56,6 +57,9 @@ export function Deals(props: PanelProps) {
       .catch((err) => setThreadError(errorLabel(err)))
   }
 
+  // Only a mark of 4 or 5 whose client agreed to publication can go on the home page (threads.adminFeatureReview).
+  const feature = (deal: Deal, featured: boolean) => void post('/admin/reviews/feature', { matchId: deal.matchId, featured })
+
   const settle = (deal: Deal, action: 'waive' | 'paid') => {
     const amount = euros(deal.deal?.commissionCents ?? 0, 'fr')
     const question = action === 'waive' ? `Annuler la commission de ${amount} ? À faire seulement si le chantier ne s’est pas fait.` : `Marquer la commission de ${amount} comme payée hors Stripe (virement) ?`
@@ -64,7 +68,7 @@ export function Deals(props: PanelProps) {
 
   return (
     <div className={styles.stack}>
-      <p className="muted">Les devis envoyés sur YouSeed et ceux que les clients ont acceptés. Les coordonnées ne s’échangent qu’à l’acceptation : c’est elle qui déclenche la commission.</p>
+      <p className="muted">Les devis envoyés sur YouSeed et ceux que les clients ont acceptés. Les coordonnées ne s’échangent qu’à l’acceptation : c’est elle qui déclenche la commission. « Mettre en avant » publie un avis (4 ou 5 sur 5, client d’accord) sur la page d’accueil, sans nom ; la note continue de compter dans la moyenne du pro.</p>
       {error && <p className="notice notice-error">{error}</p>}
       {data?.deals.length === 0 && <p className="muted">Aucun devis pour l’instant.</p>}
       {data && data.deals.length > 0 && (
@@ -76,12 +80,13 @@ export function Deals(props: PanelProps) {
               <th>Devis</th>
               <th>Commission</th>
               <th>Masqués</th>
+              <th>Avis</th>
               <th />
             </tr>
           </thead>
           <tbody>
             {data.deals.map((d) => (
-              <DealRows key={d.matchId} deal={d} open={open === d.matchId} thread={open === d.matchId ? thread : null} threadError={open === d.matchId ? threadError : ''} toggle={() => toggle(d.matchId)} settle={settle} openContact={props.openContact} />
+              <DealRows key={d.matchId} deal={d} open={open === d.matchId} thread={open === d.matchId ? thread : null} threadError={open === d.matchId ? threadError : ''} toggle={() => toggle(d.matchId)} settle={settle} feature={feature} openContact={props.openContact} />
             ))}
           </tbody>
         </table>
@@ -97,10 +102,11 @@ interface RowProps {
   threadError: string
   toggle: () => void
   settle: (deal: Deal, action: 'waive' | 'paid') => void
+  feature: (deal: Deal, featured: boolean) => void
   openContact: (email: string) => void
 }
 
-function DealRows({ deal: d, open, thread, threadError, toggle, settle, openContact }: RowProps) {
+function DealRows({ deal: d, open, thread, threadError, toggle, settle, feature, openContact }: RowProps) {
   const commission = d.deal ? COMMISSION[d.deal.commissionStatus] : undefined
   return (
     <>
@@ -151,10 +157,42 @@ function DealRows({ deal: d, open, thread, threadError, toggle, settle, openCont
           )}
         </td>
         <td>{d.maskedCount > 0 ? <span className={styles.pill} data-tone={d.maskedCount > 2 ? 'bloom' : undefined}>{d.maskedCount}</span> : '—'}</td>
+        <td>
+          {d.review ? (
+            <>
+              {d.review.rating}/5{' '}
+              {d.review.featured && (
+                <span className={styles.pill} data-tone="leaf">
+                  en avant
+                </span>
+              )}
+              {d.review.text && (
+                <>
+                  <br />
+                  <span className="muted">« {d.review.text} »{d.review.publishOk ? '' : ' (privé)'}</span>
+                </>
+              )}
+            </>
+          ) : (
+            '—'
+          )}
+        </td>
         <td className={styles.actionsCell}>
           <button className="btn btn-ghost btn-small" aria-expanded={open} onClick={toggle}>
             {open ? 'Fermer' : 'Lire'}
           </button>
+          {d.review?.featured ? (
+            <button className="btn btn-ghost btn-small" onClick={() => feature(d, false)}>
+              Retirer
+            </button>
+          ) : (
+            d.review?.publishOk &&
+            d.review.rating >= 4 && (
+              <button className="btn btn-ghost btn-small" onClick={() => feature(d, true)}>
+                Mettre en avant
+              </button>
+            )
+          )}
           {d.deal?.commissionStatus === 'due' && (
             <>
               <button className="btn btn-ghost btn-small" onClick={() => settle(d, 'paid')}>
@@ -169,7 +207,7 @@ function DealRows({ deal: d, open, thread, threadError, toggle, settle, openCont
       </tr>
       {open && (
         <tr>
-          <td colSpan={6}>
+          <td colSpan={7}>
             {threadError && <p className="notice notice-error">{threadError}</p>}
             {!thread && !threadError && <p className="muted">Chargement…</p>}
             {thread && thread.length === 0 && <p className="muted">Aucun message.</p>}
