@@ -95,11 +95,14 @@ POST /admin/analyses/submit     # { id, text } : remet une analyse (200 à 4000 
 ## Réseaux sociaux (`reseaux.md`)
 
 ```bash
-api POST /admin/social/weekly '{}'             # lundi : { post, week, carousel: [urls], milestone, stats } ; post:false si aucun nouveau pro en 7 jours
+api POST /admin/social/weekly '{}'             # lundi : { post, week, carousel: [urls], milestone, garden, stats } ; post:false si semaine calme
 api POST /admin/social/spotlight '{}'          # jeudi : un pays à tour de rôle ({"country":"fr"} pour le choisir) : { post, image, country, totals }
 ```
 
-Chiffres agrégés par pays et par métier, rien d’autre. Les images (`GET /social/card?id=&s=&sig=`, PNG 1080 × 1350)
+Chiffres agrégés par pays et par métier, rien d’autre. `garden` : graines (e-mails de prospection), pousses
+(réponses), plantes (demandes), fleurs (devis), conversations et messages, nourrisseurs (pros actifs) sur 7 jours,
+0 sous 3. Le site montre les mêmes chiffres en public (`GET /network`, gardé une heure, bloc « Le jardin de la
+semaine » de l’accueil). Les images (`GET /social/card?id=&s=&sig=`, PNG 1080 × 1350)
 sont publiques à leur adresse signée, que Metricool copie ; elles sont tirées d’un instantané (`social_posts`) figé
 au moment du `POST`.
 
