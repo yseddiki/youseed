@@ -3,6 +3,7 @@ import { ClosingCta } from '../components/common/ClosingCta'
 import { Faq } from '../components/common/Faq'
 import { GrowStory } from '../components/home/GrowStory'
 import { Hero } from '../components/home/Hero'
+import { Reviews } from '../components/home/Reviews'
 import { SectorPacket } from '../components/home/SectorPacket'
 import { SITE_URL } from '../data/company'
 import { SECTORS, UNIVERSES, commissionLabel, euros, guessCountry, leadPriceFor } from '../data/sectors'
@@ -68,6 +69,8 @@ export function HomePage() {
           <GrowStory steps={t.how.steps} note={t.how.note} />
         </div>
       </section>
+
+      <Reviews />
 
       <section className={styles.sectors} aria-labelledby="sectors-title">
         <div className="wrap">

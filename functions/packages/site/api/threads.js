@@ -473,10 +473,12 @@ async function clientReview(db, input) {
   const rating = Number(input.rating)
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new ClientError(400, 'invalid_rating')
   const text = typeof input.text === 'string' && input.text.trim() ? maskContacts(str(input.text, 600)).text : ''
+  // The client's own yes to see the comment on the site, without their name nor the pro's (featuredReviews).
+  const publishOk = Boolean(text) && input.publish === true
   // What the client paid in the end, excl. VAT (optional): never shown to the pro, it tells YouSeed when a job ended far above the accepted quote.
   const paid = Number(input.paidAmount)
   const paidCents = Number.isFinite(paid) && paid > 0 && paid <= 10_000_000 ? Math.round(paid * 100) : null
-  const saved = await db.collection('matches').findOneAndUpdate({ _id: match._id, review: { $exists: false } }, { $set: { review: { rating, text, ...(paidCents ? { paidCents } : {}), at: new Date() } } })
+  const saved = await db.collection('matches').findOneAndUpdate({ _id: match._id, review: { $exists: false } }, { $set: { review: { rating, text, ...(publishOk ? { publishOk } : {}), ...(paidCents ? { paidCents } : {}), at: new Date() } } })
   if (!saved) throw new ClientError(400, 'already_reviewed')
   const quoted = match.deal && match.deal.amountCents
   if (paidCents && quoted && paidCents > quoted * 1.2) {
@@ -580,9 +582,47 @@ async function adminDeals(db) {
       quote: quoteShape(m.quote),
       deal: m.deal ? { amountCents: m.deal.amountCents, commissionCents: m.deal.commissionCents, commissionStatus: m.deal.commissionStatus, commissionDueAt: m.deal.commissionDueAt, acceptedAt: m.deal.acceptedAt } : null,
       maskedCount: m.maskedCount || 0,
+      review: m.review ? { rating: m.review.rating, text: m.review.text || '', publishOk: Boolean(m.review.publishOk), featured: Boolean(m.review.featured) } : null,
       at: m.createdAt,
     })),
   })
+}
+
+/**
+ * Reviews on the site. Only those the admin picked (adminFeatureReview), and only
+ * if the client agreed to see the comment published. Neither the client's name
+ * nor the pro's is ever shown: the job, the region, the month, the mark, the
+ * words. The block says it is a selection, never an average or a count of all
+ * the reviews (Directive 2005/29, annex I, point 23c; Belgian CDE VI.100, 23°/c).
+ * Every mark still counts in the average each client sees for a pro (ratingsOf).
+ */
+const FEATURED_MIN_RATING = 4
+
+async function featuredReviews(db) {
+  const rows = await db
+    .collection('matches')
+    .aggregate([
+      { $match: { 'review.featured': true, 'review.publishOk': true, 'review.rating': { $gte: FEATURED_MIN_RATING } } },
+      { $sort: { 'review.at': -1 } },
+      { $limit: 6 },
+      { $lookup: { from: 'requests', localField: 'requestId', foreignField: '_id', as: 'r' } },
+      { $set: { r: { $first: '$r' } } },
+    ])
+    .toArray()
+  return respond(200, {
+    ok: true,
+    reviews: rows.map((m) => ({ id: String(m._id), rating: m.review.rating, text: m.review.text || '', sector: (m.r && m.r.sector) || '', region: (m.r && m.r.region) || '', at: m.review.at })),
+  })
+}
+
+/** POST /admin/reviews/feature { matchId, featured } — admin only: show a review on the site, or take it off. */
+async function adminFeatureReview(db, input) {
+  const id = matchId(input.matchId)
+  const featured = input.featured === true
+  const filter = featured ? { _id: id, 'review.publishOk': true, 'review.rating': { $gte: FEATURED_MIN_RATING } } : { _id: id, review: { $exists: true } }
+  const res = await db.collection('matches').updateOne(filter, { $set: { 'review.featured': featured } })
+  if (!res.matchedCount) throw new ClientError(400, 'not_publishable')
+  return respond(200, { ok: true })
 }
 
 /** GET /admin/thread?matchId= — admin only: read a conversation (moderation, disputes). */
@@ -692,5 +732,7 @@ module.exports = {
   refreshCommission,
   adminDeals,
   adminThread,
+  featuredReviews,
+  adminFeatureReview,
   adminDealUpdate,
 }
