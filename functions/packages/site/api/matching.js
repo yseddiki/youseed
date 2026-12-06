@@ -1,4 +1,4 @@
-const { SECTORS, REGIONS, MAX_PROS_PER_REQUEST, REMATCH_WINDOW_DAYS, DEFAULT_COUNTRY, leadPrice, countryOf, commissionOf } = require('./catalog')
+const { SECTORS, REGIONS, MAX_PROS_PER_REQUEST, REMATCH_WINDOW_DAYS, DEFAULT_COUNTRY, leadPrice, countryOf, commissionOf, COMMISSION_SUCCESS_BP, SUCCESS_IDLE_MAX } = require('./catalog')
 const mail = require('./mail')
 const calls = require('./calls')
 const { notBlockedFilter } = require('./threads')
@@ -44,7 +44,7 @@ async function matchRequest(db, request, { partnerId = null } = {}) {
     email: { $ne: request.email || '' },
   }
   // Can pay for the contact, and has no commission overdue.
-  const solvent = [{ $or: [{ freeLeads: { $gt: 0 } }, { balanceCents: { $gte: price } }] }, notBlockedFilter()]
+  const solvent = [{ $or: [{ commissionBp: COMMISSION_SUCCESS_BP }, { freeLeads: { $gt: 0 } }, { balanceCents: { $gte: price } }] }, notBlockedFilter()]
   const inCountry = { $or: [{ country }, ...(country === DEFAULT_COUNTRY ? [{ country: { $exists: false } }] : [])] }
   const pick = (where) =>
     partners
@@ -69,12 +69,18 @@ async function matchRequest(db, request, { partnerId = null } = {}) {
     candidates = await underCap(db, candidates)
   }
 
+  // « Au succès » pros pay nothing here, so they must answer: too many requests left without a quote and they wait.
+  candidates = await answering(db, candidates)
+
   const won = []
   for (const candidate of candidates) {
     if (won.length >= need) break
     const now = new Date()
-    let paidWith = 'free'
-    let partner = await partners.findOneAndUpdate(
+    // « Au succès » (15 %): no contact fee, neither a free contact nor the balance is touched.
+    let paidWith = 'success'
+    let partner = await partners.findOneAndUpdate({ _id: candidate._id, commissionBp: COMMISSION_SUCCESS_BP }, { $inc: { leadsReceived: 1 }, $set: { lastLeadAt: now } }, { returnDocument: 'after' })
+    if (!partner) paidWith = 'free'
+    if (!partner) partner = await partners.findOneAndUpdate(
       { _id: candidate._id, freeLeads: { $gt: 0 } },
       { $inc: { freeLeads: -1, leadsReceived: 1 }, $set: { lastLeadAt: now } },
       { returnDocument: 'after' },
@@ -92,7 +98,7 @@ async function matchRequest(db, request, { partnerId = null } = {}) {
     const match = {
       requestId: request._id,
       partnerId: partner._id,
-      priceCents: paidWith === 'free' ? 0 : price,
+      priceCents: paidWith === 'wallet' ? price : 0,
       paidWith,
       poolSize: poolOf(request),
       status: 'sent',
@@ -128,7 +134,7 @@ async function matchRequest(db, request, { partnerId = null } = {}) {
     }
     // Given automatically: a short phone call too, for the pros who asked for it (calls.js, off until configured).
     if (!partnerId) await calls.leadCall(db, partner, request).catch((err) => console.error('lead call failed', err))
-    if (partner.freeLeads <= 0 && partner.balanceCents < cheapestPrice(partner) && !partner.lowBalanceNotifiedAt) {
+    if (paidWith !== 'success' && partner.freeLeads <= 0 && partner.balanceCents < cheapestPrice(partner) && !partner.lowBalanceNotifiedAt) {
       await partners.updateOne({ _id: partner._id }, { $set: { lowBalanceNotifiedAt: now } })
       mail.partnerLowBalance(partner).catch((err) => console.error('low balance e-mail failed', err))
     }
@@ -172,6 +178,17 @@ function listHours(request) {
 }
 
 /** Pros under the weekly cap of automatic assignments they set (`autoCap`; none = no cap). */
+/** Drops the « au succès » pros who hold `SUCCESS_IDLE_MAX` requests for more than two days without a quote. */
+async function answering(db, candidates) {
+  const success = candidates.filter((p) => commissionOf(p) === COMMISSION_SUCCESS_BP)
+  if (!success.length) return candidates
+  const since = new Date(Date.now() - 2 * 24 * 3600 * 1000)
+  const idle = await db.collection('matches').find({ partnerId: { $in: success.map((p) => p._id) }, status: 'sent', quote: null, createdAt: { $lt: since } }).toArray()
+  const count = {}
+  for (const m of idle) count[String(m.partnerId)] = (count[String(m.partnerId)] || 0) + 1
+  return candidates.filter((p) => (count[String(p._id)] || 0) < SUCCESS_IDLE_MAX)
+}
+
 async function underCap(db, candidates) {
   const capped = candidates.filter((p) => Number.isInteger(p.autoCap) && p.autoCap >= 0)
   if (!capped.length) return candidates
@@ -216,7 +233,7 @@ async function announce(db, request) {
       email: { $ne: request.email || '' },
       // Express: every pro of the trade in the country is told, the region's first in the list below.
       ...(remote || request.express ? { $or: [{ country }, ...(country === DEFAULT_COUNTRY ? [{ country: { $exists: false } }] : [])] } : { regions: request.region }),
-      $and: [{ $or: [{ freeLeads: { $gt: 0 } }, { balanceCents: { $gte: price } }] }, notBlockedFilter()],
+      $and: [{ $or: [{ commissionBp: COMMISSION_SUCCESS_BP }, { freeLeads: { $gt: 0 } }, { balanceCents: { $gte: price } }] }, notBlockedFilter()],
     })
     // A pro who chose a higher commission comes first (`commissionRank`), then whoever waited longest.
       .sort({ commissionRank: -1, lastLeadAt: 1, createdAt: 1 })
@@ -249,7 +266,7 @@ async function announce(db, request) {
   }
   for (const partner of pros) {
     try {
-      await mail.partnerOpportunity(partner, request, { priceCents: partner.freeLeads > 0 ? 0 : price, hours, express: request.express === true })
+      await mail.partnerOpportunity(partner, request, { priceCents: partner.freeLeads > 0 || commissionOf(partner) === COMMISSION_SUCCESS_BP ? 0 : price, success: commissionOf(partner) === COMMISSION_SUCCESS_BP, hours, express: request.express === true })
     } catch (err) {
       console.error('opportunity e-mail failed', err)
     }
@@ -284,7 +301,7 @@ async function market(db, partner) {
     tender: r.source === 'tender',
     placesLeft: Math.max(0, poolOf(r) - (r.matchedCount || 0)),
     pool: poolOf(r),
-    priceCents: partner.freeLeads > 0 ? 0 : leadPrice(r.sector, r.country || countryOf(r.region)),
+    priceCents: partner.freeLeads > 0 || commissionOf(partner) === COMMISSION_SUCCESS_BP ? 0 : leadPrice(r.sector, r.country || countryOf(r.region)),
     openUntil: r.openUntil || null,
     createdAt: r.createdAt,
   }))
@@ -305,7 +322,7 @@ function cheapestPrice(partner) {
 }
 
 async function refundContact(db, partnerId, match, reason) {
-  const inc = match.paidWith === 'free' ? { freeLeads: 1 } : { balanceCents: match.priceCents }
+  const inc = match.paidWith === 'free' ? { freeLeads: 1 } : match.paidWith === 'success' ? {} : { balanceCents: match.priceCents }
   await db.collection('partners').updateOne({ _id: partnerId }, { $inc: { ...inc, leadsReceived: -1 } })
   if (match._id) {
     await db.collection('ledger').insertOne({

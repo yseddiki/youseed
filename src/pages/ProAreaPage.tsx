@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Composer, Messages, QuoteCard, type ThreadLabels } from '../components/thread/Thread'
 import { dateLocale, type Quote, type ThreadMessage } from '../components/thread/types'
-import { COMMISSION_BP, COMMISSION_STEPS_BP, PACKS, TEST_PACK, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, regionsOf } from '../data/sectors'
+import { COMMISSION_BP, COMMISSION_STEPS_BP, COMMISSION_SUCCESS_BP, PACKS, TEST_PACK, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, regionsOf } from '../data/sectors'
 import { ApiError, apiGet, apiPost, errorText, store } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
@@ -67,7 +67,7 @@ interface Lead {
   matchId: string
   at: string
   priceCents: number
-  paidWith: 'free' | 'wallet'
+  paidWith: 'free' | 'wallet' | 'success'
   status: 'sent' | 'refunded' | 'disputed'
   disputable: boolean
   /** The client's mark once the job was theirs. */
@@ -532,7 +532,7 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
           <select value={String(partner.commissionBp ?? COMMISSION_BP)} disabled={busy} onChange={(e) => post('/pros/settings', { commissionBp: Number(e.target.value) })}>
             {COMMISSION_STEPS_BP.map((bp) => (
               <option key={bp} value={bp}>
-                {bp === COMMISSION_BP ? t.proArea.boostBase(commissionLabel(locale, bp)) : t.proArea.boostFirst(commissionLabel(locale, bp))}
+                {bp === COMMISSION_BP ? t.proArea.boostBase(commissionLabel(locale, bp)) : bp === COMMISSION_SUCCESS_BP ? t.proArea.boostSuccess(commissionLabel(locale, bp)) : t.proArea.boostFirst(commissionLabel(locale, bp))}
               </option>
             ))}
           </select>
@@ -621,7 +621,7 @@ function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onSmart
             {p.states[thread.state]}
           </span>
         )}
-        <span className={styles.cost}>{lead.status === 'refunded' ? p.refunded : lead.status === 'disputed' ? p.disputed : lead.paidWith === 'free' ? p.free : euros(lead.priceCents, locale)}</span>
+        <span className={styles.cost}>{lead.status === 'refunded' ? p.refunded : lead.status === 'disputed' ? p.disputed : lead.paidWith === 'success' ? p.success : lead.paidWith === 'free' ? p.free : euros(lead.priceCents, locale)}</span>
       </div>
       <h3 className={styles.leadTitle}>{r.title}</h3>
       {/* A short request is its own title: don't print it twice. */}

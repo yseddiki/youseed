@@ -260,8 +260,8 @@ function requestRows(r, locale) {
 }
 
 /** « 5 % » — the commission rate as written in an e-mail. */
-function commissionRate(locale) {
-  const rate = new Intl.NumberFormat(locale === 'nl' ? 'nl-BE' : locale === 'en' ? 'en-GB' : 'fr-BE', { maximumFractionDigits: 2 }).format(COMMISSION_BP / 100)
+function commissionRate(locale, bp = COMMISSION_BP) {
+  const rate = new Intl.NumberFormat(locale === 'nl' ? 'nl-BE' : locale === 'en' ? 'en-GB' : 'fr-BE', { maximumFractionDigits: 2 }).format(bp / 100)
   return locale === 'en' ? `${rate}%` : `${rate} %`
 }
 
@@ -376,8 +376,9 @@ function requesterUpdate(request, partners, { first }) {
 function partnerLead(partner, request, match) {
   const locale = partner.locale
   const tender = request.source === 'tender'
-  const price = match.paidWith === 'free' ? null : euros(match.priceCents, locale)
-  const rate = commissionRate(locale)
+  const success = match.paidWith === 'success'
+  const price = match.paidWith === 'wallet' ? euros(match.priceCents, locale) : null
+  const rate = commissionRate(locale, match.commissionBp)
   const T = {
     fr: {
       subject: `Nouvelle demande : ${request.title || sectorName(request.sector, 'fr')} — ${regionName(request.region, 'fr')}`,
@@ -386,7 +387,7 @@ function partnerLead(partner, request, match) {
         ? 'Un pouvoir public a publié ce marché dans votre secteur et votre région. Le dossier complet est sur la page officielle.'
         : `Ce client attend votre message. Écrivez-lui et envoyez votre devis depuis votre espace pro : sa demande est partie chez ${match.poolSize > 1 ? `${match.poolSize} pros au maximum` : 'vous seul pour l’instant'}.`,
       hidden: `Son téléphone et son e-mail vous sont communiqués dès qu’il accepte votre devis sur YouSeed. Commission : ${rate} du montant HTVA du devis accepté.`,
-      cost: price ? `Contact débité : ${price} HTVA.` : 'Contact offert (bienvenue chez YouSeed).',
+      cost: success ? 'Formule au succès : aucun contact à payer.' : price ? `Contact débité : ${price} HTVA.` : 'Contact offert (bienvenue chez YouSeed).',
       dispute: tender ? '' : 'Demande hors sujet ou client qui ne répond pas ? Signalez-la depuis votre espace pro sous 7 jours : le contact est recrédité.',
       cta: tender ? 'Ouvrir mon espace pro' : 'Répondre au client',
     },
@@ -397,7 +398,7 @@ function partnerLead(partner, request, match) {
         ? 'Een overheid heeft deze opdracht gepubliceerd in uw sector en regio. Het volledige dossier staat op de officiële pagina.'
         : `Deze klant wacht op uw bericht. Schrijf en bezorg uw offerte via uw pro-ruimte: de aanvraag ging naar ${match.poolSize > 1 ? `maximaal ${match.poolSize} vakmensen` : 'voorlopig alleen u'}.`,
       hidden: `Telefoonnummer en e-mailadres van de klant krijgt u zodra uw offerte op YouSeed aanvaard is. Commissie: ${rate} van het bedrag excl. btw van de aanvaarde offerte.`,
-      cost: price ? `Aangerekend contact: ${price} excl. btw.` : 'Gratis contact (welkom bij YouSeed).',
+      cost: success ? 'Succesformule: geen contact te betalen.' : price ? `Aangerekend contact: ${price} excl. btw.` : 'Gratis contact (welkom bij YouSeed).',
       dispute: tender ? '' : 'Aanvraag naast de kwestie of klant die niet antwoordt? Meld het binnen 7 dagen in uw pro-ruimte: het contact wordt teruggestort.',
       cta: tender ? 'Mijn pro-ruimte openen' : 'De klant antwoorden',
     },
@@ -408,7 +409,7 @@ function partnerLead(partner, request, match) {
         ? 'A public body published this tender in your sector and region. The full file is on the official page.'
         : `This client is waiting for your message. Write to them and send your quote from your pro area: the request went to ${match.poolSize > 1 ? `up to ${match.poolSize} pros` : 'only you so far'}.`,
       hidden: `You get the client’s phone and email as soon as they accept your quote on YouSeed. Commission: ${rate} of the accepted quote’s amount excl. VAT.`,
-      cost: price ? `Contact charged: ${price} excl. VAT.` : 'Free contact (welcome to YouSeed).',
+      cost: success ? 'Success plan: no contact to pay.' : price ? `Contact charged: ${price} excl. VAT.` : 'Free contact (welcome to YouSeed).',
       dispute: tender ? '' : 'Off-topic request or a client who never answers? Flag it in your pro area within 7 days and the contact is credited back.',
       cta: tender ? 'Open my pro area' : 'Reply to the client',
     },
@@ -426,7 +427,7 @@ function partnerLead(partner, request, match) {
  * area; whatever places are left after `hours` are given automatically to pros who accept that. No client name,
  * no contact details, the description masked like in the list.
  */
-function partnerOpportunity(partner, request, { priceCents, hours, express }) {
+function partnerOpportunity(partner, request, { priceCents, hours, express, success }) {
   const locale = ['fr', 'nl', 'en'].includes(partner.locale) ? partner.locale : 'fr'
   const price = priceCents ? euros(priceCents, locale) : null
   const T = {
@@ -434,21 +435,21 @@ function partnerOpportunity(partner, request, { priceCents, hours, express }) {
       subject: `À prendre : ${request.title || sectorName(request.sector, 'fr')} — ${regionName(request.region, 'fr')}`,
       title: 'Une nouvelle demande dans votre zone',
       intro: `Un client vient de déposer cette demande. Trois pros au plus la prennent : le premier qui la prend depuis son espace pro écrit au client avant les autres. Sans preneur dans les ${hours} heures, les places libres sont attribuées automatiquement.`,
-      cost: price ? `Prix du contact si vous la prenez : ${price} HTVA.` : 'Si vous la prenez, elle utilise un de vos contacts offerts.',
+      cost: price ? `Prix du contact si vous la prenez : ${price} HTVA.` : success ? 'Formule au succès : aucun contact à payer si vous la prenez.' : 'Si vous la prenez, elle utilise un de vos contacts offerts.',
       cta: 'Voir et prendre la demande',
     },
     nl: {
       subject: `Te nemen: ${request.title || sectorName(request.sector, 'nl')} — ${regionName(request.region, 'nl')}`,
       title: 'Een nieuwe aanvraag in uw regio',
       intro: `Een klant heeft net deze aanvraag ingediend. Hoogstens drie vakmensen nemen ze: wie ze eerst neemt in de pro-ruimte, schrijft de klant als eerste. Neemt niemand ze binnen ${hours} uur, dan worden de vrije plaatsen automatisch toegewezen.`,
-      cost: price ? `Prijs van het contact als u ze neemt: ${price} excl. btw.` : 'Neemt u ze, dan gebruikt ze een van uw gratis contacten.',
+      cost: price ? `Prijs van het contact als u ze neemt: ${price} excl. btw.` : success ? 'Succesformule: geen contact te betalen als u ze neemt.' : 'Neemt u ze, dan gebruikt ze een van uw gratis contacten.',
       cta: 'De aanvraag bekijken en nemen',
     },
     en: {
       subject: `Up for grabs: ${request.title || sectorName(request.sector, 'en')} — ${regionName(request.region, 'en')}`,
       title: 'A new request in your area',
       intro: `A client has just posted this request. Three pros at most take it: whoever takes it first from their pro area writes to the client first. If nobody takes it within ${hours} hours, the free places are given automatically.`,
-      cost: price ? `Contact price if you take it: ${price} excl. VAT.` : 'If you take it, it uses one of your free contacts.',
+      cost: price ? `Contact price if you take it: ${price} excl. VAT.` : success ? 'Success plan: no contact to pay if you take it.' : 'If you take it, it uses one of your free contacts.',
       cta: 'See and take the request',
     },
   }[locale]

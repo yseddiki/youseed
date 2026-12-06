@@ -423,6 +423,10 @@ const COMMISSION_BP = 500
  * Keep in sync with src/data/sectors.ts.
  */
 const COMMISSION_STEPS_BP = [500, 700, 1000, 1500]
+/** The top rate is the « au succès » formula: no contact fee at all, the commission only. */
+const COMMISSION_SUCCESS_BP = 1500
+/** A pro on that formula who leaves this many requests without a quote for two days gets no new one until he answers. */
+const SUCCESS_IDLE_MAX = 2
 const commissionOf = (partner) => (partner && COMMISSION_STEPS_BP.includes(partner.commissionBp) ? partner.commissionBp : COMMISSION_BP)
 /** Days a pro has to pay a commission before new requests stop arriving. */
 const COMMISSION_DUE_DAYS = 14
@@ -456,6 +460,8 @@ module.exports = {
   WELCOME_LEADS,
   COMMISSION_BP,
   COMMISSION_STEPS_BP,
+  COMMISSION_SUCCESS_BP,
+  SUCCESS_IDLE_MAX,
   commissionOf,
   COMMISSION_DUE_DAYS,
   MAX_PROS_PER_REQUEST,

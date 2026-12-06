@@ -329,7 +329,7 @@ async function contact(db, input) {
   for (const l of topups) add(l.at, 'money', `${l.kind === 'commission_paid' ? 'Commission payée' : 'Recharge'} : ${mail.euros(l.paidCents || 0, 'fr')}`, l.pack ? `Pack ${l.pack}` : l.manual ? 'Encaissée hors Stripe' : '')
   const COMMISSION = { due: 'à payer', paid: 'payée', waived: 'annulée' }
   for (const m of leads) {
-    add(m.createdAt, 'lead', `Contact reçu : ${m.title || 'demande'}`, m.status === 'refunded' ? 'Recrédité' : m.paidWith === 'free' ? 'Offert' : mail.euros(m.priceCents, 'fr'))
+    add(m.createdAt, 'lead', `Contact reçu : ${m.title || 'demande'}`, m.status === 'refunded' ? 'Recrédité' : m.paidWith === 'success' ? 'Au succès' : m.paidWith === 'free' ? 'Offert' : mail.euros(m.priceCents, 'fr'))
     if (m.deal) add(m.deal.acceptedAt, 'won', `Devis accepté : ${mail.euros(m.deal.amountCents, 'fr')} HTVA`, `${m.title || ''} — commission ${mail.euros(m.deal.commissionCents, 'fr')} ${COMMISSION[m.deal.commissionStatus] || ''}`)
   }
   for (const r of requests) {
