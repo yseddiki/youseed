@@ -9,6 +9,7 @@ const crm = require('./crm')
 const nurture = require('./nurture')
 const threads = require('./threads')
 const photos = require('./photos')
+const social = require('./social')
 
 const PUBLIC_ROUTES = {
   'POST /requests': (db, input, headers) => requests.submit(db, input, headers),
@@ -37,6 +38,8 @@ const PUBLIC_ROUTES = {
   'POST /client/photo/remove': (db, input) => photos.remove(db, input),
   'GET /client/photo': (db, input) => photos.clientPhoto(db, input),
   'POST /sendgrid/events': (db, input) => prospects.sendgridEvents(db, input),
+  // Images of the posts prepared for our networks: the signed address is the credential (Metricool copies them).
+  'GET /social/card': (db, input) => social.card(db, input),
 }
 
 // Signed-in pro (session token from the e-mail link).
@@ -94,6 +97,9 @@ const AGENT_ROUTES = {
   'GET /admin/crm/emails': (db, input) => crm.listEmails(db, input),
   'POST /admin/crm/emails': (db, input, actor) => crm.composeEmail(db, input, actor),
   'GET /admin/crm/settings': (db) => crm.readSettings(db),
+  // Social networks: aggregated figures by country and the images of the post (docs/agents/reseaux.md).
+  'POST /admin/social/weekly': (db) => social.weekly(db),
+  'POST /admin/social/spotlight': (db, input) => social.spotlight(db, input),
 }
 
 // Dashboard only (ADMIN_KEY): money, access, and approving what agents wrote.

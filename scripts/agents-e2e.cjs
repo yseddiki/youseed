@@ -213,6 +213,18 @@ async function run() {
   const report = await call('POST', '/admin/report', { key: AGENT, body: { subject: 'Rapport de la semaine', body: 'Tout va bien.\n\nTrois actions.' } })
   check('rapport envoyé au propriétaire seulement', report.ok && outbox[outbox.length - 1].to === process.env.OWNER_EMAIL, report)
 
+  console.log('\n9. Réseaux sociaux (chiffres agrégés)')
+  const weekly = await call('POST', '/admin/social/weekly', { key: AGENT })
+  check('carrousel de la semaine préparé', weekly.ok && weekly.post && weekly.carousel.length >= 3, weekly)
+  const shown = JSON.stringify(weekly)
+  check('aucun nom de pro ni e-mail dans la réponse', !/@|Dupont|Martin/i.test(shown), shown.slice(0, 300))
+  const image = await main({ ...Object.fromEntries(new URL(weekly.carousel[0]).searchParams), http: { method: 'GET', path: '/social/card', headers: {} } })
+  check('image servie en PNG', image.statusCode === 200 && image.headers['Content-Type'] === 'image/png' && Buffer.from(image.body, 'base64').subarray(1, 4).toString() === 'PNG', image.statusCode)
+  const forged = await main({ ...Object.fromEntries(new URL(weekly.carousel[0]).searchParams), sig: 'x'.repeat(22), http: { method: 'GET', path: '/social/card', headers: {} } })
+  check('signature fausse : 404', forged.statusCode === 404, forged.statusCode)
+  const spot = await call('POST', '/admin/social/spotlight', { key: AGENT, body: { country: 'be' } })
+  check('pays mis en avant', spot.ok && spot.post && spot.country.code === 'be', spot)
+
   await db.dropDatabase()
   console.log(`\n${failures ? `${failures} ÉCHEC(S)` : 'Tout passe'} — ${outbox.length} e-mails simulés, aucun envoyé.`)
   process.exit(failures ? 1 : 0)
