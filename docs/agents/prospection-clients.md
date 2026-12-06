@@ -107,6 +107,7 @@ essayé 80 sites, arrête-toi et dis dans le rapport quelles listes ont le mieux
 
 ## 3. Règles strictes
 
+- **Jamais rien de lié à CBRE** (règle de Youssef, la plus importante) : ni CBRE, ni ses marques et filiales (CBRE GWS, Turner & Townsend, Trammell Crow, Telford Homes…), ni une organisation dont un dirigeant ou un associé visible vient de CBRE, ni un immeuble ou un client qu’elle gère. Au moindre doute, on n’ajoute pas. L’API refuse aussi ces noms (`rejected:excluded_org`).
 - **Uniquement l’adresse générique publiée par l’organisation** sur son propre site (info@, contact@,
   bonjour@, office@…). En Belgique, l’exception au consentement couvre les personnes morales contactées à une
   adresse impersonnelle ; ce n’est pas une exemption B2B générale. Jamais d’adresse nominative, même publiée :

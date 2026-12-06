@@ -44,6 +44,14 @@ function isGeneric(address) {
   return GENERIC_LOCAL.test(address.split('@')[0])
 }
 
+// Youssef's rule (6 December 2026): nobody linked to CBRE is ever written to — the group, its brands and its
+// subsidiaries — whatever the address. Checked at ingest and again before every send. Never remove a name.
+const EXCLUDED_ORGS = /cbre|turner\s*(&|and|-)?\s*townsend|trammell\s*crow|telford\s*homes|j\s*&\s*j\s*worldwide|global\s*workplace\s*solutions/i
+
+function isExcludedOrg(item) {
+  return [item.company, item.email, item.domain, item.website, item.source].some(v => EXCLUDED_ORGS.test(String(v || '')))
+}
+
 async function isSuppressed(db, address) {
   const found = await db.collection('suppressions').findOne({ $or: [{ email: address }, { domain: domainOf(address), wholeDomain: true }] })
   return Boolean(found)
@@ -87,6 +95,7 @@ async function clientsOpen(db, sector, region) {
 async function ingestOne(db, item) {
   const address = email(item.email)
   if (!isGeneric(address)) throw new ClientError(400, 'not_generic_address')
+  if (isExcludedOrg({ ...item, email: address })) return { email: address, result: 'rejected:excluded_org' }
   const domain = domainOf(address)
   const sector = oneOf(item.sector, Object.keys(SECTORS))
   const region = oneOf(item.region, Object.keys(REGIONS))
@@ -212,6 +221,10 @@ async function sendDue(db) {
   for (const p of due) {
     if (await isSuppressed(db, p.email)) {
       await prospects.updateOne({ _id: p._id }, { $set: { status: 'unsubscribed' } })
+      continue
+    }
+    if (isExcludedOrg(p)) {
+      await prospects.updateOne({ _id: p._id }, { $set: { status: 'unsubscribed', excluded: true } })
       continue
     }
     try {
@@ -432,4 +445,4 @@ async function prefill(db, input, headers) {
   })
 }
 
-module.exports = { ingest, sendDue, dailyCap, daysLeftInMonth, unsubscribe, prefill, sendgridEvents, markReplied, suppress, list, insights, isGeneric, isSuppressed }
+module.exports = { ingest, sendDue, dailyCap, daysLeftInMonth, unsubscribe, prefill, sendgridEvents, markReplied, suppress, list, insights, isGeneric, isSuppressed, isExcludedOrg }
