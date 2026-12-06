@@ -54,6 +54,7 @@ interface MarketRequest {
   timing: string
   budget: string
   tender: boolean
+  express?: boolean
   placesLeft: number
   priceCents: number
   openUntil: string | null
@@ -428,7 +429,9 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
             {market.map((r) => (
               <li key={r.id} className={styles.lead}>
                 <div className={styles.marketHead}>
-                  <strong>{r.title || tr(findSector(r.sector)?.short ?? { fr: r.sector, nl: r.sector, en: r.sector })}</strong>
+                  <strong>
+                    {r.express && <span className={styles.express}>{t.proArea.expressBadge}</span>} {r.title || tr(findSector(r.sector)?.short ?? { fr: r.sector, nl: r.sector, en: r.sector })}
+                  </strong>
                   <span className="muted">
                     {tr(REGIONS.find((x) => x.slug === r.region)?.name ?? { fr: r.region, nl: r.region, en: r.region })}
                     {r.postalCode ? ` — ${r.postalCode}` : ''}

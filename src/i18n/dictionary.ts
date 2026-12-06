@@ -167,6 +167,8 @@ const fr = {
       refund: 'Un seul paiement, pas d’abonnement. Ta demande reste visible des pros de ta zone : ceux qui sont disponibles te répondent.',
       waiver: 'Je demande que ma demande soit publiée auprès des pros dès le paiement, et je reconnais perdre mon droit de rétractation de 14 jours une fois qu’elle l’est (le service est alors entièrement exécuté).',
       button: (price: string) => `Payer ${price} et planter ma demande`,
+      express: (price: string) => `Plante express — ${price}`,
+      expressHint: 'Plante express : ta demande passe en tête chez les pros de ta zone, et on va aussi chercher près de chez toi des pros qui ne sont pas encore chez YouSeed.',
       cancelled: 'Paiement annulé : ta demande n’est pas partie. Tu peux la refaire quand tu veux.',
     },
     payFormal: {
@@ -175,6 +177,8 @@ const fr = {
       refund: 'Un seul paiement, pas d’abonnement. La demande reste visible des pros de votre zone : ceux qui sont disponibles vous répondent.',
       waiver: 'Je demande que la demande soit publiée auprès des pros dès le paiement, et je reconnais perdre le droit de rétractation de 14 jours une fois qu’elle l’est (le service est alors entièrement exécuté).',
       button: (price: string) => `Payer ${price} et planter la demande`,
+      express: (price: string) => `Plante express — ${price}`,
+      expressHint: 'Plante express : votre demande passe en tête chez les pros de votre zone, et nous allons aussi chercher près de chez vous des pros qui ne sont pas encore chez YouSeed.',
       cancelled: 'Paiement annulé : votre demande n’est pas partie. Vous pouvez la refaire quand vous voulez.',
     },
     doneTitle: 'C’est semé.',
@@ -316,6 +320,7 @@ const fr = {
     commissionWaived: 'Annulée',
     commissionPay: 'Payer la commission',
     marketTitle: 'Demandes à prendre',
+    expressBadge: 'Express',
     marketLead: 'Les demandes de vos métiers et de votre zone, avant tout le monde. Trois pros au plus prennent chaque demande : le premier écrit au client en premier. Ce qui reste libre après le délai est attribué automatiquement.',
     marketEmpty: 'Aucune demande à prendre pour l’instant. Vous recevez un e-mail dès qu’une nouvelle arrive dans votre zone.',
     take: 'Prendre cette demande',
@@ -703,6 +708,7 @@ const fr = {
     nowWaiting: (n: number) => `${n} pro${n > 1 ? 's ont' : ' a'} ta demande et t’${n > 1 ? 'écrivent' : 'écrit'} ici, en général sous 24 h. En attendant, tu peux poser une question.`,
     nowQuotes: (n: number) => `Tu as ${n} devis à regarder. Pose tes questions, puis accepte celui qui te convient, ou refuse.`,
     nowDecided: 'C’est choisi. Les coordonnées de ton pro sont ci-dessous : appelez-vous pour la suite.',
+    nowCommission: 'C’est choisi. Ton pro finalise de son côté avec YouSeed : ses coordonnées s’affichent ici dès que c’est fait, sous 3 jours au plus.',
     suggestLabel: 'Idées de questions',
     suggestions: ['Quand pouvez-vous passer voir ?', 'Quel est votre délai ?', 'Le prix comprend-il tout ?', 'Avez-vous des références ?'],
   },
@@ -918,6 +924,8 @@ const nl: Dictionary = {
       refund: 'Eén betaling, geen abonnement. Je aanvraag blijft zichtbaar voor de vakmensen in je regio: wie beschikbaar is, antwoordt je.',
       waiver: 'Ik vraag dat mijn aanvraag meteen na de betaling bij de vakmensen verschijnt, en ik erken dat ik mijn herroepingsrecht van 14 dagen verlies zodra dat gebeurd is (de dienst is dan volledig uitgevoerd).',
       button: (price: string) => `${price} betalen en mijn aanvraag planten`,
+      express: (price: string) => `Expresplant — ${price}`,
+      expressHint: 'Expresplant: je aanvraag staat bovenaan bij de vakmensen in je regio, en we zoeken ook in je buurt naar vakmensen die nog niet bij YouSeed zijn.',
       cancelled: 'Betaling geannuleerd: je aanvraag is niet vertrokken. Je kunt ze opnieuw doen wanneer je wilt.',
     },
     payFormal: {
@@ -926,6 +934,8 @@ const nl: Dictionary = {
       refund: 'Eén betaling, geen abonnement. De aanvraag blijft zichtbaar voor de vakmensen in uw regio: wie beschikbaar is, antwoordt u.',
       waiver: 'Ik vraag dat de aanvraag meteen na de betaling bij de vakmensen verschijnt, en ik erken dat het herroepingsrecht van 14 dagen vervalt zodra dat gebeurd is (de dienst is dan volledig uitgevoerd).',
       button: (price: string) => `${price} betalen en de aanvraag planten`,
+      express: (price: string) => `Expresplant — ${price}`,
+      expressHint: 'Expresplant: uw aanvraag staat bovenaan bij de vakmensen in uw regio, en we zoeken ook in uw buurt naar vakmensen die nog niet bij YouSeed zijn.',
       cancelled: 'Betaling geannuleerd: uw aanvraag is niet vertrokken. U kunt ze opnieuw doen wanneer u wilt.',
     },
     doneTitle: 'Gezaaid.',
@@ -1067,6 +1077,7 @@ const nl: Dictionary = {
     commissionWaived: 'Geannuleerd',
     commissionPay: 'Commissie betalen',
     marketTitle: 'Aanvragen om te nemen',
+    expressBadge: 'Express',
     marketLead: 'De aanvragen uit uw vakgebieden en regio, vóór iedereen. Hoogstens drie vakmensen nemen elke aanvraag: wie eerst neemt, schrijft de klant als eerste. Wat na de termijn vrij blijft, wordt automatisch toegewezen.',
     marketEmpty: 'Op dit moment geen aanvragen om te nemen. U krijgt een e-mail zodra er een nieuwe in uw regio binnenkomt.',
     take: 'Deze aanvraag nemen',
@@ -1454,6 +1465,7 @@ const nl: Dictionary = {
     nowWaiting: (n: number) => `${n} vakm${n > 1 ? 'ensen hebben' : 'an heeft'} je aanvraag en ${n > 1 ? 'schrijven' : 'schrijft'} je hier, meestal binnen 24 uur. Intussen kun je een vraag stellen.`,
     nowQuotes: (n: number) => `Je hebt ${n} offerte${n > 1 ? 's' : ''} om te bekijken. Stel je vragen en aanvaard dan de offerte die past, of weiger.`,
     nowDecided: 'Gekozen. De gegevens van je vakman staan hieronder: bel elkaar voor het vervolg.',
+    nowCommission: 'Gekozen. Je vakman rondt nu af bij YouSeed: zijn contactgegevens verschijnen hier zodra dat gebeurd is, ten laatste binnen 3 dagen.',
     suggestLabel: 'Ideeën voor vragen',
     suggestions: ['Wanneer kunt u langskomen?', 'Wat is uw termijn?', 'Is alles inbegrepen in de prijs?', 'Hebt u referenties?'],
   },
@@ -1667,6 +1679,8 @@ const en: Dictionary = {
       refund: 'One payment, no subscription. Your request stays visible to pros in your area: those who are available reply.',
       waiver: 'I ask for my request to be published to pros as soon as I pay, and I acknowledge losing my 14-day right of withdrawal once it is (the service is then fully performed).',
       button: (price: string) => `Pay ${price} and plant my request`,
+      express: (price: string) => `Express plant — ${price}`,
+      expressHint: 'Express plant: your request goes to the top for pros in your area, and we also look near you for pros who are not on YouSeed yet.',
       cancelled: 'Payment cancelled: your request has not gone out. You can post it again whenever you like.',
     },
     payFormal: {
@@ -1675,6 +1689,8 @@ const en: Dictionary = {
       refund: 'One payment, no subscription. Your request stays visible to pros in your area: those who are available reply.',
       waiver: 'I ask for the request to be published to pros as soon as I pay, and I acknowledge losing the 14-day right of withdrawal once it is (the service is then fully performed).',
       button: (price: string) => `Pay ${price} and plant the request`,
+      express: (price: string) => `Express plant — ${price}`,
+      expressHint: 'Express plant: your request goes to the top for pros in your area, and we also look near you for pros who are not on YouSeed yet.',
       cancelled: 'Payment cancelled: your request has not gone out. You can post it again whenever you like.',
     },
     doneTitle: 'Planted.',
@@ -1816,6 +1832,7 @@ const en: Dictionary = {
     commissionWaived: 'Waived',
     commissionPay: 'Pay the commission',
     marketTitle: 'Requests to take',
+    expressBadge: 'Express',
     marketLead: 'Requests in your trades and area, before anyone else. Three pros at most take each request: whoever takes it first writes to the client first. Places still free after the delay are given automatically.',
     marketEmpty: 'No requests to take right now. You get an email as soon as a new one arrives in your area.',
     take: 'Take this request',
@@ -2203,6 +2220,7 @@ const en: Dictionary = {
     nowWaiting: (n: number) => `${n} pro${n > 1 ? 's have' : ' has'} your request and will write here, usually within 24 hours. Meanwhile you can ask a question.`,
     nowQuotes: (n: number) => `You have ${n} quote${n > 1 ? 's' : ''} to look at. Ask your questions, then accept the one that suits you, or decline.`,
     nowDecided: 'Chosen. Your pro’s details are below: call each other for the next steps.',
+    nowCommission: 'Chosen. Your pro is now completing their side with YouSeed: their contact details appear here as soon as that is done, within 3 days at most.',
     suggestLabel: 'Question ideas',
     suggestions: ['When can you come and have a look?', 'What is your lead time?', 'Is everything included in the price?', 'Do you have references?'],
   },
@@ -2320,6 +2338,7 @@ const formalFr: Partial<Dictionary['clientArea']> = {
   nowWaiting: (n: number) => `${n} pro${n > 1 ? 's ont' : ' a'} votre demande et vous ${n > 1 ? 'écrivent' : 'écrit'} ici, en général sous 24 h. En attendant, vous pouvez poser une question.`,
   nowQuotes: (n: number) => `Vous avez ${n} devis à regarder. Posez vos questions, puis acceptez celui qui vous convient, ou refusez.`,
   nowDecided: 'C’est choisi. Les coordonnées de votre professionnel sont ci-dessous : appelez-le pour la suite.',
+  nowCommission: 'C’est choisi. Votre professionnel finalise de son côté avec YouSeed : ses coordonnées s’affichent ici dès que c’est fait, sous 3 jours au plus.',
 }
 
 const formalNl: Partial<Dictionary['clientArea']> = {
@@ -2356,6 +2375,7 @@ const formalNl: Partial<Dictionary['clientArea']> = {
   nowWaiting: (n: number) => `${n} ${n > 1 ? 'vakmensen hebben' : 'vakman heeft'} uw aanvraag en ${n > 1 ? 'schrijven' : 'schrijft'} u hier, meestal binnen 24 uur. Intussen kunt u een vraag stellen.`,
   nowQuotes: (n: number) => `U hebt ${n} ${n > 1 ? 'offertes' : 'offerte'} te bekijken. Stel uw vragen en aanvaard daarna de offerte die u past, of weiger.`,
   nowDecided: 'De keuze is gemaakt. De contactgegevens van uw vakman staan hieronder: bel hem voor het vervolg.',
+  nowCommission: 'De keuze is gemaakt. Uw vakman rondt nu af bij YouSeed: zijn contactgegevens verschijnen hier zodra dat gebeurd is, ten laatste binnen 3 dagen.',
 }
 
 export const formalClientArea: Record<Locale, Dictionary['clientArea']> = {

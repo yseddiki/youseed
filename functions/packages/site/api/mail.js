@@ -426,7 +426,7 @@ function partnerLead(partner, request, match) {
  * area; whatever places are left after `hours` are given automatically to pros who accept that. No client name,
  * no contact details, the description masked like in the list.
  */
-function partnerOpportunity(partner, request, { priceCents, hours }) {
+function partnerOpportunity(partner, request, { priceCents, hours, express }) {
   const locale = ['fr', 'nl', 'en'].includes(partner.locale) ? partner.locale : 'fr'
   const price = priceCents ? euros(priceCents, locale) : null
   const T = {
@@ -456,7 +456,7 @@ function partnerOpportunity(partner, request, { priceCents, hours }) {
     title: T.title,
     blocks: [T.intro, { rows: requestRows(request, locale) }, maskContacts(request.description || '').text, { button: [T.cta, pageUrl('/espace-pro#market', locale)] }, { small: T.cost }],
   })
-  return send({ to: partner.email, subject: T.subject, html, text, category: 'opportunity' })
+  return send({ to: partner.email, subject: `${express ? 'Express · ' : ''}${T.subject}`, html, text, category: 'opportunity' })
 }
 
 /**

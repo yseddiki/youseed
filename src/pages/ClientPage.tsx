@@ -27,7 +27,7 @@ interface Pro {
 }
 
 interface ClientData {
-  request: { title: string; description: string; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; dead?: boolean; formal: boolean; replacementsLeft: number; search?: { notified: number; paying: boolean; paid: boolean; openUntil: string | null } }
+  request: { title: string; description: string; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; dead?: boolean; formal: boolean; replacementsLeft: number; search?: { express?: boolean; notified: number; paying: boolean; paid: boolean; openUntil: string | null } }
   pros: Pro[]
 }
 
@@ -163,7 +163,9 @@ export function ClientPage() {
   const reached = [true, pros.length > 0, quotes > 0, request.decided]
   const counts = ['', pros.length ? `${Math.min(3, request.decided ? pros.length : talking)}/3` : '', quotes ? String(quotes) : '', '']
   const current = reached.lastIndexOf(true)
-  const now = request.decided ? c.nowDecided : pending > 0 ? c.nowQuotes(pending) : talking > 0 ? c.nowWaiting(talking) : c.nowSearching
+  // Accepted, but the pro has not paid the commission yet: no contact details to call with.
+  const exchanged = pros.some((p) => p.contact)
+  const now = request.decided ? (exchanged ? c.nowDecided : c.nowCommission) : pending > 0 ? c.nowQuotes(pending) : talking > 0 ? c.nowWaiting(talking) : c.nowSearching
   const sector = findSector(request.sector)
   const region = REGIONS.find((r) => r.slug === request.region)
 
@@ -236,7 +238,7 @@ export function ClientPage() {
           {notice}
         </p>
       )}
-      {request.decided && <p className="notice notice-ok">{c.decidedNote}</p>}
+      {request.decided && exchanged && <p className="notice notice-ok">{c.decidedNote}</p>}
 
       {pros.length === 0 ? null : (
         <section className={styles.pros} aria-labelledby="client-pros">
@@ -363,6 +365,7 @@ function ProBlock({ pro, c, busy, confirming, onConfirm, onMessage, onDecide, on
 
       {/* The job is theirs: once it is done, a mark for the next clients — given once. */}
       {thread.state === 'accepted' &&
+        contact &&
         (pro.review ? (
           <p className="notice notice-ok">{c.reviewDone(pro.review.rating)}</p>
         ) : (
@@ -397,7 +400,7 @@ function ProBlock({ pro, c, busy, confirming, onConfirm, onMessage, onDecide, on
       <Messages messages={thread.messages} me="client" labels={labels} />
 
       {quote && (
-        <QuoteCard quote={quote} title={c.quoteLabel} exclVat={c.exclVat} status={c.quoteStatus[quote.status]}>
+        <QuoteCard quote={quote} title={c.quoteLabel} exclVat={c.exclVat} status={thread.state === 'closed' && quote.status === 'pending' ? '' : c.quoteStatus[quote.status]}>
           {open &&
             quote.status === 'pending' &&
             (confirming ? (

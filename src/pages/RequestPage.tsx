@@ -35,7 +35,7 @@ export function RequestPage() {
   const [error, setError] = useState('')
   const [matched, setMatched] = useState<number | null>(null)
   /** The request waits for its 1 € (« planter ») before reaching the pros. */
-  const [pay, setPay] = useState<{ token: string; cents: number; formal: boolean } | null>(null)
+  const [pay, setPay] = useState<{ token: string; cents: number; expressCents?: number; formal: boolean } | null>(null)
   const [waiver, setWaiver] = useState(false)
   // Only narrows the list of regions: the request itself carries its region.
   const [country, setCountry] = useState<CountryCode>(() => (REGIONS.find((x) => x.slug === params.get('r'))?.country as CountryCode | undefined) ?? guessCountry())
@@ -105,7 +105,7 @@ export function RequestPage() {
     const honeypot = (element.elements.namedItem('website') as HTMLInputElement | null)?.value ?? ''
     setStatus('sending')
     try {
-      const res = await apiPost<{ matched: number; pay?: { token: string; cents: number; formal: boolean } }>('/requests', { ...form, description: describe(), locale, website: honeypot })
+      const res = await apiPost<{ matched: number; pay?: { token: string; cents: number; expressCents?: number; formal: boolean } }>('/requests', { ...form, description: describe(), locale, website: honeypot })
       if (res.pay) setPay(res.pay)
       else setMatched(res.matched)
       setStatus('idle')
@@ -115,12 +115,12 @@ export function RequestPage() {
     }
   }
 
-  async function plant(event: FormEvent) {
-    event.preventDefault()
+  async function plant(event: FormEvent | null, express = false) {
+    event?.preventDefault()
     if (!pay) return
     setStatus('sending')
     try {
-      const res = await apiPost<{ url: string }>('/requests/checkout', { token: pay.token, waiver })
+      const res = await apiPost<{ url: string }>('/requests/checkout', { token: pay.token, waiver, express })
       window.location.assign(res.url)
     } catch (err) {
       setStatus('error')
@@ -149,6 +149,14 @@ export function RequestPage() {
           <button type="submit" className="btn btn-pollen" disabled={status === 'sending' || !waiver}>
             {status === 'sending' ? t.common.sending : p.button(price)}
           </button>
+          {pay.expressCents ? (
+            <>
+              <p className="muted">{p.expressHint}</p>
+              <button type="button" className="btn btn-ink" disabled={status === 'sending' || !waiver} onClick={() => plant(null, true)}>
+                {p.express(euros(pay.expressCents, locale))}
+              </button>
+            </>
+          ) : null}
         </form>
       </div>
     )

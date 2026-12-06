@@ -377,12 +377,17 @@ async function insights(db, input = {}) {
     db.collection('prospects').aggregate([{ $match: { status: { $in: ['queued', 'contacted'] }, audience: { $ne: 'client' } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),    db.collection('prospects').aggregate([{ $match: { step: { $gte: 1 }, audience: { $ne: 'client' } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),
   ])
   const get = (rows, s, r) => (rows.find((x) => x._id.s === s && x._id.r === r) || { n: 0 }).n
+  // « Plantes express » still looking for a pro: the agents prospect near these clients first.
+  const expressRows = await db.collection('requests').aggregate([{ $match: { express: true, dealMatchId: null, status: { $in: ['waiting', 'partial', 'matched'] }, spam: { $ne: true }, createdAt: { $gte: new Date(Date.now() - 14 * 24 * 3600 * 1000) } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 }, postalCodes: { $addToSet: '$postalCode' } } }]).toArray()
   const cells = []
   for (const s of Object.keys(SECTORS)) {
     for (const r of Object.keys(REGIONS).filter((slug) => wanted.includes(REGIONS[slug].country))) {
       const cell = { sector: s, region: r, requests30d: get(demand, s, r), waiting: get(waiting, s, r), activePartners: get(partners, s, r), prospectsInPipe: get(pipe, s, r) }
       // Supply gap: at least 5 active pros per cell; waiting requests weigh most.
-      cell.gap = cell.waiting * 5 + cell.requests30d * 2 + Math.max(0, 5 - cell.activePartners) * 3 - cell.prospectsInPipe
+      const expressRow = expressRows.find((x) => x._id.s === s && x._id.r === r)
+      cell.express = expressRow ? expressRow.n : 0
+      if (expressRow) cell.expressPostalCodes = expressRow.postalCodes.filter(Boolean).slice(0, 10)
+      cell.gap = cell.express * 20 + cell.waiting * 5 + cell.requests30d * 2 + Math.max(0, 5 - cell.activePartners) * 3 - cell.prospectsInPipe
       // Demand gap: pros are ready but few requests come in — prospect clients there.
       cell.demandGap = cell.activePartners * 3 - cell.requests30d * 2
       // Clients after pros: the client agent only works the cells where `clientsOpen` is true.

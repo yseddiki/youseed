@@ -19,6 +19,11 @@ Clés agents. Les réponses des prospects sont traitées par un autre agent (`do
 > travail, ou quand toutes les cellules ouvertes ont 100 prospects en file — et dis lequel des trois dans le rapport.
 > Envoie les lots à l’API au fur et à mesure (par 20 à 50), pas tout à la fin.
 >
+> **Plante express d’abord.** Une cellule où `express > 0` (GET /admin/insights) porte une demande dont le client a
+> payé pour qu’on cherche aussi des pros qui ne sont pas encore chez YouSeed. Avant tout le reste : ajoute jusqu’à
+> 30 pros de ce métier au plus près des codes postaux `expressPostalCodes`, puis appelle l’envoi. Mêmes règles que
+> partout (adresses génériques, pays ouverts, refus de l’API respectés).
+>
 > **Priorités de ce mois, dans l’ordre** : (1) les cellules avec une demande en attente (`waiting > 0`) ;
 > (2) les cinq métiers du « quotidien » (serrurerie, plomberie, electricite, chauffagiste, demenagement), qui n’ont
 > encore aucun prospect, dans les grandes villes d’abord (Bruxelles, Anvers, Gand, Liège, Charleroi, Namur, Louvain,

@@ -157,6 +157,7 @@ function listHours(request) {
   // REQUEST_LIST_HOURS overrides both delays (0 = no list: every request is given at once, as before December 2026).
   const forced = process.env.REQUEST_LIST_HOURS
   if (forced !== undefined && forced !== '' && Number.isFinite(Number(forced)) && Number(forced) >= 0) return Number(forced)
+  if (request.express) return 2
   return request.timing === 'urgent' || (SECTORS[request.sector] && SECTORS[request.sector].quick) ? 2 : 24
 }
 
@@ -213,7 +214,7 @@ async function announce(db, request) {
   await db.collection('requests').updateOne({ _id: request._id }, { $set: { notifiedCount: pros.length, announcedAt: new Date() } })
   for (const partner of pros) {
     try {
-      await mail.partnerOpportunity(partner, request, { priceCents: partner.freeLeads > 0 ? 0 : price, hours })
+      await mail.partnerOpportunity(partner, request, { priceCents: partner.freeLeads > 0 ? 0 : price, hours, express: request.express === true })
     } catch (err) {
       console.error('opportunity e-mail failed', err)
     }
@@ -231,10 +232,11 @@ async function market(db, partner) {
   const requests = await db
     .collection('requests')
     .find({ ...openFor(partner), status: { $in: ['waiting', 'partial'] }, spam: { $ne: true }, dealMatchId: null, createdAt: { $gte: since }, _id: { $nin: taken.map((m) => m.requestId) }, email: { $ne: partner.email } })
-    .sort({ createdAt: -1 })
+    .sort({ express: -1, createdAt: -1 })
     .limit(50)
     .toArray()
   return requests.map((r) => ({
+    express: r.express === true,
     id: String(r._id),
     sector: r.sector,
     title: r.title,

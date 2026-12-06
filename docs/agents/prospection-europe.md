@@ -30,6 +30,9 @@ Base : `https://youseed.eu/api/site/api` — en-têtes `Authorization: Bearer $Y
 
 ## 2. Volume
 
+**Plante express d’abord** : dans un pays ouvert, une cellule où `express > 0` passe avant tout ; ajoute jusqu’à 30 pros
+au plus près de `expressPostalCodes`.
+
 **Au moins 100 prospects acceptés (`added`) par passage** (décembre 2026 : la file d’envoi se vide, 5 % du forfait
 utilisé). Ne t’arrête pas avant : pays suivant, cellule suivante, source suivante. Arrête-toi à 100 ajouts, après
 45 minutes, ou quand tous les pays ouverts ont leurs cellules pleines, et dis lequel dans le rapport. Envoie les lots

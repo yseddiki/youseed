@@ -240,6 +240,7 @@ async function clientView(db, input) {
       // The search, as the seed picture shows it: pros told (a count), whether the 1 € is in and the list still open.
       search: {
         notified: request.notifiedCount || 0,
+        express: request.express === true,
         paying: request.status === 'unpaid' || request.status === 'paid',
         paid: Boolean(request.feePaidAt),
         openUntil: request.openUntil || null,

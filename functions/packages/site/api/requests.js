@@ -39,6 +39,9 @@ async function feeOf(db, request) {
   return bucket < share ? { feeCents: cents, feeVariant: 'paid' } : { feeCents: 0, feeVariant: 'free' }
 }
 
+/** The « plante express », VAT included. */
+const EXPRESS_CENTS = 1000
+
 /** POST /requests — the public request form. The request goes into the pros' list (or waits for its 1 € first). */
 async function submit(db, input, headers) {
   if (typeof input.website === 'string' && input.website.trim()) return respond(200, { ok: true }) // honeypot
@@ -92,6 +95,9 @@ async function submit(db, input, headers) {
   const fee = await feeOf(db, request)
   if (fee.feeVariant) Object.assign(request, fee)
   if (fee.feeCents) {
+    // « Plante express » (EXPRESS_CENTS instead of the fee): top of the pros' list, 2 hours there instead of 24,
+    // and the prospecting agents look for pros near the client first (insights `express`).
+    request.expressCents = EXPRESS_CENTS
     // Nothing reaches the pros before the payment (POST /requests/checkout, then the Stripe webhook).
     request.status = 'unpaid'
     request.payToken = randomToken()
@@ -124,7 +130,7 @@ async function submit(db, input, headers) {
   }
 
   // To pay first: the form shows the payment step, with the token that only opens a Checkout for this request.
-  if (request.status === 'unpaid') return respond(200, { ok: true, matched: 0, pay: { token: request.payToken, cents: request.feeCents, formal: requesterType !== 'particulier' } })
+  if (request.status === 'unpaid') return respond(200, { ok: true, matched: 0, pay: { token: request.payToken, cents: request.feeCents, expressCents: request.expressCents, formal: requesterType !== 'particulier' } })
 
   // Into the pros' list first; free places are given automatically when its time there is over (matching.announce).
   const won = request.spam ? [] : await announce(db, request)
@@ -140,6 +146,7 @@ async function checkout(db, input, headers) {
   await throttle(db, `request-pay:${clientIp(headers)}`, 10)
   const token = str(input.token, 100, { required: true })
   if (input.waiver !== true) throw new ClientError(400, 'waiver_required')
+  const express = input.express === true
   const request = await db.collection('requests').findOne({ payToken: token, status: 'unpaid' })
   if (!request) throw new ClientError(400, 'link_expired')
   if (!process.env.STRIPE_SECRET_KEY) throw new ClientError(503, 'payments_unavailable')
@@ -151,7 +158,7 @@ async function checkout(db, input, headers) {
     mode: 'payment',
     locale: request.locale,
     customer_email: request.email,
-    line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: request.feeCents, tax_behavior: 'inclusive', product_data: { name: names[request.locale] || names.fr } } }],
+    line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: express && request.expressCents ? request.expressCents : request.feeCents, tax_behavior: 'inclusive', product_data: { name: names[request.locale] || names.fr } } }],
     automatic_tax: { enabled: process.env.STRIPE_AUTOMATIC_TAX === 'true' },
     metadata: { app: 'youseed', kind: 'client_fee', requestId: String(request._id) },
     payment_intent_data: { metadata: { app: 'youseed', kind: 'client_fee', requestId: String(request._id) } },
@@ -167,7 +174,9 @@ async function settleFees(db) {
   let announced = 0
   const paid = await db.collection('requests').find({ status: 'paid' }).limit(50).toArray()
   for (const request of paid) {
-    const claimed = await db.collection('requests').findOneAndUpdate({ _id: request._id, status: 'paid' }, { $set: { status: 'waiting', updatedAt: new Date() } }, { returnDocument: 'after' })
+    // Express when the amount paid is the express price (the webhook records what Stripe took).
+    const express = Boolean(request.expressCents && request.feePaidCents >= request.expressCents)
+    const claimed = await db.collection('requests').findOneAndUpdate({ _id: request._id, status: 'paid' }, { $set: { status: 'waiting', express, updatedAt: new Date() } }, { returnDocument: 'after' })
     if (!claimed) continue
     await announce(db, claimed)
     announced++
