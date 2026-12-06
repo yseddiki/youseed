@@ -88,7 +88,7 @@ interface Lead {
     sourceUrl: string
   }
   /** null for public tenders: there is nobody to write to. */
-  thread: { state: 'open' | 'won' | 'lost' | 'closed'; messages: ThreadMessage[]; quote: Quote | null } | null
+  thread: { state: 'open' | 'won' | 'lost' | 'closed'; messages: ThreadMessage[]; quote: Quote | null; smartPending?: boolean } | null
   /** The client's details, once they accepted this pro's quote. */
   contact: { name: string; organisation: string; email: string; phone: string } | null
   commission: { cents: number; status: 'due' | 'paid' | 'waived'; dueAt: string } | null
@@ -478,6 +478,7 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
                 onDispute={(reason) => post('/pros/dispute', { matchId: lead.matchId, reason })}
                 onMessage={(text) => post('/pros/messages', { matchId: lead.matchId, text })}
                 onQuote={(amount, description) => post('/pros/quote', { matchId: lead.matchId, amount, description })}
+                onSmartQuote={(amount, hints) => post('/pros/quote/smart', { matchId: lead.matchId, amount, hints })}
                 onPayCommission={() => checkout('/pros/commission/checkout', { matchId: lead.matchId })}
               />
             ))}
@@ -567,10 +568,11 @@ interface LeadCardProps {
   onDispute: (reason: DisputeReason) => void
   onMessage: (text: string) => Promise<boolean>
   onQuote: (amount: number, description: string) => Promise<boolean>
+  onSmartQuote: (amount: number, hints: string) => Promise<boolean>
   onPayCommission: () => void
 }
 
-function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onPayCommission }: LeadCardProps) {
+function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onSmartQuote, onPayCommission }: LeadCardProps) {
   const { t, tr, locale } = useI18n()
   const p = t.proArea
   const r = lead.request
@@ -678,7 +680,8 @@ function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onPayCo
               </p>
             )}
             {open && <Composer label={p.messageLabel} placeholder={p.messagePlaceholder} send={p.send} disabled={busy} onSend={onMessage} />}
-            {open && (canQuote ? <QuoteForm replacing={Boolean(thread.quote)} busy={busy} onQuote={onQuote} /> : <p className="muted">{p.profileNeeded}</p>)}
+            {open && thread.smartPending && <p className="notice">{p.smartPending}</p>}
+            {open && !thread.smartPending && (canQuote ? <QuoteForm replacing={Boolean(thread.quote)} busy={busy} onQuote={onQuote} onSmartQuote={onSmartQuote} /> : <p className="muted">{p.profileNeeded}</p>)}
           </div>
         </details>
       )}
@@ -702,17 +705,29 @@ function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onPayCo
 }
 
 /** Amount excl. VAT and what it covers. A new quote replaces the one on the table. */
-function QuoteForm({ replacing, busy, onQuote }: { replacing: boolean; busy: boolean; onQuote: (amount: number, description: string) => Promise<boolean> }) {
+function QuoteForm({ replacing, busy, onQuote, onSmartQuote }: { replacing: boolean; busy: boolean; onQuote: (amount: number, description: string) => Promise<boolean>; onSmartQuote: (amount: number, hints: string) => Promise<boolean> }) {
   const { t, locale } = useI18n()
   const p = t.proArea
   const [amount, setAmount] = useState('')
   const [description, setDescription] = useState('')
   const [error, setError] = useState('')
 
+  /** The paid way: only the price is needed, the text is written for the pro. */
+  async function smart() {
+    const value = Number(amount.replace(',', '.'))
+    if (!Number.isFinite(value) || value < 50 || value > 1_000_000) return setError(t.errors.invalid_amount)
+    setError('')
+    if (await onSmartQuote(Math.round(value * 100) / 100, description.trim())) {
+      setAmount('')
+      setDescription('')
+    }
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault()
     const value = Number(amount.replace(',', '.'))
     if (!Number.isFinite(value) || value < 50 || value > 1_000_000) return setError(t.errors.invalid_amount)
+    if (description.trim().length < 10) return setError(t.errors.description_required)
     setError('')
     if (await onQuote(Math.round(value * 100) / 100, description.trim())) {
       setAmount('')
@@ -742,6 +757,12 @@ function QuoteForm({ replacing, busy, onQuote }: { replacing: boolean; busy: boo
       <div>
         <button type="submit" className="btn btn-ink btn-small" disabled={busy}>
           {replacing ? p.quoteReplace : p.quoteSend}
+        </button>
+      </div>
+      <p className="muted">{p.smartHint(euros(500, locale))}</p>
+      <div>
+        <button type="button" className="btn btn-ghost btn-small" disabled={busy} onClick={smart}>
+          {p.smartButton(euros(500, locale))}
         </button>
       </div>
     </form>

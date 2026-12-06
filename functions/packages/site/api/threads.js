@@ -155,13 +155,54 @@ async function proQuote(db, partner, input) {
   await throttle(db, `quote:${match._id}`, 6)
   const amountCents = Math.round(Number(input.amount) * 100)
   if (!Number.isFinite(amountCents) || amountCents < MIN_QUOTE_CENTS || amountCents > MAX_QUOTE_CENTS) throw new ClientError(400, 'invalid_amount')
-  // A price is enough: what it covers is optional.
-  const { text, masked } = typeof input.description === 'string' && input.description.trim() ? clean(input.description, 2000, false) : { text: '', masked: false }
+  // The pro says what the price covers — or pays for the smart quote, which writes it for them (proSmartQuote).
+  if (typeof input.description !== 'string' || input.description.trim().length < 10) throw new ClientError(400, 'description_required')
+  const { text, masked } = clean(input.description, 2000, false)
+  await placeQuote(db, match, request, partner, amountCents, text, masked)
+  return respond(200, { ok: true })
+}
+
+async function placeQuote(db, match, request, partner, amountCents, text, masked) {
   const now = new Date()
   await db.collection('matches').updateOne({ _id: match._id }, { $set: { quote: { amountCents, description: text, status: 'pending', at: now }, firstReplyAt: match.firstReplyAt || now } })
   await addMessage(db, match, 'pro', 'quote', text, { amountCents, masked })
   await notify(mail.threadToClient(request, partner, { text, amountCents }), 'quote')
+}
+
+/** Price of the smart quote, excl. VAT, taken from the pro's balance. */
+const SMART_QUOTE_CENTS = 500
+
+/**
+ * POST /pros/quote/smart { matchId, amount, hints? } — the paid quote: the pro gives a price (and a few words if
+ * they like); what it covers is written from the client's request by the scheduled task « analyse du prix »
+ * (or at once with an API key) and sent to the client as their quote. SMART_QUOTE_CENTS leave the balance now.
+ */
+async function proSmartQuote(db, partner, input) {
+  const { match, state } = await loadForPro(db, partner, input)
+  if (state !== 'open') throw new ClientError(400, 'thread_closed')
+  if (!partner.vat || !partner.phone) throw new ClientError(400, 'profile_incomplete')
+  if (match.smartQuote && match.smartQuote.status === 'paid') throw new ClientError(400, 'smart_pending')
+  await throttle(db, `quote:${match._id}`, 6)
+  const amountCents = Math.round(Number(input.amount) * 100)
+  if (!Number.isFinite(amountCents) || amountCents < MIN_QUOTE_CENTS || amountCents > MAX_QUOTE_CENTS) throw new ClientError(400, 'invalid_amount')
+  const hints = typeof input.hints === 'string' && input.hints.trim() ? clean(input.hints, 500, false).text : ''
+  const paid = await db.collection('partners').updateOne({ _id: partner._id, balanceCents: { $gte: SMART_QUOTE_CENTS } }, { $inc: { balanceCents: -SMART_QUOTE_CENTS } })
+  if (!paid.modifiedCount) throw new ClientError(400, 'insufficient_balance')
+  const now = new Date()
+  await db.collection('ledger').insertOne({ partnerId: partner._id, kind: 'smart_quote', deltaCents: -SMART_QUOTE_CENTS, matchId: match._id, at: now })
+  await db.collection('matches').updateOne({ _id: match._id }, { $set: { smartQuote: { status: 'paid', amountCents, hints, paidAt: now } } })
   return respond(200, { ok: true })
+}
+
+/** The written smart quote arrives (analysis.submit): it becomes the pro's quote, if the conversation is still open. */
+async function deliverSmartQuote(db, matchId, text) {
+  const match = await db.collection('matches').findOneAndUpdate({ _id: matchId, 'smartQuote.status': 'paid' }, { $set: { 'smartQuote.status': 'done', 'smartQuote.doneAt': new Date() } })
+  if (!match) return false
+  const [request, partner] = await Promise.all([db.collection('requests').findOne({ _id: match.requestId }), db.collection('partners').findOne({ _id: match.partnerId })])
+  if (!request || !partner || proState(match, request) !== 'open') return true
+  const cleaned = clean(text, 2000, false)
+  await placeQuote(db, match, request, partner, match.smartQuote.amountCents, cleaned.text, cleaned.masked)
+  return true
 }
 
 /** What GET /pros/me adds to each lead. */
@@ -172,7 +213,7 @@ async function proThreads(db, matches) {
     if (request.source === 'tender') return { thread: null, contact: null, commission: null }
     const state = proState(match, request)
     return {
-      thread: { state, messages: byMatch.get(String(match._id)) || [], quote: quoteShape(match.quote) },
+      thread: { state, messages: byMatch.get(String(match._id)) || [], quote: quoteShape(match.quote), smartPending: Boolean(match.smartQuote && match.smartQuote.status === 'paid') },
       contact: revealed(match) ? { name: request.name, organisation: request.organisation || '', email: request.email, phone: request.phone } : null,
       commission: commissionShape(match),
     }
@@ -558,6 +599,9 @@ async function releaseContacts(db) {
 }
 
 module.exports = {
+  proSmartQuote,
+  deliverSmartQuote,
+  SMART_QUOTE_CENTS,
   releaseContacts,
   expireDeals,
   DEAL_PAY_DAYS,

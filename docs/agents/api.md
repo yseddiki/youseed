@@ -89,7 +89,7 @@ api POST /admin/nurture/send-due '{}'          # Action GitHub, tous les jours
 
 ```
 GET  /admin/analyses            # analyses payées à rédiger : { instructions, analyses: [{ id, language, formal, brief }] }
-POST /admin/analyses/submit     # { id, text } : remet une analyse (200 à 4000 caractères)
+POST /admin/analyses/submit     # { id, text } : remet une analyse (200 à 4000 caractères) ; { id, kind: "quote", text } : remet un devis intelligent
 ```
 
 ## Ce que la clé d’un agent ne peut pas appeler (401)

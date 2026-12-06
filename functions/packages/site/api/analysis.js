@@ -60,6 +60,11 @@ async function checkout(db, input, headers) {
   return respond(200, { ok: true, url: session.url })
 }
 
+/** How a smart quote is written: the pro's own words to the client, about what their price covers. */
+const QUOTE_SYSTEM = `You write the text of a quote for a professional on YouSeed, in the language given with the item, addressed politely to the client, in the professional's voice ("we"), 90 to 170 words, plain text without markdown symbols.
+Say what the price covers for this job, drawn only from the client's request and the professional's notes: the work in the order it is done, and the usual supplies for it. Then one sentence on what is not included or assumed, and say that the price is excluding VAT and subject to confirmation after a visit on site.
+Never invent a brand, a date, a duration, a warranty, a certification, a regulation or a subsidy the notes do not give. Never mention names, addresses or contact details. Do not restate the amount.`
+
 const LANG = { fr: 'French', nl: 'Dutch', en: 'English' }
 
 /** The text sent to the model: the job, the zone and the prices received — nothing that identifies anyone. */
@@ -148,7 +153,19 @@ async function pending(db) {
     const matches = await db.collection('matches').find({ requestId: request._id, 'quote.status': { $in: ['pending', 'accepted'] } }).project({ quote: 1 }).toArray()
     items.push({ id: String(request._id), language: LANG[request.locale] || 'French', formal: Boolean(request.requesterType && request.requesterType !== 'particulier'), brief: brief(request, matches.map((m) => m.quote.amountCents)) })
   }
-  return respond(200, { ok: true, instructions: SYSTEM('the language given with each item'), analyses: items })
+  // Smart quotes pros paid for: the price is theirs, the text about what it covers is to be written.
+  const smart = await db.collection('matches').find({ 'smartQuote.status': 'paid' }).sort({ 'smartQuote.paidAt': 1 }).limit(20).toArray()
+  const quotes = []
+  for (const match of smart) {
+    const [request, partner] = await Promise.all([db.collection('requests').findOne({ _id: match.requestId }), db.collection('partners').findOne({ _id: match.partnerId })])
+    if (!request || !partner) continue
+    quotes.push({
+      id: String(match._id),
+      language: LANG[partner.locale] || LANG[request.locale] || 'French',
+      brief: `${brief(request, [])}\nThe professional's price, excl. VAT: ${(match.smartQuote.amountCents / 100).toFixed(0)} EUR\nThe professional's own notes: ${match.smartQuote.hints || 'none'}`,
+    })
+  }
+  return respond(200, { ok: true, instructions: SYSTEM('the language given with each item'), analyses: items, quoteInstructions: QUOTE_SYSTEM, quotes })
 }
 
 /** POST /admin/analyses/submit { id, text } — the scheduled task hands in one analysis; contact details are masked. */
@@ -156,6 +173,12 @@ async function submit(db, input) {
   const { ObjectId } = require('mongodb')
   if (typeof input.id !== 'string' || !ObjectId.isValid(input.id)) throw new ClientError(400, 'invalid_id')
   const text = str(input.text, 4000, { required: true })
+  if (input.kind === 'quote') {
+    if (text.length < 120) throw new ClientError(400, 'too_short')
+    const ok = await require('./threads').deliverSmartQuote(db, new ObjectId(input.id), text.slice(0, 2000))
+    if (!ok) throw new ClientError(404, 'not_found')
+    return respond(200, { ok: true })
+  }
   if (text.length < 200) throw new ClientError(400, 'too_short')
   const res = await db.collection('requests').updateOne({ _id: new ObjectId(input.id), 'analysis.status': 'paid' }, { $set: { 'analysis.status': 'done', 'analysis.text': maskContacts(text).text, 'analysis.doneAt': new Date(), 'analysis.model': 'scheduled-task' } })
   if (!res.matchedCount) throw new ClientError(404, 'not_found')

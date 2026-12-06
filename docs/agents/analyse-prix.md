@@ -22,3 +22,12 @@ Claude de Youssef qui travaille. Jamais remboursée : chaque analyse payée **do
    nom ni les coordonnées du client, et tu ne les demandes pas.
 
 Rapport final, en français : nombre d’analyses rédigées, et celles qui ont échoué (id et raison).
+
+## Devis intelligents des pros
+
+La même réponse de `GET /admin/analyses` donne `quotes` et `quoteInstructions` : des pros ont payé 5 € pour que le
+texte de leur devis soit rédigé à partir de la demande du client. Pour chaque élément de `quotes` (`id`, `language`,
+`brief` avec le prix et les notes du pro) : rédige le texte en suivant `quoteInstructions`, dans la langue `language`,
+90 à 170 mots, à la première personne du pluriel, sans inventer marque, délai, garantie ni prime. Remets-le avec
+`POST /admin/analyses/submit` et `{ "id": "...", "kind": "quote", "text": "..." }` : le serveur l’envoie au client
+comme devis du pro. Pas de recherche web pour un devis. Ajoute au rapport le nombre de devis rédigés.
