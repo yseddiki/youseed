@@ -302,7 +302,9 @@ async function rematch(db) {
   const fees = await settleFees(db)
   // Commissions paid since the last run: both sides get the other's contact details.
   const contacts = await require('./threads').releaseContacts(db)
-  return respond(200, { ok: true, fees, contacts, ...(await rematchOpen(db)) })
+  // Accepted quotes whose commission was not paid in time lapse: the client can choose again.
+  const lapsed = await require('./threads').expireDeals(db)
+  return respond(200, { ok: true, fees, contacts, lapsed, ...(await rematchOpen(db)) })
 }
 
 /** POST /admin/requests/spam { id, spam } */

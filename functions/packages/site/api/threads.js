@@ -315,7 +315,8 @@ async function clientQuote(db, input) {
     commissionStatus: 'due',
     // The contact details wait for the commission (see `revealed`).
     gated: true,
-    commissionDueAt: new Date(now.getTime() + COMMISSION_DUE_DAYS * DAY),
+    // Three days to pay: after that the agreement lapses and the client chooses again (`expireDeals`).
+    commissionDueAt: new Date(now.getTime() + DEAL_PAY_DAYS * DAY),
     acceptedAt: now,
   }
   // The quote must still be the one the client saw (the pro may have replaced it a second ago).
@@ -477,6 +478,41 @@ async function adminDealUpdate(db, input) {
   return respond(200, { ok: true })
 }
 
+/** Days a pro has to pay the commission of an accepted quote before the agreement lapses. */
+const DEAL_PAY_DAYS = 3
+
+/**
+ * An accepted quote whose commission is still unpaid after DEAL_PAY_DAYS: the agreement lapses. That pro's
+ * conversation closes, nothing is owed, and the client can accept another pro's quote again (the others were
+ * only set aside). Hourly, with the rematch.
+ */
+async function expireDeals(db) {
+  const matches = db.collection('matches')
+  const now = new Date()
+  const late = await matches.find({ 'deal.gated': true, 'deal.commissionStatus': 'due', 'deal.commissionDueAt': { $lte: now } }).limit(50).toArray()
+  let expired = 0
+  for (const match of late) {
+    const claimed = await matches.findOneAndUpdate(
+      { _id: match._id, 'deal.commissionStatus': 'due' },
+      { $set: { lapsedDeal: { ...match.deal, lapsedAt: now }, status: 'released', releasedAt: now, 'quote.status': 'declined' }, $unset: { deal: '' } },
+    )
+    if (!claimed) continue
+    await db.collection('requests').updateOne({ _id: match.requestId, dealMatchId: match._id }, { $set: { dealMatchId: null, dealAt: null, status: 'matched', updatedAt: now } })
+    await db.collection('ledger').insertOne({ partnerId: match.partnerId, kind: 'commission_lapsed', deltaCents: 0, dueCents: -match.deal.commissionCents, matchId: match._id, at: now })
+    await refreshCommission(db, match.partnerId)
+    await addMessage(db, match, 'system', 'lapsed', '')
+    const others = await matches.find({ requestId: match.requestId, _id: { $ne: match._id }, status: 'sent' }).toArray()
+    for (const other of others) await addMessage(db, other, 'system', 'reopened', '')
+    const [request, partner] = await Promise.all([db.collection('requests').findOne({ _id: match.requestId }), db.collection('partners').findOne({ _id: match.partnerId })])
+    if (request && partner) {
+      await notify(mail.dealLapsedToClient(request, partner, others.length), 'deal lapsed')
+      await notify(mail.dealLapsedToPro(partner, request), 'deal lapsed')
+    }
+    expired++
+  }
+  return expired
+}
+
 /**
  * Commission settled (Stripe webhook, or the admin): both sides receive the other's contact details by e-mail,
  * once. Called with the hourly run, which the webhook triggers right after a payment.
@@ -500,6 +536,8 @@ async function releaseContacts(db) {
 
 module.exports = {
   releaseContacts,
+  expireDeals,
+  DEAL_PAY_DAYS,
   revealed,
   maskContacts,
   firstName,

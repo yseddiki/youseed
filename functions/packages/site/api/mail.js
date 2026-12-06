@@ -1230,6 +1230,31 @@ function quoteDecisionToPro(partner, request, match, { accepted }) {
   return send({ to: partner.email, subject: T.subject, html, text, category: 'deal' })
 }
 
+/** The pro did not pay the commission in time (threads.expireDeals): the client can choose again. */
+function dealLapsedToClient(request, partner, othersLeft) {
+  const T = {
+    fr: { subject: `${partner.company} n’a pas confirmé`, body: `Bonjour ${request.name},\n\n${partner.company} n’a pas finalisé de son côté dans les 3 jours : ton accord avec ce professionnel est annulé, tu ne lui dois rien.${othersLeft ? ' Les autres professionnels sont de nouveau disponibles sur ta page : tu peux accepter l’un de leurs prix.' : ' Tu peux demander un autre professionnel depuis ta page.'}`, cta: 'Ouvrir ma page' },
+    frPro: { subject: `${partner.company} n’a pas confirmé`, body: `Bonjour ${request.name},\n\n${partner.company} n’a pas finalisé de son côté dans les 3 jours : votre accord avec ce professionnel est annulé, vous ne lui devez rien.${othersLeft ? ' Les autres professionnels sont de nouveau disponibles sur votre page : vous pouvez accepter l’un de leurs prix.' : ' Vous pouvez demander un autre professionnel depuis votre page.'}`, cta: 'Ouvrir ma page' },
+    nl: { subject: `${partner.company} heeft niet bevestigd`, body: `Hallo ${request.name},\n\n${partner.company} heeft zijn kant niet afgerond binnen 3 dagen: je akkoord met deze vakman vervalt, je bent hem niets verschuldigd.${othersLeft ? ' De andere vakmensen zijn opnieuw beschikbaar op je pagina: je kunt een van hun prijzen aanvaarden.' : ' Je kunt op je pagina een andere vakman vragen.'}`, cta: 'Mijn pagina openen' },
+    nlPro: { subject: `${partner.company} heeft niet bevestigd`, body: `Dag ${request.name},\n\n${partner.company} heeft zijn kant niet afgerond binnen 3 dagen: uw akkoord met deze vakman vervalt, u bent hem niets verschuldigd.${othersLeft ? ' De andere vakmensen zijn opnieuw beschikbaar op uw pagina: u kunt een van hun prijzen aanvaarden.' : ' U kunt op uw pagina een andere vakman vragen.'}`, cta: 'Mijn pagina openen' },
+    en: { subject: `${partner.company} did not confirm`, body: `Hi ${request.name},\n\n${partner.company} did not complete their side within 3 days: your agreement with this professional is cancelled and you owe them nothing.${othersLeft ? ' The other professionals are available again on your page: you can accept one of their prices.' : ' You can ask for another professional from your page.'}`, cta: 'Open my page' },
+  }[voice(request)]
+  const { html, text } = compose({ title: T.subject, blocks: [T.body, { button: [T.cta, clientPage(request)] }] })
+  return send({ to: request.email, subject: T.subject, html, text, category: 'deal' })
+}
+
+function dealLapsedToPro(partner, request) {
+  const locale = partner.locale
+  const about = String(request.title || '').slice(0, 50)
+  const T = {
+    fr: { subject: `Accord annulé — ${about}`, title: 'L’accord est annulé', body: 'La commission n’a pas été réglée dans les 3 jours : le client peut de nouveau choisir un autre professionnel, et la commission n’est plus due.' },
+    nl: { subject: `Akkoord vervallen — ${about}`, title: 'Het akkoord is vervallen', body: 'De commissie werd niet binnen 3 dagen betaald: de klant kan opnieuw een andere vakman kiezen, en de commissie is niet meer verschuldigd.' },
+    en: { subject: `Agreement cancelled — ${about}`, title: 'The agreement is cancelled', body: 'The commission was not paid within 3 days: the client can choose another professional again, and the commission is no longer due.' },
+  }[locale]
+  const { html, text } = compose({ title: T.title, blocks: [T.body] })
+  return send({ to: partner.email, subject: T.subject, html, text, category: 'deal' })
+}
+
 /** The commission is settled (threads.releaseContacts): the one e-mail that gives the pro the client's contact details. */
 function contactsToPro(partner, request, match) {
   const locale = partner.locale
@@ -1356,6 +1381,8 @@ module.exports = {
   quoteDecisionToPro,
   dealToClient,
   contactsToPro,
+  dealLapsedToClient,
+  dealLapsedToPro,
   commissionReminder,
   commissionRate,
   prospectOutreach,
