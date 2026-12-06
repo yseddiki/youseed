@@ -17,14 +17,18 @@ const fs = require('node:fs')
 const path = require('node:path')
 const { ObjectId } = require('mongodb')
 const { ClientError, respond, siteUrl, oneOf } = require('./shared')
-const { COUNTRIES, DEFAULT_COUNTRY, SECTORS } = require('./catalog')
+const { COUNTRIES, DEFAULT_COUNTRY, SECTORS, countryOf } = require('./catalog')
 
 const DAY = 24 * 3600 * 1000
 /** A country gets its own slide in the weekly carousel from this many new pros, or with this many pros in all. */
 const OWN_SLIDE_NEW = 2
 const OWN_SLIDE_TOTAL = 5
-/** Instagram shows 10 images at most in a carousel at this size: cover, 7 countries, the others, the call to join. */
-const MAX_COUNTRY_SLIDES = 7
+/** Instagram shows 10 images at most in a carousel: cover, the garden, 6 countries, the others, the call to join. */
+const MAX_COUNTRY_SLIDES = 6
+/** Under this many new pros, the week has no cover nor country slides: a « +1 » does more harm than good. */
+const MIN_NEW_PROS_SHOWN = 3
+/** A line of activity (seeds, sprouts…) is shown only from this many: small numbers point at someone or look empty. */
+const MIN_ACTIVITY_SHOWN = 3
 /** A country can be the Thursday spotlight from this many pros, or this many requests in the last 30 days. */
 const SPOTLIGHT_PROS = 5
 const SPOTLIGHT_REQUESTS = 3
@@ -117,6 +121,43 @@ async function figures(db, days, now = new Date()) {
   }
 }
 
+/**
+ * The garden: what YouSeed did over the period, in the words of the admin's
+ * growth view. Seeds = companies we wrote to, sprouts = those who answered,
+ * plants = requests posted, flowers = quotes sent, conversations = exchanges
+ * between clients and pros on the platform, growers = active pros. Counts only,
+ * all countries together; a line under MIN_ACTIVITY_SHOWN reads 0.
+ */
+async function activity(db, days, now = new Date()) {
+  const since = new Date(now.getTime() - days * DAY)
+  const [seeds, reached, sprouts, plants, flowers, talk, growers] = await Promise.all([
+    db.collection('emails').countDocuments({ category: { $regex: '^prospection-' }, createdAt: { $gte: since }, status: { $nin: ['failed', 'sending'] } }),
+    db.collection('prospects').find({ lastSentAt: { $gte: since } }, { projection: { country: 1, region: 1 } }).toArray(),
+    db.collection('prospects').countDocuments({ repliedAt: { $gte: since } }),
+    db.collection('requests').countDocuments({ createdAt: { $gte: since }, spam: { $ne: true }, source: { $ne: 'tender' }, status: { $ne: 'unpaid' } }),
+    db.collection('messages').countDocuments({ kind: 'quote', at: { $gte: since } }),
+    db.collection('messages').aggregate([{ $match: { at: { $gte: since } } }, { $group: { _id: '$matchId', n: { $sum: 1 } } }, { $group: { _id: null, conversations: { $sum: 1 }, messages: { $sum: '$n' } } }]).toArray(),
+    db.collection('partners').countDocuments({ status: 'active' }),
+  ])
+  const countries = new Set(reached.map((p) => p.country || countryOf(p.region))).size
+  const shown = (n) => (n >= MIN_ACTIVITY_SHOWN ? n : 0)
+  const conversations = shown((talk[0] && talk[0].conversations) || 0)
+  return {
+    days,
+    seeds: shown(seeds),
+    seedCountries: shown(seeds) ? countries : 0,
+    sprouts: shown(sprouts),
+    plants: shown(plants),
+    flowers: shown(flowers),
+    conversations,
+    messages: conversations ? talk[0].messages : 0,
+    growers: shown(growers),
+  }
+}
+
+/** How many lines of the garden have something to show. */
+const gardenLines = (a) => ['seeds', 'sprouts', 'plants', 'flowers', 'conversations', 'growers'].filter((k) => a[k] > 0).length
+
 /** The milestone crossed this period, if any: the number of pros first, then of countries. */
 function milestoneOf(stats) {
   const pros = PRO_MILESTONES.filter((m) => stats.active >= m && stats.active - stats.newPros < m).pop()
@@ -144,22 +185,31 @@ async function save(db, kind, data, slides) {
 
 /**
  * POST /admin/social/weekly — Monday's carousel « YouSeed across Europe »: the
- * pros who joined in the last 7 days, country by country. Nothing to post when
- * no pro joined: an empty week is not shown.
+ * garden of the week (seeds, sprouts, plants, flowers, conversations) and the
+ * pros who joined in the last 7 days, country by country. A week with fewer
+ * than 3 new pros shows only the garden; nothing at all to post is `post: false`.
  */
 async function weekly(db) {
-  const stats = await figures(db, 7)
-  if (stats.newPros === 0) return respond(200, { ok: true, post: false, reason: 'no_new_pros', stats: { active: stats.active, countries: stats.countries } })
+  const [stats, garden] = await Promise.all([figures(db, 7), activity(db, 7)])
+  const growing = stats.newPros >= MIN_NEW_PROS_SHOWN
+  const hasGarden = gardenLines(garden) >= 2
+  if (!growing && !hasGarden) return respond(200, { ok: true, post: false, reason: 'quiet_week', stats: { active: stats.active, newPros: stats.newPros, countries: stats.countries }, garden })
 
-  const moving = stats.byCountry.filter((c) => c.newPros > 0)
+  const moving = growing ? stats.byCountry.filter((c) => c.newPros > 0) : []
   const own = moving.filter((c) => c.newPros >= OWN_SLIDE_NEW || c.active >= OWN_SLIDE_TOTAL).slice(0, MAX_COUNTRY_SLIDES)
   const others = moving.filter((c) => !own.includes(c))
   const { year, week } = isoWeek(stats.to)
-  const slides = [{ type: 'cover' }, ...own.map((c) => ({ type: 'country', code: c.code })), ...(others.length ? [{ type: 'others' }] : []), { type: 'join' }]
+  const slides = [
+    ...(growing ? [{ type: 'cover' }] : []),
+    ...(hasGarden ? [{ type: 'garden' }] : []),
+    ...own.map((c) => ({ type: 'country', code: c.code })),
+    ...(others.length ? [{ type: 'others' }] : []),
+    { type: 'join' },
+  ]
   const milestone = milestoneOf(stats)
   if (milestone) slides.push({ type: 'milestone', ...milestone })
 
-  const data = { ...stats, year, week, others: others.map((c) => c.code) }
+  const data = { ...stats, garden, year, week, others: others.map((c) => c.code) }
   const id = await save(db, 'weekly', data, slides)
   const urls = slides.map((_, i) => imageUrl(id, i))
   return respond(200, {
@@ -170,14 +220,37 @@ async function weekly(db) {
     // The carousel, in order; the milestone is a post of its own.
     carousel: urls.slice(0, milestone ? -1 : undefined),
     milestone: milestone ? { ...milestone, image: urls[urls.length - 1] } : null,
+    garden,
     stats: {
       active: stats.active,
       newPros: stats.newPros,
       countries: stats.countries,
-      newCountries: stats.newCountries,
+      newCountries: growing ? stats.newCountries : [],
       byCountry: moving.map(({ code, name, active, newPros, newSectors, requests }) => ({ code, name, active, newPros, newSectors: newSectors.map((s) => s.name), requests })),
     },
   })
+}
+
+/**
+ * GET /network — the same figures for the site's public page: the garden of the
+ * last 7 days and the pros by country. Read often, so kept for an hour.
+ */
+let networkCache = { at: 0, value: null }
+async function network(db) {
+  if (!networkCache.value || Date.now() - networkCache.at > 3600 * 1000) {
+    const [stats, garden] = await Promise.all([figures(db, 30), activity(db, 7)])
+    networkCache = {
+      at: Date.now(),
+      value: {
+        garden,
+        active: stats.active,
+        countries: stats.countries,
+        newPros30d: stats.newPros,
+        byCountry: stats.byCountry.map(({ code, active, newPros }) => ({ code, active, newPros30d: newPros })),
+      },
+    }
+  }
+  return respond(200, { ok: true, ...networkCache.value }, { 'Cache-Control': 'public, max-age=900' })
 }
 
 /**
@@ -324,6 +397,45 @@ function svgOf(background, body) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${background}"/>${body}</svg>`
 }
 
+/** The growth view's pictures, small: a seed, a sprout, a plant, a flower, a conversation, a grower. */
+function glyph(kind, x, y) {
+  const g = (body) => `<g transform="translate(${x} ${y})">${body}</g>`
+  const stem = (h) => `<rect x="29" y="${60 - h}" width="6" height="${h}" rx="3" fill="${C.ink}"/>`
+  const leaf = (side, top, fill) => (side < 0 ? `<path d="M32 ${top + 14}C20 ${top + 12} 12 ${top + 4} 11 ${top - 8}c12 0 21 8 21 ${22}Z" fill="${fill}"/>` : `<path d="M32 ${top + 14}c12-2 20-10 21-22-12 0-21 8-21 22Z" fill="${fill}"/>`)
+  switch (kind) {
+    case 'seeds':
+      return g(`<ellipse cx="32" cy="44" rx="16" ry="12" fill="${C.pollen}"/><rect x="6" y="56" width="52" height="5" rx="2.5" fill="${C.ink}" opacity="0.25"/>`)
+    case 'sprouts':
+      return g(stem(22) + leaf(-1, 34, C.indigo) + leaf(1, 34, C.leaf) + `<ellipse cx="32" cy="60" rx="8" ry="5" fill="${C.pollen}"/>`)
+    case 'plants':
+      return g(stem(46) + leaf(-1, 30, C.leaf) + leaf(1, 18, C.leaf) + leaf(-1, 8, C.indigo))
+    case 'flowers':
+      return g(
+        stem(30) +
+          [0, 72, 144, 216, 288].map((a) => `<ellipse cx="32" cy="12" rx="8" ry="11" fill="${C.bloom}" transform="rotate(${a} 32 24)"/>`).join('') +
+          `<circle cx="32" cy="24" r="7" fill="${C.pollen}"/>`,
+      )
+    case 'conversations':
+      return g(`<rect x="2" y="8" width="38" height="28" rx="12" fill="${C.indigo}"/><path d="M10 34l-4 10 12-8Z" fill="${C.indigo}"/><rect x="24" y="26" width="38" height="28" rx="12" fill="${C.leaf}"/><path d="M54 52l4 10-12-8Z" fill="${C.leaf}"/>`)
+    default:
+      return g(`<path d="M32 36C18 34 9 24 8 9c14 0 24 9 24 27Z" fill="${C.indigo}"/><path d="M32 36c14-2 23-12 24-27-14 0-24 9-24 27Z" fill="${C.leaf}"/><rect x="29" y="30" width="6" height="20" rx="3" fill="${C.ink}"/><ellipse cx="32" cy="53.5" rx="8.5" ry="6.5" fill="${C.pollen}"/>`)
+  }
+}
+
+const num = (n) => Number(n).toLocaleString('en-US')
+
+/** The lines of the garden, in the order things grow. */
+function gardenRows(a) {
+  return [
+    ['seeds', a.seeds, 'seeds sown', a.seedCountries > 1 ? `companies invited to join, in ${a.seedCountries} countries` : 'companies invited to join'],
+    ['sprouts', a.sprouts, 'sprouts', 'companies that answered us'],
+    ['plants', a.plants, 'plants', 'client requests posted'],
+    ['flowers', a.flowers, 'flowers', 'quotes sent to clients'],
+    ['conversations', a.conversations, 'conversations', `${num(a.messages)} messages between clients and pros`],
+    ['growers', a.growers, 'growers', 'verified pros answering requests'],
+  ].filter((r) => r[1] > 0)
+}
+
 function drawSlide(post, index) {
   const slide = post.slides[index]
   const d = post.data
@@ -343,6 +455,18 @@ function drawSlide(post, index) {
         text(80, 600, `${plural(d.active, 'pro', 'pros')} in ${plural(d.countries, 'country', 'countries')}`, { size: 34, fill: '#FFFFFF', opacity: 0.74 }) +
         footer(true),
     )
+  }
+
+  if (slide.type === 'garden') {
+    const rows = gardenRows(d.garden)
+    const step = rows.length > 5 ? 150 : 170
+    const body = rows
+      .map(([kind, n, label, sub], i) => {
+        const y = 330 + i * step
+        return glyph(kind, 80, y) + text(190, y + 40, `${num(n)} ${label}`, { size: 50, font: DISPLAY, weight: 700, fill: C.ink }) + text(190, y + 88, sub, { size: 30, fill: C.soft })
+      })
+      .join('')
+    return svgOf(C.air, pill(80, 90, week, { fill: C.paper, color: C.indigo }) + text(80, 250, 'This week at YouSeed', { size: 62, font: DISPLAY, weight: 700, fill: C.indigo }) + body + footer(false))
   }
 
   if (slide.type === 'country') {
@@ -454,4 +578,4 @@ async function render(svg) {
   return Buffer.from(resvg.render().asPng())
 }
 
-module.exports = { weekly, spotlight, card, figures, milestoneOf, drawSlide, render }
+module.exports = { weekly, spotlight, network, card, figures, activity, milestoneOf, drawSlide, render }

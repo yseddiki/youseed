@@ -19,11 +19,15 @@ venant d’ailleurs (site d’un pro, recherche web).
 
 Base : `https://youseed.eu/api/site/api`, en-tête `Authorization: Bearer $YOUSEED_AGENT_KEY`.
 
-- **Lundi** : `POST /admin/social/weekly` → `{ post, week, carousel: [urls], milestone, stats }`.
-  - `post: false` (aucun nouveau pro en 7 jours) : rien à publier, arrête-toi.
-  - `stats.newPros` inférieur à 3 : arrête-toi aussi, un « +1 » fait plus de mal que de bien. Écris seulement
-    « Semaine calme, pas de post. »
-  - `carousel` : les images dans l’ordre (couverture, un pays par image, « Also growing », appel aux pros).
+- **Lundi** : `POST /admin/social/weekly` → `{ post, week, carousel: [urls], milestone, garden, stats }`.
+  - `post: false` (`quiet_week`) : rien à publier, arrête-toi et écris seulement « Semaine calme, pas de post. »
+  - `carousel` : les images dans l’ordre. Couverture et pays seulement à partir de 3 nouveaux pros ; puis « This
+    week at YouSeed », le jardin de la semaine ; « Also growing » ; l’appel aux pros.
+  - `garden` : l’activité des 7 jours, tous pays confondus, avec le vocabulaire de la marque. `seeds` (graines
+    semées : entreprises à qui on a écrit, dans `seedCountries` pays), `sprouts` (pousses : celles qui ont
+    répondu), `plants` (plantes : demandes déposées), `flowers` (fleurs : devis envoyés), `conversations` et
+    `messages` (échanges entre clients et pros sur la plateforme), `growers` (nourrisseurs : pros actifs). Un 0
+    veut dire « moins de 3 » : n’en parle pas.
   - `milestone` (rare) : un palier franchi, avec son image. Il fait l’objet d’un second brouillon.
 - **Jeudi** : `POST /admin/social/spotlight '{}'` → `{ post, image, country, totals }`. Le pays est choisi à tour
   de rôle par l’API, celui mis en avant il y a le plus longtemps d’abord. `post: false` : arrête-toi.
@@ -36,10 +40,12 @@ En anglais, 60 à 110 mots, ton du brand book (`docs/brand/BRAND.md`) : direct, 
 image végétale au plus. Structure :
 
 1. Une phrase d’accroche avec le chiffre principal (`+18 verified pros joined YouSeed this week across 7 countries.`).
-2. Une ou deux phrases sur les pays qui bougent, avec les chiffres de `stats.byCountry` ou de `country`. Cite
+2. Une phrase sur le jardin quand il est dans le carrousel (`1,240 seeds sown, 37 sprouts and 11 conversations
+   between clients and pros this week.`) : on montre que YouSeed bouge.
+3. Une ou deux phrases sur les pays qui bougent, avec les chiffres de `stats.byCountry` ou de `country`. Cite
    plusieurs pays quand il y en a ; un nouveau pays (`stats.newCountries`) mérite son « welcome ».
-3. L’appel aux pros : `Are you a pro? Joining is free and your first 2 requests are on us. Link in bio.`
-4. 3 à 5 hashtags : `#YouSeed` + le pays ou `#Europe` + un métier présent dans les chiffres.
+4. L’appel aux pros : `Are you a pro? Joining is free and your first 2 requests are on us. Link in bio.`
+5. 3 à 5 hashtags : `#YouSeed` + le pays ou `#Europe` + un métier présent dans les chiffres.
 
 Interdit : promettre un délai ou un nombre de clients, écrire « free » sans « to join » (les contacts suivants sont
 payants), inventer une tendance, nommer quelqu’un, écrire en français.

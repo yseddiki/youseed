@@ -42,6 +42,8 @@ const PUBLIC_ROUTES = {
   'POST /sendgrid/events': (db, input) => prospects.sendgridEvents(db, input),
   // Images of the posts prepared for our networks: the signed address is the credential (Metricool copies them).
   'GET /social/card': (db, input) => social.card(db, input),
+  // « Le jardin de la semaine » on the home page: the same aggregated figures as the Monday post.
+  'GET /network': (db) => social.network(db),
 }
 
 // Signed-in pro (session token from the e-mail link).
