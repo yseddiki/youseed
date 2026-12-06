@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Composer, Messages, QuoteCard, type ThreadLabels } from '../components/thread/Thread'
 import { formatWhen, type Quote, type ThreadMessage } from '../components/thread/types'
@@ -27,7 +27,7 @@ interface Pro {
 }
 
 interface ClientData {
-  request: { title: string; description: string; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; dead?: boolean; formal: boolean; replacementsLeft: number; search?: { express?: boolean; notified: number; paying: boolean; paid: boolean; openUntil: string | null } }
+  request: { title: string; description: string; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; dead?: boolean; analysis?: { status: 'offer' | 'pending' | 'done' | 'refunded'; cents?: number; text?: string } | null; formal: boolean; replacementsLeft: number; search?: { express?: boolean; notified: number; paying: boolean; paid: boolean; openUntil: string | null } }
   pros: Pro[]
   /** The same person's requests (this one included), newest first. */
   plants?: { t: string; current: boolean; title: string; sector: string; region: string; createdAt: string; pros: number; state: 'searching' | 'talking' | 'chosen' | 'dead' }[]
@@ -79,7 +79,7 @@ export function ClientPage() {
   useEffect(load, [load])
 
   // Just paid: the request is planted within seconds (Stripe webhook, then the list), so look again soon.
-  const paying = Boolean(data?.request.search?.paying)
+  const paying = Boolean(data?.request.search?.paying) || data?.request.analysis?.status === 'pending'
   useEffect(() => {
     const timer = window.setInterval(() => document.visibilityState === 'visible' && load(), paying ? 4000 : REFRESH_MS)
     return () => window.clearInterval(timer)
@@ -294,6 +294,8 @@ export function ClientPage() {
         </section>
       )}
 
+      {request.analysis && <Analysis analysis={request.analysis} formalVoice={request.formal} token={token} />}
+
       {/* « Mes plantes »: every request of this person, and a way to plant another. */}
       <section className={styles.plants} aria-labelledby="client-plants">
         <h2 id="client-plants">{c.plantsTitle}</h2>
@@ -507,5 +509,58 @@ function ProBlock({ pro, c, busy, confirming, onConfirm, onMessage, onDecide, on
 
       {open && <Composer label={c.messageLabel} placeholder={c.messagePlaceholder} send={c.send} disabled={busy} onSend={onMessage} suggestions={c.suggestions} suggestLabel={c.suggestLabel} />}
     </article>
+  )
+}
+
+/** The paid AI price analysis: the offer (with the immediate-delivery box), the wait, then the text. */
+function Analysis({ analysis, formalVoice, token }: { analysis: NonNullable<ClientData['request']['analysis']>; formalVoice: boolean; token: string }) {
+  const { t, locale } = useI18n()
+  const a = (formalVoice ? formalClientArea[locale] : t.clientArea).analysis
+  const [waiver, setWaiver] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function pay(event: FormEvent) {
+    event.preventDefault()
+    setBusy(true)
+    try {
+      const res = await apiPost<{ url: string }>('/client/analysis/checkout', { t: token, waiver })
+      window.location.assign(res.url)
+    } catch (err) {
+      setBusy(false)
+      setError(errorText(err, t.errors, t.common.genericError))
+    }
+  }
+
+  return (
+    <section className={styles.analysis} aria-labelledby="client-analysis">
+      <h2 id="client-analysis">{a.title}</h2>
+      {analysis.status === 'done' ? (
+        <>
+          <p className={styles.analysisText}>{analysis.text}</p>
+          <p className="muted">{a.disclaimer}</p>
+        </>
+      ) : analysis.status === 'pending' ? (
+        <p className="notice">{a.pending}</p>
+      ) : analysis.status === 'refunded' ? (
+        <p className="notice">{a.refunded}</p>
+      ) : (
+        <form onSubmit={pay}>
+          <p>{a.offer(euros(analysis.cents ?? 500, locale))}</p>
+          <label className="check">
+            <input type="checkbox" required checked={waiver} onChange={(e) => setWaiver(e.target.checked)} />
+            <span>{a.waiver}</span>
+          </label>
+          {error && (
+            <p className="notice notice-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button type="submit" className="btn btn-ink" disabled={busy || !waiver}>
+            {a.button(euros(analysis.cents ?? 500, locale))}
+          </button>
+        </form>
+      )}
+    </section>
   )
 }

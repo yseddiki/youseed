@@ -251,6 +251,8 @@ async function clientView(db, input) {
       formal: Boolean(request.requesterType && request.requesterType !== 'particulier'),
       // How many more times the client may swap a declined pro for another one.
       replacementsLeft: Math.max(0, MAX_REPLACEMENTS_PER_REQUEST - (request.replacements || 0)),
+      // The paid AI price analysis: offered, being written, or its text (analysis.js).
+      analysis: require('./analysis').shape(request),
       // Five pros had it and every quote was declined: the request is over.
       dead: request.status === 'dead',
       // The search, as the seed picture shows it: pros told (a count), whether the 1 € is in and the list still open.

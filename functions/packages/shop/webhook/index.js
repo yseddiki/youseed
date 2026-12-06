@@ -110,6 +110,27 @@ async function settleClientFee(session) {
   return true
 }
 
+/**
+ * A client paid for the AI price analysis of their request (site analysis.checkout, `kind: client_analysis`):
+ * marked `paid`, once. The site's run (triggered right after) writes the analysis.
+ */
+async function settleClientAnalysis(session) {
+  const meta = session.metadata || {}
+  if (!ObjectId.isValid(meta.requestId)) return false
+  const db = await getDb()
+  const requestId = new ObjectId(meta.requestId)
+  const now = new Date()
+  try {
+    await db.collection('ledger').insertOne({ kind: 'client_analysis', requestId, deltaCents: 0, paidCents: session.amount_total || 0, stripeSessionId: session.id, at: now })
+  } catch (err) {
+    if (err && err.code === 11000) return false
+    throw err
+  }
+  const paymentIntent = typeof session.payment_intent === 'string' ? session.payment_intent : (session.payment_intent && session.payment_intent.id) || ''
+  await db.collection('requests').updateOne({ _id: requestId, 'analysis.status': { $in: [null, 'asked'] } }, { $set: { analysis: { status: 'paid', paidAt: now, paidCents: session.amount_total || 0, paymentIntent, tries: 0 }, updatedAt: now } })
+  return true
+}
+
 /** Lets waiting requests reach the pro who just topped up or settled an overdue commission (best effort). */
 async function triggerRematch() {
   const site = (process.env.SITE_URL || '').replace(/\/$/, '')
@@ -146,7 +167,7 @@ exports.main = async function main(event) {
       // The Stripe account is shared with other projects: their sessions reach this endpoint too.
       if (session.payment_status === 'paid' && (session.metadata || {}).app === 'youseed') {
         const kind = (session.metadata || {}).kind
-        const settle = kind === 'commission' ? settleCommission : kind === 'client_fee' ? settleClientFee : creditWallet
+        const settle = kind === 'commission' ? settleCommission : kind === 'client_fee' ? settleClientFee : kind === 'client_analysis' ? settleClientAnalysis : creditWallet
         if (await settle(session)) await triggerRematch()
       }
     }

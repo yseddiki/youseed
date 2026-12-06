@@ -2,6 +2,7 @@ const { getDb } = require('./db')
 const { ClientError, respond } = require('./shared')
 const requests = require('./requests')
 const partners = require('./partners')
+const analysis = require('./analysis')
 const prospects = require('./prospects')
 const admin = require('./admin')
 const crm = require('./crm')
@@ -10,6 +11,7 @@ const threads = require('./threads')
 
 const PUBLIC_ROUTES = {
   'POST /requests': (db, input, headers) => requests.submit(db, input, headers),
+  'POST /client/analysis/checkout': (db, input, headers) => analysis.checkout(db, input, headers),
   'GET /coverage': (db, input, headers) => partners.coverage(db, input, headers),
   'POST /requests/checkout': (db, input, headers) => requests.checkout(db, input, headers),
   'POST /contact': (db, input, headers) => crm.contactForm(db, input, headers),

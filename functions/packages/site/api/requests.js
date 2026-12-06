@@ -313,7 +313,9 @@ async function rematch(db) {
   const contacts = await require('./threads').releaseContacts(db)
   // Accepted quotes whose commission was not paid in time lapse: the client can choose again.
   const lapsed = await require('./threads').expireDeals(db)
-  return respond(200, { ok: true, fees, contacts, lapsed, ...(await rematchOpen(db)) })
+  // AI price analyses paid since the last run are written (analysis.js).
+  const analyses = await require('./analysis').run(db)
+  return respond(200, { ok: true, fees, contacts, lapsed, analyses, ...(await rematchOpen(db)) })
 }
 
 /** POST /admin/requests/spam { id, spam } */
