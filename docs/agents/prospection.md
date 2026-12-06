@@ -28,6 +28,12 @@ Clés agents. Les réponses des prospects sont traitées par un autre agent (`do
 > (2) les cinq métiers du « quotidien » (serrurerie, plomberie, electricite, chauffagiste, demenagement), qui n’ont
 > encore aucun prospect, dans les grandes villes d’abord (Bruxelles, Anvers, Gand, Liège, Charleroi, Namur, Louvain,
 > Bruges, Mons, Hasselt) ; (3) les provinces où un pro est déjà actif (`activePartners ≥ 1`), pour les autres métiers.
+>
+> **Bruxelles d’abord (Youssef, 7 décembre 2026).** Une place de marché démarre là où pros et demandes se
+> rencontrent vite : tant que Bruxelles (`region: bruxelles`) n’a pas au moins 20 pros actifs, chaque passage
+> commence par les cellules de Bruxelles, tous métiers, après les seules demandes en attente (1). Au moins la
+> moitié des ajouts du passage vont à Bruxelles tant qu’il y reste des entreprises à trouver. Le reste du pays et
+> l’Europe continuent derrière, avec les mêmes règles.
 
 
 > **Cette tâche couvre la Belgique.** `GET /admin/insights` renvoie les cellules belges. Les autres pays ouverts à la prospection (la liste `open` de `GET /admin/insights` : France, Irlande, Suède, Finlande, Luxembourg, Lettonie, Lituanie, Hongrie, Slovénie, Croatie, Slovaquie) ont leur propre tâche : `docs/agents/prospection-europe.md`. L’API refuse tout prospect d’un pays fermé (`rejected:country_closed_to_prospecting`).

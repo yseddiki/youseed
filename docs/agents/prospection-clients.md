@@ -33,6 +33,10 @@ notre e-mail (`prosContacted`), ou un pro y est actif. La demande d’un client 
 ces pros s’inscrivent. Pour le développement web, qui se fait à distance, c’est tout le pays qui s’ouvre.
 L’API refuse le reste (`rejected:no_pro_contacted_yet`) : ne contourne pas, passe à une autre cellule.
 
+**Bruxelles d’abord (Youssef, 7 décembre 2026)** : parmi les cellules ouvertes, celles de Bruxelles
+(`region: bruxelles`) passent avant les autres, à rang égal ci-dessous. Syndics et prescripteurs bruxellois en
+priorité.
+
 Ordre, sans exception :
 1. **Toutes les cellules avec au moins un pro actif** (`activePartners ≥ 1`), la plus grande `activePartners`
    d’abord. Jusqu’à 50 organisations par cellule : ces pros attendent des demandes, chaque client trouvé ici peut

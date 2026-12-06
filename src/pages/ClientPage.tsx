@@ -28,7 +28,7 @@ interface Pro {
 }
 
 interface ClientData {
-  request: { title: string; description: string; photos?: string[]; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; pool?: number; dead?: boolean; analysis?: { status: 'offer' | 'pending' | 'done'; cents?: number; text?: string } | null; formal: boolean; replacementsLeft: number; search?: { express?: boolean; notified: number; paying: boolean; paid: boolean; openUntil: string | null } }
+  request: { title: string; description: string; photos?: string[]; sector: string; region: string; postalCode: string; createdAt: string; decided: boolean; pool?: number; dead?: boolean; analysis?: { status: 'offer' | 'pending' | 'done'; cents?: number; text?: string } | null; formal: boolean; replacementsLeft: number; search?: { express?: boolean; notified: number; called?: number; paying: boolean; paid: boolean; openUntil: string | null } }
   pros: Pro[]
   /** The same person's requests (this one included), newest first. */
   plants?: { t: string; current: boolean; title: string; sector: string; region: string; createdAt: string; pros: number; state: 'searching' | 'talking' | 'chosen' | 'dead' }[]
@@ -219,6 +219,7 @@ export function ClientPage() {
             label={c.seedLabel(region ? tr(region.name) : request.region)}
           />
           {!request.decided && talking < (request.pool ?? 3) && <p>{request.search?.paying ? c.paying : c.seen(request.search?.notified ?? 0)}</p>}
+          {!request.decided && !request.search?.paying && (request.search?.called ?? 0) > 0 && <p>{c.called(request.search?.called ?? 0)}</p>}
         </section>
       )}
 

@@ -68,6 +68,8 @@ async function leadCall(db, partner, request) {
     })
     const body = await res.json().catch(() => ({}))
     await db.collection('calls').updateOne({ _id: log._id }, { $set: { status: res.ok ? 'placed' : 'failed', httpStatus: res.status, conversationId: body.conversation_id || '' } })
+    // The client's page says how many pros were called for their request (a number, never who).
+    if (res.ok) await db.collection('requests').updateOne({ _id: request._id }, { $inc: { calledCount: 1 } })
     return { called: res.ok }
   } catch (err) {
     await db.collection('calls').updateOne({ _id: log._id }, { $set: { status: 'failed', error: String(err && err.message).slice(0, 200) } })
