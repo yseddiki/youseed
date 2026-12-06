@@ -422,7 +422,7 @@ const COMMISSION_BP = 500
  * first when requests are handed out and announced. The rate is frozen on the match when he receives the request.
  * Keep in sync with src/data/sectors.ts.
  */
-const COMMISSION_STEPS_BP = [500, 700, 1000]
+const COMMISSION_STEPS_BP = [500, 700, 1000, 1500]
 const commissionOf = (partner) => (partner && COMMISSION_STEPS_BP.includes(partner.commissionBp) ? partner.commissionBp : COMMISSION_BP)
 /** Days a pro has to pay a commission before new requests stop arriving. */
 const COMMISSION_DUE_DAYS = 14

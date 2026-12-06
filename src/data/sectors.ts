@@ -1143,7 +1143,7 @@ export function leadPriceFor(sector: Sector, country: CountryCode): number {
 export const COMMISSION_BP = 500
 
 /** Rates a pro may choose: the base one, or a higher one that puts him first when requests are handed out. Same list in catalog.js. */
-export const COMMISSION_STEPS_BP = [500, 700, 1000]
+export const COMMISSION_STEPS_BP = [500, 700, 1000, 1500]
 
 /** Days a pro has to pay a commission before new requests stop arriving. */
 export const COMMISSION_DUE_DAYS = 14
