@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Composer, Messages, QuoteCard, type ThreadLabels } from '../components/thread/Thread'
 import { dateLocale, type Quote, type ThreadMessage } from '../components/thread/types'
 import { Photos } from '../components/common/Photos'
-import { COMMISSION_BP, COMMISSION_STEPS_BP, COMMISSION_SUCCESS_BP, PACKS, TEST_PACK, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, regionsOf } from '../data/sectors'
+import { COMMISSION_BP, COMMISSION_STEPS_BP, COMMISSION_SUCCESS_BP, VISIT_CENTS, PACKS, TEST_PACK, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, regionsOf } from '../data/sectors'
 import { ApiError, apiGet, apiPost, errorText, store } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
@@ -94,7 +94,7 @@ interface Lead {
     sourceUrl: string
   }
   /** null for public tenders: there is nobody to write to. */
-  thread: { state: 'open' | 'won' | 'lost' | 'closed'; messages: ThreadMessage[]; quote: Quote | null; commissionBp?: number; smartPending?: boolean } | null
+  thread: { state: 'open' | 'won' | 'lost' | 'closed'; messages: ThreadMessage[]; quote: Quote | null; visit?: 'asked' | 'accepted' | 'declined' | null; commissionBp?: number; smartPending?: boolean } | null
   /** The client's details, once they accepted this pro's quote. */
   contact: { name: string; organisation: string; email: string; phone: string } | null
   commission: { cents: number; status: 'due' | 'paid' | 'waived'; dueAt: string } | null
@@ -487,6 +487,7 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
                 onQuote={(amount, description) => post('/pros/quote', { matchId: lead.matchId, amount, description })}
                 onSmartQuote={(amount, hints) => post('/pros/quote/smart', { matchId: lead.matchId, amount, hints })}
                 onPayCommission={() => checkout('/pros/commission/checkout', { matchId: lead.matchId })}
+                onVisit={() => void post('/pros/visit', { matchId: lead.matchId })}
                 loadPhoto={async (id) => (await apiGet<{ data: string }>('/pros/photo', { matchId: lead.matchId, id }, session)).data}
               />
             ))}
@@ -595,9 +596,10 @@ interface LeadCardProps {
   onSmartQuote: (amount: number, hints: string) => Promise<boolean>
   onPayCommission: () => void
   loadPhoto: (id: string) => Promise<string>
+  onVisit: () => void
 }
 
-function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onSmartQuote, onPayCommission, loadPhoto }: LeadCardProps) {
+function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onSmartQuote, onPayCommission, loadPhoto, onVisit }: LeadCardProps) {
   const { t, tr, locale } = useI18n()
   const p = t.proArea
   const r = lead.request
@@ -707,6 +709,17 @@ function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onSmart
             )}
             {open && <Composer label={p.messageLabel} placeholder={p.messagePlaceholder} send={p.send} disabled={busy} onSend={onMessage} />}
             {open && thread.smartPending && <p className="notice">{p.smartPending}</p>}
+            {/* Cannot price it from the description and the photos: ask to come and see (paid only if the client agrees). */}
+            {open && canQuote && r.source !== 'tender' && !thread.visit && (
+              <div>
+                <p className="muted">{p.visitHint(euros(VISIT_CENTS, locale))}</p>
+                <button type="button" className="btn btn-ghost btn-small" disabled={busy} onClick={onVisit}>
+                  {p.visitButton(euros(VISIT_CENTS, locale))}
+                </button>
+              </div>
+            )}
+            {open && thread.visit === 'asked' && <p className="notice">{p.visitAsked}</p>}
+            {open && thread.visit === 'declined' && <p className="muted">{p.visitDeclined}</p>}
             {open && !thread.smartPending && (canQuote ? <QuoteForm replacing={Boolean(thread.quote)} commissionBp={thread.commissionBp} busy={busy} onQuote={onQuote} onSmartQuote={onSmartQuote} /> : <p className="muted">{p.profileNeeded}</p>)}
           </div>
         </details>

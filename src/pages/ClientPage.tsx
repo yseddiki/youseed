@@ -22,7 +22,7 @@ interface Pro {
   rating: { average: number; count: number } | null
   /** The client's own mark for the pro they chose. */
   review: { rating: number; text: string } | null
-  thread: { state: 'open' | 'accepted' | 'closed'; messages: ThreadMessage[]; quote: Quote | null }
+  thread: { state: 'open' | 'accepted' | 'closed'; messages: ThreadMessage[]; quote: Quote | null; visit?: 'asked' | 'accepted' | 'declined' | null }
   /** Only for the pro whose quote was accepted. */
   contact: { company: string; contactName: string; phone: string; email: string; website: string; vat: string } | null
 }
@@ -168,7 +168,8 @@ export function ClientPage() {
   const counts = ['', pros.length ? `${Math.min(3, request.decided ? pros.length : talking)}/3` : '', quotes ? String(quotes) : '', '']
   const current = reached.lastIndexOf(true)
   // Accepted, but the pro has not paid the commission yet: no contact details to call with.
-  const exchanged = pros.some((p) => p.contact)
+  // A visit also shows a pro's contact details: only the chosen pro's count here.
+  const exchanged = pros.some((p) => p.contact && p.thread.state === 'accepted')
   const now = request.decided ? (exchanged ? c.nowDecided : c.nowCommission) : pending > 0 ? c.nowQuotes(pending) : talking > 0 ? c.nowWaiting(talking) : c.nowSearching
   // Prices still on the table (not declined, conversation not closed), cheapest first.
   const priced = pros.filter((p) => p.thread.quote && p.thread.quote.status !== 'declined' && p.thread.state !== 'closed').sort((x, y) => x.thread.quote!.amountCents - y.thread.quote!.amountCents)
@@ -300,6 +301,7 @@ export function ClientPage() {
                 return ok
               }}
               onReplace={request.replacementsLeft > 0 && !request.decided ? () => replace(pro.matchId) : undefined}
+              onVisit={(accept) => post('/client/visit', { matchId: pro.matchId, accept })}
               onReview={(rating, text, paidAmount) => post('/client/review', { matchId: pro.matchId, rating, text, ...(paidAmount ? { paidAmount } : {}) })}
             />
           ))}
@@ -346,10 +348,11 @@ interface ProBlockProps {
   onDecide: (accept: boolean) => Promise<boolean>
   /** Set while the client may still swap this pro for another one (after declining their quote). */
   onReplace?: () => Promise<boolean>
+  onVisit?: (accept: boolean) => Promise<boolean>
   onReview: (rating: number, text: string, paidAmount: number) => Promise<boolean>
 }
 
-function ProBlock({ pro, c, busy, confirming, onConfirm, onMessage, onDecide, onReplace, onReview }: ProBlockProps) {
+function ProBlock({ pro, c, busy, confirming, onConfirm, onMessage, onDecide, onReplace, onVisit, onReview }: ProBlockProps) {
   const { locale } = useI18n()
   const [stars, setStars] = useState(0)
   const [word, setWord] = useState('')
@@ -385,6 +388,22 @@ function ProBlock({ pro, c, busy, confirming, onConfirm, onMessage, onDecide, on
       </div>
 
       {thread.state === 'accepted' && !contact && <p className="notice">{c.waitingContacts(pro.company)}</p>}
+
+      {/* The pro asks to come and see before pricing: the client's yes exchanges the contact details with that pro only. */}
+      {thread.state === 'open' && thread.visit === 'asked' && onVisit && (
+        <div className="notice">
+          <strong>{c.visitTitle(pro.company)}</strong>
+          <p>{c.visitBody}</p>
+          <div>
+            <button type="button" className="btn btn-ink btn-small" disabled={busy} onClick={() => void onVisit(true)}>
+              {c.visitYes}
+            </button>{' '}
+            <button type="button" className="btn btn-ghost btn-small" disabled={busy} onClick={() => void onVisit(false)}>
+              {c.visitNo}
+            </button>
+          </div>
+        </div>
+      )}
 
       {contact && (
         <div className={styles.contact}>

@@ -1246,6 +1246,32 @@ function dealLapsedToClient(request, partner, othersLeft) {
   return send({ to: request.email, subject: T.subject, html, text, category: 'deal' })
 }
 
+/** A pro asks to come and see before giving a price: the client says yes or no on their page. */
+function visitToClient(request, partner) {
+  const T = {
+    fr: { subject: `${partner.company} propose de venir voir`, body: `Bonjour ${request.name},\n\n${partner.company} préfère voir sur place avant de te donner son prix. Si tu es d’accord, vous recevez chacun les coordonnées de l’autre pour fixer le rendez-vous. Si tu préfères un prix sur photos, refuse simplement.`, cta: 'Répondre sur ma page' },
+    frPro: { subject: `${partner.company} propose de venir voir`, body: `Bonjour ${request.name},\n\n${partner.company} préfère voir sur place avant de vous donner son prix. Si vous êtes d’accord, vous recevez chacun les coordonnées de l’autre pour fixer le rendez-vous. Si vous préférez un prix sur photos, refusez simplement.`, cta: 'Répondre sur ma page' },
+    nl: { subject: `${partner.company} wil komen kijken`, body: `Hallo ${request.name},\n\n${partner.company} komt liever ter plaatse kijken voor hij je zijn prijs geeft. Ga je akkoord, dan krijgen jullie elkaars contactgegevens om af te spreken. Heb je liever een prijs op basis van foto’s, weiger dan gewoon.`, cta: 'Antwoorden op mijn pagina' },
+    nlPro: { subject: `${partner.company} wil komen kijken`, body: `Dag ${request.name},\n\n${partner.company} komt liever ter plaatse kijken voor hij u zijn prijs geeft. Gaat u akkoord, dan krijgt u elkaars contactgegevens om af te spreken. Hebt u liever een prijs op basis van foto’s, weiger dan gewoon.`, cta: 'Antwoorden op mijn pagina' },
+    en: { subject: `${partner.company} would like to come and see`, body: `Hi ${request.name},\n\n${partner.company} would rather see the job on site before giving you a price. If you agree, you each receive the other’s contact details to set a time. If you prefer a price from photos, simply decline.`, cta: 'Answer on my page' },
+  }[voice(request)]
+  const { html, text } = compose({ title: T.subject, blocks: [T.body, { button: [T.cta, clientPage(request)] }] })
+  return send({ to: request.email, subject: T.subject, html, text, category: 'thread' })
+}
+
+/** The client agreed to the visit: the pro finds the contact details in his space (never in this e-mail). */
+function visitAcceptedToPro(partner, request) {
+  const about = String(request.title || '').slice(0, 50)
+  const all = {
+    fr: { subject: `Visite acceptée — ${about}`, title: 'Le client accepte votre visite', body: 'Ses coordonnées sont maintenant dans votre espace pro : appelez-le pour fixer le rendez-vous. La visite a été débitée de votre solde ; elle sera déduite de la commission si le client accepte ensuite votre devis sur YouSeed.' },
+    nl: { subject: `Bezoek aanvaard — ${about}`, title: 'De klant aanvaardt uw bezoek', body: 'Zijn contactgegevens staan nu in uw vakmanzone: bel hem om af te spreken. Het bezoek is van uw saldo afgehouden; het wordt van de commissie afgetrokken als de klant daarna uw offerte via YouSeed aanvaardt.' },
+    en: { subject: `Visit accepted — ${about}`, title: 'The client accepts your visit', body: 'Their contact details are now in your pro area: call them to set a time. The visit was taken from your balance; it comes off the commission if the client then accepts your quote on YouSeed.' },
+  }
+  const T = all[partner.locale] || all.en
+  const { html, text } = compose({ title: T.title, blocks: [T.body] })
+  return send({ to: partner.email, subject: T.subject, html, text, category: 'thread' })
+}
+
 function dealLapsedToPro(partner, request) {
   const locale = partner.locale
   const about = String(request.title || '').slice(0, 50)
@@ -1386,6 +1412,8 @@ module.exports = {
   contactsToPro,
   dealLapsedToClient,
   dealLapsedToPro,
+  visitToClient,
+  visitAcceptedToPro,
   commissionReminder,
   commissionRate,
   prospectOutreach,

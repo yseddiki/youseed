@@ -1,5 +1,5 @@
 const { ObjectId } = require('mongodb')
-const { COMMISSION_BP, COMMISSION_STEPS_BP, COMMISSION_DUE_DAYS, MAX_REPLACEMENTS_PER_REQUEST } = require('./catalog')
+const { COMMISSION_BP, COMMISSION_STEPS_BP, VISIT_CENTS, COMMISSION_DUE_DAYS, MAX_REPLACEMENTS_PER_REQUEST } = require('./catalog')
 const { ClientError, respond, str, throttle, siteUrl, maskContacts } = require('./shared')
 const mail = require('./mail')
 
@@ -52,6 +52,8 @@ function clientState(match, request) {
  */
 function revealed(match) {
   const deal = match.deal
+  // A visit on site the client agreed to and the pro paid for: both have each other's details from then on.
+  if (match.visit && match.visit.status === 'accepted') return true
   return Boolean(deal && (!deal.gated || deal.commissionStatus !== 'due'))
 }
 
@@ -195,6 +197,54 @@ async function proSmartQuote(db, partner, input) {
 }
 
 /** The written smart quote arrives (analysis.submit): it becomes the pro's quote, if the conversation is still open. */
+/**
+ * POST /pros/visit { matchId } — the pro cannot price the job from the description and the photos: he asks to
+ * come and see. Nothing is paid yet; the client decides (clientVisit).
+ */
+async function proVisit(db, partner, input) {
+  const { match, request, state } = await loadForPro(db, partner, input)
+  if (state !== 'open') throw new ClientError(400, 'thread_closed')
+  if (request.source === 'tender') throw new ClientError(400, 'thread_closed')
+  if (!partner.vat || !partner.phone) throw new ClientError(400, 'profile_incomplete')
+  if (match.visit) throw new ClientError(400, 'visit_asked')
+  if ((partner.balanceCents || 0) < VISIT_CENTS) throw new ClientError(400, 'insufficient_balance')
+  const asked = await db.collection('matches').updateOne({ _id: match._id, visit: { $exists: false } }, { $set: { visit: { status: 'asked', at: new Date() } } })
+  if (!asked.modifiedCount) throw new ClientError(400, 'visit_asked')
+  await addMessage(db, match, 'system', 'visit_asked', '')
+  await notify(mail.visitToClient(request, partner), 'visit')
+  return respond(200, { ok: true })
+}
+
+/**
+ * POST /client/visit { t, matchId, accept } — the client agrees (or not) that this pro comes over. On a yes the
+ * pro's balance pays the visit and both sides see each other's contact details (`revealed`): it is the only
+ * way to get them before a quote is accepted.
+ */
+async function clientVisit(db, input) {
+  const { request, match, partner, state } = await loadForClient(db, input)
+  if (state !== 'open') throw new ClientError(400, 'thread_closed')
+  if (!match.visit || match.visit.status !== 'asked') throw new ClientError(400, 'no_visit')
+  const now = new Date()
+  const matches = db.collection('matches')
+  if (input.accept !== true) {
+    await matches.updateOne({ _id: match._id, 'visit.status': 'asked' }, { $set: { 'visit.status': 'declined', 'visit.decidedAt': now } })
+    await addMessage(db, match, 'system', 'visit_declined', '')
+    return respond(200, { ok: true })
+  }
+  const paid = await db.collection('partners').updateOne({ _id: partner._id, balanceCents: { $gte: VISIT_CENTS } }, { $inc: { balanceCents: -VISIT_CENTS } })
+  if (!paid.modifiedCount) throw new ClientError(400, 'visit_unpaid')
+  const set = await matches.updateOne({ _id: match._id, 'visit.status': 'asked' }, { $set: { 'visit.status': 'accepted', 'visit.paidCents': VISIT_CENTS, 'visit.decidedAt': now } })
+  if (!set.modifiedCount) {
+    // Two clicks at once: the second one gives the money back.
+    await db.collection('partners').updateOne({ _id: partner._id }, { $inc: { balanceCents: VISIT_CENTS } })
+    throw new ClientError(400, 'no_visit')
+  }
+  await db.collection('ledger').insertOne({ partnerId: partner._id, kind: 'visit', deltaCents: -VISIT_CENTS, matchId: match._id, at: now })
+  await addMessage(db, match, 'system', 'visit_accepted', '')
+  await notify(mail.visitAcceptedToPro(partner, request), 'visit')
+  return respond(200, { ok: true })
+}
+
 async function deliverSmartQuote(db, matchId, text) {
   const match = await db.collection('matches').findOneAndUpdate({ _id: matchId, 'smartQuote.status': 'paid' }, { $set: { 'smartQuote.status': 'done', 'smartQuote.doneAt': new Date() } })
   if (!match) return false
@@ -213,7 +263,7 @@ async function proThreads(db, matches) {
     if (request.source === 'tender') return { thread: null, contact: null, commission: null }
     const state = proState(match, request)
     return {
-      thread: { state, messages: byMatch.get(String(match._id)) || [], quote: quoteShape(match.quote), commissionBp: COMMISSION_STEPS_BP.includes(match.commissionBp) ? match.commissionBp : COMMISSION_BP, smartPending: Boolean(match.smartQuote && match.smartQuote.status === 'paid') },
+      thread: { state, messages: byMatch.get(String(match._id)) || [], quote: quoteShape(match.quote), visit: match.visit ? match.visit.status : null, commissionBp: COMMISSION_STEPS_BP.includes(match.commissionBp) ? match.commissionBp : COMMISSION_BP, smartPending: Boolean(match.smartQuote && match.smartQuote.status === 'paid') },
       contact: revealed(match) ? { name: request.name, organisation: request.organisation || '', email: request.email, phone: request.phone } : null,
       commission: commissionShape(match),
     }
@@ -322,7 +372,7 @@ async function clientView(db, input) {
           rating: ratings.get(String(m.partnerId)) || null,
           // The client's own mark, once the quote is accepted: given once.
           review: m.review ? { rating: m.review.rating, text: m.review.text || '' } : null,
-          thread: { state, messages: byMatch.get(String(m._id)) || [], quote: quoteShape(m.quote) },
+          thread: { state, messages: byMatch.get(String(m._id)) || [], quote: quoteShape(m.quote), visit: m.visit ? m.visit.status : null },
           contact: revealed(m) ? { company: m.p.company, contactName: m.p.contactName, phone: m.p.phone, email: m.p.email, website: m.p.website || '', vat: m.p.vat } : null,
         }
       }),
@@ -375,11 +425,18 @@ async function clientQuote(db, input) {
   const amountCents = match.quote.amountCents
   // The rate the pro had when he received the request (never below the base one).
   const dealBp = COMMISSION_STEPS_BP.includes(match.commissionBp) ? match.commissionBp : COMMISSION_BP
+  const visitPaid = match.visit && match.visit.status === 'accepted' ? match.visit.paidCents || 0 : 0
+  // Below 0,50 € a card payment is not possible: it counts as nothing.
+  const left = Math.round((amountCents * dealBp) / 10000) - visitPaid
+  const owed = left >= 50 ? left : 0
   const deal = {
     amountCents,
     commissionBp: dealBp,
-    commissionCents: Math.round((amountCents * dealBp) / 10000),
-    commissionStatus: 'due',
+    // What the pro paid for a visit on this request comes off the commission.
+    commissionCents: owed,
+    ...(visitPaid ? { visitDeductedCents: visitPaid } : {}),
+    // Nothing left to pay once the visit is deducted (a small job): the commission is settled as it is.
+    commissionStatus: owed > 0 ? 'due' : 'waived',
     // The contact details wait for the commission (see `revealed`).
     gated: true,
     // Three days to pay: after that the agreement lapses and the client chooses again (`expireDeals`).
@@ -611,6 +668,8 @@ async function releaseContacts(db) {
 module.exports = {
   proSmartQuote,
   deliverSmartQuote,
+  proVisit,
+  clientVisit,
   SMART_QUOTE_CENTS,
   releaseContacts,
   expireDeals,

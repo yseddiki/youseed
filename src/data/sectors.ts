@@ -1115,6 +1115,9 @@ export const PACKS = [
 /** Free contacts given to a pro when their account is activated. */
 export const WELCOME_LEADS = 2
 
+/** What a pro pays for a visit on site the client agreed to (excl. VAT). Same value in catalog.js. */
+export const VISIT_CENTS = 1000
+
 /** A request is shared with at most this many pros. */
 export const MAX_PROS_PER_REQUEST = 3
 

@@ -432,6 +432,12 @@ const commissionOf = (partner) => (partner && COMMISSION_STEPS_BP.includes(partn
 const COMMISSION_DUE_DAYS = 14
 
 const WELCOME_LEADS = 2
+/**
+ * A visit on site before the quote: the pro asks, the client agrees, the pro pays this from his balance (excl. VAT)
+ * and both get each other's contact details. Deducted from the commission if a quote is accepted afterwards.
+ * Keep in sync with src/data/sectors.ts.
+ */
+const VISIT_CENTS = 1000
 const MAX_PROS_PER_REQUEST = 3
 /** After declining a quote, a client may ask for another pro in that pro's place — this many times per request. */
 const MAX_REPLACEMENTS_PER_REQUEST = 2
@@ -460,6 +466,7 @@ module.exports = {
   WELCOME_LEADS,
   COMMISSION_BP,
   COMMISSION_STEPS_BP,
+  VISIT_CENTS,
   COMMISSION_SUCCESS_BP,
   SUCCESS_IDLE_MAX,
   commissionOf,
