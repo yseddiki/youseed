@@ -6,8 +6,10 @@ const { SECTORS, REGIONS, COUNTRIES, countryOf } = require('./catalog')
  * estimate of what their job should cost — a price range, what moves it, what to ask the pros — compared with
  * the prices already on the table. Written by an AI model and said so on the page (AI Act, art. 50).
  *
- * Off until ANTHROPIC_API_KEY is set: the page then does not offer it. The model never receives a name, an
- * e-mail, a phone number or an address: the description goes through `maskContacts`, the zone is the region.
+ * Who writes it: the scheduled task « analyse du prix » (docs/agents/analyse-prix.md), every hour, through
+ * GET /admin/analyses and POST /admin/analyses/submit — no API key to pay for. If ANTHROPIC_API_KEY is ever set,
+ * the site writes it itself within a minute instead. Either way the writer never receives a name, an e-mail, a
+ * phone number or an address: the description goes through `maskContacts`, the zone is the region.
  */
 
 const ANALYSIS_CENTS = 500
@@ -16,7 +18,7 @@ const MODEL = process.env.ANALYSIS_MODEL || 'claude-haiku-5-5'
 const GIVE_UP_HOURS = 24
 
 function available() {
-  return Boolean(process.env.ANTHROPIC_API_KEY && process.env.STRIPE_SECRET_KEY)
+  return Boolean(process.env.STRIPE_SECRET_KEY)
 }
 
 /** What the client's page shows. */
@@ -108,7 +110,11 @@ async function run(db) {
   const due = await requests.find({ 'analysis.status': 'paid' }).limit(10).toArray()
   let done = 0
   for (const request of due) {
-    if (!process.env.ANTHROPIC_API_KEY) break
+    if (!process.env.ANTHROPIC_API_KEY) {
+      // No key: the scheduled task writes it. Youssef is told once if it is still waiting after a day.
+      await lateNotice(db, request, 'la tâche planifiée « analyse du prix » ne l’a pas encore rédigée')
+      continue
+    }
     try {
       const matches = await db.collection('matches').find({ requestId: request._id, 'quote.status': { $in: ['pending', 'accepted'] } }).project({ quote: 1 }).toArray()
       const text = await write(request, matches.map((m) => m.quote.amountCents))
@@ -119,16 +125,41 @@ async function run(db) {
       await requests.updateOne({ _id: request._id }, { $inc: { 'analysis.tries': 1 } })
       // No refund (Youssef, 6 December 2026): the analysis stays owed and is tried again every hour. After a
       // day without success Youssef is told once, so that a client is never left paying for nothing.
-      const old = request.analysis.paidAt && new Date(request.analysis.paidAt).getTime() < Date.now() - GIVE_UP_HOURS * 3600 * 1000
-      if (old && !request.analysis.alertedAt) {
-        await requests.updateOne({ _id: request._id }, { $set: { 'analysis.alertedAt': new Date() } })
-        await require('./mail')
-          .ownerNotice({ subject: 'Analyse IA payée mais pas livrée', title: 'Une analyse IA attend depuis 24 h', blocks: [`${request.title || request.sector} — ${request.region}`, `Le client a payé, mais le modèle n’a pas répondu (${String(err && err.message).slice(0, 120)}). Le site réessaie chaque heure : vérifie la clé ANTHROPIC_API_KEY et le crédit du compte.`] })
-          .catch(() => undefined)
-      }
+      await lateNotice(db, request, `le modèle n’a pas répondu (${String(err && err.message).slice(0, 120)})`)
     }
   }
   return { done }
 }
 
-module.exports = { checkout, run, shape, available, brief, ANALYSIS_CENTS }
+async function lateNotice(db, request, why) {
+  const old = request.analysis.paidAt && new Date(request.analysis.paidAt).getTime() < Date.now() - GIVE_UP_HOURS * 3600 * 1000
+  if (!old || request.analysis.alertedAt) return
+  await db.collection('requests').updateOne({ _id: request._id }, { $set: { 'analysis.alertedAt': new Date() } })
+  await require('./mail')
+    .ownerNotice({ subject: 'Analyse IA payée mais pas livrée', title: 'Une analyse IA attend depuis 24 h', blocks: [`${request.title || request.sector} — ${request.region}`, `Le client a payé, mais ${why}. Vérifie que la tâche planifiée tourne bien.`] })
+    .catch(() => undefined)
+}
+
+/** GET /admin/analyses — for the scheduled task: the analyses paid and not written yet, as anonymous briefs. */
+async function pending(db) {
+  const due = await db.collection('requests').find({ 'analysis.status': 'paid' }).sort({ 'analysis.paidAt': 1 }).limit(20).toArray()
+  const items = []
+  for (const request of due) {
+    const matches = await db.collection('matches').find({ requestId: request._id, 'quote.status': { $in: ['pending', 'accepted'] } }).project({ quote: 1 }).toArray()
+    items.push({ id: String(request._id), language: LANG[request.locale] || 'French', formal: Boolean(request.requesterType && request.requesterType !== 'particulier'), brief: brief(request, matches.map((m) => m.quote.amountCents)) })
+  }
+  return respond(200, { ok: true, instructions: SYSTEM('the language given with each item'), analyses: items })
+}
+
+/** POST /admin/analyses/submit { id, text } — the scheduled task hands in one analysis; contact details are masked. */
+async function submit(db, input) {
+  const { ObjectId } = require('mongodb')
+  if (typeof input.id !== 'string' || !ObjectId.isValid(input.id)) throw new ClientError(400, 'invalid_id')
+  const text = str(input.text, 4000, { required: true })
+  if (text.length < 200) throw new ClientError(400, 'too_short')
+  const res = await db.collection('requests').updateOne({ _id: new ObjectId(input.id), 'analysis.status': 'paid' }, { $set: { 'analysis.status': 'done', 'analysis.text': maskContacts(text).text, 'analysis.doneAt': new Date(), 'analysis.model': 'scheduled-task' } })
+  if (!res.matchedCount) throw new ClientError(404, 'not_found')
+  return respond(200, { ok: true })
+}
+
+module.exports = { pending, submit, checkout, run, shape, available, brief, ANALYSIS_CENTS }

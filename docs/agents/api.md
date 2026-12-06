@@ -85,6 +85,13 @@ api POST /admin/requests/rematch '{}'          # Action GitHub, 2 fois par jour
 api POST /admin/nurture/send-due '{}'          # Action GitHub, tous les jours
 ```
 
+## Analyse IA du prix (`analyse-prix.md`)
+
+```
+GET  /admin/analyses            # analyses payées à rédiger : { instructions, analyses: [{ id, language, formal, brief }] }
+POST /admin/analyses/submit     # { id, text } : remet une analyse (200 à 4000 caractères)
+```
+
 ## Ce que la clé d’un agent ne peut pas appeler (401)
 
 `/admin/partners/update`, `/admin/keys/*`, `/admin/crm/settings` (écriture), `/admin/crm/emails/send`,
