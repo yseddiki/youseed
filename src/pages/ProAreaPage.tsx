@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Composer, Messages, QuoteCard, type ThreadLabels } from '../components/thread/Thread'
 import { dateLocale, type Quote, type ThreadMessage } from '../components/thread/types'
-import { PACKS, TEST_PACK, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, regionsOf } from '../data/sectors'
+import { COMMISSION_BP, COMMISSION_STEPS_BP, PACKS, TEST_PACK, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, regionsOf } from '../data/sectors'
 import { ApiError, apiGet, apiPost, errorText, store } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
@@ -39,6 +39,8 @@ interface Partner {
   autoAssign?: boolean
   /** Weekly cap on those; null = none. */
   autoCap?: number | null
+  /** Commission rate the pro chose, in basis points (500 = 5 %). */
+  commissionBp?: number
   /** A call from the AI voice assistant when a request is given automatically. */
   callOptIn?: boolean
 }
@@ -88,7 +90,7 @@ interface Lead {
     sourceUrl: string
   }
   /** null for public tenders: there is nobody to write to. */
-  thread: { state: 'open' | 'won' | 'lost' | 'closed'; messages: ThreadMessage[]; quote: Quote | null; smartPending?: boolean } | null
+  thread: { state: 'open' | 'won' | 'lost' | 'closed'; messages: ThreadMessage[]; quote: Quote | null; commissionBp?: number; smartPending?: boolean } | null
   /** The client's details, once they accepted this pro's quote. */
   contact: { name: string; organisation: string; email: string; phone: string } | null
   commission: { cents: number; status: 'due' | 'paid' | 'waived'; dueAt: string } | null
@@ -522,6 +524,22 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
         </div>
       </section>
 
+      <section className={styles.block} aria-labelledby="boost">
+        <h2 id="boost">{t.proArea.boostTitle}</h2>
+        <p className="muted">{t.proArea.boostHint}</p>
+        <label className="field">
+          <span>{t.proArea.boostLabel}</span>
+          <select value={String(partner.commissionBp ?? COMMISSION_BP)} disabled={busy} onChange={(e) => post('/pros/settings', { commissionBp: Number(e.target.value) })}>
+            {COMMISSION_STEPS_BP.map((bp) => (
+              <option key={bp} value={bp}>
+                {bp === COMMISSION_BP ? t.proArea.boostBase(commissionLabel(locale, bp)) : t.proArea.boostFirst(commissionLabel(locale, bp))}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p className="muted">{t.proArea.boostNote}</p>
+      </section>
+
       <section className={styles.block} aria-labelledby="auto">
         <h2 id="auto">{t.proArea.autoTitle}</h2>
         <label className={styles.check}>
@@ -681,7 +699,7 @@ function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onSmart
             )}
             {open && <Composer label={p.messageLabel} placeholder={p.messagePlaceholder} send={p.send} disabled={busy} onSend={onMessage} />}
             {open && thread.smartPending && <p className="notice">{p.smartPending}</p>}
-            {open && !thread.smartPending && (canQuote ? <QuoteForm replacing={Boolean(thread.quote)} busy={busy} onQuote={onQuote} onSmartQuote={onSmartQuote} /> : <p className="muted">{p.profileNeeded}</p>)}
+            {open && !thread.smartPending && (canQuote ? <QuoteForm replacing={Boolean(thread.quote)} commissionBp={thread.commissionBp} busy={busy} onQuote={onQuote} onSmartQuote={onSmartQuote} /> : <p className="muted">{p.profileNeeded}</p>)}
           </div>
         </details>
       )}
@@ -705,7 +723,7 @@ function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onSmart
 }
 
 /** Amount excl. VAT and what it covers. A new quote replaces the one on the table. */
-function QuoteForm({ replacing, busy, onQuote, onSmartQuote }: { replacing: boolean; busy: boolean; onQuote: (amount: number, description: string) => Promise<boolean>; onSmartQuote: (amount: number, hints: string) => Promise<boolean> }) {
+function QuoteForm({ replacing, commissionBp, busy, onQuote, onSmartQuote }: { replacing: boolean; commissionBp?: number; busy: boolean; onQuote: (amount: number, description: string) => Promise<boolean>; onSmartQuote: (amount: number, hints: string) => Promise<boolean> }) {
   const { t, locale } = useI18n()
   const p = t.proArea
   const [amount, setAmount] = useState('')
@@ -748,7 +766,7 @@ function QuoteForm({ replacing, busy, onQuote, onSmartQuote }: { replacing: bool
           <textarea className="input" maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} />
         </label>
       </div>
-      <p className="muted">{p.quoteHint(commissionLabel(locale))}</p>
+      <p className="muted">{p.quoteHint(commissionLabel(locale, commissionBp))}</p>
       {error && (
         <p className="notice notice-error" role="alert">
           {error}

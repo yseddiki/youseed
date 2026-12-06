@@ -1,4 +1,4 @@
-const { SECTORS, REGIONS, MAX_PROS_PER_REQUEST, REMATCH_WINDOW_DAYS, DEFAULT_COUNTRY, leadPrice, countryOf } = require('./catalog')
+const { SECTORS, REGIONS, MAX_PROS_PER_REQUEST, REMATCH_WINDOW_DAYS, DEFAULT_COUNTRY, leadPrice, countryOf, commissionOf } = require('./catalog')
 const mail = require('./mail')
 const calls = require('./calls')
 const { notBlockedFilter } = require('./threads')
@@ -49,7 +49,8 @@ async function matchRequest(db, request, { partnerId = null } = {}) {
   const pick = (where) =>
     partners
       .find({ ...able, ...where })
-      .sort({ lastLeadAt: 1, createdAt: 1 })
+      // A pro who chose a higher commission comes first (`commissionRank`), then whoever waited longest.
+      .sort({ commissionRank: -1, lastLeadAt: 1, createdAt: 1 })
       .limit(need * 3)
       .toArray()
   let candidates
@@ -97,6 +98,8 @@ async function matchRequest(db, request, { partnerId = null } = {}) {
       status: 'sent',
       /** `chosen` = the pro took it from the list; `auto` = given after the list's delay. */
       how: partnerId ? 'chosen' : 'auto',
+      /** The pro's commission rate on the day he received it: it is the one of the deal, whatever he changes later. */
+      commissionBp: commissionOf(partner),
       createdAt: now,
     }
     try {
@@ -215,7 +218,8 @@ async function announce(db, request) {
       ...(remote || request.express ? { $or: [{ country }, ...(country === DEFAULT_COUNTRY ? [{ country: { $exists: false } }] : [])] } : { regions: request.region }),
       $and: [{ $or: [{ freeLeads: { $gt: 0 } }, { balanceCents: { $gte: price } }] }, notBlockedFilter()],
     })
-    .sort({ lastLeadAt: 1, createdAt: 1 })
+    // A pro who chose a higher commission comes first (`commissionRank`), then whoever waited longest.
+      .sort({ commissionRank: -1, lastLeadAt: 1, createdAt: 1 })
     .limit(request.express ? 40 : 10)
     .toArray()
   // The client's page shows how many pros of the trade saw it (a number only).

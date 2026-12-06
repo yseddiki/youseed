@@ -1,5 +1,5 @@
 const { ObjectId } = require('mongodb')
-const { SECTORS, REGIONS, COUNTRIES, DEFAULT_COUNTRY, OUTREACH_LANG, PAGE_LANGS, countryOf, PACKS, TEST_PACK, WELCOME_LEADS, DISPUTE_WINDOW_DAYS } = require('./catalog')
+const { SECTORS, REGIONS, COUNTRIES, DEFAULT_COUNTRY, OUTREACH_LANG, PAGE_LANGS, countryOf, PACKS, TEST_PACK, WELCOME_LEADS, DISPUTE_WINDOW_DAYS, COMMISSION_BP, COMMISSION_STEPS_BP, commissionOf } = require('./catalog')
 const { ClientError, respond, str, email, listOf, mustConfirm, locale, hash, randomToken, bearer, clientIp, throttle, companyDomain, siteUrl } = require('./shared')
 const matching = require('./matching')
 const { rematchOpen, refundContact, openFor } = matching
@@ -364,6 +364,8 @@ function partnerShape(p) {
     paused: Boolean(p.paused),
     autoAssign: p.autoAssign !== false,
     autoCap: Number.isInteger(p.autoCap) ? p.autoCap : null,
+    /** The commission rate he chose (base or higher): a higher one puts him first for new requests. */
+    commissionBp: commissionOf(p),
     callOptIn: p.callOptIn === true,
     freeLeads: p.freeLeads || 0,
     balanceCents: p.balanceCents || 0,
@@ -431,10 +433,11 @@ async function me(db, _input, headers) {
   })
 }
 
-/** POST /pros/settings { paused?, sectors?, regions?, phone?, site? } */
+/** POST /pros/settings { paused?, sectors?, regions?, phone?, site?, autoAssign?, autoCap?, callOptIn?, commissionBp? } */
 async function settings(db, input, headers) {
   const partner = await requirePro(db, headers)
   const set = { updatedAt: new Date() }
+  let unset = null
   if (typeof input.paused === 'boolean') set.paused = input.paused
   if (Array.isArray(input.sectors)) set.sectors = listOf(input.sectors, Object.keys(SECTORS), { min: 1 })
   if (Array.isArray(input.regions)) {
@@ -452,9 +455,19 @@ async function settings(db, input, headers) {
   if (typeof input.autoAssign === 'boolean') set.autoAssign = input.autoAssign
   if (input.autoCap === null) set.autoCap = null
   else if (Number.isInteger(input.autoCap) && input.autoCap >= 0 && input.autoCap <= 100) set.autoCap = input.autoCap
+  // His own commission rate, among the allowed steps only: never below the base one. `commissionRank` is what the matching sorts on.
+  if (input.commissionBp !== undefined) {
+    if (!COMMISSION_STEPS_BP.includes(input.commissionBp)) throw new ClientError(400, 'invalid_commission')
+    // Back to the base rate: the fields go, so that he sorts exactly like a pro who never touched it.
+    if (input.commissionBp === COMMISSION_BP) unset = { commissionBp: '', commissionRank: '' }
+    else {
+      set.commissionBp = input.commissionBp
+      set.commissionRank = input.commissionBp - COMMISSION_BP
+    }
+  }
   // A short call from YouSeed's AI assistant when a request is given to them: only if they ask for it.
   if (typeof input.callOptIn === 'boolean') set.callOptIn = input.callOptIn
-  const updated = await db.collection('partners').findOneAndUpdate({ _id: partner._id }, { $set: set }, { returnDocument: 'after' })
+  const updated = await db.collection('partners').findOneAndUpdate({ _id: partner._id }, unset ? { $set: set, $unset: unset } : { $set: set }, { returnDocument: 'after' })
   if (!updated.paused) await rematchOpen(db, openFor(updated))
   return respond(200, { ok: true, partner: partnerShape(updated) })
 }

@@ -417,6 +417,13 @@ const PACKS = {
  * its amount excl. VAT (500 = 5 %). Keep in sync with src/data/sectors.ts.
  */
 const COMMISSION_BP = 500
+/**
+ * Rates a pro may choose for himself (`partners.commissionBp`): the base one, or a higher one that puts him
+ * first when requests are handed out and announced. The rate is frozen on the match when he receives the request.
+ * Keep in sync with src/data/sectors.ts.
+ */
+const COMMISSION_STEPS_BP = [500, 700, 1000]
+const commissionOf = (partner) => (partner && COMMISSION_STEPS_BP.includes(partner.commissionBp) ? partner.commissionBp : COMMISSION_BP)
 /** Days a pro has to pay a commission before new requests stop arriving. */
 const COMMISSION_DUE_DAYS = 14
 
@@ -448,6 +455,8 @@ module.exports = {
   TEST_PACK,
   WELCOME_LEADS,
   COMMISSION_BP,
+  COMMISSION_STEPS_BP,
+  commissionOf,
   COMMISSION_DUE_DAYS,
   MAX_PROS_PER_REQUEST,
   MAX_REPLACEMENTS_PER_REQUEST,

@@ -273,6 +273,7 @@ export function ClientPage() {
       {pros.length === 0 ? null : (
         <section className={styles.pros} aria-labelledby="client-pros">
           <h2 id="client-pros">{c.prosTitle}</h2>
+          <p className="muted">{c.rankNote}</p>
           {pros.map((pro) => (
             <ProBlock
               key={pro.matchId}

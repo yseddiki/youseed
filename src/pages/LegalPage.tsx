@@ -50,7 +50,7 @@ const PAGES = {
       // Lawyer's review needed (see the note at the top of this file).
       [
         'Commission',
-        `Lorsqu’un demandeur accepte sur la plateforme le devis d’un professionnel, celui-ci doit à YouSeed une commission de ${commissionLabel('fr')} du montant hors TVA du devis accepté. La commission est due à l’acceptation et payable sous ${COMMISSION_DUE_DAYS} jours, par carte ou Bancontact via Stripe ; une facture est émise. Tant qu’une commission échue reste impayée, le professionnel ne reçoit plus de nouvelles demandes. Si le chantier n’a pas lieu, le professionnel le signale à YouSeed, qui annule la commission après vérification.`,
+        `Lorsqu’un demandeur accepte sur la plateforme le devis d’un professionnel, celui-ci doit à YouSeed une commission de ${commissionLabel('fr')} du montant hors TVA du devis accepté. La commission est due à l’acceptation et payable sous ${COMMISSION_DUE_DAYS} jours, par carte ou Bancontact via Stripe ; une facture est émise. Tant qu’une commission échue reste impayée, le professionnel ne reçoit plus de nouvelles demandes. Si le chantier n’a pas lieu, le professionnel le signale à YouSeed, qui annule la commission après vérification. Le professionnel peut choisir dans son espace un taux plus élevé (7 % ou 10 %) : il s’applique aux demandes reçues à partir de ce choix. Classement : les demandes sont proposées aux professionnels de la zone et du métier à tour de rôle (celui qui attend depuis le plus longtemps d’abord) ; un professionnel qui a choisi un taux de commission plus élevé est prévenu et servi avant les autres. Aucun autre paiement n’influence cet ordre.`,
       ],
       // Lawyer's review needed (see the note at the top of this file).
       [

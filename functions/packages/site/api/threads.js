@@ -1,5 +1,5 @@
 const { ObjectId } = require('mongodb')
-const { COMMISSION_BP, COMMISSION_DUE_DAYS, MAX_REPLACEMENTS_PER_REQUEST } = require('./catalog')
+const { COMMISSION_BP, COMMISSION_STEPS_BP, COMMISSION_DUE_DAYS, MAX_REPLACEMENTS_PER_REQUEST } = require('./catalog')
 const { ClientError, respond, str, throttle, siteUrl, maskContacts } = require('./shared')
 const mail = require('./mail')
 
@@ -213,7 +213,7 @@ async function proThreads(db, matches) {
     if (request.source === 'tender') return { thread: null, contact: null, commission: null }
     const state = proState(match, request)
     return {
-      thread: { state, messages: byMatch.get(String(match._id)) || [], quote: quoteShape(match.quote), smartPending: Boolean(match.smartQuote && match.smartQuote.status === 'paid') },
+      thread: { state, messages: byMatch.get(String(match._id)) || [], quote: quoteShape(match.quote), commissionBp: COMMISSION_STEPS_BP.includes(match.commissionBp) ? match.commissionBp : COMMISSION_BP, smartPending: Boolean(match.smartQuote && match.smartQuote.status === 'paid') },
       contact: revealed(match) ? { name: request.name, organisation: request.organisation || '', email: request.email, phone: request.phone } : null,
       commission: commissionShape(match),
     }
@@ -372,10 +372,12 @@ async function clientQuote(db, input) {
   const claimed = await db.collection('requests').findOneAndUpdate({ _id: request._id, dealMatchId: null }, { $set: { dealMatchId: match._id, dealAt: now, status: 'won', updatedAt: now } })
   if (!claimed) throw new ClientError(400, 'already_decided')
   const amountCents = match.quote.amountCents
+  // The rate the pro had when he received the request (never below the base one).
+  const dealBp = COMMISSION_STEPS_BP.includes(match.commissionBp) ? match.commissionBp : COMMISSION_BP
   const deal = {
     amountCents,
-    commissionBp: COMMISSION_BP,
-    commissionCents: Math.round((amountCents * COMMISSION_BP) / 10000),
+    commissionBp: dealBp,
+    commissionCents: Math.round((amountCents * dealBp) / 10000),
     commissionStatus: 'due',
     // The contact details wait for the commission (see `revealed`).
     gated: true,
