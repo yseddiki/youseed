@@ -351,6 +351,11 @@ const fr = {
     faqTitle: 'Questions fr\u00e9quentes',
     regionLead: (region: string) => `Ta demande part d’abord chez les pros de cette zone : ${region}. Ils la voient dès qu’elle est déposée et te répondent sur ta page privée.`,
     regionsTitle: 'Par province',
+    localTitle: 'Les pros de cette zone',
+    localActive: (n: number) => `${n} pro${n > 1 ? 's' : ''} de ce métier ${n > 1 ? 'sont déjà actifs' : 'est déjà actif'} ici sur YouSeed`,
+    localCities: (cities: string) => `Basés à : ${cities}.`,
+    localInvited: (n: number) => `${n} autre${n > 1 ? 's' : ''} entreprise${n > 1 ? 's' : ''} de la zone ${n > 1 ? 'ont été invitées' : 'a été invitée'} à les rejoindre.`,
+    localOnlyInvited: (n: number) => `${n} entreprise${n > 1 ? 's' : ''} de la zone ${n > 1 ? 'ont été invitées' : 'a été invitée'} à rejoindre YouSeed pour ce métier. Une demande ici leur donne une raison de venir.`,
   },
   sectorContent: {
     'serrurerie': {
@@ -1108,6 +1113,11 @@ const nl: Dictionary = {
     faqTitle: 'Veelgestelde vragen',
     regionLead: (region: string) => `Je aanvraag gaat eerst naar de vakmensen uit deze regio: ${region}. Ze zien ze zodra ze geplaatst is en antwoorden je op je privépagina.`,
     regionsTitle: 'Per provincie',
+    localTitle: 'De vakmensen in deze regio',
+    localActive: (n: number) => `${n} vakman${n > 1 ? 'nen' : ''} uit dit vak ${n > 1 ? 'zijn' : 'is'} hier al actief op YouSeed`,
+    localCities: (cities: string) => `Gevestigd in: ${cities}.`,
+    localInvited: (n: number) => `${n} ander${n > 1 ? 'e bedrijven' : ' bedrijf'} uit de regio ${n > 1 ? 'zijn' : 'is'} uitgenodigd om erbij te komen.`,
+    localOnlyInvited: (n: number) => `${n} bedrij${n > 1 ? 'ven' : 'f'} uit de regio ${n > 1 ? 'zijn' : 'is'} uitgenodigd op YouSeed voor dit vak. Een aanvraag hier geeft hen een reden om te komen.`,
   },
   sectorContent: {
     'serrurerie': {
@@ -1863,6 +1873,11 @@ const en: Dictionary = {
     faqTitle: 'Frequently asked questions',
     regionLead: (region: string) => `Your request goes first to the pros in this area: ${region}. They see it as soon as it is posted and reply on your private page.`,
     regionsTitle: 'By province',
+    localTitle: 'Pros in this area',
+    localActive: (n: number) => `${n} pro${n > 1 ? 's' : ''} in this trade ${n > 1 ? 'are' : 'is'} already active here on YouSeed`,
+    localCities: (cities: string) => `Based in: ${cities}.`,
+    localInvited: (n: number) => `${n} other compan${n > 1 ? 'ies' : 'y'} in the area ${n > 1 ? 'have' : 'has'} been invited to join them.`,
+    localOnlyInvited: (n: number) => `${n} compan${n > 1 ? 'ies' : 'y'} in the area ${n > 1 ? 'have' : 'has'} been invited to join YouSeed for this trade. A request here gives them a reason to come.`,
   },
   sectorContent: {
     'serrurerie': {

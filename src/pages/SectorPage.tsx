@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ClosingCta } from '../components/common/ClosingCta'
 import { Faq } from '../components/common/Faq'
 import { Steps } from '../components/common/Steps'
+import { LocalPros } from '../components/sectors/LocalPros'
 import { COUNTRIES, REGIONS, euros, findSector, guessCountry, leadPriceFor, type Sector } from '../data/sectors'
 import { useI18n } from '../i18n/useI18n'
 import { faqJsonLd, useSeo } from '../lib/seo'
@@ -89,6 +90,7 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
 
       <section className={styles.section} aria-labelledby="sector-provinces">
         <div className="wrap">
+          {region && <LocalPros sector={sector.slug} region={region.slug} />}
           <h2 id="sector-provinces">{t.sectorPage.regionsTitle}</h2>
           <ul className={styles.regions}>
             {PROVINCES.map((r) => (

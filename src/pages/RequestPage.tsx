@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CountrySelect } from '../components/common/CountrySelect'
+import { LocalPros } from '../components/sectors/LocalPros'
 import { REGIONS, REQUESTER_TYPES, SECTORS, TIMINGS, euros, findSector, guessCountry, regionsOf, type CountryCode, type RequesterType, type Timing } from '../data/sectors'
 import { apiPost, errorText } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
@@ -296,6 +297,7 @@ export function RequestPage() {
                   <input className="input" maxLength={10} autoComplete="postal-code" value={form.postalCode} onChange={(e) => set('postalCode', e.target.value.toUpperCase())} />
                 </label>
               </div>
+              {form.region && <LocalPros sector={sector.slug} region={form.region} heading={false} />}
               <fieldset>
                 <legend className="legend">{t.request.timing}</legend>
                 <div className="chips">

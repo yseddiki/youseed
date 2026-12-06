@@ -459,6 +459,25 @@ async function settings(db, input, headers) {
   return respond(200, { ok: true, partner: partnerShape(updated) })
 }
 
+/**
+ * GET /coverage?sector=&region= — public, numbers only: how many pros of that trade are active in the zone, the
+ * towns they are based in, and how many other companies of the zone were invited. Never a company name, a logo or
+ * a contact: a client who could look a pro up would not need YouSeed, and a company that has not joined must not
+ * be shown as if it had.
+ */
+async function coverage(db, input, headers) {
+  await throttle(db, `coverage:${clientIp(headers)}`, 120)
+  const sector = String(input.sector || '')
+  const region = String(input.region || '')
+  if (!SECTORS[sector] || !REGIONS[region]) throw new ClientError(400, 'invalid_choice')
+  const [pros, invited] = await Promise.all([
+    db.collection('partners').find({ status: 'active', paused: { $ne: true }, sectors: sector, regions: region }).project({ city: 1 }).limit(200).toArray(),
+    db.collection('prospects').countDocuments({ sector, region, audience: { $ne: 'client' }, step: { $gte: 1 }, status: { $in: ['contacted', 'done'] } }),
+  ])
+  const cities = [...new Set(pros.map((p) => String(p.city || '').trim()).filter((c) => c && c.length <= 40 && !/[\d@]/.test(c)))].slice(0, 5)
+  return respond(200, { ok: true, active: pros.length, cities, invited })
+}
+
 /** GET /pros/market — the requests this pro can take now (no client name or contact details). */
 async function market(db, _input, headers) {
   const partner = await requirePro(db, headers)
@@ -572,4 +591,4 @@ async function adminUpdate(db, input) {
   return respond(200, { ok: true })
 }
 
-module.exports = { signup, recheckVat, invite, activateRef, profile, login, session, logout, me, settings, market, take, dispute, checkout, adminList, adminUpdate, requirePro, companyDomain, createLinkToken, WELCOME_LINK_TTL_MS }
+module.exports = { coverage, signup, recheckVat, invite, activateRef, profile, login, session, logout, me, settings, market, take, dispute, checkout, adminList, adminUpdate, requirePro, companyDomain, createLinkToken, WELCOME_LINK_TTL_MS }
