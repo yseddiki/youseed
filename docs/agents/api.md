@@ -92,6 +92,17 @@ GET  /admin/analyses            # analyses payées à rédiger : { instructions,
 POST /admin/analyses/submit     # { id, text } : remet une analyse (200 à 4000 caractères) ; { id, kind: "quote", text } : remet un devis intelligent
 ```
 
+## Réseaux sociaux (`reseaux.md`)
+
+```bash
+api POST /admin/social/weekly '{}'             # lundi : { post, week, carousel: [urls], milestone, stats } ; post:false si aucun nouveau pro en 7 jours
+api POST /admin/social/spotlight '{}'          # jeudi : un pays à tour de rôle ({"country":"fr"} pour le choisir) : { post, image, country, totals }
+```
+
+Chiffres agrégés par pays et par métier, rien d’autre. Les images (`GET /social/card?id=&s=&sig=`, PNG 1080 × 1350)
+sont publiques à leur adresse signée, que Metricool copie ; elles sont tirées d’un instantané (`social_posts`) figé
+au moment du `POST`.
+
 ## Ce que la clé d’un agent ne peut pas appeler (401)
 
 `/admin/partners/update`, `/admin/keys/*`, `/admin/crm/settings` (écriture), `/admin/crm/emails/send`,

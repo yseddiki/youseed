@@ -12,6 +12,7 @@ d’envoi ni à l’argent.
 | Veille des marchés publics | `marches-publics.md` | lundi, mercredi, vendredi, 7 h 10 | l’avis aux pros concernés (modèle `partnerLead`) |
 | Réponses | `reponses.md` | jours ouvrables, 8 h 30 et 14 h | les réponses aux messages reçus — en brouillon à valider, ou envoyées seules si tu l’actives dans Réglages |
 | Rapport de la semaine | `rapport-hebdo.md` | lundi, 7 h 30 | un e-mail, à toi seul |
+| Réseaux sociaux | `reseaux.md` | lundi et jeudi, 7 h | rien : un brouillon Instagram + Facebook dans Metricool, que tu relis et programmes |
 | Suivi des pros (sans IA) | `.github/workflows/daily.yml` → `nurture.js` | tous les jours, 7 h 17 | rappel d’activation (une fois), demandes en attente quand le solde est vide (tous les 14 jours au plus) |
 | Mise en relation (sans IA) | `matching.js`, à chaque demande | en continu | le projet aux 3 pros (sans coordonnées), leurs noms et le lien de sa page privée au demandeur |
 | Conversations et devis (sans IA) | `threads.js`, à chaque message | en continu | « X t’a écrit », « Réponse du client », devis, puis les coordonnées des deux côtés à l’acceptation |
@@ -22,7 +23,7 @@ Les appels exacts de chaque agent sont dans `api.md`. `npm run test:agents` les 
 ## Mettre un agent en route
 
 1. `/admin` → Réglages → Clés agents : une clé par agent (`agent-prospection`, `agent-clients`, `agent-marches`,
-   `agent-reponses`, `agent-rapport`), plus `github-action` pour l’Action GitHub.
+   `agent-reponses`, `agent-rapport`, `agent-reseaux`), plus `github-action` pour l’Action GitHub.
 2. Créer la tâche planifiée Claude : coller le fichier (la partie sous le trait), attacher ce repo, mettre la clé
    dans `YOUSEED_AGENT_KEY`, activer la recherche web pour les trois agents qui cherchent sur le web, et le
    connecteur Gmail pour l’agent de réponses.
