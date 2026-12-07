@@ -12,6 +12,7 @@ const threads = require('./threads')
 const garden = require('./garden')
 const photos = require('./photos')
 const social = require('./social')
+const bookings = require('./bookings')
 
 const PUBLIC_ROUTES = {
   'POST /requests': (db, input, headers) => requests.submit(db, input, headers),
@@ -46,6 +47,11 @@ const PUBLIC_ROUTES = {
   'GET /social/card': (db, input) => social.card(db, input),
   // « Le jardin de la semaine » on the home page: the same aggregated figures as the Monday post.
   'GET /network': (db) => social.network(db),
+  // A call with Youssef, 12:00–14:00 Brussels time on working days (/appel). The link `t` is the credential.
+  'GET /booking/slots': (db) => bookings.slots(db),
+  'POST /booking': (db, input, headers) => bookings.book(db, input, headers),
+  'GET /booking': (db, input) => bookings.view(db, input),
+  'POST /booking/cancel': (db, input) => bookings.cancel(db, input),
 }
 
 // Signed-in pro (session token from the e-mail link).
@@ -108,6 +114,8 @@ const AGENT_ROUTES = {
   // Social networks: aggregated figures by country and the images of the post (docs/agents/reseaux.md).
   'POST /admin/social/weekly': (db) => social.weekly(db),
   'POST /admin/social/spotlight': (db, input) => social.spotlight(db, input),
+  // Booked calls with Youssef: read by the admin and by the reply agents (they send the /appel link).
+  'GET /admin/bookings': (db, input) => bookings.adminList(db, input),
 }
 
 // Dashboard only (ADMIN_KEY): money, access, and approving what agents wrote.
@@ -130,6 +138,9 @@ const ADMIN_ROUTES = {
   'POST /admin/requests/spam': (db, input) => requests.markSpam(db, input),
   'GET /admin/disputes': (db) => admin.listDisputes(db),
   'POST /admin/disputes/decide': (db, input) => admin.decideDispute(db, input),
+  // Calls: cancelling one writes to the contact, and opening or closing a day is a setting.
+  'POST /admin/bookings/cancel': (db, input) => bookings.adminCancel(db, input),
+  'POST /admin/bookings/days': (db, input) => bookings.adminDays(db, input),
   'GET /admin/keys': (db) => admin.listKeys(db),
   'POST /admin/keys/create': (db, input) => admin.createKey(db, input),
   'POST /admin/keys/revoke': (db, input) => admin.revokeKey(db, input),

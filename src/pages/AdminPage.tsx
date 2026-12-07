@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { apiGet, store } from '../lib/api'
 import { ContactDrawer } from './admin/ContactDrawer'
+import { Bookings } from './admin/Bookings'
 import { Contacts } from './admin/Contacts'
 import { Dashboard } from './admin/Dashboard'
 import { Deals } from './admin/Deals'
@@ -23,6 +24,7 @@ const VIEWS: Record<View, (props: PanelProps) => React.JSX.Element> = {
   contacts: Contacts,
   deals: Deals,
   tasks: Tasks,
+  bookings: Bookings,
   emails: Emails,
   plants: Plants,
   growers: Growers,

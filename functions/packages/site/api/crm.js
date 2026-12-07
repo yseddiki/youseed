@@ -758,6 +758,8 @@ module.exports = {
   summary,
   report,
   contactForm,
+  ensureContact,
+  stopSequence,
   emailRule,
   agentHold,
   relations,

@@ -4,7 +4,7 @@ import { ApiError, apiGet, apiPost } from '../../lib/api'
 
 // Internal tool: French only, not translated (see CLAUDE.md).
 
-export type View = 'dashboard' | 'pipeline' | 'contacts' | 'deals' | 'tasks' | 'emails' | 'requests' | 'partners' | 'plants' | 'growers' | 'prospects' | 'disputes' | 'settings'
+export type View = 'dashboard' | 'pipeline' | 'contacts' | 'deals' | 'tasks' | 'bookings' | 'emails' | 'requests' | 'partners' | 'plants' | 'growers' | 'prospects' | 'disputes' | 'settings'
 
 export const NAV: { title: string; items: [View, string][] }[] = [
   {
@@ -15,6 +15,7 @@ export const NAV: { title: string; items: [View, string][] }[] = [
       ['contacts', 'Contacts'],
       ['deals', 'Affaires'],
       ['tasks', 'À faire'],
+      ['bookings', 'Appels'],
       ['emails', 'E-mails'],
     ],
   },
@@ -142,6 +143,7 @@ export const EMAIL_CATEGORY: Record<string, string> = {
   'pro-billing': 'Solde pro',
   'pro-onboarding': 'Rappel d’activation',
   internal: 'Interne',
+  booking: 'Réservation d’appel',
 }
 
 /** Why an agent's e-mail is waiting instead of having left. */
@@ -171,6 +173,7 @@ const ERRORS: Record<string, string> = {
   invalid_choice: 'Choix invalide.',
   invalid_date: 'Date invalide.',
   not_found: 'Introuvable.',
+  not_cancellable: 'Cet appel est déjà annulé ou passé.',
   rate_limited: 'Trop de requêtes, réessaie plus tard.',
   server_error: 'Erreur du serveur.',
 }

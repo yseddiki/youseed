@@ -9,6 +9,7 @@ import { SectorPage } from './pages/SectorPage'
 import { BusinessPage } from './pages/BusinessPage'
 import { AboutPage } from './pages/AboutPage'
 import { ContactPage } from './pages/ContactPage'
+import { BookingPage } from './pages/BookingPage'
 import { ProAreaPage } from './pages/ProAreaPage'
 import { ClientPage } from './pages/ClientPage'
 import { UnsubscribePage } from './pages/UnsubscribePage'
@@ -40,6 +41,8 @@ function App() {
           <Route path="/entreprises" element={<BusinessPage />} />
           <Route path="/a-propos" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          {/* A call with Youssef, 12:00–14:00: the link the reply agents send. Not in the sitemap (noindex). */}
+          <Route path="/appel" element={<BookingPage />} />
           <Route path="/espace-pro" element={<ProAreaPage />} />
           <Route path="/ma-demande" element={<ClientPage />} />
           <Route path="/desinscription" element={<UnsubscribePage />} />

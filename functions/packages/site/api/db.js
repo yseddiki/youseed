@@ -55,6 +55,10 @@ async function ensureIndexes(db) {
     db.collection('crm_tasks').createIndex({ doneAt: 1, dueAt: 1 }),
     db.collection('crm_tasks').createIndex({ email: 1 }),
     db.collection('crm_contacts').createIndex({ email: 1 }, { unique: true }),
+    // Calls with Youssef: one person per slot.
+    db.collection('bookings').createIndex({ start: 1 }, { unique: true, partialFilterExpression: { status: 'booked' } }),
+    db.collection('bookings').createIndex({ tokenHash: 1 }),
+    db.collection('bookings').createIndex({ email: 1, start: -1 }),
     db.collection('throttle').createIndex({ createdAt: 1 }, { expireAfterSeconds: 900 }),
   ])
 }
