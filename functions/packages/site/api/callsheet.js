@@ -57,8 +57,10 @@ function script({ sector, region, registered, express, postalCodes, tender }) {
 
 async function blocked(db, p) {
   if (isExcludedOrg(p)) return true
-  if (await db.collection('suppressions').findOne({ $or: [{ email: p.email }, { domain: p.domain, wholeDomain: true }] })) return true
-  if (await db.collection('partners').findOne({ $or: [{ email: p.email }, { domain: p.domain }] })) return true
+  // A company kept for the call sheet only has no e-mail address: matched on its domain alone.
+  const byEmail = p.email ? [{ email: p.email }] : []
+  if (await db.collection('suppressions').findOne({ $or: [...byEmail, { domain: p.domain, wholeDomain: true }] })) return true
+  if (await db.collection('partners').findOne({ $or: [...byEmail, { domain: p.domain }] })) return true
   return false
 }
 
@@ -101,6 +103,14 @@ async function build(db) {
       .find({ audience: { $ne: 'client' }, sector, status: { $nin: ['unsubscribed', 'bounced', 'converted'] }, $or: [{ region }, ...(express ? [{ country }] : [])] })
       .limit(150)
       .toArray()
+    // Companies with a public number but no generic address: on this sheet only, never written to.
+    const callees = await db
+      .collection('callees')
+      .find({ sector, $or: [{ region }, ...(express ? [{ country }] : [])] })
+      .limit(60)
+      .toArray()
+    const knownDomains = new Set(found.map((p) => p.domain))
+    found.push(...callees.filter((c) => !knownDomains.has(c.domain)))
     const recruits = []
     for (const p of found.sort((a, b) => Number(Boolean(b.phone)) - Number(Boolean(a.phone)) || Number(b.region === region) - Number(a.region === region))) {
       if (recruits.length >= PER_ZONE * 2) break

@@ -41,6 +41,8 @@ async function ensureIndexes(db) {
     db.collection('prospects').createIndex({ domain: 1 }, { unique: true }),
     db.collection('prospects').createIndex({ status: 1, nextSendAt: 1 }),
     db.collection('prospects').createIndex({ unsubToken: 1 }, { unique: true }),
+    db.collection('callees').createIndex({ domain: 1 }, { unique: true }),
+    db.collection('callees').createIndex({ sector: 1, region: 1 }),
     db.collection('suppressions').createIndex({ email: 1 }, { unique: true }),
     db.collection('suppressions').createIndex({ domain: 1 }),
     db.collection('agent_keys').createIndex({ hash: 1 }, { unique: true }),

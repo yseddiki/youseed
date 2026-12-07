@@ -1,6 +1,6 @@
 const { ObjectId } = require('mongodb')
 const { SECTORS, REGIONS, COUNTRIES, DEFAULT_COUNTRY, PROSPECTING, PROSPECTING_COUNTRIES, CLIENT_SEGMENTS, CLIENTS_AFTER_PROS_CONTACTED, countryOf, REMATCH_WINDOW_DAYS } = require('./catalog')
-const { ClientError, respond, str, clip, email, oneOf, randomToken, domainOf, startOfToday, throttle, clientIp } = require('./shared')
+const { ClientError, respond, str, clip, email, oneOf, randomToken, domainOf, companyDomain, startOfToday, throttle, clientIp } = require('./shared')
 const mail = require('./mail')
 
 /**
@@ -61,6 +61,8 @@ async function isSuppressed(db, address) {
  * POST /admin/prospects/ingest — the prospection agent adds companies it found
  * on the web. Body: { company, email, website?, phone?, sector, region, city?, source? }
  * or { items: [...] } (up to 100). Answers per item: added | duplicate | rejected:<why>.
+ * Without an e-mail but with a phone and a website: added_call_only (call sheet only, never written to).
+ * `via` (optional): the list or directory where the name was found, for GET /admin/prospects/sources.
  */
 async function ingest(db, input) {
   const items = Array.isArray(input.items) ? input.items.slice(0, 100) : [input]
@@ -69,7 +71,7 @@ async function ingest(db, input) {
     try {
       results.push(await ingestOne(db, item))
     } catch (err) {
-      results.push({ email: item && item.email, result: `rejected:${err.code || 'error'}` })
+      results.push({ email: item && item.email, company: item && item.company, result: `rejected:${err.code || 'error'}` })
     }
   }
   return respond(200, { ok: true, results })
@@ -92,7 +94,80 @@ async function clientsOpen(db, sector, region) {
   return active > 0 || contacted >= CLIENTS_AFTER_PROS_CONTACTED
 }
 
+/** Where the agent found the company's name (a list, a directory): its host only, for the yield by source. */
+function viaOf(url) {
+  const m = String(url || '').trim().match(/^(?:https?:\/\/)?(?:www\.)?([^/\s?#]+)/i)
+  return m ? m[1].toLowerCase().slice(0, 100) : ''
+}
+
+/**
+ * GET /admin/prospects/sources?days=7 — the yield of each source of names (`via`), so that the next pass starts
+ * with the lists that gave the most: companies added with a generic address, call-only ones, and answers.
+ */
+async function sources(db, input) {
+  const days = Math.min(90, Math.max(1, Number.parseInt(input.days, 10) || 7))
+  const since = new Date(Date.now() - days * 24 * 3600 * 1000)
+  const group = (extra) => [{ $match: { createdAt: { $gte: since }, audience: { $ne: 'client' } } }, { $group: { _id: { $ifNull: ['$via', ''] }, n: { $sum: 1 }, ...extra } }]
+  const [mails, calls] = await Promise.all([
+    db.collection('prospects').aggregate(group({ replied: { $sum: { $cond: [{ $in: ['$status', ['replied', 'converted']] }, 1, 0] } } })).toArray(),
+    db.collection('callees').aggregate(group({})).toArray(),
+  ])
+  const rows = new Map()
+  const row = (via) => rows.get(via) || rows.set(via, { via: via || 'inconnue', added: 0, callOnly: 0, replied: 0 }).get(via)
+  for (const m of mails) Object.assign(row(m._id), { added: m.n, replied: m.replied })
+  for (const c of calls) row(c._id).callOnly = c.n
+  return respond(200, { ok: true, days, sources: [...rows.values()].sort((a, b) => b.added - a.added || b.callOnly - a.callOnly) })
+}
+
+// Premium-rate lines (Belgium 090x, France 08 9x): the mark of a lead reseller, never of a trade's own switchboard.
+const PREMIUM_PHONE = /^(\+|00)?(32)?\s*\(?0?\)?\s*90\d|^(\+|00)?33\s*\(?0?\)?\s*8\s*9|^08\s*9/
+
+/**
+ * A company whose own site shows a public phone number but no generic address (Youssef, 7 December 2026): it is
+ * never written to — no e-mail address is stored — and only goes on the morning call sheet (`callsheet.js`).
+ * Same filters as an e-mail prospect: open country, legal form, CBRE, opposition list, already a pro.
+ */
+async function ingestCallOnly(db, item) {
+  const phone = clip(item.phone, 40)
+  const domain = companyDomain('', item.website)
+  const who = { company: item.company, phone }
+  if (!domain || !/\./.test(domain)) return { ...who, result: 'rejected:website_required' }
+  if (PREMIUM_PHONE.test(phone.replace(/[\s./-]/g, ''))) return { ...who, result: 'rejected:premium_number' }
+  if (isExcludedOrg({ ...item, domain })) return { ...who, result: 'rejected:excluded_org' }
+  const sector = oneOf(item.sector, Object.keys(SECTORS))
+  const region = oneOf(item.region, Object.keys(REGIONS))
+  const rule = PROSPECTING[countryOf(region)]
+  if (!rule) return { ...who, result: 'rejected:country_closed_to_prospecting' }
+  if (rule.legalForm && !rule.legalForm.test(String(item.company || ''))) return { ...who, result: 'rejected:legal_form_missing' }
+  if (await db.collection('suppressions').findOne({ domain, wholeDomain: true })) return { ...who, result: 'rejected:suppressed' }
+  if (await db.collection('partners').findOne({ domain })) return { ...who, result: 'rejected:already_partner' }
+  // Already an e-mail prospect: the number completes it, as for an e-mail ingest.
+  const known = await db.collection('prospects').updateOne({ domain, $or: [{ phone: { $exists: false } }, { phone: '' }, { phone: null }] }, { $set: { phone } })
+  if (known.matchedCount || (await db.collection('prospects').findOne({ domain }, { projection: { _id: 1 } }))) return { ...who, result: 'duplicate' }
+  const res = await db.collection('callees').updateOne(
+    { domain },
+    {
+      $setOnInsert: {
+        company: str(item.company, 160, { required: true }),
+        domain,
+        website: clip(item.website, 200),
+        phone,
+        city: clip(item.city, 80),
+        sector,
+        region,
+        country: countryOf(region),
+        source: clip(item.source, 200) || 'agent',
+        via: viaOf(item.via),
+        createdAt: new Date(),
+      },
+    },
+    { upsert: true },
+  )
+  return { ...who, result: res.upsertedCount ? 'added_call_only' : 'duplicate' }
+}
+
 async function ingestOne(db, item) {
+  if (!String((item && item.email) || '').trim() && clip(item && item.phone, 40)) return ingestCallOnly(db, item)
   const address = email(item.email)
   if (!isGeneric(address)) throw new ClientError(400, 'not_generic_address')
   if (isExcludedOrg({ ...item, email: address })) return { email: address, result: 'rejected:excluded_org' }
@@ -132,6 +207,7 @@ async function ingestOne(db, item) {
         segment,
         locale: REGIONS[region].lang,
         source: clip(item.source, 200) || 'agent',
+        via: viaOf(item.via),
         status: 'queued',
         step: 0,
         nextSendAt: now,
@@ -451,4 +527,4 @@ async function prefill(db, input, headers) {
   })
 }
 
-module.exports = { ingest, sendDue, dailyCap, daysLeftInMonth, unsubscribe, prefill, sendgridEvents, markReplied, suppress, list, insights, isGeneric, isSuppressed, isExcludedOrg }
+module.exports = { ingest, sources, sendDue, dailyCap, daysLeftInMonth, unsubscribe, prefill, sendgridEvents, markReplied, suppress, list, insights, isGeneric, isSuppressed, isExcludedOrg }

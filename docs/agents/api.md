@@ -21,11 +21,17 @@ api GET  "/admin/crm/contacts?q=toits-dupont"  # déjà connu ? (pro, prospect, 
 api GET  "/admin/prospects?status=queued&audience=pro"
 api POST /admin/prospects/ingest '{"items":[{"company":"Toits Dupont","email":"info@toits-dupont.be",
   "website":"https://toits-dupont.be","phone":"+32 4 123 45 67","sector":"toiture","region":"liege","city":"Liège",
-  "source":"https://toits-dupont.be/contact"}]}'
+  "source":"https://toits-dupont.be/contact","via":"https://www.goudengids.be/..."}]}'
+# Pas d’adresse générique sur le site, mais un numéro public : téléphone seul (liste d’appels de Youssef, jamais d’e-mail)
+api POST /admin/prospects/ingest '{"items":[{"company":"Serrurerie Brux SRL","phone":"+32 2 123 45 67",
+  "website":"https://serrurerie-brux.be","sector":"serrurerie","region":"bruxelles",
+  "source":"https://serrurerie-brux.be/contact","via":"https://www.pagesdor.be/..."}]}'
+api GET  "/admin/prospects/sources?days=7"     # rendement par source de noms (via) : added, callOnly, replied
 api POST /admin/prospects/send-due '{}'        # envoie ce qui est dû, dans le plafond du jour
 ```
 
-Résultat par ligne de `ingest` : `added`, `duplicate`, `rejected:not_generic_address` (adresse nominative),
+Résultat par ligne de `ingest` : `added`, `added_call_only` (téléphone seul : liste d’appels, aucun e-mail),
+`duplicate`, `rejected:website_required` et `rejected:premium_number` (téléphone seul sans site, ou numéro surtaxé), `rejected:not_generic_address` (adresse nominative),
 `rejected:suppressed` (liste d’opposition), `rejected:already_partner`, `rejected:invalid_choice` (secteur,
 province ou segment inconnu), `rejected:invalid_email`. `send-due` répond `{ sent, errors }` ou
 `{ sent: 0, skipped: "daily_cap" }`.

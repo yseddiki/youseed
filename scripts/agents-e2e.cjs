@@ -90,6 +90,25 @@ async function run() {
   check('secteur inconnu refusé', results['info@autre.be'] === 'rejected:invalid_choice', results)
   check('même entreprise : doublon', results['contact@toits-dupont.be'] === 'duplicate', results)
 
+  // Téléphone seul : pour la liste d’appels, jamais d’e-mail.
+  const calls = await call('POST', '/admin/prospects/ingest', {
+    key: AGENT,
+    body: {
+      items: [
+        { company: 'Serrurerie Brux SRL', phone: '+32 2 123 45 67', website: 'https://www.serrurerie-brux.be', sector: 'serrurerie', region: 'bruxelles', source: 'https://www.serrurerie-brux.be/contact' },
+        { company: 'Serrure Surtaxe SRL', phone: '0903 12 345', website: 'https://surtaxe.be', sector: 'serrurerie', region: 'bruxelles' },
+        { company: 'Sans Site SRL', phone: '+32 2 765 43 21', sector: 'plomberie', region: 'bruxelles' },
+        { company: 'Toits Dupont', phone: '+32 4 222 33 44', website: 'https://toits-dupont.be', sector: 'toiture', region: 'liege' },
+      ],
+    },
+  })
+  const byCo = Object.fromEntries(calls.results.map((r) => [r.company, r.result]))
+  check('téléphone seul : ajouté pour la liste d’appels', byCo['Serrurerie Brux SRL'] === 'added_call_only', byCo)
+  check('numéro surtaxé refusé', byCo['Serrure Surtaxe SRL'] === 'rejected:premium_number', byCo)
+  check('téléphone seul sans site refusé', byCo['Sans Site SRL'] === 'rejected:website_required', byCo)
+  check('téléphone d’un prospect connu : complète la fiche', byCo['Toits Dupont'] === 'duplicate' && (await db.collection('prospects').findOne({ domain: 'toits-dupont.be' })).phone === '+32 4 222 33 44', byCo)
+  check('téléphone seul : rien dans la file d’envoi', !(await db.collection('prospects').findOne({ domain: 'serrurerie-brux.be' })))
+
   const known = await call('GET', '/admin/crm/contacts', { key: AGENT, body: { q: 'toits-dupont' } })
   check('le CRM retrouve le prospect', known.ok && known.contacts.length === 1, known)
 

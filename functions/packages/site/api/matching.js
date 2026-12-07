@@ -225,6 +225,22 @@ async function recruitsFor(db, request, pros) {
     if (await db.collection('partners').findOne({ $or: [{ email: p.email }, { domain: p.domain }] })) continue
     out.push(p)
   }
+  // Then the companies found with a public number but no generic address (call sheet only, never written to).
+  if (out.length < 20) {
+    const callees = await db
+      .collection('callees')
+      .find({ sector: request.sector, ...(request.express ? { country } : { region: request.region }) })
+      .sort({ region: 1, createdAt: 1 })
+      .limit(40)
+      .toArray()
+    for (const p of callees) {
+      if (out.length >= 20) break
+      if (isExcludedOrg(p)) continue
+      if (await db.collection('suppressions').findOne({ domain: p.domain, wholeDomain: true })) continue
+      if (await db.collection('partners').findOne({ domain: p.domain })) continue
+      out.push(p)
+    }
+  }
   // The client's zone first.
   return out.sort((a, b) => Number(b.region === request.region) - Number(a.region === request.region))
 }
@@ -254,7 +270,7 @@ function ownerLeadNotice(request, pros, { called = [], hours, price, recruits = 
     called.length ? `Déjà appelés par l’assistant vocal : ${called.join(', ')}.` : '',
     toCall.length && `Ce que tu dis aux pros inscrits :\n« Bonjour, ici YouSeed. Un client cherche un pro en ${trade.toLowerCase()} à ${place}. Son besoin : ${short || request.title || 'voir la demande'}\nLa demande vous attend dans votre espace pro et dans l’e-mail « nouvelle demande » qu’on vient de vous envoyer. Cliquez pour la prendre, posez vos questions au client dans la conversation et envoyez votre devis sur YouSeed. Le client compare jusqu’à ${request.express ? 'dix' : 'trois'} pros. Le contact coûte ${euros} € HTVA, ou rien si c’est une de vos deux premières demandes offertes ou si vous êtes en formule au succès. Les coordonnées du client s’affichent quand il accepte votre devis et que la commission est réglée. »`,
     recruits.length
-      ? `Pas encore inscrits, du même métier${request.express ? ' dans le pays' : ' dans la zone'} (base de prospection, sans téléphone : il est sur leur site) :\n${recruits.map((p, i) => `${i + 1}. ${p.company}${p.city ? ` — ${p.city}` : ''} — ${p.website || p.email}`).join('\n')}`
+      ? `Pas encore inscrits, du même métier${request.express ? ' dans le pays' : ' dans la zone'} (base de prospection ; sans numéro ici, il est sur leur site) :\n${recruits.map((p, i) => `${i + 1}. ${p.company}${p.city ? ` — ${p.city}` : ''} — ${p.phone ? `${p.phone} — ` : ''}${p.website || p.email}`).join('\n')}`
       : '',
     recruits.length
       ? `Ce que tu dis aux pros pas encore inscrits :\n« Bonjour, ici YouSeed. Nous avons un client qui cherche un pro en ${trade.toLowerCase()} à ${place}. Inscrivez-vous sur youseed.eu/pros, c’est gratuit, sans abonnement, et vos deux premières demandes sont offertes : la demande vous attend alors dans votre espace pro et vous lui envoyez votre prix. Le client compare jusqu’à ${request.express ? 'dix' : 'trois'} pros. » Ses coordonnées, jamais au téléphone : elles ne s’affichent qu’après l’inscription, un devis accepté et la commission réglée.`

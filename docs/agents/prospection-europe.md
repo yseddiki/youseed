@@ -24,7 +24,7 @@ Base : `https://youseed.eu/api/site/api` — en-têtes `Authorization: Bearer $Y
 - `GET /admin/insights?country=fr` → les cellules secteur × région d’un pays, et `open` : la liste des pays ouverts
   à la prospection. **Tu ne travailles que sur les pays de `open`, sauf `be`** (la Belgique a sa propre tâche).
 - `GET /admin/crm/contacts?q=…` → ce que le CRM connaît déjà.
-- `POST /admin/prospects/ingest` → `{ "items": [{ "company", "email", "website", "sector", "region", "city", "source" }] }`.
+- `POST /admin/prospects/ingest` → `{ "items": [{ "company", "email", "website", "phone", "sector", "region", "city", "source", "via" }] }`.
   Résultat par ligne : `added`, `duplicate` ou `rejected:<raison>`.
 - `POST /admin/prospects/send-due` → envoie les e-mails dus.
 
@@ -68,8 +68,14 @@ Une bonne source donne des noms d’entreprises avec leur site ; l’adresse, tu
   les fiches Google Maps (recherche « métier + ville » dans la langue du pays).
 - **Plateformes concurrentes locales** (Habitissimo, Checkatrade, Rated People, Angi, Houzz…) : noms d’entreprises
   seulement, puis leur propre site. On n’écrit jamais aux plateformes.
-Recherches en parallèle, plusieurs pages ; une source qui donne moins d’une adresse générique sur cinq entreprises
-est abandonnée. Le rapport donne le rendement de chaque source.
+**Méthode (la même qu’en Belgique, `prospection.md` § 3)** : une recherche web renvoie des annuaires, pas des
+adresses. Relève 20 à 50 noms sur une liste, ouvre le site de chaque entreprise (`curl -sL`), puis sa page contact
+et ses mentions légales (Impressum, yhteystiedot, kontakt, impresszum…) et cherche `mailto:` / `@`. Mets `via` =
+l’URL de la liste où tu as trouvé le nom ; commence par `GET /admin/prospects/sources?days=7`. Pas d’adresse
+générique mais un numéro public sur le site : `ingest` sans `email`, avec `phone` et `website` (`added_call_only`,
+aucun e-mail, liste d’appels seulement).
+Recherches en parallèle, plusieurs pages ; une source qui donne moins d’une entreprise utile sur cinq est abandonnée
+pour la suivante, sans arrêter le passage. Le rapport donne le rendement de chaque source.
 
 ## 3. Qui on a le droit d’écrire, pays par pays
 

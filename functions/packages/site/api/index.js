@@ -87,6 +87,7 @@ const AGENT_ROUTES = {
   'POST /admin/analyses/submit': (db, input) => analysis.submit(db, input),
   'GET /admin/prospects': (db, input) => prospects.list(db, input),
   'POST /admin/prospects/ingest': (db, input) => prospects.ingest(db, input),
+  'GET /admin/prospects/sources': (db, input) => prospects.sources(db, input),
   'POST /admin/prospects/send-due': (db) => prospects.sendDue(db),
   'POST /admin/prospects/replied': (db, input) => prospects.markReplied(db, input),
   'POST /admin/suppressions': (db, input) => prospects.suppress(db, input),
