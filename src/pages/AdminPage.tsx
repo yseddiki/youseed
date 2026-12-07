@@ -5,6 +5,7 @@ import { Contacts } from './admin/Contacts'
 import { Dashboard } from './admin/Dashboard'
 import { Deals } from './admin/Deals'
 import { Emails } from './admin/Emails'
+import { Growers, Plants } from './admin/Garden'
 import { Disputes, Partners, Prospects, Requests } from './admin/Operations'
 import { Pipeline } from './admin/Pipeline'
 import { Settings } from './admin/Settings'
@@ -23,6 +24,8 @@ const VIEWS: Record<View, (props: PanelProps) => React.JSX.Element> = {
   deals: Deals,
   tasks: Tasks,
   emails: Emails,
+  plants: Plants,
+  growers: Growers,
   requests: Requests,
   partners: Partners,
   prospects: Prospects,

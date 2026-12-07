@@ -8,6 +8,7 @@ const admin = require('./admin')
 const crm = require('./crm')
 const nurture = require('./nurture')
 const threads = require('./threads')
+const garden = require('./garden')
 const photos = require('./photos')
 const social = require('./social')
 
@@ -114,6 +115,11 @@ const ADMIN_ROUTES = {
   // Deals: conversations are private, and waiving or settling a commission is a money decision.
   'GET /admin/deals': (db) => threads.adminDeals(db),
   'GET /admin/thread': (db, input) => threads.adminThread(db, input),
+  // The garden one by one: plants (requests) and nourrisseurs (active pros), with conversations and contacts.
+  'GET /admin/garden/plants': (db, input) => garden.plants(db, input),
+  'GET /admin/garden/plant': (db, input) => garden.plant(db, input),
+  'GET /admin/garden/growers': (db, input) => garden.growers(db, input),
+  'GET /admin/garden/grower': (db, input) => garden.grower(db, input),
   'POST /admin/deals/update': (db, input) => threads.adminDealUpdate(db, input),
   // Choosing which review the site shows is an editorial decision: admin only.
   'POST /admin/reviews/feature': (db, input) => threads.adminFeatureReview(db, input),

@@ -616,4 +616,4 @@ async function adminUpdate(db, input) {
   return respond(200, { ok: true })
 }
 
-module.exports = { coverage, signup, recheckVat, invite, activateRef, profile, login, session, logout, me, settings, market, take, dispute, checkout, adminList, adminUpdate, requirePro, companyDomain, createLinkToken, WELCOME_LINK_TTL_MS }
+module.exports = { coverage, signup, recheckVat, invite, activateRef, profile, login, session, logout, me, settings, market, take, dispute, checkout, adminList, adminUpdate, partnerShape, requirePro, companyDomain, createLinkToken, WELCOME_LINK_TTL_MS }

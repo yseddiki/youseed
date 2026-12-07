@@ -41,6 +41,9 @@ interface Insights {
   open?: string[]
 }
 
+/** The stages of the plan that open the garden's lists: plants, flowers, nourrisseurs. */
+const GARDEN: Partial<Record<string, 'plant' | 'flower' | 'growers'>> = { plant: 'plant', flower: 'flower', farmer: 'growers' }
+
 /** What a place is short of, in three words — the answer to « where is YouSeed missing? ». */
 function verdict(row: Growth): { label: string; tone: 'bloom' | 'indigo' | 'leaf' | 'pollen' | 'none'; rank: number } {
   const asking = row.requests30d + row.clientLeads
@@ -267,7 +270,13 @@ export function Dashboard(props: PanelProps) {
                     <li key={st.stage}>
                       <StageIcon stage={st.stage} size={24} />
                       <span>
-                        {st.label}
+                        {GARDEN[st.stage] ? (
+                          <button className={styles.linkButton} onClick={() => props.go(GARDEN[st.stage] === 'growers' ? 'growers' : 'plants', { ...(GARDEN[st.stage] === 'growers' ? {} : { stage: GARDEN[st.stage] as string, days: '30' }), ...(country ? { country } : {}), ...(sector ? { sector } : {}) })}>
+                            {st.label}
+                          </button>
+                        ) : (
+                          st.label
+                        )}
                         <small>{st.hint}</small>
                       </span>
                       <span className={styles.bar}>
@@ -341,9 +350,25 @@ export function Dashboard(props: PanelProps) {
               <td className={styles.cardTitle}>
                 <strong>{sectorName(cell.sector)}</strong> · {regionName(cell.region)}
               </td>
-              <td>{cell.requests30d}</td>
+              <td>
+                {cell.requests30d > 0 ? (
+                  <button className={styles.linkButton} title="Voir ces plantes" onClick={() => props.go('plants', { sector: cell.sector, region: cell.region, days: '30' })}>
+                    {cell.requests30d}
+                  </button>
+                ) : (
+                  0
+                )}
+              </td>
               <td>{cell.waiting}</td>
-              <td>{cell.activePartners}</td>
+              <td>
+                {cell.activePartners > 0 ? (
+                  <button className={styles.linkButton} title="Voir ces nourrisseurs" onClick={() => props.go('growers', { sector: cell.sector, region: cell.region })}>
+                    {cell.activePartners}
+                  </button>
+                ) : (
+                  0
+                )}
+              </td>
               <td>{cell.prospectsInPipe}</td>
               <td>{cell.gap}</td>
             </tr>

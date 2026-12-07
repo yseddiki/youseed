@@ -4,7 +4,7 @@ import { ApiError, apiGet, apiPost } from '../../lib/api'
 
 // Internal tool: French only, not translated (see CLAUDE.md).
 
-export type View = 'dashboard' | 'pipeline' | 'contacts' | 'deals' | 'tasks' | 'emails' | 'requests' | 'partners' | 'prospects' | 'disputes' | 'settings'
+export type View = 'dashboard' | 'pipeline' | 'contacts' | 'deals' | 'tasks' | 'emails' | 'requests' | 'partners' | 'plants' | 'growers' | 'prospects' | 'disputes' | 'settings'
 
 export const NAV: { title: string; items: [View, string][] }[] = [
   {
@@ -16,6 +16,13 @@ export const NAV: { title: string; items: [View, string][] }[] = [
       ['deals', 'Affaires'],
       ['tasks', 'À faire'],
       ['emails', 'E-mails'],
+    ],
+  },
+  {
+    title: 'Le jardin',
+    items: [
+      ['plants', 'Plantes'],
+      ['growers', 'Nourrisseurs'],
     ],
   },
   {
