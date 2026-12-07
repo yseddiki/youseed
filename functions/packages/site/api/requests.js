@@ -4,7 +4,8 @@ const { ClientError, respond, str, clip, email, oneOf, listOf, mustConfirm, loca
 const mail = require('./mail')
 const { matchRequest, rematchOpen, announce } = require('./matching')
 
-const PHONE_RE = /^[+\d][\d\s./-]{5,24}$/
+// Parentheses allowed: « +32 (0)470 12 34 56 » is how many Belgians write their number.
+const PHONE_RE = /^[+\d][\d\s./()-]{5,24}$/
 
 function titleOf(description) {
   const firstLine = description.split('\n')[0]
