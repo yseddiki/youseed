@@ -1,0 +1,198 @@
+const { SECTORS, REGIONS, countryOf, leadPrice } = require('./catalog')
+const { respond, maskContacts, siteUrl } = require('./shared')
+const mail = require('./mail')
+const { isExcludedOrg } = require('./prospects')
+
+/**
+ * The morning call sheet (Youssef, 7 December 2026): no automatic calls for now, he phones the pros himself.
+ * Once a day, one « URGENT » e-mail to him alone: every request still waiting for a pro, grouped by trade and zone
+ * (the zones with the most waiting first), the ten companies to call first, 10 to 20 replacements in case some are
+ * already registered or do not answer, and what to say, in French or Dutch after the zone.
+ *
+ * - Registered pros of the trade and zone come first (they only have to take the request in their list).
+ * - Then companies from the prospection base: never one that opted out, bounced, is already a pro, is on the
+ *   suppression list or is linked to CBRE. A public switchboard number found by the agent comes first; without one,
+ *   the website, where the number is.
+ * - The client is never named and their details are never in it: the description goes through maskContacts.
+ */
+const FIRST = 10
+const SPARE = 20
+const PER_ZONE = 12
+
+function zoneName(region, lang = 'fr') {
+  return (REGIONS[region] && (REGIONS[region].name[lang] || REGIONS[region].name.fr)) || region
+}
+function tradeName(sector, lang = 'fr') {
+  const s = SECTORS[sector]
+  return (s && ((s.trade && (s.trade[lang] || s.trade.fr)) || s.name[lang] || s.name.fr)) || sector
+}
+
+/** What to say on the phone, in the zone's language: Dutch in Flanders and the Netherlands, French elsewhere. */
+function script({ sector, region, registered, express, postalCodes, tender }) {
+  const nl = REGIONS[region] && REGIONS[region].lang === 'nl'
+  const lang = nl ? 'nl' : 'fr'
+  const where = `${zoneName(region, lang)}${postalCodes.length ? ` (${postalCodes.join(', ')})` : ''}`
+  const trade = tradeName(sector, lang)
+  const pool = express ? (nl ? 'tien' : 'dix') : nl ? 'drie' : 'trois'
+  // A public tender: the buyer is public, the notice too; what we bring is that it reaches the pro, with the next ones.
+  if (tender) {
+    if (nl) {
+      return registered
+        ? `« Goedendag, u spreekt met YouSeed. Er staat een overheidsopdracht voor ${trade} in ${where} in uw pro-ruimte op youseed.eu, met de link naar het officiële dossier. Kijk ze na voor de uiterste datum. »`
+        : `« Goedendag, u spreekt met YouSeed. We sturen de overheidsopdrachten voor ${trade} door aan vakmensen in hun regio, en er staat er nu een open in ${where}. Schrijf u in op youseed.eu/pros: gratis, zonder abonnement, en uw eerste twee aanvragen zijn gratis. U krijgt dan deze opdracht met de link naar het officiële dossier, en de volgende in uw regio. We sturen ze naar maximaal drie vakmensen. »`
+    }
+    return registered
+      ? `« Bonjour, ici YouSeed. Un marché public en ${trade} à ${where} vous attend dans votre espace pro sur youseed.eu, avec le lien vers le dossier officiel. Regardez-le avant la date limite. »`
+      : `« Bonjour, ici YouSeed. Nous transmettons les marchés publics en ${trade} aux pros de leur région, et il y en a un ouvert en ce moment à ${where}. Inscrivez-vous sur youseed.eu/pros : c’est gratuit, sans abonnement, et vos deux premières demandes sont offertes. Vous recevez alors ce marché avec le lien vers le dossier officiel, puis les suivants dans votre zone. Nous l’envoyons à trois pros au plus. »`
+  }
+  if (nl) {
+    return registered
+      ? `« Goedendag, u spreekt met YouSeed. Een klant zoekt een vakman voor ${trade} in ${where}. De aanvraag staat in uw pro-ruimte op youseed.eu en in de e-mail « nieuwe aanvraag » die we u stuurden. Neem ze, stel uw vragen aan de klant in het gesprek en stuur uw offerte via YouSeed. De klant vergelijkt tot ${pool} vakmensen. De gegevens van de klant verschijnen zodra hij uw offerte aanvaardt en de commissie betaald is. »`
+      : `« Goedendag, u spreekt met YouSeed. We hebben een klant die een vakman zoekt voor ${trade} in ${where}. Schrijf u in op youseed.eu/pros: gratis, zonder abonnement, en uw eerste twee aanvragen zijn gratis. De aanvraag staat dan in uw pro-ruimte en u stuurt de klant uw prijs. De klant vergelijkt tot ${pool} vakmensen. » (Ses coordonnées, jamais au téléphone : elles ne s’affichent qu’après l’inscription, un devis accepté et la commission réglée.)`
+  }
+  return registered
+    ? `« Bonjour, ici YouSeed. Un client cherche un pro en ${trade} à ${where}. La demande vous attend dans votre espace pro sur youseed.eu et dans l’e-mail « nouvelle demande » qu’on vous a envoyé. Prenez-la, posez vos questions au client dans la conversation et envoyez votre devis sur YouSeed. Le client compare jusqu’à ${pool} pros. Ses coordonnées s’affichent quand il accepte votre devis et que la commission est réglée. »`
+    : `« Bonjour, ici YouSeed. Nous avons un client qui cherche un pro en ${trade} à ${where}. Inscrivez-vous sur youseed.eu/pros : c’est gratuit, sans abonnement, et vos deux premières demandes sont offertes. La demande vous attend alors dans votre espace pro et vous lui envoyez votre prix. Le client compare jusqu’à ${pool} pros. » Ses coordonnées, jamais au téléphone : elles ne s’affichent qu’après l’inscription, un devis accepté et la commission réglée.`
+}
+
+async function blocked(db, p) {
+  if (isExcludedOrg(p)) return true
+  if (await db.collection('suppressions').findOne({ $or: [{ email: p.email }, { domain: p.domain, wholeDomain: true }] })) return true
+  if (await db.collection('partners').findOne({ $or: [{ email: p.email }, { domain: p.domain }] })) return true
+  return false
+}
+
+/** Every waiting request, grouped by trade × zone, with who to call for each zone. */
+async function build(db) {
+  const since = new Date(Date.now() - 30 * 24 * 3600 * 1000)
+  const waiting = await db
+    .collection('requests')
+    .find({ status: { $in: ['waiting', 'partial'] }, spam: { $ne: true }, dealMatchId: null, createdAt: { $gte: since } })
+    .sort({ createdAt: 1 })
+    .limit(300)
+    .toArray()
+  const zones = new Map()
+  for (const r of waiting) {
+    const key = `${r.sector}|${r.region}`
+    if (!zones.has(key)) zones.set(key, { sector: r.sector, region: r.region, requests: [] })
+    zones.get(key).requests.push(r)
+  }
+  const out = []
+  for (const zone of zones.values()) {
+    const { sector, region, requests } = zone
+    const express = requests.some((r) => r.express)
+    // Only public tenders in the zone: the script talks about the tender; a private client in it: about the client.
+    const tender = requests.every((r) => r.source === 'tender')
+    const country = countryOf(region)
+    // Pros already holding one of these requests do not need a call for it.
+    const holding = new Set((await db.collection('matches').find({ requestId: { $in: requests.map((r) => r._id) }, status: { $ne: 'released' } }).toArray()).map((m) => String(m.partnerId)))
+    const registered = (
+      await db
+        .collection('partners')
+        .find({ status: 'active', paused: { $ne: true }, sectors: sector, regions: region, phone: { $nin: [null, ''] } })
+        .limit(20)
+        .toArray()
+    )
+      .filter((p) => !holding.has(String(p._id)))
+      .map((p) => ({ kind: 'pro', company: p.company, phone: p.phone, city: p.city || '', website: p.site || '' }))
+    // Not on YouSeed yet: the zone first, then (express, or nobody in the zone) the rest of the country.
+    const found = await db
+      .collection('prospects')
+      .find({ audience: { $ne: 'client' }, sector, status: { $nin: ['unsubscribed', 'bounced', 'converted'] }, $or: [{ region }, ...(express ? [{ country }] : [])] })
+      .limit(150)
+      .toArray()
+    const recruits = []
+    for (const p of found.sort((a, b) => Number(Boolean(b.phone)) - Number(Boolean(a.phone)) || Number(b.region === region) - Number(a.region === region))) {
+      if (recruits.length >= PER_ZONE * 2) break
+      if (await blocked(db, p)) continue
+      recruits.push({ kind: 'prospect', company: p.company, phone: p.phone || '', city: p.city || '', website: p.website || '', outOfZone: p.region !== region })
+    }
+    const postalCodes = [...new Set(requests.map((r) => r.postalCode).filter(Boolean))].slice(0, 6)
+    out.push({
+      sector,
+      region,
+      tender,
+      lang: REGIONS[region] && REGIONS[region].lang === 'nl' ? 'nl' : 'fr',
+      express,
+      waiting: requests.length,
+      postalCodes,
+      requests: requests.map((r) => {
+        const need = maskContacts(String(r.description || '')).text.replace(/\s+/g, ' ').trim()
+        return {
+          id: String(r._id),
+          title: r.title || '',
+          need: need.length > 240 ? `${need.slice(0, 239)}…` : need,
+          postalCode: r.postalCode || '',
+          days: Math.floor((Date.now() - new Date(r.createdAt).getTime()) / 86400000),
+          express: r.express === true,
+          tender: r.source === 'tender',
+          // A public buyer is public: its name helps the pro find the notice. A private client is never named.
+          buyer: r.source === 'tender' ? r.organisation || '' : '',
+          deadline: r.source === 'tender' ? r.deadline || '' : '',
+          formal: Boolean(r.requesterType && r.requesterType !== 'particulier'),
+        }
+      }),
+      callees: [...registered, ...recruits],
+      scripts: { pro: script({ sector, region, registered: true, express, postalCodes, tender }), prospect: script({ sector, region, registered: false, express, postalCodes, tender }) },
+      price: leadPrice(sector, country),
+    })
+  }
+  // Express first, then the zones with the most waiting, then the oldest request.
+  out.sort((a, b) => Number(b.express) - Number(a.express) || b.waiting - a.waiting || Math.max(...b.requests.map((r) => r.days)) - Math.max(...a.requests.map((r) => r.days)))
+  // The ten to call first, then the replacements: one per zone in turn, numbers before websites.
+  const order = []
+  const queues = out.map((z) => [...z.callees.filter((c) => c.phone), ...z.callees.filter((c) => !c.phone)].map((c) => ({ ...c, zone: z })))
+  while (order.length < FIRST + SPARE && queues.some((q) => q.length)) {
+    for (const q of queues) if (q.length && order.length < FIRST + SPARE) order.push(q.shift())
+  }
+  return { zones: out, first: order.slice(0, FIRST), spare: order.slice(FIRST) }
+}
+
+function line(c, i) {
+  const zone = `${tradeName(c.zone.sector)}, ${zoneName(c.zone.region)}`
+  const how = c.phone ? c.phone : c.website ? `pas de numéro en base : ${c.website}` : 'pas de numéro en base'
+  const tag = c.kind === 'pro' ? ' [déjà inscrit]' : c.outOfZone ? ' [hors zone]' : ''
+  return `${i + 1}. ${c.company}${c.city ? ` (${c.city})` : ''} — ${how} — ${zone} — ${c.zone.lang === 'nl' ? 'NL' : 'FR'}${tag}`
+}
+
+function notice(sheet) {
+  const total = sheet.zones.reduce((n, z) => n + z.waiting, 0)
+  const n = sheet.first.length
+  const subject = n ? `URGENT — appelle ces ${n} pros — ${total} demande${total > 1 ? 's' : ''} en attente` : `URGENT — ${total} demande${total > 1 ? 's' : ''} en attente, personne à appeler en base`
+  const blocks = [
+    `${total} demande${total > 1 ? 's' : ''} attend${total > 1 ? 'ent' : ''} un pro dans ${sheet.zones.length} zone${sheet.zones.length > 1 ? 's' : ''}. But de chaque appel : que l’entreprise s’inscrive sur youseed.eu/pros (ou prenne la demande si elle est déjà inscrite).`,
+    n ? `À appeler d’abord :\n${sheet.first.map(line).join('\n')}` : 'Personne à appeler dans la base de prospection pour ces zones : les agents de prospection passent ces zones en priorité.',
+    sheet.spare.length ? `Remplaçants (déjà inscrit, pas de réponse, refus) :\n${sheet.spare.map((c, i) => line(c, i + n)).join('\n')}` : '',
+    ...sheet.zones.map((z) => {
+      const head = `${z.express ? 'PLANTE EXPRESS — ' : ''}${z.tender ? 'MARCHÉS PUBLICS — ' : ''}${tradeName(z.sector)} · ${zoneName(z.region)} — ${z.waiting} en attente (${z.lang === 'nl' ? 'appel en néerlandais' : 'appel en français'})`
+      const reqs = z.requests
+        .map((r) => `• ${r.tender ? 'Marché public — ' : ''}${r.title || tradeName(z.sector)}${r.buyer ? ` — ${r.buyer}` : ''}${r.postalCode ? ` — ${r.postalCode}` : ''} — depuis ${r.days} j${r.deadline ? ` — date limite ${r.deadline}` : ''}${r.express ? ' — express' : ''}${r.formal && !r.tender ? ' — entreprise/syndic' : ''}${r.need && !r.tender ? `\n  ${r.need}` : ''}`)
+        .join('\n')
+      const who = z.callees.length ? '' : '\nPersonne en base pour cette zone.'
+      return `${head}\n${reqs}${who}\n\nAux pros pas encore inscrits :\n${z.scripts.prospect}${z.callees.some((c) => c.kind === 'pro') ? `\n\nAux pros déjà inscrits :\n${z.scripts.pro}` : ''}`
+    }),
+    'À ne pas dire : « remboursé », un délai (ni pour le devis ni pour le chantier), le nom ou les coordonnées du client, une promesse que le client choisira ce pro. Une entreprise qui ne veut plus être contactée : la mettre sur la liste d’opposition dans l’admin.',
+    { button: ['Ouvrir l’admin', siteUrl('/admin')] },
+  ].filter(Boolean)
+  return { subject, title: n ? `Appelle ces ${n} pros ce matin` : 'Demandes en attente', blocks }
+}
+
+/**
+ * POST /admin/calls/digest — sends the call sheet to Youssef, at most once a day (the daily GitHub Action calls it).
+ * Nothing waiting: nothing sent. Answers with the counts only.
+ */
+async function digest(db) {
+  const sheet = await build(db)
+  if (!sheet.zones.length) return respond(200, { ok: true, sent: false, waiting: 0 })
+  const day = new Date().toISOString().slice(0, 10)
+  try {
+    await db.collection('jobs').insertOne({ _id: `calls-digest:${day}`, at: new Date() })
+  } catch (err) {
+    if (err && err.code === 11000) return respond(200, { ok: true, sent: false, already: true })
+    throw err
+  }
+  await mail.ownerNotice(notice(sheet))
+  return respond(200, { ok: true, sent: true, zones: sheet.zones.length, first: sheet.first.length, spare: sheet.spare.length })
+}
+
+module.exports = { build, notice, digest, script }

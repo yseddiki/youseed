@@ -7,6 +7,7 @@ const prospects = require('./prospects')
 const admin = require('./admin')
 const crm = require('./crm')
 const nurture = require('./nurture')
+const callsheet = require('./callsheet')
 const threads = require('./threads')
 const garden = require('./garden')
 const photos = require('./photos')
@@ -86,6 +87,8 @@ const AGENT_ROUTES = {
   'GET /admin/partners': (db) => partners.adminList(db),
   'POST /admin/partners/invite': (db, input, actor) => partners.invite(db, input, actor),
   'POST /admin/nurture/send-due': (db) => nurture.sendDue(db),
+  // The morning call sheet: who Youssef phones for the requests still waiting for a pro (once a day, to him only).
+  'POST /admin/calls/digest': (db) => callsheet.digest(db),
   'POST /admin/report': (db, input, actor) => crm.report(db, input, actor),
   // CRM: reading, notes, tasks, and e-mails that an agent can only draft unless
   // the admin switched replies to automatic (see crm.agentHold).

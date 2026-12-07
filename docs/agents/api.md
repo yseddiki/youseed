@@ -20,7 +20,7 @@ api GET  /admin/insights                       # cellules secteur × province, t
 api GET  "/admin/crm/contacts?q=toits-dupont"  # déjà connu ? (pro, prospect, contact)
 api GET  "/admin/prospects?status=queued&audience=pro"
 api POST /admin/prospects/ingest '{"items":[{"company":"Toits Dupont","email":"info@toits-dupont.be",
-  "website":"https://toits-dupont.be","sector":"toiture","region":"liege","city":"Liège",
+  "website":"https://toits-dupont.be","phone":"+32 4 123 45 67","sector":"toiture","region":"liege","city":"Liège",
   "source":"https://toits-dupont.be/contact"}]}'
 api POST /admin/prospects/send-due '{}'        # envoie ce qui est dû, dans le plafond du jour
 ```

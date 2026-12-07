@@ -59,7 +59,7 @@ async function isSuppressed(db, address) {
 
 /**
  * POST /admin/prospects/ingest — the prospection agent adds companies it found
- * on the web. Body: { company, email, website?, sector, region, city?, source? }
+ * on the web. Body: { company, email, website?, phone?, sector, region, city?, source? }
  * or { items: [...] } (up to 100). Answers per item: added | duplicate | rejected:<why>.
  */
 async function ingest(db, input) {
@@ -122,6 +122,8 @@ async function ingestOne(db, item) {
         email: address,
         domain,
         website: clip(item.website, 200),
+        // The company's public switchboard, as published on its own site: Youssef calls it when a request waits.
+        phone: clip(item.phone, 40),
         city: clip(item.city, 80),
         sector,
         region,
@@ -140,6 +142,10 @@ async function ingestOne(db, item) {
     },
     { upsert: true },
   )
+  // A number found later for a company already in the base: kept, never overwritten.
+  if (!res.upsertedCount && clip(item.phone, 40)) {
+    await db.collection('prospects').updateOne({ domain, $or: [{ phone: { $exists: false } }, { phone: '' }, { phone: null }] }, { $set: { phone: clip(item.phone, 40) } })
+  }
   return { email: address, result: res.upsertedCount ? 'added' : 'duplicate' }
 }
 
