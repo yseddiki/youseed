@@ -263,6 +263,22 @@ async function announce(db, request) {
         ],
       })
       .catch((err) => console.error('express notice failed', err))
+  } else {
+    // Every new request, at the start (Youssef, 7 December 2026): he is told at once with the pros e-mailed, so he
+    // can follow up by hand until automatic calls are switched on. The client's details stay out of it.
+    await mail
+      .ownerNotice({
+        subject: `Nouvelle demande — ${request.title || request.sector}`,
+        title: 'Une nouvelle demande vient d’arriver',
+        blocks: [
+          `${request.title || ''}\n${request.sector} — ${request.region}${request.postalCode ? ` (${request.postalCode})` : ''}`,
+          pros.length
+            ? `${pros.length} pro${pros.length > 1 ? 's' : ''} prévenu${pros.length > 1 ? 's' : ''} par e-mail (liste ouverte ${hours} h) : ${pros.map((p) => `${p.company}${p.phone ? ` (${p.phone})` : ''}`).join(', ')}.`
+            : 'Aucun pro actif dans cette zone pour ce métier : la prospection locale passe en priorité au prochain passage des agents.',
+          { button: ['Ouvrir l’admin', require('./shared').siteUrl('/admin')] },
+        ],
+      })
+      .catch((err) => console.error('new request notice failed', err))
   }
   for (const partner of pros) {
     try {
