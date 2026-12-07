@@ -201,6 +201,70 @@ async function underCap(db, candidates) {
   return candidates.filter((p) => !(Number.isInteger(p.autoCap) && p.autoCap >= 0) || (used[String(p._id)] || 0) < p.autoCap)
 }
 
+/** The « URGENT » e-mail to Youssef for a new request: who to call and what to say (French, admin only). */
+/**
+ * Up to 20 companies of the trade near the client that are not on YouSeed yet, from the prospection base: Youssef
+ * calls them too (« we have a client for you, sign up to send your price »). Never one that opted out or is linked
+ * to CBRE; the client's own address is never in the list.
+ */
+async function recruitsFor(db, request, pros) {
+  const { isExcludedOrg } = require('./prospects')
+  const country = request.country || countryOf(request.region)
+  const known = new Set(pros.map((p) => p.email))
+  const found = await db
+    .collection('prospects')
+    .find({ audience: { $ne: 'client' }, sector: request.sector, status: { $nin: ['unsubscribed', 'bounced', 'converted'] }, ...(request.express ? { country } : { region: request.region }), email: { $ne: request.email || '' } })
+    .sort({ region: 1, createdAt: 1 })
+    .limit(80)
+    .toArray()
+  const out = []
+  for (const p of found) {
+    if (out.length >= 20) break
+    if (known.has(p.email) || isExcludedOrg(p)) continue
+    if (await db.collection('suppressions').findOne({ $or: [{ email: p.email }, { domain: p.domain, wholeDomain: true }] })) continue
+    if (await db.collection('partners').findOne({ $or: [{ email: p.email }, { domain: p.domain }] })) continue
+    out.push(p)
+  }
+  // The client's zone first.
+  return out.sort((a, b) => Number(b.region === request.region) - Number(a.region === request.region))
+}
+
+function ownerLeadNotice(request, pros, { called = [], hours, price, recruits = [] }) {
+  const trade = (SECTORS[request.sector] && SECTORS[request.sector].name.fr) || request.sector
+  const zone = (REGIONS[request.region] && REGIONS[request.region].name.fr) || request.region
+  const place = `${zone}${request.postalCode ? ` (${request.postalCode})` : ''}`
+  const toCall = pros
+    .filter((p) => p.phone && !called.includes(p.company))
+    .sort((a, b) => Number((b.regions || []).includes(request.region)) - Number((a.regions || []).includes(request.region)))
+    .slice(0, 10)
+  const need = maskContacts(String(request.description || '')).text.replace(/\s+/g, ' ').trim()
+  const short = need.length > 400 ? `${need.slice(0, 399)}…` : need
+  const euros = (price / 100).toFixed(2).replace('.', ',')
+  const n = toCall.length + recruits.length
+  const subject = n
+    ? `URGENT — ${n} pro${n > 1 ? 's' : ''} à appeler — ${request.express ? 'express, ' : ''}${trade}, ${zone}`
+    : `URGENT — nouvelle demande sans pro à appeler — ${trade}, ${zone}`
+  const blocks = [
+    `${request.express ? 'PLANTE EXPRESS (liste de 2 h, jusqu’à dix pros)\n' : ''}${request.title || trade}\n${trade} — ${place}\nListe ouverte ${hours} h. ${pros.length} pro${pros.length > 1 ? 's' : ''} prévenu${pros.length > 1 ? 's' : ''} par e-mail.`,
+    toCall.length
+      ? `À appeler maintenant, la zone du client d’abord :\n${toCall.map((p, i) => `${i + 1}. ${p.company} — ${p.phone}${(p.regions || []).includes(request.region) ? '' : ' (hors zone)'}`).join('\n')}`
+      : pros.length
+        ? 'Aucun des pros prévenus n’a donné de téléphone : ils ont l’e-mail, rien à appeler.'
+        : 'Aucun pro actif dans cette zone pour ce métier : la prospection locale passe en priorité au prochain passage des agents.',
+    called.length ? `Déjà appelés par l’assistant vocal : ${called.join(', ')}.` : '',
+    toCall.length && `Ce que tu dis aux pros inscrits :\n« Bonjour, ici YouSeed. Un client cherche un pro en ${trade.toLowerCase()} à ${place}. Son besoin : ${short || request.title || 'voir la demande'}\nLa demande vous attend dans votre espace pro et dans l’e-mail « nouvelle demande » qu’on vient de vous envoyer. Cliquez pour la prendre, posez vos questions au client dans la conversation et envoyez votre devis sur YouSeed. Le client compare jusqu’à ${request.express ? 'dix' : 'trois'} pros. Le contact coûte ${euros} € HTVA, ou rien si c’est une de vos deux premières demandes offertes ou si vous êtes en formule au succès. Les coordonnées du client s’affichent quand il accepte votre devis et que la commission est réglée. »`,
+    recruits.length
+      ? `Pas encore inscrits, du même métier${request.express ? ' dans le pays' : ' dans la zone'} (base de prospection, sans téléphone : il est sur leur site) :\n${recruits.map((p, i) => `${i + 1}. ${p.company}${p.city ? ` — ${p.city}` : ''} — ${p.website || p.email}`).join('\n')}`
+      : '',
+    recruits.length
+      ? `Ce que tu dis aux pros pas encore inscrits :\n« Bonjour, ici YouSeed. Nous avons un client qui cherche un pro en ${trade.toLowerCase()} à ${place}. Inscrivez-vous sur youseed.eu/pros, c’est gratuit, sans abonnement, et vos deux premières demandes sont offertes : la demande vous attend alors dans votre espace pro et vous lui envoyez votre prix. Le client compare jusqu’à ${request.express ? 'dix' : 'trois'} pros. » Ses coordonnées, jamais au téléphone : elles ne s’affichent qu’après l’inscription, un devis accepté et la commission réglée.`
+      : '',
+    'À ne pas dire : « remboursé », un délai (ni pour le devis ni pour le chantier), le nom ou les coordonnées du client, une promesse que le client choisira ce pro.',
+    { button: ['Ouvrir l’admin', require('./shared').siteUrl('/admin')] },
+  ].filter(Boolean)
+  return { subject, title: n ? `Appelle ${n} pro${n > 1 ? 's' : ''} pour cette demande` : 'Nouvelle demande', blocks }
+}
+
 /**
  * A new request: it goes into the list of the pros of its sector and zone, who are told by e-mail and can take it
  * (POST /pros/take). Those who can pay for it, ten at most, the longest-waiting first. Public tenders skip the list.
@@ -241,45 +305,20 @@ async function announce(db, request) {
     .toArray()
   // The client's page shows how many pros of the trade saw it (a number only).
   await db.collection('requests').updateOne({ _id: request._id }, { $set: { notifiedCount: pros.length, announcedAt: new Date() } })
-  // « Plante express »: Youssef is told at once (he can call the pros himself), and the pros who asked to be
-  // called get a short call saying an express request is waiting in their list (calls.js, off until configured).
+  // « Plante express »: the pros who asked to be called get a short call saying an express request is waiting in
+  // their list (calls.js, off until configured).
+  const called = []
   if (request.express) {
-    const called = []
     for (const partner of pros) {
       const res = await calls.leadCall(db, partner, request).catch(() => ({ called: false }))
       if (res.called) called.push(partner.company)
     }
-    await mail
-      .ownerNotice({
-        subject: `Plante express — ${request.title || request.sector}`,
-        title: 'Une plante express vient d’être payée',
-        blocks: [
-          `${request.title || ''}\n${request.sector} — ${request.region}${request.postalCode ? ` (${request.postalCode})` : ''}`,
-          pros.length
-            ? `${pros.length} pro${pros.length > 1 ? 's' : ''} prévenu${pros.length > 1 ? 's' : ''} par e-mail : ${pros.map((p) => `${p.company}${p.phone ? ` (${p.phone})` : ''}`).join(', ')}.`
-            : 'Aucun pro actif dans cette zone pour ce métier : la prospection locale passe en priorité au prochain passage des agents.',
-          called.length ? `Appelés par l’assistant vocal : ${called.join(', ')}.` : 'Aucun appel automatique (assistant vocal éteint, ou aucun pro ne l’a demandé) : un coup de fil de ta part aux pros ci-dessus aide.',
-          { button: ['Ouvrir l’admin', require('./shared').siteUrl('/admin')] },
-        ],
-      })
-      .catch((err) => console.error('express notice failed', err))
-  } else {
-    // Every new request, at the start (Youssef, 7 December 2026): he is told at once with the pros e-mailed, so he
-    // can follow up by hand until automatic calls are switched on. The client's details stay out of it.
-    await mail
-      .ownerNotice({
-        subject: `Nouvelle demande — ${request.title || request.sector}`,
-        title: 'Une nouvelle demande vient d’arriver',
-        blocks: [
-          `${request.title || ''}\n${request.sector} — ${request.region}${request.postalCode ? ` (${request.postalCode})` : ''}`,
-          pros.length
-            ? `${pros.length} pro${pros.length > 1 ? 's' : ''} prévenu${pros.length > 1 ? 's' : ''} par e-mail (liste ouverte ${hours} h) : ${pros.map((p) => `${p.company}${p.phone ? ` (${p.phone})` : ''}`).join(', ')}.`
-            : 'Aucun pro actif dans cette zone pour ce métier : la prospection locale passe en priorité au prochain passage des agents.',
-          { button: ['Ouvrir l’admin', require('./shared').siteUrl('/admin')] },
-        ],
-      })
-      .catch((err) => console.error('new request notice failed', err))
   }
+  // Every new request (Youssef, 7 December 2026): until automatic calls are on, he calls the pros himself. One
+  // « URGENT » e-mail with the ten pros to call (the client's zone first) and what to tell them. Never the client's
+  // name or details: the description goes through maskContacts.
+  const recruits = await recruitsFor(db, request, pros).catch(() => [])
+  await mail.ownerNotice(ownerLeadNotice(request, pros, { called, hours, price, recruits })).catch((err) => console.error('new request notice failed', err))
   for (const partner of pros) {
     try {
       await mail.partnerOpportunity(partner, request, { priceCents: partner.freeLeads > 0 || commissionOf(partner) === COMMISSION_SUCCESS_BP ? 0 : price, success: commissionOf(partner) === COMMISSION_SUCCESS_BP, hours, express: request.express === true })
@@ -384,4 +423,4 @@ async function rematchOpen(db, filter = {}) {
   return { checked: open.length, contacts }
 }
 
-module.exports = { poolOf, EXPRESS_POOL, matchRequest, rematchOpen, refundContact, openFor, announce, market, take, listHours }
+module.exports = { ownerLeadNotice, recruitsFor, poolOf, EXPRESS_POOL, matchRequest, rematchOpen, refundContact, openFor, announce, market, take, listHours }
