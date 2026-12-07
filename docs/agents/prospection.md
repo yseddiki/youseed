@@ -54,8 +54,10 @@ Base : `https://youseed.eu/api/site/api` — en-têtes `Authorization: Bearer $Y
 
 - `GET /admin/insights` → cellules secteur × province triées par `gap` (où il manque des pros).
 - `GET /admin/prospects?status=…` → prospects déjà connus.
-- `POST /admin/prospects/ingest` → `{ "items": [{ "company", "email", "website", "sector", "region", "city", "source" }] }`
-  (100 max). Résultat par ligne : `added`, `duplicate` ou `rejected:<raison>`.
+- `POST /admin/prospects/ingest` → `{ "items": [{ "company", "email", "website", "phone", "sector", "region", "city", "source" }] }`
+  (100 max). `phone` : le numéro du standard publié sur le site de l’entreprise (jamais un GSM personnel trouvé
+  ailleurs) ; Youssef appelle ces numéros chaque matin pour les demandes qui attendent un pro (`callsheet.js`).
+  Le renvoyer pour une entreprise déjà en base le complète s’il manquait. Résultat par ligne : `added`, `duplicate` ou `rejected:<raison>`.
 - `GET /admin/crm/contacts?q=…` → tout ce que le CRM connaît déjà (pros, prospects, contacts ajoutés à la main).
 - `POST /admin/prospects/send-due` → envoie les e-mails dus (plafond quotidien côté serveur).
 
