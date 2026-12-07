@@ -158,6 +158,10 @@
   color: #fff;
 }
 
+.quick {
+  display: none;
+}
+
 .burger {
   display: none;
   width: 46px;
@@ -200,6 +204,12 @@
 @media (max-width: 1040px) {
   .burger {
     display: inline-flex;
+  }
+
+  .quick {
+    display: inline-flex;
+    margin-left: auto;
+    white-space: nowrap;
   }
 
   .nav {

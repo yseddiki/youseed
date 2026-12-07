@@ -15,9 +15,17 @@ export function NotFoundPage() {
         <LogoMark size={64} />
         <h1 style={{ color: 'var(--indigo)' }}>{t.notFound.title}</h1>
         <p className="lead">{t.notFound.body}</p>
-        <Link to="/" className="btn btn-ink">
-          {t.notFound.cta}
-        </Link>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+          <Link to="/demande" className="btn btn-ink">
+            {t.nav.request}
+          </Link>
+          <Link to="/pros" className="btn btn-ghost">
+            {t.nav.pros}
+          </Link>
+          <Link to="/" className="btn btn-ghost">
+            {t.notFound.cta}
+          </Link>
+        </div>
       </div>
     </div>
   )

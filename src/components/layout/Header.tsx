@@ -44,6 +44,11 @@ export function Header() {
           <Logo size={34} />
         </Link>
 
+        {/* On a phone the menu hides the nav: the request stays one tap away. */}
+        <Link to="/demande" className={`btn btn-ink btn-small ${styles.quick}`} onClick={closeAll}>
+          {t.nav.request}
+        </Link>
+
         <button
           type="button"
           className={styles.burger}
