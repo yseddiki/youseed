@@ -377,7 +377,9 @@ function partnerLead(partner, request, match) {
   const locale = partner.locale
   const tender = request.source === 'tender'
   const success = match.paidWith === 'success'
-  const price = match.paidWith === 'wallet' ? euros(match.priceCents, locale) : null
+  const price = match.paidWith === 'wallet' && match.priceCents > 0 ? euros(match.priceCents, locale) : null
+  // The Christmas offer: a seasonal request (tree, lights) costs nothing until the end of the year.
+  const offered = match.paidWith === 'wallet' && !match.priceCents
   const rate = commissionRate(locale, match.commissionBp)
   const T = {
     fr: {
@@ -387,7 +389,7 @@ function partnerLead(partner, request, match) {
         ? 'Un pouvoir public a publié ce marché dans votre secteur et votre région. Le dossier complet est sur la page officielle.'
         : `Ce client attend votre message. Écrivez-lui et envoyez votre devis depuis votre espace pro : sa demande est partie chez ${match.poolSize > 1 ? `${match.poolSize} pros au maximum` : 'vous seul pour l’instant'}.`,
       hidden: `Son téléphone et son e-mail vous sont communiqués dès qu’il accepte votre devis sur YouSeed. Commission : ${rate} du montant HTVA du devis accepté.`,
-      cost: success ? 'Formule au succès : aucun contact à payer.' : price ? `Contact débité : ${price} HTVA.` : 'Contact offert (bienvenue chez YouSeed).',
+      cost: success ? 'Formule au succès : aucun contact à payer.' : price ? `Contact débité : ${price} HTVA.` : offered ? 'Contact offert : les demandes de Noël sont gratuites jusqu’au 31 décembre.' : 'Contact offert (bienvenue chez YouSeed).',
       dispute: tender ? '' : 'Demande hors sujet ou client qui ne répond pas ? Signalez-la depuis votre espace pro sous 7 jours : le contact est recrédité.',
       cta: tender ? 'Ouvrir mon espace pro' : 'Répondre au client',
     },
@@ -398,7 +400,7 @@ function partnerLead(partner, request, match) {
         ? 'Een overheid heeft deze opdracht gepubliceerd in uw sector en regio. Het volledige dossier staat op de officiële pagina.'
         : `Deze klant wacht op uw bericht. Schrijf en bezorg uw offerte via uw pro-ruimte: de aanvraag ging naar ${match.poolSize > 1 ? `maximaal ${match.poolSize} vakmensen` : 'voorlopig alleen u'}.`,
       hidden: `Telefoonnummer en e-mailadres van de klant krijgt u zodra uw offerte op YouSeed aanvaard is. Commissie: ${rate} van het bedrag excl. btw van de aanvaarde offerte.`,
-      cost: success ? 'Succesformule: geen contact te betalen.' : price ? `Aangerekend contact: ${price} excl. btw.` : 'Gratis contact (welkom bij YouSeed).',
+      cost: success ? 'Succesformule: geen contact te betalen.' : price ? `Aangerekend contact: ${price} excl. btw.` : offered ? 'Gratis contact: kerstaanvragen zijn gratis tot 31 december.' : 'Gratis contact (welkom bij YouSeed).',
       dispute: tender ? '' : 'Aanvraag naast de kwestie of klant die niet antwoordt? Meld het binnen 7 dagen in uw pro-ruimte: het contact wordt teruggestort.',
       cta: tender ? 'Mijn pro-ruimte openen' : 'De klant antwoorden',
     },
@@ -409,7 +411,7 @@ function partnerLead(partner, request, match) {
         ? 'A public body published this tender in your sector and region. The full file is on the official page.'
         : `This client is waiting for your message. Write to them and send your quote from your pro area: the request went to ${match.poolSize > 1 ? `up to ${match.poolSize} pros` : 'only you so far'}.`,
       hidden: `You get the client’s phone and email as soon as they accept your quote on YouSeed. Commission: ${rate} of the accepted quote’s amount excl. VAT.`,
-      cost: success ? 'Success plan: no contact to pay.' : price ? `Contact charged: ${price} excl. VAT.` : 'Free contact (welcome to YouSeed).',
+      cost: success ? 'Success plan: no contact to pay.' : price ? `Contact charged: ${price} excl. VAT.` : offered ? 'Free contact: Christmas requests are free until 31 December.' : 'Free contact (welcome to YouSeed).',
       dispute: tender ? '' : 'Off-topic request or a client who never answers? Flag it in your pro area within 7 days and the contact is credited back.',
       cta: tender ? 'Open my pro area' : 'Reply to the client',
     },

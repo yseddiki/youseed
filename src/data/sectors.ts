@@ -41,6 +41,9 @@ export interface Sector {
 /** Seasonal services the client never pays to post (the Christmas tree). Same list in catalog.js. */
 export const FREE_REQUEST_SERVICES = ['sapin', 'illuminations']
 
+/** Christmas offer: until then, a contact for seasonal services only is free for the pro too. Same date in catalog.js. */
+export const SEASON_FREE_UNTIL = Date.parse('2027-01-01T00:00:00+01:00')
+
 /** The Christmas tree, in the garden trade: what the seasonal banner and the form prefill. Also in the banner: the lights (electricians) and the end-of-year drink (catering, `evenement`). */
 export const XMAS_TREE = { sector: 'jardin', service: 'sapin' } as const
 export const XMAS_LIGHTS = { sector: 'electricite', service: 'illuminations' } as const
@@ -1157,6 +1160,7 @@ const COUNTRY_PRICE_PCT: Record<CountryCode, number> = {
   gb: 100, us: 100, ca: 100, au: 100,
 }
 export function leadPriceFor(sector: Sector, country: CountryCode, services?: string[]): number {
+  if (services?.length && services.every((k) => FREE_REQUEST_SERVICES.includes(k)) && Date.now() < SEASON_FREE_UNTIL) return 0
   const special = sector.servicePriceCents ?? {}
   const base = services?.length && services.every((k) => special[k]) ? Math.max(...services.map((k) => special[k])) : sector.leadPriceCents
   return Math.round((base * (COUNTRY_PRICE_PCT[country] ?? 100)) / 10000) * 100

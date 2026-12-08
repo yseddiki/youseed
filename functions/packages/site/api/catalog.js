@@ -399,11 +399,13 @@ const LEAD_PRICE_BY_COUNTRY = {}
  * `services` (a request's): a request made only of services with their own price (`servicePriceCents`, the
  * Christmas tree) costs the highest of those; any other service asked with it keeps the sector's price.
  */
-function leadPrice(sector, country, services) {
+function leadPrice(sector, country, services, now = Date.now()) {
+  const asked = Array.isArray(services) ? services : []
+  // Christmas offer: a request made only of seasonal services costs the pro nothing until the end of the year.
+  if (asked.length && asked.every((s) => FREE_REQUEST_SERVICES.includes(s)) && now < SEASON_FREE_UNTIL) return 0
   const own = LEAD_PRICE_BY_COUNTRY[country]
   if (own && own[sector]) return own[sector]
   const special = SECTORS[sector].servicePriceCents || {}
-  const asked = Array.isArray(services) ? services : []
   const base = asked.length && asked.every((s) => special[s]) ? Math.max(...asked.map((s) => special[s])) : SECTORS[sector].leadPriceCents
   return Math.round((base * (COUNTRY_PRICE_PCT[country] || 100)) / 10000) * 100
 }
@@ -414,6 +416,11 @@ function leadPrice(sector, country, services) {
  * Same list in src/data/sectors.ts.
  */
 const FREE_REQUEST_SERVICES = ['sapin', 'illuminations']
+/**
+ * Christmas offer (Youssef, 8 December 2026): until this instant, a contact for a seasonal service only is free for
+ * the pro too (the commission on an accepted quote stays). Same date in src/data/sectors.ts.
+ */
+const SEASON_FREE_UNTIL = Date.parse('2027-01-01T00:00:00+01:00')
 
 /** Demand-side prospection targets. */
 // Who we invite to post requests: a syndic, a company, or a « prescripteur » — a firm whose own clients ask it
@@ -478,6 +485,7 @@ module.exports = {
   PAGE_LANGS,
   leadPrice,
   FREE_REQUEST_SERVICES,
+  SEASON_FREE_UNTIL,
   countryOf,
   REGIONS,
   REQUESTER_TYPES,

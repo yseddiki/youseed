@@ -630,7 +630,7 @@ function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onSmart
             {p.states[thread.state]}
           </span>
         )}
-        <span className={styles.cost}>{lead.status === 'refunded' ? p.refunded : lead.status === 'disputed' ? p.disputed : lead.paidWith === 'success' ? p.success : lead.paidWith === 'free' ? p.free : euros(lead.priceCents, locale)}</span>
+        <span className={styles.cost}>{lead.status === 'refunded' ? p.refunded : lead.status === 'disputed' ? p.disputed : lead.paidWith === 'success' ? p.success : lead.paidWith === 'free' || !lead.priceCents ? p.free : euros(lead.priceCents, locale)}</span>
       </div>
       <h3 className={styles.leadTitle}>{r.title}</h3>
       {/* A short request is its own title: don't print it twice. */}
