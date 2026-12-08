@@ -1,5 +1,27 @@
 .bar {
-  display: none;
+  /* On a computer: a floating seed in the bottom right corner. */
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 20px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-seed);
+  box-shadow: 4px 4px 0 var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(20px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.bar[data-shown='true'] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
 }
 
 @media (max-width: 720px) {
@@ -15,7 +37,11 @@
     gap: 12px;
     padding: 10px var(--page-pad) calc(10px + env(safe-area-inset-bottom));
     background: var(--paper);
+    border: 0;
     border-top: 2px solid var(--ink);
+    border-radius: 0;
+    box-shadow: none;
+    opacity: 1;
     transform: translateY(110%);
     transition: transform 0.2s ease;
   }

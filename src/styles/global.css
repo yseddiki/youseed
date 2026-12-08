@@ -334,3 +334,16 @@ legend {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Sections that rise into place on scroll (useReveal) ───────────────── */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
