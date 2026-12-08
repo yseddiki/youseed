@@ -99,6 +99,11 @@ Pour chaque cellule, cherche sur le web des entreprises **actives** de ce métie
 - nettoyage : sociétés de nettoyage de bureaux et d’immeubles, laveurs de vitres professionnels
   (pas les agences de titres-services : le ménage à domicile n’est pas couvert) ;
 - jardin : entrepreneurs de jardin, entreprises d’entretien d’espaces verts, élagueurs ;
+  du 15 novembre au 31 décembre, ajoute les **pépinières, jardineries et vendeurs de sapins de Noël** constitués en
+  société (producteurs ardennais, points de vente qui livrent et installent) : le jardin porte le service « sapin »
+  (livraison, installation, plantation, reprise après les fêtes), 5 € HTVA le contact, et la demande est gratuite
+  pour le client. Ils sont inscrits sous le métier `jardin`. Mêmes règles que partout : adresse générique du site
+  de l’entreprise seulement, jamais une grande surface ni une chaîne de bricolage.
 - traiteur : traiteurs d’entreprise, boulangeries qui livrent les bureaux, services de fruits et de lunch au bureau.
   Beaucoup de petites boulangeries n’ont qu’une adresse nominative ou Gmail : l’API les refuse, passe à la suivante.
 - developpement-web : agences web, studios et développeurs constitués en société qui créent des sites, des boutiques
