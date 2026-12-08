@@ -21,13 +21,13 @@ const LEAF = 'M0 0 C -30 -16, -34 -58, 0 -88 C 34 -58, 30 -16, 0 0 Z'
 export function Hero() {
   const { t, tr } = useI18n()
   const navigate = useNavigate()
-  const [sector, setSector] = useState(SECTORS[0].slug)
+  const [sector, setSector] = useState('')
   const [service, setService] = useState('')
-  const current = SECTORS.find((s) => s.slug === sector) ?? SECTORS[0]
+  const current = SECTORS.find((s) => s.slug === sector)
 
   function onSubmit(event: FormEvent) {
     event.preventDefault()
-    const params = new URLSearchParams({ s: sector })
+    const params = new URLSearchParams(sector ? { s: sector } : {})
     if (service) params.set('sv', service)
     navigate(`/demande?${params.toString()}`)
   }
@@ -65,6 +65,7 @@ export function Hero() {
                 ))}
               </div>
             </fieldset>
+            {current && (
             <fieldset className={styles.step}>
               <legend className={styles.legend}>
                 <span className={styles.num} aria-hidden="true">
@@ -81,6 +82,7 @@ export function Hero() {
                 ))}
               </div>
             </fieldset>
+            )}
             <div className={styles.go}>
               <button type="submit" className={`btn btn-pollen ${styles.cta}`}>
                 {t.hero.cta}
