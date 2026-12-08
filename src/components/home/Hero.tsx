@@ -98,6 +98,7 @@ export function Hero() {
 
         <figure className={styles.plant} aria-label={t.hero.rootsLabel}>
           <svg viewBox="0 0 440 520" aria-hidden="true" focusable="false" className={styles.svg}>
+            <circle cx="220" cy="270" r="200" className={styles.halo} />
             <ellipse cx="220" cy="468" rx="210" ry="48" className={styles.soil} />
             {ROOTS.map((d, i) => (
               <path key={d} d={d} pathLength={1} className={styles.root} style={{ animationDelay: `${0.5 + i * 0.08}s` }} />
@@ -118,9 +119,12 @@ export function Hero() {
           </svg>
           <span className={styles.seedLabel}>{t.hero.rootsSeed}</span>
           {t.hero.rootsPros.map((pro, i) => (
-            <span key={pro} className={styles.tag} data-spot={i} style={{ animationDelay: `${1.9 + i * 0.15}s` }}>
+            <span key={pro} className={styles.tag} data-spot={i} data-tone={SHOOTS[i].tone} style={{ animationDelay: `${1.9 + i * 0.18}s` }}>
               <span className={styles.dot} aria-hidden="true" />
-              {pro}
+              <span className={styles.tagText}>
+                {pro}
+                <small>{t.hero.rootsQuote}</small>
+              </span>
             </span>
           ))}
         </figure>

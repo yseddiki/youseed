@@ -212,6 +212,11 @@
   fill: var(--indigo-deep);
 }
 
+/* A soft disc behind the plant: it frames the drawing like the window of a seed packet. */
+.halo {
+  fill: var(--air-deep);
+}
+
 .root,
 .stem,
 .shoot {
@@ -298,43 +303,71 @@
   position: absolute;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   width: max-content;
-  white-space: nowrap;
-  padding: 8px 13px;
+  padding: 9px 14px 9px 11px;
   background: var(--paper);
   border: 2px solid var(--ink);
-  border-radius: var(--radius-seed);
+  border-radius: var(--radius-field);
+  box-shadow: 3px 3px 0 var(--ink);
   font-weight: 700;
   font-size: 0.85rem;
   line-height: 1.2;
   opacity: 0;
-  animation: appear 0.35s ease-out forwards;
+  animation: appear 0.4s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
 }
 
-/* One marker per shoot, planted on the tip of its leaf. */
+.tagText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+/* « Devis reçu »: the leaf has turned into a quote. */
+.tagText small {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--leaf);
+}
+
+.tagText small::before {
+  content: '✓\00a0';
+}
+
+/* One card per shoot, next to the tip of its leaf. */
 .tag[data-spot='0'] {
-  left: -9%;
-  top: 34%;
+  left: -12%;
+  top: 33%;
 }
 
 .tag[data-spot='1'] {
   left: 50%;
-  top: 4%;
+  top: 2%;
   translate: -50% 0;
 }
 
 .tag[data-spot='2'] {
-  right: -6%;
-  top: 39%;
+  right: -9%;
+  top: 41%;
 }
 
+/* The seed of each card takes the colour of its leaf. */
 .dot {
   flex: none;
-  width: 9px;
-  height: 9px;
+  width: 14px;
+  height: 11px;
   border-radius: 50%;
+  border: 1.5px solid var(--ink);
   background: var(--leaf);
+}
+
+.tag[data-tone='indigo'] .dot {
+  background: var(--indigo);
+}
+
+.tag[data-tone='bloom'] .dot {
+  background: var(--bloom);
 }
 
 @keyframes grow {
@@ -433,7 +466,15 @@
     font-size: 0.72rem;
     padding: 6px 9px;
     max-width: 46%;
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .tagText {
     white-space: normal;
+  }
+
+  .tagText small {
+    font-size: 0.66rem;
   }
 
   .tag[data-spot='0'] {

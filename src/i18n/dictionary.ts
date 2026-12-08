@@ -63,6 +63,7 @@ const fr = {
     rootsLabel: 'Une graine plantée, une pousse, trois professionnels',
     rootsPros: ['Installateur certifié, Namur', 'Électricien agréé, Wavre', 'Couvreur, Liège'],
     rootsSeed: 'Ta demande',
+    rootsQuote: 'Devis reçu',
   },
   how: {
     title: 'Comment ça pousse',
@@ -92,6 +93,7 @@ const fr = {
     from: 'À partir de',
     perLead: 'par contact',
     commission: (rate: string) => `+ ${rate} sur les devis acceptés`,
+    allPrices: 'Le prix de chaque métier',
   },
   reviews: {
     title: 'Ce que des clients en disent',
@@ -286,7 +288,7 @@ const fr = {
       { title: 'Une demande détaillée', body: 'Secteur, besoin, précisions techniques, province, délai et budget : de quoi répondre sans premier coup de fil.' },
       { title: 'Au plus deux concurrents', body: 'Chaque demande est prise par trois pros maximum à la fois : vous la voyez dans votre espace pro et vous la prenez avant toute attribution automatique. Si le client refuse un devis, il peut demander qu’un autre pro prenne cette place.' },
       { title: 'Un échange direct sur YouSeed', body: 'Vous écrivez au client et déposez votre devis depuis votre espace pro. Quand il accepte votre devis, vous recevez son téléphone et son e-mail, et lui les vôtres.' },
-      { title: 'Un client qui ne répond pas ? Recrédité', body: 'Signalez-le sous 7 jours depuis votre espace pro : le contact est remboursé automatiquement.' },
+      { title: 'Un client qui ne répond pas ? Recrédité', body: 'Signalez-le sous 7 jours depuis votre espace pro : le prix du contact revient sur votre solde, automatiquement.' },
     ],
     priceTitle: 'Ce que vous payez',
     priceNote: 'HTVA. Le prix du contact est débité de votre solde à la réception de la demande : il ouvre la conversation avec le client.',
@@ -1003,6 +1005,7 @@ const nl: Dictionary = {
     rootsLabel: 'Een geplant zaadje, een scheut, drie vakmensen',
     rootsPros: ['Gecertificeerd installateur, Gent', 'Erkend elektricien, Leuven', 'Dakdekker, Antwerpen'],
     rootsSeed: 'Je aanvraag',
+    rootsQuote: 'Offerte ontvangen',
   },
   how: {
     title: 'Hoe het groeit',
@@ -1032,6 +1035,7 @@ const nl: Dictionary = {
     from: 'Vanaf',
     perLead: 'per contact',
     commission: (rate: string) => `+ ${rate} op aanvaarde offertes`,
+    allPrices: 'De prijs per vakgebied',
   },
   reviews: {
     title: 'Wat klanten zeggen',
@@ -1226,7 +1230,7 @@ const nl: Dictionary = {
       { title: 'Een gedetailleerde aanvraag', body: 'Sector, nood, technische details, provincie, termijn en budget: genoeg om te antwoorden zonder eerste telefoontje.' },
       { title: 'Hoogstens twee concurrenten', body: 'Elke aanvraag wordt door maximaal drie vakmensen tegelijk genomen: u ziet ze in uw pro-ruimte en neemt ze vóór elke automatische toewijzing. Weigert de klant een offerte, dan kan hij vragen dat een andere vakman die plaats inneemt.' },
       { title: 'Rechtstreeks overleg via YouSeed', body: 'U schrijft de klant en bezorgt uw offerte vanuit uw pro-ruimte. Aanvaardt hij uw offerte, dan krijgt u zijn telefoonnummer en e-mailadres, en hij de uwe.' },
-      { title: 'Klant die niet antwoordt? Teruggestort', body: 'Meld het binnen 7 dagen in uw pro-ruimte: het contact wordt automatisch terugbetaald.' },
+      { title: 'Klant die niet antwoordt? Teruggestort', body: 'Meld het binnen 7 dagen in uw pro-ruimte: de prijs van het contact komt automatisch terug op uw saldo.' },
     ],
     priceTitle: 'Wat u betaalt',
     priceNote: 'Excl. btw. De prijs van het contact gaat van uw saldo af bij ontvangst van de aanvraag: hij opent het gesprek met de klant.',
@@ -1941,6 +1945,7 @@ const en: Dictionary = {
     rootsLabel: 'A planted seed, a sprout, three professionals',
     rootsPros: ['Certified installer, Namur', 'Licensed electrician, Wavre', 'Roofer, Liège'],
     rootsSeed: 'Your request',
+    rootsQuote: 'Quote received',
   },
   how: {
     title: 'How it grows',
@@ -1970,6 +1975,7 @@ const en: Dictionary = {
     from: 'From',
     perLead: 'per contact',
     commission: (rate: string) => `+ ${rate} on accepted quotes`,
+    allPrices: 'The price for each trade',
   },
   reviews: {
     title: 'What clients say',
@@ -2164,7 +2170,7 @@ const en: Dictionary = {
       { title: 'A detailed request', body: 'Sector, need, technical details, province, timing and budget: enough to answer without a first phone call.' },
       { title: 'Two competitors at most', body: 'Each request is taken by three pros at most at a time: you see it in your pro area and take it before any automatic assignment. If the client declines a quote, they can ask for another pro to take that place.' },
       { title: 'A direct exchange on YouSeed', body: 'You write to the client and post your quote from your pro area. When they accept it, you get their phone number and email, and they get yours.' },
-      { title: 'Client not answering? Credited back', body: 'Flag it within 7 days in your pro area and the contact is refunded automatically.' },
+      { title: 'Client not answering? Credited back', body: 'Flag it within 7 days in your pro area and the contact’s price goes back to your balance automatically.' },
     ],
     priceTitle: 'What you pay',
     priceNote: 'Excl. VAT. The contact price is charged to your balance when the request reaches you: it opens the conversation with the client.',

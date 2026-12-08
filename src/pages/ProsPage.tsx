@@ -194,7 +194,7 @@ export function ProsPage() {
         </div>
       </section>
 
-      <section className={styles.section} aria-labelledby="pros-price">
+      <section id="prix" className={styles.section} aria-labelledby="pros-price">
         <div className={`wrap ${styles.pricing}`}>
           <div>
             <h2 id="pros-price">{t.prosPage.priceTitle}</h2>

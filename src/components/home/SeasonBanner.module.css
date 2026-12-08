@@ -4,7 +4,7 @@
 
 .inner {
   background: var(--paper);
-  border: 2px solid var(--ink);
+  border: var(--card-border);
   border-radius: var(--radius-packet);
   padding: clamp(18px, 3vw, 28px);
   display: grid;

@@ -28,7 +28,7 @@ const AUDIENCES = [
 ] as const
 
 export function HomePage() {
-  const { t, tr, locale } = useI18n()
+  const { t, locale } = useI18n()
   // Prices follow the visitor's country (the full list per country is on the pros page).
   const country = guessCountry()
   const cheapest = Math.min(...SECTORS.map((s) => leadPriceFor(s, country)))
@@ -158,19 +158,16 @@ export function HomePage() {
               {t.prosBand.cta}
             </Link>
           </div>
-          <dl className={styles.prices}>
-            {SECTORS.map((s) => (
-              <div key={s.slug} className={styles.price}>
-                <dt>{tr(s.short)}</dt>
-                <dd>
-                  <strong>{euros(leadPriceFor(s, country), locale)}</strong> {t.prosBand.perLead}
-                </dd>
-              </div>
-            ))}
-            <p className={styles.priceFoot}>
-              {t.prosBand.from} {euros(cheapest, locale)} {t.prosBand.perLead}, {t.prosBand.commission(commissionLabel(locale))}
+          <div className={styles.prices}>
+            <p className={styles.priceFrom}>{t.prosBand.from}</p>
+            <p className={styles.priceBig}>
+              {euros(cheapest, locale)} <span>{t.prosBand.perLead}</span>
             </p>
-          </dl>
+            <p className={styles.priceFoot}>{t.prosBand.commission(commissionLabel(locale))}</p>
+            <Link to="/pros#prix" className={styles.priceLink}>
+              {t.prosBand.allPrices}&nbsp;→
+            </Link>
+          </div>
         </div>
       </section>
 

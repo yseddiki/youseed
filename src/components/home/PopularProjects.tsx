@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom'
 import { SECTORS } from '../../data/sectors'
 import { useI18n } from '../../i18n/useI18n'
 import { inSeason } from '../../lib/season'
+import { ProjectArt } from './ProjectArt'
 import styles from './PopularProjects.module.css'
 
 /**
  * Ready-made projects, the way service marketplaces open their catalogue: a picture, a budget, one button that
  * opens the form already filled (trade, service, example). The picture is /photos/projets/<id>.jpg when it exists;
- * until then the card keeps its packet colour and its seed, so a missing photo never shows a broken image.
+ * until then the card shows its drawn scene (ProjectArt), so a missing photo never shows a broken image.
  */
 const PROJECTS = [
   { id: 'sapin', sector: 'jardin', service: 'sapin', season: true },
@@ -46,7 +47,9 @@ export function PopularProjects() {
             return (
               <li key={p.id} className={styles.card} data-packet={sector.packet}>
                 <Link to={to} className={styles.link}>
-                  <span className={styles.photo} style={{ backgroundImage: `url(/photos/projets/${p.id}.jpg)` }} aria-hidden="true">
+                  <span className={styles.photo} aria-hidden="true">
+                    <ProjectArt id={p.id} />
+                    <span className={styles.shot} style={{ backgroundImage: `url(/photos/projets/${p.id}.jpg)` }} />
                     <span className={styles.trade}>{tr(sector.short)}</span>
                   </span>
                   <span className={styles.body}>

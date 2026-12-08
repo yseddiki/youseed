@@ -37,43 +37,47 @@
   flex-direction: column;
   height: 100%;
   background: var(--paper);
-  border: 2px solid var(--ink);
+  border: var(--card-border);
   border-radius: var(--radius-packet);
   overflow: hidden;
   color: var(--ink);
   text-decoration: none;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
 .link:hover,
 .link:focus-visible {
-  transform: translate(-3px, -3px);
-  box-shadow: 4px 4px 0 var(--ink);
+  transform: translateY(-2px);
+  border-color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
 }
 
-/* The photo, or the packet colour with a seed when the photo is not there yet. */
+/* The drawn scene, with the photo laid over it once the file exists. */
 .photo {
   position: relative;
   display: block;
   aspect-ratio: 16 / 10;
   background-color: var(--packet);
-  background-size: cover;
-  background-position: center;
-  border-bottom: 2px solid var(--ink);
+  overflow: hidden;
 }
 
-.photo::before {
-  content: '';
+.photo svg {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 46px;
-  height: 34px;
-  margin: -17px 0 0 -23px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.35);
-  transform: rotate(-15deg);
-  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.3s ease;
+}
+
+.shot {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+}
+
+.link:hover .photo svg {
+  transform: scale(1.03);
 }
 
 .trade {
@@ -84,7 +88,6 @@
   padding: 4px 12px;
   border-radius: var(--radius-seed);
   background: var(--paper);
-  border: 2px solid var(--ink);
   font-size: var(--step--1);
   font-weight: 700;
 }
@@ -141,7 +144,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .link {
+  .link,
+  .photo svg {
     transition: none;
   }
 }

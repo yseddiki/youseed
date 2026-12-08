@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router-dom'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ClosingCta } from '../components/common/ClosingCta'
 import { Faq } from '../components/common/Faq'
 import { Steps } from '../components/common/Steps'
@@ -26,6 +27,17 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
   const content = (t.sectorContent as Partial<Record<string, (typeof t.sectorContent)[keyof typeof t.sectorContent]>>)[sector.slug]
 
   const zone = region ? tr(region.name) : ''
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  // An ad can name the service (?sv=…): the form opens with it already ticked.
+  const [service, setService] = useState(() => (sector.services.some((s) => s.key === params.get('sv')) ? (params.get('sv') as string) : ''))
+  function onStart(event: FormEvent) {
+    event.preventDefault()
+    const next = new URLSearchParams({ s: sector.slug })
+    if (service) next.set('sv', service)
+    if (region) next.set('r', region.slug)
+    navigate(`/demande?${next.toString()}`)
+  }
   const ask = `/demande?s=${sector.slug}${region ? `&r=${region.slug}` : ''}`
   useSeo({
     title: region ? t.seo.sectorIn(tr(sector.short), zone) : t.seo.sector(tr(sector.short)),
@@ -38,25 +50,39 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
     <>
       <section className={styles.hero} data-packet={sector.packet}>
         <div className={`wrap ${styles.heroInner}`}>
-          <h1 className={styles.title}>{region ? `${tr(sector.name)} — ${zone}` : tr(sector.name)}</h1>
-          <p className={styles.pitch}>{tr(sector.pitch)}</p>
-          {region && <p className={styles.pitch}>{t.sectorPage.regionLead(zone)}</p>}
-          <Link to={ask} className="btn btn-pollen">
-            {t.sectorPage.cta}
-          </Link>
+          <div className={styles.heroCopy}>
+            <h1 className={styles.title}>{region ? `${tr(sector.name)} — ${zone}` : tr(sector.name)}</h1>
+            <p className={styles.pitch}>{tr(sector.pitch)}</p>
+            {region && <p className={styles.pitch}>{t.sectorPage.regionLead(zone)}</p>}
+          </div>
+
+          {/* The request starts here: the trade is already chosen, one tap on the need and the form opens on it. */}
+          <form className={styles.start} onSubmit={onStart}>
+            <fieldset className={styles.startStep}>
+              <legend className={styles.startLegend}>{t.hero.needLegend}</legend>
+              <div className={styles.needs}>
+                {sector.services.map((s) => (
+                  <label key={s.key} className={styles.need}>
+                    <input type="radio" name="service" value={s.key} checked={service === s.key} onChange={() => setService(s.key)} />
+                    {tr(s.label)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <button type="submit" className="btn btn-pollen">
+              {t.hero.cta}
+            </button>
+            <ul className={styles.checks}>
+              {t.boost.checks.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
+          </form>
         </div>
       </section>
 
       <section className={styles.section}>
-        <div className={`wrap ${styles.grid}`}>
-          <div>
-            <h2>{t.sectorPage.services}</h2>
-            <ul className={styles.services}>
-              {sector.services.map((s) => (
-                <li key={s.key}>{tr(s.label)}</li>
-              ))}
-            </ul>
-          </div>
+        <div className="wrap">
           <dl className={styles.facts}>
             <div>
               <dt>{t.sectorPage.ticket}</dt>
