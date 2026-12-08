@@ -166,13 +166,26 @@ async function ingestCallOnly(db, item) {
   return { ...who, result: res.upsertedCount ? 'added_call_only' : 'duplicate' }
 }
 
+/**
+ * A garden prospect whose name, domain or site says « electrician » (8 December 2026: an agent filed ~66 electricians
+ * who put up Christmas lights under `jardin`). Their first e-mail would speak of gardens: the trade is corrected
+ * when they are added and again just before any e-mail leaves, so the fix needs no admin step.
+ */
+const ELECTRIC_HINT = /(elektr|electr|élec|illumin|licht|lumi|light)/i
+const GARDEN_HINT = /(tuin|jardin|garden|groen|paysag|hovenier|boomkwek|pepini|pépini|sapin|kerstbo|plant)/i
+function correctedSector(p) {
+  if (p.sector !== 'jardin') return p.sector
+  const text = [p.company, p.domain, p.website, p.email].filter(Boolean).join(' ')
+  return ELECTRIC_HINT.test(text) && !GARDEN_HINT.test(text) ? 'electricite' : p.sector
+}
+
 async function ingestOne(db, item) {
   if (!String((item && item.email) || '').trim() && clip(item && item.phone, 40)) return ingestCallOnly(db, item)
   const address = email(item.email)
   if (!isGeneric(address)) throw new ClientError(400, 'not_generic_address')
   if (isExcludedOrg({ ...item, email: address })) return { email: address, result: 'rejected:excluded_org' }
   const domain = domainOf(address)
-  const sector = oneOf(item.sector, Object.keys(SECTORS))
+  const sector = correctedSector({ sector: oneOf(item.sector, Object.keys(SECTORS)), company: item.company, domain, website: item.website, email: address })
   const region = oneOf(item.region, Object.keys(REGIONS))
   // The site is open in every EU country; unsolicited e-mail only leaves where the local rules were checked.
   const rule = PROSPECTING[countryOf(region)]
@@ -308,6 +321,11 @@ async function sendDue(db) {
     if (isExcludedOrg(p)) {
       await prospects.updateOne({ _id: p._id }, { $set: { status: 'unsubscribed', excluded: true } })
       continue
+    }
+    const fixed = correctedSector(p)
+    if (fixed !== p.sector) {
+      await prospects.updateOne({ _id: p._id }, { $set: { sector: fixed, sectorFixedFrom: p.sector } })
+      p.sector = fixed
     }
     try {
       if (p.audience === 'client') await mail.clientOutreach(p, { step: p.step })
@@ -527,4 +545,4 @@ async function prefill(db, input, headers) {
   })
 }
 
-module.exports = { ingest, sources, sendDue, dailyCap, daysLeftInMonth, unsubscribe, prefill, sendgridEvents, markReplied, suppress, list, insights, isGeneric, isSuppressed, isExcludedOrg }
+module.exports = { correctedSector, ingest, sources, sendDue, dailyCap, daysLeftInMonth, unsubscribe, prefill, sendgridEvents, markReplied, suppress, list, insights, isGeneric, isSuppressed, isExcludedOrg }
