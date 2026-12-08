@@ -4,7 +4,7 @@ import { ClosingCta } from '../components/common/ClosingCta'
 import { Faq } from '../components/common/Faq'
 import { Steps } from '../components/common/Steps'
 import { LocalPros } from '../components/sectors/LocalPros'
-import { COUNTRIES, REGIONS, euros, findSector, guessCountry, leadPriceFor, type Sector } from '../data/sectors'
+import { REGIONS, euros, findSector, guessCountry, leadPriceFor, type Sector } from '../data/sectors'
 import { useI18n } from '../i18n/useI18n'
 import { faqJsonLd, useSeo } from '../lib/seo'
 import { NotFoundPage } from './NotFoundPage'
@@ -123,18 +123,6 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
               <li key={r.slug}>
                 {r.slug === region?.slug ? <strong>{tr(r.name)}</strong> : <Link to={`/secteurs/${sector.slug}/${r.slug}`}>{tr(r.name)}</Link>}
               </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className={styles.section} aria-labelledby="sector-coverage">
-        <div className="wrap">
-          <h2 id="sector-coverage">{t.sectorPage.coverageTitle}</h2>
-          <p className={`lead ${styles.coverageLead}`}>{t.sectorPage.coverageLead}</p>
-          <ul className={styles.regions}>
-            {COUNTRIES.map((c) => (
-              <li key={c.code}>{tr(c.name)}</li>
             ))}
           </ul>
         </div>

@@ -7,7 +7,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: 1.6fr repeat(3, 1fr);
+  grid-template-columns: 1.3fr 1.8fr 1fr 1fr;
   gap: 40px;
 }
 
@@ -38,6 +38,13 @@
   margin-bottom: 4px;
 }
 
+/* Fifteen trades in two columns, so the footer stays short. */
+.sectorList {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 24px;
+}
+
 .col a {
   color: var(--on-indigo-soft);
   text-decoration: none;
@@ -64,7 +71,8 @@
     grid-template-columns: 1fr 1fr;
   }
 
-  .brand {
+  .brand,
+  .sectors {
     grid-column: 1 / -1;
   }
 }

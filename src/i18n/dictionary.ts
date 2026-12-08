@@ -485,7 +485,7 @@ const fr = {
       ],
     },
     'plomberie': {
-      why: 'Une fuite n’attend pas, mais un dépannage se paie au prix fort quand on prend le premier numéro trouvé. Décris le problème : les plombiers de ta région te répondent, souvent vite pour une urgence.',
+      why: 'Une fuite n’attend pas, mais un dépannage se paie au prix fort quand on prend le premier numéro trouvé. Décris le problème : jusqu’à trois plombiers de ta région te répondent, et tu compares avant qu’ils viennent.',
       steps: [
         { title: 'Tu décris le problème', body: 'Ce qui fuit ou ce qui est bouché, où, depuis quand. Une phrase suffit.' },
         { title: 'Les plombiers de ta région la voient', body: 'Ils la prennent depuis leur espace pro ; pour une urgence, la demande leur reste réservée deux heures.' },
@@ -1427,7 +1427,7 @@ const nl: Dictionary = {
       ],
     },
     'plomberie': {
-      why: 'Een lek wacht niet, maar een herstelling is duur als je het eerste nummer belt. Beschrijf het probleem: loodgieters uit je regio antwoorden, bij nood vaak snel.',
+      why: 'Een lek wacht niet, maar een herstelling is duur als je het eerste nummer belt. Beschrijf het probleem: tot drie loodgieters uit je regio antwoorden, en je vergelijkt voor er iemand komt.',
       steps: [
         { title: 'Je beschrijft het probleem', body: 'Wat lekt of verstopt is, waar en sinds wanneer. Eén zin volstaat.' },
         { title: 'Loodgieters uit je regio zien ze', body: 'Ze nemen ze in hun pro-ruimte; bij nood blijft de aanvraag twee uur voor hen.' },
@@ -2367,7 +2367,7 @@ const en: Dictionary = {
       ],
     },
     'plomberie': {
-      why: 'A leak won’t wait, but an emergency call-out costs a lot when you ring the first number you find. Describe the problem: plumbers near you reply, often quickly for an emergency.',
+      why: 'A leak won’t wait, but an emergency call-out costs a lot when you ring the first number you find. Describe the problem: up to three plumbers near you reply, and you compare before anyone comes.',
       steps: [
         { title: 'You describe the problem', body: 'What is leaking or blocked, where, and since when. One sentence is enough.' },
         { title: 'Plumbers near you see it', body: 'They take it from their pro area; an urgent request stays theirs for two hours.' },

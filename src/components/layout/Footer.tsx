@@ -18,13 +18,15 @@ export function Footer() {
             {t.nav.contact}
           </Link>
         </div>
-        <nav aria-label={t.nav.sectors} className={styles.col}>
+        <nav aria-label={t.nav.sectors} className={`${styles.col} ${styles.sectors}`}>
           <h2 className={styles.heading}>{t.nav.sectors}</h2>
-          {SECTORS.map((s) => (
-            <Link key={s.slug} to={`/secteurs/${s.slug}`}>
-              {tr(s.short)}
-            </Link>
-          ))}
+          <div className={styles.sectorList}>
+            {SECTORS.map((s) => (
+              <Link key={s.slug} to={`/secteurs/${s.slug}`}>
+                {tr(s.short)}
+              </Link>
+            ))}
+          </div>
         </nav>
         <nav aria-label="YouSeed" className={styles.col}>
           <h2 className={styles.heading}>YouSeed</h2>

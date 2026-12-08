@@ -1,7 +1,6 @@
 /* One rhythm for the whole page: every section brings its own top space. */
 .how,
 .sectors,
-.audiences,
 .faq {
   padding: clamp(56px, 8vw, 96px) 0 0;
 }
@@ -69,63 +68,6 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
-}
-
-.audienceGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-}
-
-.audience {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 26px 24px 24px;
-  background: var(--paper);
-  border: var(--card-border);
-  border-radius: var(--radius-packet);
-}
-
-.audience p {
-  flex: 1;
-  color: var(--ink-soft);
-}
-
-/* The seed of the logo, in the colour of each audience. */
-.seed {
-  width: 34px;
-  height: 26px;
-  border-radius: 50%;
-  border: 2px solid var(--ink);
-  margin-bottom: 4px;
-}
-
-.seed[data-tone='indigo'] {
-  background: var(--indigo);
-}
-
-.seed[data-tone='leaf'] {
-  background: var(--leaf);
-}
-
-.seed[data-tone='pollen'] {
-  background: var(--pollen);
-}
-
-.audienceLink {
-  color: var(--ink);
-  font-weight: 700;
-}
-
-/* Non-breaking space: the arrow never wraps alone onto the next line. */
-.audienceLink::after {
-  content: '\00a0→';
-}
-
-.audienceLink:hover {
-  color: var(--indigo);
 }
 
 .pros {
@@ -219,7 +161,6 @@
   }
 
   .sectionHead,
-  .audienceGrid,
   .prosGrid {
     grid-template-columns: 1fr;
   }

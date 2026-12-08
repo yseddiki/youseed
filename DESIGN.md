@@ -78,12 +78,15 @@ Pas de violet de « template IA » en dégradé, pas de dégradé du tout : des 
 - Conteneur `.wrap` : 1180 px max, marges `clamp(18px, 4vw, 32px)`. Bords gauche et droit égaux.
 - Sections : `clamp(56px, 8vw, 96px)` d'espace en haut. Une idée par section, un titre `h2` en tête.
 - Accueil, dans cet ordre (court, pour que personne ne s'y perde) : hero + formulaire → bandeau de
-  saison → 4 engagements → demandes du moment (illustrées) → le jardin du réseau → comment ça pousse → page privée →
-  seul / avec YouSeed → avis mis en avant → métiers (sachets compacts) → à qui ça s'adresse → bande
-  pros (un prix « à partir de », le détail sur `/pros#prix`) → FAQ → appel final.
+  saison → 4 engagements → demandes du moment (illustrées) → le jardin du réseau → comment ça pousse →
+  page privée → avis mis en avant → métiers (sachets compacts) → bande pros (un prix « à partir de »,
+  le détail sur `/pros#prix`) → FAQ → appel final. Une section n'entre que si elle dit une chose
+  qu'aucune autre ne dit.
 - Page métier `/secteurs/:slug` = **page d'arrivée des pubs** : titre du métier à gauche, formulaire
   déjà réglé sur le métier à droite (besoins à cocher, `?sv=` les pré-coche). Voir
-  `docs/pubs-liens.md`.
+  `docs/pubs-liens.md`. Ensuite : budget et exemple, pourquoi, étapes, provinces, FAQ, pros, appel
+  final. Pas de liste des 34 pays (le pied de page la donne).
+- Pied de page : les 15 métiers sur deux colonnes.
 
 ## Elevation
 

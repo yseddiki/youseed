@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ClosingCta } from '../components/common/ClosingCta'
 import { Faq } from '../components/common/Faq'
-import { Compare } from '../components/home/Compare'
 import { GrowStory } from '../components/home/GrowStory'
 import { Hero } from '../components/home/Hero'
 import { NetworkPulse } from '../components/home/NetworkPulse'
@@ -19,13 +18,6 @@ import { inSeason } from '../lib/season'
 import { useReveal } from '../lib/useReveal'
 import { faqJsonLd, useSeo } from '../lib/seo'
 import styles from './HomePage.module.css'
-
-/** Where each "who it's for" card leads, and the seed colour that goes with it. */
-const AUDIENCES = [
-  { to: '/demande', tone: 'indigo' },
-  { to: '/entreprises', tone: 'leaf' },
-  { to: '/demande?type=public', tone: 'pollen' },
-] as const
 
 export function HomePage() {
   const { t, locale } = useI18n()
@@ -100,8 +92,6 @@ export function HomePage() {
 
       <PagePreview />
 
-      <Compare />
-
       <Reviews />
 
       <section className={styles.sectors} aria-labelledby="sectors-title">
@@ -120,27 +110,6 @@ export function HomePage() {
               </div>
             </div>
           ))}
-        </div>
-      </section>
-
-      <section className={styles.audiences} aria-labelledby="audiences-title">
-        <div className="wrap">
-          <div className={styles.sectionHead}>
-            <h2 id="audiences-title">{t.audiences.title}</h2>
-            <p className="lead">{t.audiences.lead}</p>
-          </div>
-          <div className={styles.audienceGrid}>
-            {t.audiences.items.map((item, i) => (
-              <article key={item.title} className={styles.audience}>
-                <span className={styles.seed} data-tone={AUDIENCES[i].tone} aria-hidden="true" />
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-                <Link to={AUDIENCES[i].to} className={styles.audienceLink}>
-                  {item.cta}
-                </Link>
-              </article>
-            ))}
-          </div>
         </div>
       </section>
 
