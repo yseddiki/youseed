@@ -13,6 +13,7 @@ d’envoi ni à l’argent.
 | Réponses | `reponses.md` | jours ouvrables, 8 h 30 et 14 h | les réponses aux messages reçus — en brouillon à valider, ou envoyées seules si tu l’actives dans Réglages |
 | Rapport de la semaine | `rapport-hebdo.md` | lundi, 7 h 30 | un e-mail, à toi seul |
 | Réseaux sociaux | `reseaux.md` | lundi et jeudi, 7 h | rien : un brouillon Instagram + Facebook dans Metricool, que tu relis et programmes |
+| Instagram à la demande | `instagram.md` + `.claude/skills/ig-*` | quand Youssef lance `/ig-reel`, `/ig-caption`, `/ig-reply` ou `/ig-profile` | rien : du texte à relire, à coller ou à mettre en brouillon dans Metricool |
 | Suivi des pros (sans IA) | `.github/workflows/daily.yml` → `nurture.js` | tous les jours, 7 h 17 | rappel d’activation (une fois), demandes en attente quand le solde est vide (tous les 14 jours au plus) |
 | Mise en relation (sans IA) | `matching.js`, à chaque demande | en continu | le projet aux 3 pros (sans coordonnées), leurs noms et le lien de sa page privée au demandeur |
 | Conversations et devis (sans IA) | `threads.js`, à chaque message | en continu | « X t’a écrit », « Réponse du client », devis, puis les coordonnées des deux côtés à l’acceptation |
