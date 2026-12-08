@@ -58,6 +58,7 @@ manque, rapidité, marchés publics inclus.
 | Isolation & façade | 8 000 – 30 000 € | 35 € | Obligations de rénovation énergétique (Flandre : label D dans les 5 ans après l’achat d’un bien E ou F) |
 | Nettoyage de bureaux & d’immeubles | 25 – 40 € / heure, contrat à l’année | 15 € | Contrat récurrent ; clients = entreprises et syndics, déjà prospectés |
 | Jardins & espaces verts | 600 – 4 000 € / an | 15 € | Contrats annuels pour copropriétés et entreprises, chantiers ponctuels pour particuliers |
+| ↳ Sapin de Noël (service `sapin` du jardin) | 60 – 300 € | 5 € | Marché saisonnier : livraison, installation, plantation, reprise. Demande toujours gratuite pour le client (`FREE_REQUEST_SERVICES`), bandeau sur l’accueil du 15 novembre au 31 décembre (`SeasonBanner`). Les pros jardin le reçoivent déjà. |
 | Traiteur & petits-déjeuners d’entreprise | 8 – 15 € / personne | 10 € | L’exemple de départ de Youssef (cookies du lundi) : petit montant, mais récurrent |
 
 Les fourchettes de prix viennent de comparateurs et de guides commerciaux belges (TrustUp, Bobex, Test-Achats pour

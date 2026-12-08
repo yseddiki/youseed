@@ -30,7 +30,7 @@ async function matchRequest(db, request, { partnerId = null } = {}) {
   if (need <= 0 || request.dealMatchId) return []
 
   // The sector's price, or the country's own when it has one.
-  const price = leadPrice(request.sector, request.country || countryOf(request.region))
+  const price = leadPrice(request.sector, request.country || countryOf(request.region), request.services)
   // Work done at a distance (a website): the client's region does not matter, their country comes first.
   const remote = Boolean(SECTORS[request.sector] && SECTORS[request.sector].remote)
   const country = request.country || countryOf(request.region)
@@ -300,7 +300,7 @@ async function announce(db, request) {
       console.error('requester e-mail failed', err)
     }
   }
-  const price = leadPrice(request.sector, request.country || countryOf(request.region))
+  const price = leadPrice(request.sector, request.country || countryOf(request.region), request.services)
   const remote = Boolean(SECTORS[request.sector] && SECTORS[request.sector].remote)
   const country = request.country || countryOf(request.region)
   const pros = await db
@@ -374,7 +374,7 @@ async function market(db, partner) {
     tender: r.source === 'tender',
     placesLeft: Math.max(0, poolOf(r) - (r.matchedCount || 0)),
     pool: poolOf(r),
-    priceCents: partner.freeLeads > 0 || commissionOf(partner) === COMMISSION_SUCCESS_BP ? 0 : leadPrice(r.sector, r.country || countryOf(r.region)),
+    priceCents: partner.freeLeads > 0 || commissionOf(partner) === COMMISSION_SUCCESS_BP ? 0 : leadPrice(r.sector, r.country || countryOf(r.region), r.services),
     openUntil: r.openUntil || null,
     createdAt: r.createdAt,
   }))

@@ -31,7 +31,18 @@ export interface Sector {
   universe: Universe
   /** An everyday repair: the request stays 2 hours in the pros' list instead of 24. */
   quick?: boolean
+  /**
+   * A service with its own contact price (cents, Belgian base): a request made only of such services costs that.
+   * Same value in catalog.js (`servicePriceCents`).
+   */
+  servicePriceCents?: Record<string, number>
 }
+
+/** Seasonal services the client never pays to post (the Christmas tree). Same list in catalog.js. */
+export const FREE_REQUEST_SERVICES = ['sapin']
+
+/** The Christmas tree, in the garden trade: what the seasonal banner and the form prefill. */
+export const XMAS_TREE = { sector: 'jardin', service: 'sapin' } as const
 
 export type Universe = 'maison' | 'quotidien' | 'entreprises'
 export const UNIVERSES: Universe[] = ['maison', 'quotidien', 'entreprises']
@@ -584,7 +595,9 @@ export const SECTORS: Sector[] = [
       { key: 'pelouse', label: { fr: 'Pelouse & gazon en rouleaux', nl: 'Gazon & graszoden', en: 'Lawn & turf' } },
       { key: 'arrosage', label: { fr: 'Arrosage automatique', nl: 'Automatische beregening', en: 'Irrigation' } },
       { key: 'deneigement', label: { fr: 'Déneigement & salage', nl: 'Sneeuwruimen & strooien', en: 'Snow clearing & gritting' } },
+      { key: 'sapin', label: { fr: 'Sapin de Noël : livraison, installation, plantation', nl: 'Kerstboom: levering, plaatsing, aanplanting', en: 'Christmas tree: delivery, setup, planting' } },
     ],
+    servicePriceCents: { sapin: 500 },
     example: {
       fr: 'Entretien des espaces verts de notre copropriété (600 m² de pelouse, haies) d’avril à octobre',
       nl: 'Onderhoud van het groen van onze mede-eigendom (600 m² gazon, hagen) van april tot oktober',
@@ -1139,8 +1152,10 @@ const COUNTRY_PRICE_PCT: Record<CountryCode, number> = {
   ch: 120, no: 120, is: 120,
   gb: 100, us: 100, ca: 100, au: 100,
 }
-export function leadPriceFor(sector: Sector, country: CountryCode): number {
-  return Math.round((sector.leadPriceCents * (COUNTRY_PRICE_PCT[country] ?? 100)) / 10000) * 100
+export function leadPriceFor(sector: Sector, country: CountryCode, services?: string[]): number {
+  const special = sector.servicePriceCents ?? {}
+  const base = services?.length && services.every((k) => special[k]) ? Math.max(...services.map((k) => special[k])) : sector.leadPriceCents
+  return Math.round((base * (COUNTRY_PRICE_PCT[country] ?? 100)) / 10000) * 100
 }
 
 export const COMMISSION_BP = 500
