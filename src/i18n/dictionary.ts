@@ -175,6 +175,27 @@ const fr = {
     barClientCta: 'Demander',
     barPros: 'Pros : jusqu’au 31 décembre, vos contacts sapin et illuminations sont offerts.',
     barProsCta: 'Voir l’offre',
+    preview: {
+      title: 'Tout se passe sur ta page privée',
+      points: [
+        { title: 'Jusqu’à trois pros te répondent', body: 'Des pros de ta région, actifs dans le métier, prennent ta demande et t’écrivent. Tu n’attends pas devant le téléphone.' },
+        { title: 'Tu compares les devis côte à côte', body: 'Prix, ce qui est compris, questions et réponses : tout est au même endroit, et tu poses tes questions avant de choisir.' },
+        { title: 'Tu choisis, ou tu refuses', body: 'Ton téléphone et ton e-mail ne vont qu’au pro dont tu acceptes le devis. Aucun ne te convient ? Tu refuses en un clic.' },
+      ],
+      cta: 'Créer ma page gratuitement',
+      mock: {
+        example: 'Exemple',
+        title: 'Pompe à chaleur air-eau',
+        status: '3 devis à comparer',
+        pros: [
+          { who: 'Installateur certifié · Namur', price: '9 800 €', note: 'Pose, raccordement, mise en service' },
+          { who: 'Chauffagiste · Gembloux', price: '10 450 €', note: 'Avec reprise de l’ancienne chaudière' },
+          { who: 'Installateur · Wavre', price: '', note: 'Prépare son devis…' },
+        ],
+        accept: 'Accepter',
+        hidden: 'Ton numéro reste caché jusqu’à ton choix',
+      },
+    },
     prosXmas: 'Jusqu’au 31 décembre, les contacts sapin et illuminations sont offerts. La commission ne s’applique que sur un devis accepté.',
   },
   closing: {
@@ -1094,6 +1115,27 @@ const nl: Dictionary = {
     barClientCta: 'Aanvragen',
     barPros: 'Vakmensen: tot 31 december zijn uw contacten voor kerstbomen en kerstverlichting gratis.',
     barProsCta: 'Bekijk het aanbod',
+    preview: {
+      title: 'Alles gebeurt op je privépagina',
+      points: [
+        { title: 'Tot drie vakmensen antwoorden je', body: 'Vakmensen uit je regio, actief in het vak, nemen je aanvraag en schrijven je. Je hoeft niet bij de telefoon te wachten.' },
+        { title: 'Je vergelijkt de offertes naast elkaar', body: 'Prijs, wat inbegrepen is, vragen en antwoorden: alles op één plek, en je stelt je vragen voor je kiest.' },
+        { title: 'Je kiest, of je weigert', body: 'Je telefoon en e-mail gaan alleen naar de vakman van wie je de offerte aanvaardt. Past er geen? Je weigert met één klik.' },
+      ],
+      cta: 'Gratis mijn pagina maken',
+      mock: {
+        example: 'Voorbeeld',
+        title: 'Lucht-waterwarmtepomp',
+        status: '3 offertes te vergelijken',
+        pros: [
+          { who: 'Erkend installateur · Namen', price: '9.800 €', note: 'Plaatsing, aansluiting, ingebruikname' },
+          { who: 'Verwarmingstechnicus · Gembloers', price: '10.450 €', note: 'Met afvoer van de oude ketel' },
+          { who: 'Installateur · Waver', price: '', note: 'Maakt zijn offerte klaar…' },
+        ],
+        accept: 'Aanvaarden',
+        hidden: 'Je nummer blijft verborgen tot je keuze',
+      },
+    },
     prosXmas: 'Tot 31 december zijn contacten voor kerstbomen en kerstverlichting gratis. De commissie geldt alleen bij een aanvaarde offerte.',
   },
   closing: {
@@ -2011,6 +2053,27 @@ const en: Dictionary = {
     barClientCta: 'Ask',
     barPros: 'Pros: until 31 December, your Christmas tree and lights contacts are free.',
     barProsCta: 'See the offer',
+    preview: {
+      title: 'It all happens on your private page',
+      points: [
+        { title: 'Up to three pros reply', body: 'Pros from your area, active in the trade, take your request and write to you. No waiting by the phone.' },
+        { title: 'You compare quotes side by side', body: 'Price, what’s included, questions and answers: all in one place, and you ask your questions before you choose.' },
+        { title: 'You choose, or you decline', body: 'Your phone and e-mail only go to the pro whose quote you accept. None suits you? Decline in one click.' },
+      ],
+      cta: 'Create my page for free',
+      mock: {
+        example: 'Example',
+        title: 'Air-to-water heat pump',
+        status: '3 quotes to compare',
+        pros: [
+          { who: 'Certified installer · Namur', price: '€9,800', note: 'Fitting, connection, commissioning' },
+          { who: 'Heating engineer · Gembloux', price: '€10,450', note: 'Old boiler taken away' },
+          { who: 'Installer · Wavre', price: '', note: 'Preparing a quote…' },
+        ],
+        accept: 'Accept',
+        hidden: 'Your number stays hidden until you choose',
+      },
+    },
     prosXmas: 'Until 31 December, Christmas tree and lights contacts are free. The commission only applies to an accepted quote.',
   },
   closing: {

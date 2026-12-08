@@ -6,6 +6,7 @@ import { Compare } from '../components/home/Compare'
 import { GrowStory } from '../components/home/GrowStory'
 import { Hero } from '../components/home/Hero'
 import { NetworkPulse } from '../components/home/NetworkPulse'
+import { PagePreview } from '../components/home/PagePreview'
 import { PopularProjects } from '../components/home/PopularProjects'
 import { Reviews } from '../components/home/Reviews'
 import { SeasonBanner } from '../components/home/SeasonBanner'
@@ -15,6 +16,7 @@ import { SITE_URL } from '../data/company'
 import { SEASON_FREE_UNTIL, SECTORS, UNIVERSES, commissionLabel, euros, guessCountry, leadPriceFor } from '../data/sectors'
 import { useI18n } from '../i18n/useI18n'
 import { inSeason } from '../lib/season'
+import { useReveal } from '../lib/useReveal'
 import { faqJsonLd, useSeo } from '../lib/seo'
 import styles from './HomePage.module.css'
 
@@ -30,6 +32,7 @@ export function HomePage() {
   // Prices follow the visitor's country (the full list per country is on the pros page).
   const country = guessCountry()
   const cheapest = Math.min(...SECTORS.map((s) => leadPriceFor(s, country)))
+  useReveal()
   // The pros' Christmas offer, decided after mount like every seasonal block.
   const [prosXmas, setProsXmas] = useState(false)
   useEffect(() => {
@@ -94,6 +97,8 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      <PagePreview />
 
       <Compare />
 
