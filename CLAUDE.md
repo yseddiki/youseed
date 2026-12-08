@@ -1,6 +1,8 @@
 # YouSeed — consignes pour Claude
 
 - Lire `README.md` et `docs/strategie.md` avant toute modification ; `docs/brand/BRAND.md` (ou le skill `youseed-brand`) avant tout changement visible.
+- Design (tout changement visible, toute page) : `DESIGN.md` à la racine, puis les skills `design-taste-frontend` (goût, mise en page, textes), `web-design-guidelines` (relecture accessibilité / UX, sortie `fichier:ligne`) et `playwright-cli` (captures 1440 et 390 px avant de livrer). Sources et limites : `.claude/skills/SOURCES.md`. La marque gagne sur ces skills.
+- Pubs : elles mènent à `/secteurs/<métier>` (formulaire déjà réglé sur le métier, `?sv=` pré-coche le besoin), voir `docs/pubs-liens.md`.
 - Secteurs, provinces, prix et packs existent en double : `src/data/sectors.ts` et `functions/packages/site/api/catalog.js`. Toujours modifier les deux.
 - Tout texte d'interface passe par `src/i18n/dictionary.ts` (FR, NL, EN). L'admin et les pages légales sont en français seulement.
 - Les fonctions sont du CommonJS exécuté tel quel (Node 22) : pas de build, pas d'import du front.

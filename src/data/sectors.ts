@@ -823,7 +823,7 @@ export const SECTORS: Sector[] = [
       { key: 'canalisation', label: { fr: 'Canalisations à remplacer', nl: 'Leidingen vervangen', en: 'Pipes to replace' } },
     ],
     example: { fr: 'Fuite sous l’évier de la cuisine, l’eau coule dans le meuble', nl: 'Lek onder de gootsteen, het water loopt in de kast', en: 'Leak under the kitchen sink, water running into the cupboard' },
-    pitch: { fr: 'Fuite, WC bouché, boiler en panne ou salle de bain à refaire : des plombiers de ta région te répondent, souvent dans l’heure pour une urgence.', nl: 'Lek, verstopte wc, boiler stuk of badkamer te vernieuwen: loodgieters uit je regio antwoorden je, bij nood vaak binnen het uur.', en: 'A leak, a blocked toilet, a broken water heater or a bathroom to redo: plumbers near you reply, often within the hour for an emergency.' },
+    pitch: { fr: 'Fuite, WC bouché, boiler en panne ou salle de bain à refaire : jusqu’à trois plombiers de ta région te répondent. Une urgence ? Coche-la dans ta demande.', nl: 'Lek, verstopte wc, boiler stuk of badkamer te vernieuwen: tot drie loodgieters uit je regio antwoorden je. Dringend? Vink het aan in je aanvraag.', en: 'A leak, a blocked toilet, a broken water heater or a bathroom to redo: up to three plumbers near you reply. Urgent? Tick it in your request.' },
     questions: [
       {
         key: 'lieu',

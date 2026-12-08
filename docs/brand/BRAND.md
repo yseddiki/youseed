@@ -64,6 +64,7 @@ Chaque secteur a une couleur de « sachet » tirée de la palette (voir `src/dat
 - **Sachet** (22 px) : grandes surfaces, tuiles secteur, bandeaux.
 - **Champ** (14 px) : champs de formulaire.
 - Pas d’ombres grises génériques : la profondeur vient des aplats de couleur et d’un décalage net (`4px 4px 0 var(--ink)`) réservé aux sachets secteur.
+- Cartes ordinaires (étapes, avis, publics, comparatif) : papier et filet fin (`--card-border`) ; le trait encre épais reste aux boutons, aux puces, aux formulaires et aux sachets, pour que l’action se voie d’abord. Détail : `DESIGN.md`.
 
 ## 7. Illustration et motion
 

@@ -12,6 +12,7 @@
   --leaf: #17a86b; /* feuille droite — succès, « en ligne » */
   --bloom: #ff7aa8; /* touches rares — nouveautés */
   --air: #f4f2ff; /* fond de page */
+  --air-deep: #e7e2ff; /* disque derrière la plante, bandes calmes */
   --paper: #ffffff;
 
   /* Dérivés */
@@ -21,6 +22,16 @@
   --line-strong: rgba(23, 15, 59, 0.24);
   --on-indigo-soft: rgba(255, 255, 255, 0.74);
   --danger: #d63a4a;
+
+  /* Illustrations des projets (src/components/home/ProjectArt.tsx) : matières, jamais pour du texte */
+  --leaf-deep: #128a57;
+  --clay: #b0603a;
+  --water: #4b9be3;
+  --carton: #d9a066;
+  --carton-light: #e6b47e;
+
+  /* Cartes ordinaires : un filet fin ; le trait encre épais reste aux sachets, boutons et au formulaire */
+  --card-border: 1.5px solid var(--line-strong);
 
   /* Typographie */
   --font-display: 'Unbounded', 'Arial Rounded MT Bold', system-ui, sans-serif;
