@@ -16,10 +16,13 @@
     <meta property="og:locale" content="fr_BE" />
     <meta property="og:title" content="YouSeed — Une demande, jusqu’à trois pros près de chez toi" />
     <meta property="og:description" content="Décris ton besoin, on le transmet à trois professionnels au plus de ta région." />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Unbounded:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Fonts load without blocking the first paint (display=swap: the text shows at once in a system font). -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Unbounded:wght@500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Unbounded:wght@500;600;700;800&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Unbounded:wght@500;600;700;800&display=swap" /></noscript>
     <title>YouSeed — Une demande, jusqu’à trois pros près de chez toi</title>
   </head>
   <body>

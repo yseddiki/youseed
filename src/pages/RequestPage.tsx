@@ -1,9 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CountrySelect } from '../components/common/CountrySelect'
 import { LocalPros } from '../components/sectors/LocalPros'
 import { REGIONS, REQUESTER_TYPES, SECTORS, TIMINGS, euros, findSector, guessCountry, regionsOf, type CountryCode, type RequesterType, type Timing } from '../data/sectors'
-import { apiPost, errorText } from '../lib/api'
+import { API, ApiError, apiPost, errorText } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
 import styles from './FormPage.module.css'
@@ -67,6 +67,18 @@ export function RequestPage() {
 
   useSeo({ title: t.seo.request.title, description: t.seo.request.description, path: '/demande' })
 
+  // Anonymous step counters (POST /funnel): where visitors leave the form. Each step once per visit.
+  const tracked = useRef(new Set<string>())
+  function track(step: string) {
+    if (tracked.current.has(step)) return
+    tracked.current.add(step)
+    void fetch(`${API}/funnel`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step }), keepalive: true }).catch(() => {})
+  }
+  useEffect(() => {
+    track(step === 1 ? 'open' : `step${step}`)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step])
+
   function set<K extends keyof Form>(key: K, value: Form[K]) {
     setForm((f) => ({ ...f, [key]: value }))
   }
@@ -89,7 +101,10 @@ export function RequestPage() {
     event.preventDefault()
     setError('')
     // Step 1 is guided: a ticked need or answer is enough, the sentence is a bonus.
-    if (step === 1 && form.description.trim().length < 15 && !form.services.length && !Object.keys(form.details).length) return setError(t.errors.need_choice)
+    if (step === 1 && form.description.trim().length < 15 && !form.services.length && !Object.keys(form.details).length) {
+      track('error:need_choice')
+      return setError(t.errors.need_choice)
+    }
     if (step < TOTAL) return setStep(step + 1)
     void submit(event.currentTarget as HTMLFormElement)
   }
@@ -105,12 +120,15 @@ export function RequestPage() {
   async function submit(element: HTMLFormElement) {
     const honeypot = (element.elements.namedItem('website') as HTMLInputElement | null)?.value ?? ''
     setStatus('sending')
+    track('submit')
     try {
       const res = await apiPost<{ matched: number; pay?: { token: string; cents: number; expressCents?: number; formal: boolean } }>('/requests', { ...form, description: describe(), locale, website: honeypot })
       if (res.pay) setPay(res.pay)
       else setMatched(res.matched)
+      track('sent')
       setStatus('idle')
     } catch (err) {
+      track(`error:${err instanceof ApiError ? err.code : 'server_error'}`)
       setStatus('error')
       setError(errorText(err, t.errors, t.common.genericError))
     }
@@ -181,21 +199,13 @@ export function RequestPage() {
 
   return (
     <div className={`wrap ${styles.page}`}>
-      <div className={styles.layout}>
-        <aside className={styles.aside}>
+      <div className={styles.requestLayout}>
+        <div className={styles.requestIntro}>
           <h1>{t.request.title}</h1>
           <p className="lead">{t.hero.lead}</p>
-          <ol className={styles.list}>
-            {t.how.steps.map((s) => (
-              <li key={s.title}>
-                <strong>{s.title}</strong>
-                {s.body}
-              </li>
-            ))}
-          </ol>
-        </aside>
+        </div>
 
-        <form className={styles.card} onSubmit={next} noValidate={false}>
+        <form className={`${styles.card} ${styles.requestForm}`} onSubmit={next} noValidate={false}>
           {params.get('unpaid') === '1' && <p className="notice notice-error">{t.request.pay.cancelled}</p>}
           <div>
             <div className={styles.progress} aria-hidden="true">
@@ -351,6 +361,7 @@ export function RequestPage() {
                 <label className="field">
                   <span>{t.request.phone}</span>
                   <input className="input" type="tel" required maxLength={25} autoComplete="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} />
+                  <small>{t.request.phoneHint}</small>
                 </label>
               </div>
               <label className="check">
@@ -385,6 +396,16 @@ export function RequestPage() {
             </button>
           </div>
         </form>
+        <aside className={styles.requestSteps}>
+          <ol className={styles.list}>
+            {t.how.steps.map((s) => (
+              <li key={s.title}>
+                <strong>{s.title}</strong>
+                {s.body}
+              </li>
+            ))}
+          </ol>
+        </aside>
       </div>
     </div>
   )

@@ -158,3 +158,63 @@
   padding: 6px 14px;
   font-size: 0.95rem;
 }
+
+/* The request form (/demande): title and the three steps on the left, the form on the right.
+   On a phone the form comes right after the title, and the three steps go below it. */
+.requestLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  grid-template-areas:
+    'intro form'
+    'steps form';
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(32px, 5vw, 72px);
+  row-gap: 28px;
+  align-items: start;
+}
+
+.requestIntro {
+  grid-area: intro;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.requestIntro h1 {
+  font-size: clamp(2.2rem, 4.6vw, 3.4rem);
+  color: var(--indigo);
+}
+
+.requestForm {
+  grid-area: form;
+}
+
+.requestSteps {
+  grid-area: steps;
+  position: sticky;
+  top: calc(var(--header-height) + 32px);
+}
+
+@media (max-width: 860px) {
+  .requestLayout {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'intro'
+      'form'
+      'steps';
+    grid-template-rows: auto;
+    row-gap: 20px;
+  }
+
+  .requestIntro {
+    gap: 10px;
+  }
+
+  .requestIntro h1 {
+    font-size: 2rem;
+  }
+
+  .requestSteps {
+    position: static;
+  }
+}

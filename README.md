@@ -92,7 +92,7 @@ docs/
 
 ## API (`/api/site/api`)
 
-Public : `POST /requests`, `POST /contact`, `POST /pros/signup`, `POST /pros/login`, `POST /pros/session`, `GET /pros/prefill` (pré-remplit l’inscription depuis le lien d’un e-mail de prospection), `POST /unsubscribe`,
+Public : `POST /requests`, `POST /funnel` (compteurs anonymes des étapes de /demande, lus par `GET /admin/funnel`), `POST /contact`, `POST /pros/signup`, `POST /pros/login`, `POST /pros/session`, `GET /pros/prefill` (pré-remplit l’inscription depuis le lien d’un e-mail de prospection), `POST /unsubscribe`,
 et la page privée du client (lien secret reçu par e-mail) : `GET /client/request`, `POST /client/messages`, `POST /client/quote`, `POST /client/replace` (après un devis refusé : un autre pro à la place, 2 fois au plus), `POST /client/review` (note de 1 à 5 et un mot, une fois, par le client qui a accepté le devis).
 Pro connecté (`Bearer ysp_…`) : `GET /pros/me`, `POST /pros/settings`, `POST /pros/dispute`, `POST /pros/checkout`, `POST /pros/logout`, `POST /pros/profile` (numéro d’entreprise et téléphone, avant le premier devis) ; sans session : `POST /pros/activate` (lien personnel de l’e-mail de prospection : un clic, compte actif),
 `POST /pros/messages`, `POST /pros/quote`, `POST /pros/commission/checkout`.

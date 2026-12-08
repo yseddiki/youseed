@@ -55,7 +55,7 @@ const fr = {
   },
   hero: {
     title: 'Sème ta demande. Jusqu’à trois pros te répondent.',
-    lead: 'Deux clics, et ton projet part chez trois pros au plus de ta région. Ils t’écrivent en général sous 24 h. Ton numéro reste caché.',
+    lead: 'Deux minutes, et ton projet part chez jusqu’à trois pros de ta région. C’est gratuit, et ton numéro reste caché.',
     sectorLegend: 'Ton projet',
     needLegend: 'Ce qu’il te faut',
     cta: 'Semer ma demande',
@@ -103,7 +103,7 @@ const fr = {
     items: [
       { figure: '3', label: 'pros au maximum', body: 'Ta demande part chez trois professionnels au plus, pas un de plus, chacun inscrit avec son numéro d’entreprise.' },
       { figure: 'Privé', label: 'ton téléphone, ton e-mail', body: 'Les pros t’écrivent sur ta page privée. Tes coordonnées ne vont qu’à celui dont tu acceptes le devis.' },
-      { figure: '24 h', label: 'pour une première réponse', body: 'C’est le délai habituel entre ta demande et le premier message d’un pro.' },
+      { figure: '0', label: 'engagement', body: 'Tu compares les devis sur ta page et tu n’acceptes que celui qui te va, ou aucun.' },
       { figure: '0 €', label: 'pour toi', body: 'Planter ta demande est gratuit. Ce sont les pros qui paient le service.' },
     ],
   },
@@ -177,6 +177,7 @@ const fr = {
     organisation: 'Organisation',
     email: 'E-mail',
     phone: 'Téléphone',
+    phoneHint: 'Caché aux pros : seul celui dont le devis est accepté le reçoit.',
     consent: 'J’accepte que YouSeed transmette ma demande, sans mon numéro de téléphone ni mon e-mail, à trois professionnels au maximum. Mes coordonnées ne sont communiquées qu’au professionnel dont j’accepte le devis.',
     submit: 'Envoyer ma demande',
     pay: {
@@ -201,8 +202,8 @@ const fr = {
     },
     doneTitle: 'C’est semé.',
     doneMatched: (n: number) =>
-      `${n} professionnel${n > 1 ? 's ont' : ' a'} déjà reçu ta demande, sans ton téléphone ni ton e-mail. Le lien vers ta page privée est dans ta boîte mail : c’est là qu’${n > 1 ? 'ils t’écrivent et déposent leurs devis' : 'il t’écrit et dépose son devis'}, en général sous 24 h.`,
-    doneWaiting: 'Ta demande est enregistrée et on cherche les meilleurs pros de ta région. Le lien vers ta page privée est dans ta boîte mail : c’est là que les pros t’écriront et déposeront leurs devis.',
+      `${n} professionnel${n > 1 ? 's ont' : ' a'} déjà reçu ta demande, sans ton téléphone ni ton e-mail. Le lien vers ta page privée est dans ta boîte mail : c’est là qu’${n > 1 ? 'ils t’écrivent et déposent leurs devis' : 'il t’écrit et dépose son devis'}.`,
+    doneWaiting: 'Ta demande est enregistrée et on cherche des pros de ta région. Le lien vers ta page privée est dans ta boîte mail : c’est là que les pros t’écriront et déposeront leurs devis.',
     another: 'Faire une autre demande',
     details: 'Quelques précisions',
     detailsHint: 'Clique ce que tu sais, saute le reste. Les pros n’ont pas ton numéro pour te le demander.',
@@ -592,7 +593,7 @@ const fr = {
   },
   business: {
     title: 'Jusqu’à trois devis pour vos chantiers, sans chercher.',
-    lead: 'Syndics, entreprises, communes : d\u00e9crivez le chantier une fois. YouSeed le transmet \u00e0 trois professionnels au plus de votre province, qui vous répondent en général sous 24 h, sans voir votre téléphone ni votre e-mail.',
+    lead: 'Syndics, entreprises, communes : d\u00e9crivez le chantier une fois. YouSeed le transmet \u00e0 trois professionnels au plus de votre province, qui vous répondent sur votre page, sans voir votre téléphone ni votre e-mail.',
     cta: 'D\u00e9crire un chantier',
     note: 'Gratuit pour le demandeur. Sans engagement.',
     audiencesTitle: 'Votre situation',
@@ -924,7 +925,7 @@ const nl: Dictionary = {
   },
   hero: {
     title: 'Zaai je aanvraag. Tot drie vakmensen antwoorden.',
-    lead: 'Twee klikken, en je project gaat naar hoogstens drie vakmensen in je regio. Ze schrijven je meestal binnen 24 uur. Je nummer blijft verborgen.',
+    lead: 'Twee minuten, en je project gaat naar tot drie vakmensen in je regio. Het is gratis, en je nummer blijft verborgen.',
     sectorLegend: 'Je project',
     needLegend: 'Wat je nodig hebt',
     cta: 'Mijn aanvraag zaaien',
@@ -972,7 +973,7 @@ const nl: Dictionary = {
     items: [
       { figure: '3', label: 'vakmensen maximaal', body: 'Je aanvraag gaat naar hoogstens drie vakmensen, niet één meer, elk ingeschreven met een ondernemingsnummer.' },
       { figure: 'Privé', label: 'je telefoon, je e-mail', body: 'De vakmensen schrijven je op je privépagina. Je gegevens gaan alleen naar de vakman van wie je de offerte aanvaardt.' },
-      { figure: '24 u', label: 'voor een eerste antwoord', body: 'Dat is de gebruikelijke tijd tussen je aanvraag en het eerste bericht van een vakman.' },
+      { figure: '0', label: 'verplichtingen', body: 'Je vergelijkt de offertes op je pagina en aanvaardt alleen de offerte die je past, of geen enkele.' },
       { figure: '0 €', label: 'voor jou', body: 'Je aanvraag planten is gratis. De vakmensen betalen de dienst.' },
     ],
   },
@@ -1046,6 +1047,7 @@ const nl: Dictionary = {
     organisation: 'Organisatie',
     email: 'E-mail',
     phone: 'Telefoon',
+    phoneHint: 'Verborgen voor de vakmensen: alleen de vakman van wie de offerte aanvaard wordt, krijgt het.',
     consent: 'Ik ga ermee akkoord dat YouSeed mijn aanvraag, zonder mijn telefoonnummer of e-mailadres, doorgeeft aan maximaal drie vakmensen. Mijn gegevens gaan alleen naar de vakman van wie ik de offerte aanvaard.',
     submit: 'Aanvraag versturen',
     pay: {
@@ -1070,8 +1072,8 @@ const nl: Dictionary = {
     },
     doneTitle: 'Gezaaid.',
     doneMatched: (n: number) =>
-      `${n} vakm${n > 1 ? 'ensen hebben' : 'an heeft'} je aanvraag al ontvangen, zonder je telefoonnummer of e-mailadres. De link naar je privépagina zit in je mailbox: daar ${n > 1 ? 'schrijven ze je en bezorgen ze hun offertes' : 'schrijft hij je en bezorgt hij zijn offerte'}, meestal binnen 24 uur.`,
-    doneWaiting: 'Je aanvraag is geregistreerd en we zoeken de beste vakmensen in je regio. De link naar je privépagina zit in je mailbox: daar schrijven de vakmensen je en bezorgen ze hun offertes.',
+      `${n} vakm${n > 1 ? 'ensen hebben' : 'an heeft'} je aanvraag al ontvangen, zonder je telefoonnummer of e-mailadres. De link naar je privépagina zit in je mailbox: daar ${n > 1 ? 'schrijven ze je en bezorgen ze hun offertes' : 'schrijft hij je en bezorgt hij zijn offerte'}.`,
+    doneWaiting: 'Je aanvraag is geregistreerd en we zoeken vakmensen in je regio. De link naar je privépagina zit in je mailbox: daar schrijven de vakmensen je en bezorgen ze hun offertes.',
     another: 'Nog een aanvraag doen',
     details: 'Enkele details',
     detailsHint: 'Klik aan wat je weet, sla de rest over. De vakmensen hebben je nummer niet om het te vragen.',
@@ -1461,7 +1463,7 @@ const nl: Dictionary = {
   },
   business: {
     title: 'Tot drie offertes voor uw werven, zonder zoeken.',
-    lead: 'Syndici, bedrijven, gemeenten: beschrijf de werf één keer. YouSeed bezorgt ze aan hoogstens drie vakmensen uit uw provincie, die u meestal binnen 24 uur antwoorden, zonder uw telefoonnummer of e-mailadres te zien.',
+    lead: 'Syndici, bedrijven, gemeenten: beschrijf de werf één keer. YouSeed bezorgt ze aan hoogstens drie vakmensen uit uw provincie, die u op uw pagina antwoorden, zonder uw telefoonnummer of e-mailadres te zien.',
     cta: 'Een werf beschrijven',
     note: 'Gratis voor de aanvrager. Zonder verplichting.',
     audiencesTitle: 'Uw situatie',
@@ -1791,7 +1793,7 @@ const en: Dictionary = {
   },
   hero: {
     title: 'Plant your request. Up to three pros reply.',
-    lead: 'Two clicks, and your project goes to at most three pros in your area. They usually write within 24 hours. Your number stays hidden.',
+    lead: 'Two minutes, and your project goes to up to three pros in your area. It’s free, and your number stays hidden.',
     sectorLegend: 'Your project',
     needLegend: 'What you need',
     cta: 'Plant my request',
@@ -1839,7 +1841,7 @@ const en: Dictionary = {
     items: [
       { figure: '3', label: 'pros at most', body: 'Your request goes to at most three professionals, not one more, each registered with a company number.' },
       { figure: 'Private', label: 'your phone, your email', body: 'Pros write to you on your private page. Your details only go to the one whose quote you accept.' },
-      { figure: '24 h', label: 'for a first reply', body: 'That is the usual time between your request and a pro’s first message.' },
+      { figure: '0', label: 'commitment', body: 'You compare the quotes on your page and accept only the one that suits you, or none.' },
       { figure: '€0', label: 'for you', body: 'Planting your request is free. The pros pay for the service.' },
     ],
   },
@@ -1913,6 +1915,7 @@ const en: Dictionary = {
     organisation: 'Organisation',
     email: 'Email',
     phone: 'Phone',
+    phoneHint: 'Hidden from the pros: only the one whose quote is accepted receives it.',
     consent: 'I agree that YouSeed passes my request, without my phone number or email, to at most three professionals. My contact details are only given to the professional whose quote I accept.',
     submit: 'Send my request',
     pay: {
@@ -1937,8 +1940,8 @@ const en: Dictionary = {
     },
     doneTitle: 'Planted.',
     doneMatched: (n: number) =>
-      `${n} professional${n > 1 ? 's have' : ' has'} already received your request, without your phone number or email. The link to your private page is in your inbox: that is where they write to you and post their quote${n > 1 ? 's' : ''}, usually within 24 hours.`,
-    doneWaiting: 'Your request is saved and we’re finding the best pros in your area. The link to your private page is in your inbox: that is where the pros will write to you and post their quotes.',
+      `${n} professional${n > 1 ? 's have' : ' has'} already received your request, without your phone number or email. The link to your private page is in your inbox: that is where they write to you and post their quote${n > 1 ? 's' : ''}.`,
+    doneWaiting: 'Your request is saved and we’re looking for pros in your area. The link to your private page is in your inbox: that is where the pros will write to you and post their quotes.',
     another: 'Make another request',
     details: 'A few details',
     detailsHint: 'Click what you know, skip the rest. The pros don’t have your number to ask you.',
@@ -2328,7 +2331,7 @@ const en: Dictionary = {
   },
   business: {
     title: 'Up to three quotes for your jobs, no searching.',
-    lead: 'Building managers, companies, municipalities: describe the job once. YouSeed sends it to at most three professionals in your province, who usually reply within 24 hours, without seeing your phone number or email.',
+    lead: 'Building managers, companies, municipalities: describe the job once. YouSeed sends it to at most three professionals in your province, who reply on your page, without seeing your phone number or email.',
     cta: 'Describe a job',
     note: 'Free for you.',
     audiencesTitle: 'Your situation',
