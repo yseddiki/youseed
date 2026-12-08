@@ -80,7 +80,8 @@ async function matchRequest(db, request, { partnerId = null } = {}) {
     let paidWith = 'success'
     let partner = await partners.findOneAndUpdate({ _id: candidate._id, commissionBp: COMMISSION_SUCCESS_BP }, { $inc: { leadsReceived: 1 }, $set: { lastLeadAt: now } }, { returnDocument: 'after' })
     if (!partner) paidWith = 'free'
-    if (!partner) partner = await partners.findOneAndUpdate(
+    // A contact that costs nothing (the Christmas offer) does not use up a welcome contact.
+    if (!partner && price > 0) partner = await partners.findOneAndUpdate(
       { _id: candidate._id, freeLeads: { $gt: 0 } },
       { $inc: { freeLeads: -1, leadsReceived: 1 }, $set: { lastLeadAt: now } },
       { returnDocument: 'after' },
