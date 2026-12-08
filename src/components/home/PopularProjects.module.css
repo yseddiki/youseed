@@ -1,0 +1,147 @@
+.section {
+  padding: clamp(56px, 8vw, 96px) 0 0;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  align-items: end;
+  margin-bottom: 32px;
+}
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.card {
+  --packet: var(--indigo);
+  min-width: 0;
+}
+
+.card[data-packet='leaf'] {
+  --packet: var(--leaf);
+}
+
+.card[data-packet='pollen'] {
+  --packet: var(--pollen);
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-packet);
+  overflow: hidden;
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.link:hover,
+.link:focus-visible {
+  transform: translate(-3px, -3px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+/* The photo, or the packet colour with a seed when the photo is not there yet. */
+.photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  background-color: var(--packet);
+  background-size: cover;
+  background-position: center;
+  border-bottom: 2px solid var(--ink);
+}
+
+.photo::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 34px;
+  margin: -17px 0 0 -23px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  transform: rotate(-15deg);
+  z-index: 0;
+}
+
+.trade {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  z-index: 1;
+  padding: 4px 12px;
+  border-radius: var(--radius-seed);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  font-size: var(--step--1);
+  font-weight: 700;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px 20px;
+  flex: 1;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.12rem;
+  line-height: 1.25;
+}
+
+.budget {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.budget b {
+  color: var(--ink);
+}
+
+.go {
+  margin-top: auto;
+  padding-top: 6px;
+  font-weight: 700;
+  color: var(--indigo);
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .head {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 560px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .photo {
+    aspect-ratio: 16 / 8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link {
+    transition: none;
+  }
+}

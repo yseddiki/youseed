@@ -1,0 +1,41 @@
+.bar {
+  background: var(--ink);
+  color: #fff;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding-block: 8px;
+  font-size: 0.92rem;
+  text-align: center;
+}
+
+.text {
+  font-weight: 500;
+}
+
+.link {
+  color: var(--pollen);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* On a phone the home page already opens on the seasonal banner: the request form keeps the first screen. */
+@media (max-width: 720px) {
+  .bar[data-home='true'] {
+    display: none;
+  }
+  .inner {
+    font-size: 0.84rem;
+    padding-block: 6px;
+  }
+}

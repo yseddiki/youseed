@@ -249,3 +249,31 @@
   font-size: var(--step-1);
   color: var(--indigo);
 }
+
+/* ── A call to action after a section, so the next step is never a scroll away ── */
+
+.sectionCta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 32px;
+}
+
+.sectionCta span {
+  color: var(--ink-faint);
+  font-size: var(--step--1);
+}
+
+/* The pros' Christmas offer, on the indigo band. */
+.xmas {
+  display: inline-block;
+  margin: 0 0 18px;
+  padding: 8px 16px;
+  border-radius: var(--radius-packet);
+  background: var(--pollen);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.95rem;
+  max-width: 52ch;
+}

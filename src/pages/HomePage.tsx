@@ -1,15 +1,20 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ClosingCta } from '../components/common/ClosingCta'
 import { Faq } from '../components/common/Faq'
+import { Compare } from '../components/home/Compare'
 import { GrowStory } from '../components/home/GrowStory'
 import { Hero } from '../components/home/Hero'
 import { NetworkPulse } from '../components/home/NetworkPulse'
+import { PopularProjects } from '../components/home/PopularProjects'
 import { Reviews } from '../components/home/Reviews'
 import { SeasonBanner } from '../components/home/SeasonBanner'
 import { SectorPacket } from '../components/home/SectorPacket'
+import { StickyCta } from '../components/home/StickyCta'
 import { SITE_URL } from '../data/company'
-import { SECTORS, UNIVERSES, commissionLabel, euros, guessCountry, leadPriceFor } from '../data/sectors'
+import { SEASON_FREE_UNTIL, SECTORS, UNIVERSES, commissionLabel, euros, guessCountry, leadPriceFor } from '../data/sectors'
 import { useI18n } from '../i18n/useI18n'
+import { inSeason } from '../lib/season'
 import { faqJsonLd, useSeo } from '../lib/seo'
 import styles from './HomePage.module.css'
 
@@ -25,6 +30,12 @@ export function HomePage() {
   // Prices follow the visitor's country (the full list per country is on the pros page).
   const country = guessCountry()
   const cheapest = Math.min(...SECTORS.map((s) => leadPriceFor(s, country)))
+  // The pros' Christmas offer, decided after mount like every seasonal block.
+  const [prosXmas, setProsXmas] = useState(false)
+  useEffect(() => {
+    const now = new Date()
+    setProsXmas(inSeason(now) && now.getTime() < SEASON_FREE_UNTIL)
+  }, [])
 
   useSeo({
     title: t.meta.title,
@@ -67,14 +78,24 @@ export function HomePage() {
         </div>
       </section>
 
+      <PopularProjects />
+
       <NetworkPulse />
 
       <section className={styles.how} aria-labelledby="how-title">
         <div className="wrap">
           <h2 id="how-title">{t.how.title}</h2>
           <GrowStory steps={t.how.steps} note={t.how.note} />
+          <div className={styles.sectionCta}>
+            <Link to="/demande" className="btn btn-ink">
+              {t.boost.howCta}
+            </Link>
+            <span>{t.hero.note}</span>
+          </div>
         </div>
       </section>
+
+      <Compare />
 
       <Reviews />
 
@@ -121,6 +142,7 @@ export function HomePage() {
       <section className={styles.pros} aria-labelledby="pros-title">
         <div className={`wrap ${styles.prosGrid}`}>
           <div>
+            {prosXmas && <p className={styles.xmas}>{t.boost.prosXmas}</p>}
             <h2 id="pros-title">{t.prosBand.title}</h2>
             <ul className={styles.points}>
               {t.prosBand.points.map((p) => (
@@ -155,6 +177,8 @@ export function HomePage() {
       </section>
 
       <ClosingCta title={t.closing.title} lead={t.closing.lead} cta={t.closing.cta} to="/demande" note={t.closing.note} />
+
+      <StickyCta />
     </>
   )
 }
