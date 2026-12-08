@@ -395,18 +395,18 @@
     gap: 20px;
   }
 
-  /* One column: title, sentence, the plant, then the choices. */
+  /* One column: title, sentence, the choices, then the plant. The form must start on the first screen of a phone. */
   .copy {
     display: contents;
   }
 
-  .plant {
+  .form {
     order: 1;
-    max-width: 300px;
   }
 
-  .form {
+  .plant {
     order: 2;
+    max-width: 300px;
   }
 }
 

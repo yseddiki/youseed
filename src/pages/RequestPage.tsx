@@ -46,7 +46,8 @@ export function RequestPage() {
     const start = findSector(params.get('s') ?? undefined) ?? SECTORS[0]
     const preset = start.services.some((s) => s.key === params.get('sv')) ? [params.get('sv') as string] : []
     return {
-      sector: findSector(params.get('s') ?? undefined)?.slug ?? SECTORS[0].slug,
+      // No sector picked for the visitor: a leak should not open on heat-pump questions.
+      sector: findSector(params.get('s') ?? undefined)?.slug ?? '',
       services: preset,
       details: {},
       description: params.get('q') ?? '',
@@ -63,6 +64,7 @@ export function RequestPage() {
       consent: false,
     }
   })
+  const chosen = Boolean(findSector(form.sector))
   const sector = findSector(form.sector) ?? SECTORS[0]
 
   useSeo({ title: t.seo.request.title, description: t.seo.request.description, path: '/demande' })
@@ -101,6 +103,10 @@ export function RequestPage() {
     event.preventDefault()
     setError('')
     // Step 1 is guided: a ticked need or answer is enough, the sentence is a bonus.
+    if (step === 1 && !chosen) {
+      track('error:need_choice')
+      return setError(t.errors.need_choice)
+    }
     if (step === 1 && form.description.trim().length < 15 && !form.services.length && !Object.keys(form.details).length) {
       track('error:need_choice')
       return setError(t.errors.need_choice)
@@ -232,6 +238,8 @@ export function RequestPage() {
                   ))}
                 </div>
               </fieldset>
+              {chosen && (
+              <>
               <fieldset>
                 <legend className="legend">
                   {t.request.services} <span className="hint">({t.request.servicesHint})</span>
@@ -273,6 +281,8 @@ export function RequestPage() {
                 <textarea className={`input ${styles.short}`} maxLength={3000} value={form.description} placeholder={tr(sector.example)} onChange={(e) => set('description', e.target.value)} />
                 <small>{t.request.descriptionHint}</small>
               </label>
+              </>
+              )}
             </>
           )}
 
