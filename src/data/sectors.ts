@@ -39,10 +39,12 @@ export interface Sector {
 }
 
 /** Seasonal services the client never pays to post (the Christmas tree). Same list in catalog.js. */
-export const FREE_REQUEST_SERVICES = ['sapin']
+export const FREE_REQUEST_SERVICES = ['sapin', 'illuminations']
 
-/** The Christmas tree, in the garden trade: what the seasonal banner and the form prefill. */
+/** The Christmas tree, in the garden trade: what the seasonal banner and the form prefill. Also in the banner: the lights (electricians) and the end-of-year drink (catering, `evenement`). */
 export const XMAS_TREE = { sector: 'jardin', service: 'sapin' } as const
+export const XMAS_LIGHTS = { sector: 'electricite', service: 'illuminations' } as const
+export const YEAR_END_DRINK = { sector: 'traiteur', service: 'evenement' } as const
 
 export type Universe = 'maison' | 'quotidien' | 'entreprises'
 export const UNIVERSES: Universe[] = ['maison', 'quotidien', 'entreprises']
@@ -857,7 +859,9 @@ export const SECTORS: Sector[] = [
       { key: 'conformite', label: { fr: 'Mise en conformité', nl: 'In orde brengen voor de keuring', en: 'Bringing up to standard' } },
       { key: 'renovation', label: { fr: 'Installation complète (rénovation)', nl: 'Volledige installatie (renovatie)', en: 'Full rewiring' } },
       { key: 'domotique', label: { fr: 'Domotique', nl: 'Domotica', en: 'Home automation' } },
+      { key: 'illuminations', label: { fr: 'Illuminations de Noël : pose et dépose', nl: 'Kerstverlichting: plaatsen en weghalen', en: 'Christmas lights: put up and take down' } },
     ],
+    servicePriceCents: { illuminations: 1000 },
     example: { fr: 'Le différentiel saute dès qu’on allume le four, maison de 1970', nl: 'De verliesstroomschakelaar springt zodra de oven aangaat, woning uit 1970', en: 'The RCD trips as soon as the oven is switched on, house from 1970' },
     pitch: { fr: 'Une panne, des prises à ajouter, un tableau à remplacer ou une installation à mettre en ordre avant une vente : des électriciens de ta région.', nl: 'Een storing, stopcontacten bij te plaatsen, een zekeringkast te vervangen of een installatie in orde te brengen voor een verkoop: elektriciens uit je regio.', en: 'A fault, sockets to add, a fuse box to replace or wiring to bring up to standard before a sale: electricians near you.' },
     questions: [

@@ -139,7 +139,9 @@ const SECTORS = {
     universe: 'quotidien',
     /** An everyday repair: 2 hours in the pros' list instead of 24 (matching.listHours). */
     quick: true,
-    services: ['panne', 'tableau', 'prises', 'conformite', 'renovation', 'domotique'],
+    services: ['panne', 'tableau', 'prises', 'conformite', 'renovation', 'domotique', 'illuminations'],
+    /** Christmas lights put up and taken down (house, shop front): 10 €. Same value in src/data/sectors.ts. */
+    servicePriceCents: { illuminations: 1000 },
     questions: { besoin: ['panne', 'ajout', 'conformite', 'renovation'], batiment: ['maison', 'appartement', 'pro'] },
     name: { fr: 'Électricité & dépannage', nl: 'Elektriciteit & herstellingen', en: 'Electrical work & repairs' },
     trade: { fr: 'électricité et dépannage électrique', nl: 'elektriciteitswerken en herstellingen', en: 'electrical work and repairs' },
@@ -407,10 +409,11 @@ function leadPrice(sector, country, services) {
 }
 
 /**
- * Seasonal services the client never pays to post (the 1 € of `clientFeeCents` is skipped): the Christmas tree.
+ * Seasonal services the client never pays to post (the 1 € of `clientFeeCents` is skipped): the Christmas tree,
+ * the Christmas lights.
  * Same list in src/data/sectors.ts.
  */
-const FREE_REQUEST_SERVICES = ['sapin']
+const FREE_REQUEST_SERVICES = ['sapin', 'illuminations']
 
 /** Demand-side prospection targets. */
 // Who we invite to post requests: a syndic, a company, or a « prescripteur » — a firm whose own clients ask it

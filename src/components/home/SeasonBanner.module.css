@@ -67,3 +67,13 @@
     align-items: stretch;
   }
 }
+
+.copy p.also {
+  margin-top: 10px;
+  font-size: var(--step--1);
+}
+
+.also a {
+  color: var(--indigo);
+  font-weight: 700;
+}

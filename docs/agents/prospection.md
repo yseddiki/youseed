@@ -105,6 +105,8 @@ Pour chaque cellule, cherche sur le web des entreprises **actives** de ce métie
   pour le client. Ils sont inscrits sous le métier `jardin`. Mêmes règles que partout : adresse générique du site
   de l’entreprise seulement, jamais une grande surface ni une chaîne de bricolage.
 - traiteur : traiteurs d’entreprise, boulangeries qui livrent les bureaux, services de fruits et de lunch au bureau.
+  En décembre, cherche aussi les **traiteurs événementiels** qui font les drinks et repas de fin d’année d’entreprise
+  (service « Réception, drink, événement », mis en avant sur l’accueil).
   Beaucoup de petites boulangeries n’ont qu’une adresse nominative ou Gmail : l’API les refuse, passe à la suivante.
 - developpement-web : agences web, studios et développeurs constitués en société qui créent des sites, des boutiques
   en ligne ou des applications. Le travail se fait à distance : une demande part d’abord chez les pros du pays du
@@ -114,6 +116,9 @@ Pour chaque cellule, cherche sur le web des entreprises **actives** de ce métie
   numéro surtaxé : ne les ajoute pas.
 - plomberie : plombiers, entreprises de sanitaire et de débouchage (égouts, canalisations).
 - electricite : électriciens et entreprises d’installation électrique (dépannage, mise en conformité, rénovation).
+  Du 15 novembre au 31 décembre, ajoute les **entreprises de décoration lumineuse** et les électriciens qui posent des
+  illuminations de Noël (maisons, vitrines, façades de commerces) : l’électricité porte le service « illuminations »
+  (pose et dépose), 10 € HTVA le contact, demande gratuite pour le client.
 - chauffagiste : chauffagistes, techniciens de chaudières gaz et mazout (dépannage, entretien, remplacement).
 - demenagement : sociétés de déménagement, location de lift avec opérateur, garde-meubles.
 
