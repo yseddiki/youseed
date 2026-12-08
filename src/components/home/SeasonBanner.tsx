@@ -2,13 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { XMAS_LIGHTS, XMAS_TREE, YEAR_END_DRINK } from '../../data/sectors'
 import { useI18n } from '../../i18n/useI18n'
+import { inSeason } from '../../lib/season'
 import styles from './SeasonBanner.module.css'
-
-/** From 15 November to 31 December: the holiday season. */
-function inSeason(now: Date): boolean {
-  const month = now.getMonth()
-  return month === 11 || (month === 10 && now.getDate() >= 15)
-}
 
 /** The request form, prefilled with a trade, a service and an example. */
 const link = (to: { sector: string; service: string }, q: string) => `/demande?${new URLSearchParams({ s: to.sector, sv: to.service, q }).toString()}`

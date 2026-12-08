@@ -85,7 +85,11 @@ export function Hero() {
               <button type="submit" className={`btn btn-pollen ${styles.cta}`}>
                 {t.hero.cta}
               </button>
-              <p className={styles.note}>{t.hero.note}</p>
+              <ul className={styles.checks}>
+                {t.boost.checks.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
             </div>
           </form>
         </div>

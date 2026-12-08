@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { Header } from './components/layout/Header'
 import { Footer } from './components/layout/Footer'
+import { PromoBar } from './components/layout/PromoBar'
 import { ScrollToTop } from './components/layout/ScrollToTop'
 import { HomePage } from './pages/HomePage'
 import { RequestPage } from './pages/RequestPage'
@@ -31,6 +32,7 @@ function App() {
       <a href="#main" className="skip-link">
         {t.nav.skip}
       </a>
+      <PromoBar />
       <Header />
       <main id="main">
         <Suspense fallback={null}>
