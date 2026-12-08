@@ -5,6 +5,7 @@ import { GrowStory } from '../components/home/GrowStory'
 import { Hero } from '../components/home/Hero'
 import { NetworkPulse } from '../components/home/NetworkPulse'
 import { Reviews } from '../components/home/Reviews'
+import { SeasonBanner } from '../components/home/SeasonBanner'
 import { SectorPacket } from '../components/home/SectorPacket'
 import { SITE_URL } from '../data/company'
 import { SECTORS, UNIVERSES, commissionLabel, euros, guessCountry, leadPriceFor } from '../data/sectors'
@@ -46,6 +47,8 @@ export function HomePage() {
   return (
     <>
       <Hero />
+
+      <SeasonBanner />
 
       <section className={styles.trust} aria-labelledby="trust-title">
         <div className="wrap">

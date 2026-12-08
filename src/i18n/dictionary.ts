@@ -128,6 +128,14 @@ const fr = {
       { title: 'Communes, écoles, associations', body: 'Nous vous présentons des entreprises sérieuses ; vous gardez la main sur votre procédure de marché public.', cta: 'Décrire notre projet' },
     ],
   },
+  season: {
+    badge: 'Spécial Noël',
+    title: 'Un pro installe ton sapin.',
+    body: 'Livraison, mise en place, plantation au jardin ou en pot, reprise après les fêtes : décris ce qu’il te faut, on l’envoie à jusqu’à trois jardiniers de ta région.',
+    note: 'Gratuit pour toi.',
+    cta: 'Demander un pro pour mon sapin',
+    example: 'Livrer et installer un sapin de Noël d’environ 2 m dans le salon, puis le planter au jardin en janvier',
+  },
   closing: {
     title: 'Prêt à comparer jusqu’à trois devis ?',
     lead: 'Deux minutes pour décrire ton projet, jusqu’à trois professionnels pour y répondre.',
@@ -998,6 +1006,14 @@ const nl: Dictionary = {
       { title: 'Gemeenten, scholen, verenigingen', body: 'Wij stellen u betrouwbare bedrijven voor; u behoudt de controle over uw overheidsopdracht.', cta: 'Ons project beschrijven' },
     ],
   },
+  season: {
+    badge: 'Kerstspecial',
+    title: 'Een vakman zet je kerstboom.',
+    body: 'Levering, plaatsing, aanplanting in de tuin of in een pot, ophaling na de feestdagen: beschrijf wat je nodig hebt, wij sturen het naar tot drie tuiniers uit je regio.',
+    note: 'Gratis voor jou.',
+    cta: 'Vraag een vakman voor mijn kerstboom',
+    example: 'Een kerstboom van ongeveer 2 m leveren en in de woonkamer plaatsen, en hem in januari in de tuin planten',
+  },
   closing: {
     title: 'Klaar om tot drie offertes te vergelijken?',
     lead: 'Twee minuten om je project te beschrijven, tot drie vakmensen om erop te antwoorden.',
@@ -1865,6 +1881,14 @@ const en: Dictionary = {
       { title: 'Companies & building managers', body: 'Chargers for your company cars, the roof of an apartment building, office cleaning or breakfast: up to three quotes to put on the table, no searching.', cta: 'See for companies' },
       { title: 'Municipalities, schools, non-profits', body: 'We introduce reliable companies; you stay in control of your public procurement.', cta: 'Describe our project' },
     ],
+  },
+  season: {
+    badge: 'Christmas special',
+    title: 'A pro sets up your tree.',
+    body: 'Delivery, setup, planting in the garden or in a pot, pick-up after the holidays: tell us what you need and we send it to up to three gardeners in your area.',
+    note: 'Free for you.',
+    cta: 'Ask a pro for my tree',
+    example: 'Deliver and set up a Christmas tree of about 2 m in the living room, then plant it in the garden in January',
   },
   closing: {
     title: 'Ready to compare up to three quotes?',

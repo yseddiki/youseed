@@ -73,7 +73,13 @@ const SECTORS = {
   jardin: {
     universe: 'quotidien',
     leadPriceCents: 1500,
-    services: ['entretien', 'haies', 'amenagement', 'terrasse', 'abattage', 'pelouse', 'arrosage', 'deneigement'],
+    services: ['entretien', 'haies', 'amenagement', 'terrasse', 'abattage', 'pelouse', 'arrosage', 'deneigement', 'sapin'],
+    /**
+     * A service with its own contact price (cents, Belgian base, same country steps). « sapin »: the Christmas tree
+     * (delivered, set up, planted in the garden or in a pot, taken back after the holidays), a small job: 5 €.
+     * Same value in src/data/sectors.ts.
+     */
+    servicePriceCents: { sapin: 500 },
     questions: { lieu: ['maison', 'copropriete', 'entreprise', 'public'], surface: ['lt100', '100-500', '500-2000', 'gt2000'], frequence: ['ponctuel', 'saison', 'mensuel', 'contrat'] },
     name: { fr: 'Jardins & espaces verts', nl: 'Tuinen & groenonderhoud', en: 'Gardens & grounds' },
     trade: { fr: 'jardins et espaces verts', nl: 'tuinaanleg en groenonderhoud', en: 'gardening and grounds maintenance' },
@@ -387,11 +393,24 @@ const COUNTRY_PRICE_PCT = {
   gb: 100, us: 100, ca: 100, au: 100,
 }
 const LEAD_PRICE_BY_COUNTRY = {}
-function leadPrice(sector, country) {
+/**
+ * `services` (a request's): a request made only of services with their own price (`servicePriceCents`, the
+ * Christmas tree) costs the highest of those; any other service asked with it keeps the sector's price.
+ */
+function leadPrice(sector, country, services) {
   const own = LEAD_PRICE_BY_COUNTRY[country]
   if (own && own[sector]) return own[sector]
-  return Math.round((SECTORS[sector].leadPriceCents * (COUNTRY_PRICE_PCT[country] || 100)) / 10000) * 100
+  const special = SECTORS[sector].servicePriceCents || {}
+  const asked = Array.isArray(services) ? services : []
+  const base = asked.length && asked.every((s) => special[s]) ? Math.max(...asked.map((s) => special[s])) : SECTORS[sector].leadPriceCents
+  return Math.round((base * (COUNTRY_PRICE_PCT[country] || 100)) / 10000) * 100
 }
+
+/**
+ * Seasonal services the client never pays to post (the 1 € of `clientFeeCents` is skipped): the Christmas tree.
+ * Same list in src/data/sectors.ts.
+ */
+const FREE_REQUEST_SERVICES = ['sapin']
 
 /** Demand-side prospection targets. */
 // Who we invite to post requests: a syndic, a company, or a « prescripteur » — a firm whose own clients ask it
@@ -455,6 +474,7 @@ module.exports = {
   OUTREACH_LANG,
   PAGE_LANGS,
   leadPrice,
+  FREE_REQUEST_SERVICES,
   countryOf,
   REGIONS,
   REQUESTER_TYPES,

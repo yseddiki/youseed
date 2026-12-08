@@ -1,5 +1,5 @@
 const { ObjectId } = require('mongodb')
-const { SECTORS, REGIONS, COUNTRIES, countryOf, REQUESTER_TYPES, TIMINGS } = require('./catalog')
+const { SECTORS, REGIONS, COUNTRIES, countryOf, REQUESTER_TYPES, TIMINGS, FREE_REQUEST_SERVICES } = require('./catalog')
 const { ClientError, respond, str, clip, email, oneOf, listOf, mustConfirm, locale, clientIp, throttle, companyDomain, randomToken, maskContacts, hash, siteUrl } = require('./shared')
 const mail = require('./mail')
 const { matchRequest, rematchOpen, announce } = require('./matching')
@@ -28,13 +28,15 @@ function looksLikeSpam(text) {
 
 /**
  * The client's 1 € (« planter sa demande »), off until Youssef sets it in the admin (Réglages: `clientFeeCents`,
- * 100 = 1 €, VAT included). `clientFeeShare` (0–100, default 100) is the share of addresses asked to pay, to compare
+ * 100 = 1 €, VAT included). Never for a seasonal service (FREE_REQUEST_SERVICES, the Christmas tree). `clientFeeShare` (0–100, default 100) is the share of addresses asked to pay, to compare
  * both ways: the same address always lands on the same side. Public bodies never pay (no card); spam is never asked.
  */
 async function feeOf(db, request) {
   const settings = (await db.collection('settings').findOne({ _id: 'crm' })) || {}
   const cents = Number.isInteger(settings.clientFeeCents) ? settings.clientFeeCents : 0
   if (!(cents > 0) || request.requesterType === 'public' || request.spam) return { feeCents: 0, feeVariant: null }
+  // A seasonal service (the Christmas tree) is always free to post.
+  if (request.services.length && request.services.every((s) => FREE_REQUEST_SERVICES.includes(s))) return { feeCents: 0, feeVariant: null }
   const share = Number.isInteger(settings.clientFeeShare) ? Math.min(100, Math.max(0, settings.clientFeeShare)) : 100
   const bucket = Number.parseInt(hash(`fee:${request.email}`).slice(0, 8), 16) % 100
   return bucket < share ? { feeCents: cents, feeVariant: 'paid' } : { feeCents: 0, feeVariant: 'free' }
