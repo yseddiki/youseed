@@ -4,22 +4,11 @@ import { SECTORS } from '../../data/sectors'
 import { useI18n } from '../../i18n/useI18n'
 import styles from './Hero.module.css'
 
-/**
- * The plant, in a 440 × 520 box: a seed in the soil (the request), a stem,
- * and three shoots that each open on a pro. Same drawing as the logo — a Y
- * that sprouts — told as a story.
- */
-const STEM = 'M220 448 C 220 410, 212 360, 220 318'
-const SHOOTS = [
-  { d: 'M220 372 C 205 320, 160 300, 118 272', at: '118 272', turn: -42, tone: 'indigo' },
-  { d: 'M220 318 C 226 270, 214 220, 220 172', at: '220 172', turn: 0, tone: 'bloom' },
-  { d: 'M220 396 C 245 350, 292 340, 326 306', at: '326 306', turn: 44, tone: 'leaf' },
-] as const
-const ROOTS = ['M200 466 C 176 470, 150 468, 128 478', 'M240 462 C 264 466, 290 464, 312 474']
 /** Six trades shown as pictures on the first screen; the other nine are in the list next to them. */
 const FEATURED = ['plomberie', 'chauffagiste', 'toiture', 'electricite', 'pompe-a-chaleur', 'demenagement'] as const
 
-const LEAF = 'M0 0 C -30 -16, -34 -58, 0 -88 C 34 -58, 30 -16, 0 0 Z'
+/** Dot colour of each « Devis reçu » marker on the plate. */
+const TONES = ['indigo', 'bloom', 'leaf'] as const
 
 export function Hero() {
   const { t, tr } = useI18n()
@@ -41,7 +30,10 @@ export function Hero() {
 
           <form className={styles.form} onSubmit={onSubmit}>
             <fieldset className={styles.step}>
-              <legend className={styles.legend}>{t.hero.sectorLegend}</legend>
+              <legend className={styles.legend}>
+                {t.hero.sectorLegend}
+                <span className={styles.hint}>{t.hero.pickHint}</span>
+              </legend>
               {/* The most asked trades as pictures: one tap opens the form already set on the trade. */}
               <ul className={styles.tiles}>
                 {FEATURED.map((slug) => {
@@ -82,30 +74,23 @@ export function Hero() {
           </form>
         </div>
 
-        <figure className={styles.plant} aria-label={t.hero.rootsLabel}>
-          <svg viewBox="0 0 440 520" aria-hidden="true" focusable="false" className={styles.svg}>
-            <circle cx="220" cy="270" r="200" className={styles.halo} />
-            <ellipse cx="220" cy="468" rx="210" ry="48" className={styles.soil} />
-            {ROOTS.map((d, i) => (
-              <path key={d} d={d} pathLength={1} className={styles.root} style={{ animationDelay: `${0.5 + i * 0.08}s` }} />
-            ))}
-            <path d={STEM} pathLength={1} className={styles.stem} />
-            {SHOOTS.map((shoot, i) => (
-              <path key={shoot.d} d={shoot.d} pathLength={1} className={styles.shoot} style={{ animationDelay: `${1.05 + i * 0.15}s` }} />
-            ))}
-            {SHOOTS.map((shoot, i) => (
-              <g key={shoot.at} transform={`translate(${shoot.at}) rotate(${shoot.turn})`}>
-                <g className={styles.leaf} data-tone={shoot.tone} style={{ animationDelay: `${1.55 + i * 0.15}s` }}>
-                  <path d={LEAF} />
-                  <path d="M0 -10 L0 -64" className={styles.rib} />
-                </g>
-              </g>
-            ))}
-            <ellipse cx="220" cy="462" rx="24" ry="17" transform="rotate(-15 220 462)" className={styles.seed} />
-          </svg>
+        {/* The plate: one job, annotated like a plan, where the three quotes land. */}
+        <figure className={styles.plate} aria-label={t.hero.rootsLabel}>
+          {/* A dimension line over the sheet: the quotes are the measurements that land on the request. */}
+          <span className={styles.dim} aria-hidden="true">
+            <span>{t.hero.plateDim}</span>
+          </span>
+          <img
+            className={styles.photo}
+            src="/photos/confiance/chez-le-client.jpg"
+            alt=""
+            width={1152}
+            height={720}
+            fetchPriority="high"
+          />
           <span className={styles.seedLabel}>{t.hero.rootsSeed}</span>
           {t.hero.rootsPros.map((pro, i) => (
-            <span key={pro} className={styles.tag} data-spot={i} data-tone={SHOOTS[i].tone} style={{ animationDelay: `${2 + i * 0.15}s` }}>
+            <span key={pro} className={styles.tag} data-spot={i} data-tone={TONES[i]} style={{ animationDelay: `${0.35 + i * 0.18}s` }}>
               <span className={styles.dot} aria-hidden="true" />
               <span className={styles.tagText}>
                 {pro}

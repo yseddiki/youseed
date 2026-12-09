@@ -4,7 +4,7 @@
   margin: 0;
   padding: 12px;
   background: var(--air);
-  border: 2px solid var(--ink);
+  border: 1.5px solid var(--ink);
   border-radius: var(--radius-packet);
 }
 
@@ -75,6 +75,7 @@
 
 .initial {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 13px;
   font-weight: 700;
   fill: var(--ink);

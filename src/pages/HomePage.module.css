@@ -86,6 +86,7 @@
 
 .priceBig {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-weight: 800;
   font-size: clamp(2.6rem, 5vw, 3.6rem);
   line-height: 1;
@@ -201,6 +202,7 @@
 
 .priceBig {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-weight: 800;
   font-size: clamp(2.6rem, 5vw, 3.6rem);
   line-height: 1;

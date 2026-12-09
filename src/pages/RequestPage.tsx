@@ -204,6 +204,7 @@ export function RequestPage() {
   }
 
   return (
+    <div className={styles.paper}>
     <div className={`wrap ${styles.page}`}>
       <div className={styles.requestLayout}>
         <div className={styles.requestIntro}>
@@ -213,17 +214,21 @@ export function RequestPage() {
 
         <form className={`${styles.card} ${styles.requestForm}`} onSubmit={next} noValidate={false}>
           {params.get('unpaid') === '1' && <p className="notice notice-error">{t.request.pay.cancelled}</p>}
-          <div>
-            <div className={styles.progress} aria-hidden="true">
-              {Array.from({ length: TOTAL }, (_, i) => (
-                <span key={i} className={styles.progressDot} data-on={i < step} />
-              ))}
-            </div>
-          </div>
-          <div>
-            <p className={styles.stepLabel}>{t.request.stepOf(step, TOTAL)}</p>
-            <h2 className={styles.stepTitle}>{t.request.steps[step - 1]}</h2>
-          </div>
+          {/* The three steps named on top of the card, the current one inked: the visitor always knows where they are. */}
+          <ol className={styles.stepper} aria-label={t.request.stepOf(step, TOTAL)}>
+            {t.request.steps.map((name, i) => (
+              <li key={name} data-state={i + 1 < step ? 'done' : i + 1 === step ? 'current' : 'next'} aria-current={i + 1 === step ? 'step' : undefined}>
+                <span className={styles.stepBar} aria-hidden="true" />
+                <span className={styles.stepName}>
+                  <span className={styles.stepNum} aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  {name}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <h2 className={styles.stepTitle}>{t.request.steps[step - 1]}</h2>
 
           {step === 1 && (
             <>
@@ -231,8 +236,9 @@ export function RequestPage() {
                 <legend className="legend">{t.request.sector}</legend>
                 <div className="chips">
                   {SECTORS.map((s) => (
-                    <label key={s.slug} className="chip">
+                    <label key={s.slug} className={`chip ${styles.tradeChip}`}>
                       <input type="radio" name="sector" checked={form.sector === s.slug} onChange={() => setForm((f) => ({ ...f, sector: s.slug, services: [], details: {} }))} />
+                      <span className={styles.tradeThumb} style={{ backgroundImage: `url(/photos/metiers/${s.slug}.jpg)` }} aria-hidden="true" />
                       {tr(s.short)}
                     </label>
                   ))}
@@ -417,6 +423,7 @@ export function RequestPage() {
           </ol>
         </aside>
       </div>
+    </div>
     </div>
   )
 }

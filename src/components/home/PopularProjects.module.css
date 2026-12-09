@@ -43,13 +43,23 @@
   color: var(--ink);
   text-decoration: none;
   box-shadow: var(--shadow-rest);
-  transition: box-shadow 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+  transition: box-shadow 0.2s var(--ease-out), border-color 0.2s var(--ease-out), transform 0.12s var(--ease-out);
 }
 
-.link:hover,
+.link:active {
+  transform: scale(0.98);
+}
+
 .link:focus-visible {
   border-color: var(--ink);
   box-shadow: var(--shadow-lift);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    border-color: var(--ink);
+    box-shadow: var(--shadow-lift);
+  }
 }
 
 /* The drawn scene, with the photo laid over it once the file exists. */
@@ -102,6 +112,7 @@
 
 .title {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-weight: 700;
   font-size: 1.12rem;
   line-height: 1.25;
@@ -123,6 +134,28 @@
   color: var(--indigo);
 }
 
+/* The first project leads at double size, so the list reads as a sheet with a main drawing, not six equal boxes. */
+@media (min-width: 901px) {
+  .card:first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .card:first-child .photo {
+    flex: 1;
+    aspect-ratio: auto;
+    min-height: 300px;
+  }
+
+  .card:first-child .body {
+    flex: none;
+  }
+
+  .card:first-child .title {
+    font-size: var(--step-2);
+  }
+}
+
 @media (max-width: 900px) {
   .grid {
     grid-template-columns: repeat(2, 1fr);
@@ -141,6 +174,10 @@
   }
   .link {
     flex-direction: row;
+  }
+
+  .card:first-child .photo {
+    min-height: 0;
   }
   .photo {
     flex: none;

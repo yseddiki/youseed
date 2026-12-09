@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CountrySelect } from '../components/common/CountrySelect'
-import { COMMISSION_DUE_DAYS, COMMISSION_SUCCESS_BP, COUNTRIES, PACKS, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, guessCountry, leadPriceFor, regionsOf, type CountryCode } from '../data/sectors'
+import { COMMISSION_DUE_DAYS, COMMISSION_STEPS_BP, COMMISSION_SUCCESS_BP, COUNTRIES, PACKS, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, guessCountry, leadPriceFor, regionsOf, type CountryCode } from '../data/sectors'
 import { apiGet, apiPost, errorText, store } from '../lib/api'
 import { COUNTRY_LANG } from '../i18n/extra/types'
 import { useI18n } from '../i18n/useI18n'
@@ -145,38 +145,41 @@ export function ProsPage() {
   return (
     <>
       <section className={styles.intro}>
-        <div className="wrap">
-          {known && status !== 'done' ? (
-            <>
-              <h1 className={styles.title}>{t.prosPage.readyTitle(known.company)}</h1>
-              <p className="lead">{t.prosPage.readyLead}</p>
-              <p className={styles.readyFacts}>{[findSector(known.sector) ? sectorText(findSector(known.sector)!, 'name') : '', REGIONS.find((r) => r.slug === known.region) ? tr(REGIONS.find((r) => r.slug === known.region)!.name) : '', known.email].filter(Boolean).join(' · ')}</p>
-              <button type="button" className="btn btn-pollen" disabled={status === 'sending'} onClick={activate}>
-                {status === 'sending' ? t.common.sending : t.prosPage.activate}
-              </button>
-              {error && (
-                <p className="notice notice-error" role="alert">
-                  {error}
-                </p>
-              )}
-              <p className={styles.readyTerms}>{t.prosPage.readyTerms(commissionLabel(locale))}</p>
-              <p className={styles.readyTerms}>{t.prosPage.readyOther}</p>
-            </>
-          ) : known ? (
-            <>
-              <h1 className={styles.title}>{t.prosPage.doneTitle}</h1>
-              <p className="lead">{t.prosPage.doneBody}</p>
-            </>
-          ) : (
-            <>
-              {place && <p className={styles.place}>{place}</p>}
-              <h1 className={styles.title}>{t.prosPage.title}</h1>
-              <p className="lead">{t.prosPage.lead}</p>
-              <a href="#signup" className="btn btn-pollen">
-                {t.prosPage.signupTitle}
-              </a>
-            </>
-          )}
+        <div className={`wrap ${styles.introGrid}`}>
+          <div className={styles.introCopy}>
+            {known && status !== 'done' ? (
+              <>
+                <h1 className={styles.title}>{t.prosPage.readyTitle(known.company)}</h1>
+                <p className="lead">{t.prosPage.readyLead}</p>
+                <p className={styles.readyFacts}>{[findSector(known.sector) ? sectorText(findSector(known.sector)!, 'name') : '', REGIONS.find((r) => r.slug === known.region) ? tr(REGIONS.find((r) => r.slug === known.region)!.name) : '', known.email].filter(Boolean).join(' · ')}</p>
+                <button type="button" className="btn btn-pollen" disabled={status === 'sending'} onClick={activate}>
+                  {status === 'sending' ? t.common.sending : t.prosPage.activate}
+                </button>
+                {error && (
+                  <p className="notice notice-error" role="alert">
+                    {error}
+                  </p>
+                )}
+                <p className={styles.readyTerms}>{t.prosPage.readyTerms(commissionLabel(locale))}</p>
+                <p className={styles.readyTerms}>{t.prosPage.readyOther}</p>
+              </>
+            ) : known ? (
+              <>
+                <h1 className={styles.title}>{t.prosPage.doneTitle}</h1>
+                <p className="lead">{t.prosPage.doneBody}</p>
+              </>
+            ) : (
+              <>
+                {place && <p className={styles.place}>{place}</p>}
+                <h1 className={styles.title}>{t.prosPage.title}</h1>
+                <p className="lead">{t.prosPage.lead}</p>
+                <a href="#signup" className="btn btn-pollen">
+                  {t.prosPage.signupTitle}
+                </a>
+              </>
+            )}
+          </div>
+          <img className={styles.introPhoto} src="/photos/confiance/pro-telephone.jpg" alt="" width={1152} height={720} fetchPriority="high" />
         </div>
       </section>
 
@@ -222,9 +225,17 @@ export function ProsPage() {
                 <dd>{commissionLabel(locale)}</dd>
               </div>
             </dl>
+            <ol className={styles.rates} aria-label={t.prosPage.commissionRow}>
+              {COMMISSION_STEPS_BP.map((bp) => (
+                <li key={bp} data-success={bp === COMMISSION_SUCCESS_BP || undefined}>
+                  {commissionLabel(locale, bp)}
+                </li>
+              ))}
+            </ol>
             <div className={styles.notes}>
               <p className="muted">{t.prosPage.priceNote}</p>
               <p className="muted">{t.prosPage.commissionNote(commissionLabel(locale), COMMISSION_DUE_DAYS)}</p>
+              <p className="muted">{t.clientArea.rankNote}</p>
               <p className="notice">{t.prosPage.successNote(commissionLabel(locale, COMMISSION_SUCCESS_BP))}</p>
             </div>
           </div>
@@ -365,12 +376,16 @@ export function ProsPage() {
             </>
           )}
           <h2 className={styles.placesTitle}>{t.common.country}</h2>
-          <ul className={styles.places}>
+          {/* A legend, like the one on a plan: the country code in its box, then the name. */}
+          <ul className={styles.countries}>
             {[...COUNTRIES]
               .sort((a, b) => countryLabel(a).localeCompare(countryLabel(b), lang))
               .map((c) => (
                 <li key={c.code}>
                   <Link to={`/pros/${c.code}${trade ? `/${trade.slug}` : ''}`} aria-current={land?.code === c.code ? 'page' : undefined}>
+                    <span className={styles.code} aria-hidden="true">
+                      {c.code.toUpperCase()}
+                    </span>
                     {countryLabel(c)}
                   </Link>
                 </li>

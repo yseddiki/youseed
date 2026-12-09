@@ -27,7 +27,8 @@ export function Logo({ tone = 'dark', showWord = true, size = 32 }: LogoProps) {
         <span
           style={{
             fontFamily: 'var(--font-display)',
-            fontWeight: 700,
+            fontStretch: 'var(--display-stretch)',
+            fontWeight: 800,
             fontSize: size * 0.66,
             letterSpacing: '-0.02em',
             color: tone === 'light' ? '#FFFFFF' : 'var(--ink)',

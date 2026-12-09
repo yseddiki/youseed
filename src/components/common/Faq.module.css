@@ -28,6 +28,7 @@
   top: 50%;
   transform: translateY(-50%);
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 1.5rem;
   color: var(--indigo);
 }

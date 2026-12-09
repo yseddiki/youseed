@@ -34,6 +34,9 @@ La feuille gauche, c’est le demandeur ; la feuille droite, le pro ; la tige, Y
 
 ## 4. Couleurs — palette « sachet de graines »
 
+> **Remplacée le 9 décembre 2026** (accord de Youssef) par le monde « plan d'architecte » : voir `DESIGN.md`
+> (couleurs et typographie). Le nom, le logo, le ton et les règles de com ci-dessous restent.
+
 | Nom | Hex | Rôle |
 |---|---|---|
 | Encre | `#170F3B` | Texte, tige, contours |
@@ -50,6 +53,8 @@ Règles : le pollen est réservé à l’action principale d’un écran (un seu
 Chaque secteur a une couleur de « sachet » tirée de la palette (voir `src/data/sectors.ts`).
 
 ## 5. Typographie
+
+> **Remplacée le 9 décembre 2026** : Archivo seule (élargie pour les titres), voir `DESIGN.md`.
 
 | Rôle | Police | Graisse |
 |---|---|---|

@@ -18,6 +18,12 @@
 .brand {
   text-decoration: none;
   display: inline-flex;
+  flex: none;
+}
+
+/* The mark keeps its size when the bar gets tight (it used to collapse to nothing on a phone). */
+.brand svg {
+  flex: none;
 }
 
 .nav {
@@ -85,7 +91,7 @@
   flex-direction: column;
   gap: 2px;
   background: var(--paper);
-  border: 2px solid var(--ink);
+  border: 1.5px solid var(--ink);
   border-radius: var(--radius-packet);
 }
 
@@ -116,7 +122,7 @@
   width: 15px;
   height: 12px;
   border-radius: 50%;
-  border: 2px solid var(--ink);
+  border: 1.5px solid var(--ink);
 }
 
 .seed[data-packet='leaf'] {
@@ -281,4 +287,29 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+/* The widened wordmark, the request button and the menu share 320 px: the button tightens first. */
+@media (max-width: 440px) {
+  .brand > span > span {
+    font-stretch: 100% !important;
+  }
+
+  .quick {
+    min-height: 42px;
+    padding-inline: 12px;
+    font-size: 0.85rem;
+  }
+
+  .burger {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* Below 340 px only the mark stays; the link keeps its « YouSeed » label. */
+@media (max-width: 340px) {
+  .brand > span > span {
+    display: none;
+  }
 }

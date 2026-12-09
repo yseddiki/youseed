@@ -1,146 +1,96 @@
 ---
-version: 1
+version: 2
 name: YouSeed
-description: Une place de marché de services locaux, chaleureuse et claire, posée sur un fond « air » lavande et une encre violette. Un seul accent chaud, le pollen (#FFCB3D), porte l'action principale de chaque écran ; l'indigo (#4B2EE3) porte les titres et les grands aplats. Titres en Unbounded très gras, ronds comme une graine ; texte en Hanken Grotesk. Les métiers sont des « sachets de graines » : aplat coloré, trait encre, décalage net. Tout le reste est sobre (filets fins, papier blanc), pour que le formulaire et le pollen se voient d'abord.
+description: Le monde « plan d'architecte » (décembre 2026). Papier à dessin gris très clair, quadrillage fin sur les hauts de page, encre de plan pour le texte, bleu de tirage pour les grandes bandes (pros, entreprises, pied de page), surligneur jaune pour la seule action principale. Une seule police, Archivo, élargie pour les titres comme le lettrage d'un cartouche, normale pour le texte. Les photos de chantier portent les métiers ; les informations (prix, budgets, pays) se lisent comme la légende d'un plan.
 
 colors:
-  ink: "#170F3B"
-  ink-soft: "#4A4370"
-  ink-faint: "#655F8A"
-  leaf-text: "#0F7A4C"
-  indigo: "#4B2EE3"
-  indigo-deep: "#2A1A8F"
-  pollen: "#FFCB3D"
-  leaf: "#17A86B"
-  bloom: "#FF7AA8"
-  air: "#F4F2FF"
-  air-deep: "#E7E2FF"
+  ink: "#0F1B2D"
+  ink-soft: "#3B4A5F"
+  ink-faint: "#56647A"
+  plan-blue: "#2340C8"   # jeton --indigo
+  blueprint: "#172A8C"   # jeton --indigo-deep
+  highlighter: "#FFD23F" # jeton --pollen
+  leaf: "#1A9B62"
+  leaf-text: "#0E6E46"
+  survey: "#F0643C"      # jeton --bloom, touches rares
+  paper-drawing: "#F4F6F9" # jeton --air
   paper: "#FFFFFF"
-  line: "rgba(23,15,59,0.12)"
-  line-strong: "rgba(23,15,59,0.24)"
-  danger: "#D63A4A"
 
 typography:
-  display: "Unbounded 600–800"
-  body: "Hanken Grotesk 400/500/700"
-  scale: "13,6 / 17 / 21 / 26,5 / 33 / 41,6 / 46–74 px (ratio 1,25, base 17 px)"
+  family: "Archivo (variable, poids 100–900, largeur 62–125 %), auto-hébergée dans public/fonts"
+  display: "Archivo 800, largeur 118 % (--display-stretch), interlettrage -0.02 à -0.03em"
+  body: "Archivo 400/500/700, largeur 100 %, chiffres tabulaires"
 
 rounded:
-  seed: 999px
-  packet: 22px
-  field: 14px
+  control: 8px
+  card: 12px
+  field: 8px
 ---
 
 # YouSeed — DESIGN.md
 
-Ce fichier dit à un agent **à quoi le site doit ressembler**. Format inspiré de la collection
-[Awesome DESIGN.md](https://github.com/VoltAgent/awesome-design-md) (MIT). La marque fait foi :
-`docs/brand/BRAND.md` (skill `youseed-brand`) ; les valeurs vivent dans `src/styles/tokens.css`.
-En cas d'écart, BRAND.md et `tokens.css` gagnent, et ce fichier se corrige.
+Ce fichier dit à un agent **à quoi le site doit ressembler**. Les valeurs vivent dans `src/styles/tokens.css` ;
+les noms des jetons sont ceux de l'ancienne palette (`--indigo` = bleu de plan, `--pollen` = surligneur,
+`--air` = papier à dessin) pour que tout le site suive sans renommage.
 
 ## Overview
 
-YouSeed met une demande (un particulier, une entreprise, une commune) en relation avec jusqu'à trois
-pros près de chez elle. Le visiteur doit comprendre en trois secondes : **ce qu'il obtient** (jusqu'à
-trois devis), **ce que ça coûte** (rien pour lui), **ce qu'il garde** (son numéro caché), et **où
-cliquer** (le formulaire, déjà sur le premier écran).
-
-Comme Thumbtack ou Checkatrade, la page d'accueil s'ouvre sur l'action (choisir un métier) et non sur
-un discours ; comme Werkspot, on montre la page privée où arrivent les devis. Ce qui nous distingue :
-une identité « sachet de graines » colorée et dessinée, là où les concurrents sont blancs et
-photographiques.
-
-**Ce qu'on veut qu'on ressente :** peaufiné, simple, rassurant. **Ce qu'on évite :** l'air « site
-généré » : tout encadré du même trait noir, blocs vides, vingt boutons pareils, sections sans fin.
+Le visiteur (un particulier sur son téléphone, un pro entre deux chantiers) doit comprendre en trois secondes : ce
+qu'il obtient (jusqu'à trois devis), ce que ça coûte (rien pour lui ; un prix par contact pour le pro), ce qu'il
+garde (son numéro caché), et où cliquer. Le monde est celui d'un **plan d'architecte** : net, précis, rassurant,
+sans décor inutile. Ce qu'on évite : le lavande et les formes rondes de l'ancien « sachet de graines », les
+encadrés noirs épais, les dégradés.
 
 ## Colors
 
-- **Pollen** (`--pollen`) : la graine. **Un seul bouton pollen visible à la fois** : « Recevoir mes
-  devis » / « Faire ma demande ». Texte encre dessus, jamais blanc.
-- **Indigo** (`--indigo`) : titres du hero, chiffres, liens, bande pros. Blanc dessus.
-- **Encre** (`--ink`) : texte, boutons secondaires pleins (`btn-ink`), traits des sachets.
-- **Feuille / Éclosion** : succès, coches, touches rares (badge « Spécial Noël »).
-- **Air / Air profond** : fond de page ; disque derrière la plante.
-- **Papier** : cartes, formulaires.
-- Matières d'illustration seulement (`--clay`, `--water`, `--carton`, `--leaf-deep`) : jamais pour du
-  texte ni pour une surface d'interface.
-
-Pas de violet de « template IA » en dégradé, pas de dégradé du tout : des aplats.
+- **Surligneur** (`--pollen`) : un seul bouton jaune visible à la fois, texte encre dessus.
+- **Bleu de plan** (`--indigo`) : liens, chiffres, prix.
+- **Tirage bleu** (`--indigo-deep`) : grandes bandes pleines avec quadrillage blanc à 7 % (pros, entreprises,
+  bande pros de l'accueil, pied de page). Texte blanc.
+- **Encre** (`--ink`) : texte, titres, boutons secondaires.
+- **Papier à dessin** (`--air`) + quadrillage `--grid` : hauts de page (accueil, page métier) ; le reste sur papier blanc.
+- Pas de dégradé de couleur ; le seul motif est le quadrillage.
 
 ## Typography
 
-- Titres : Unbounded 800, casse de phrase, interlettrage serré (`-0.04em`), `text-wrap: balance`.
-  Jamais tout en capitales, jamais un mot isolé coloré.
-- Texte : Hanken Grotesk, 17 px, lignes de 60–75 caractères, `--ink-soft` pour le texte courant.
-- Chiffres (prix, budgets) : Unbounded, `font-variant-numeric: tabular-nums` dans les listes.
+- Archivo partout. Titres : 800, `font-stretch: var(--display-stretch)` (118 %), casse de phrase, `text-wrap: balance`.
+  Tout élément qui prend `--font-display` prend aussi `--display-stretch`.
+- Texte 17 px, `--ink-soft` pour le courant, chiffres tabulaires.
 
 ## Layout
 
-- Conteneur `.wrap` : 1180 px max, marges `clamp(18px, 4vw, 32px)`. Bords gauche et droit égaux.
-- Sections : `clamp(56px, 8vw, 96px)` d'espace en haut. Une idée par section, un titre `h2` en tête.
-- Accueil, dans cet ordre (court, pour que personne ne s'y perde) : hero + formulaire → bandeau de
-  saison → 4 engagements → demandes du moment (illustrées) → le jardin du réseau → comment ça pousse →
-  page privée → avis mis en avant → métiers (sachets compacts) → bande pros (un prix « à partir de »,
-  le détail sur `/pros#prix`) → FAQ → appel final. Une section n'entre que si elle dit une chose
-  qu'aucune autre ne dit.
-- Page métier `/secteurs/:slug` = **page d'arrivée des pubs** : titre du métier à gauche, formulaire
-  déjà réglé sur le métier à droite (besoins à cocher, `?sv=` les pré-coche). Voir
-  `docs/pubs-liens.md`. Ensuite : budget et exemple, pourquoi, étapes, provinces, FAQ, pros, appel
-  final. Pas de liste des 34 pays (le pied de page la donne).
-- Pied de page : les 15 métiers sur deux colonnes.
-
-## Elevation
-
-- Plus de bloc dur décalé (`4px 4px 0`) ni de rayures en dégradé : Impeccable les relève comme des
-  signatures d'interface générée, et c'est ce qui faisait « site codé ».
-- Une seule profondeur : ombre douce **teintée d'encre**, avec décalage et flou (`--shadow-rest`,
-  `--shadow-lift` au survol). Jamais de gris neutre.
-- Cartes : papier + filet fin (`--card-border`) + `--shadow-rest`. Au survol, le filet passe à
-  l'encre et l'ombre s'élève ; la carte ne bouge pas (seul un enfant peut bouger, ex. la scène qui
-  zoome).
-- Le trait encre de 2 px reste pour les boutons, les puces et le formulaire d'accueil.
-- Pas de barre colorée sur un seul côté d'un bloc : une petite graine devant l'élément à la place.
-- Coches : icône dessinée (`--icon-check`, classe `.icon-check`), pas le caractère ✓.
+- `.wrap` 1180 px max. Une idée par section.
+- Accueil : hero (titre, formulaire en six métiers photographiés + liste, planche photo annotée « Devis reçu »)
+  → demandes du moment → comment ça pousse → tous les métiers (vignette photo par ligne) → bande pros → FAQ →
+  appel final avec la poignée de main.
+- Page métier : papier quadrillé, titre, photo du métier, formulaire réglé sur le métier.
+- Pros et Entreprises : bande tirage bleu, texte à gauche, photo à droite.
+- Liste des pays (bas de `/pros`) : une légende de plan, code pays dans sa case puis le nom, colonnes égales.
 
 ## Components
 
-- **Boutons** : forme graine (999 px). `btn-pollen` (action principale, un seul), `btn-ink`
-  (secondaire), `btn-light` (sur indigo). Libellé = verbe + objet (« Recevoir mes devis »).
-- **Puces de choix** (métier, besoin) : radio cachée, étiquette cliquable de 40 px de haut au moins,
-  état coché = aplat (couleur du sachet ou encre).
-- **Sachet métier** : bandeau de couleur unie (nom), budget type, « Demander des devis » (pas de flèche collée aux libellés : la carte entière est le lien). Toute la
-  carte est un lien vers la page métier. Sur le vert feuille, le texte est encre (le blanc n'a que 3:1).
-- **Un seul nom pour l'action du client** : « Recevoir mes devis » partout sur l'accueil (hero,
-  étapes, page privée, appel final, barre du téléphone). L'en-tête garde « Faire une demande ».
-- **Carte « demande du moment »** : scène dessinée (`ProjectArt`) sur la couleur du métier, une photo
-  `/photos/projets/<id>.jpg` vient s'y superposer quand elle existe ; titre, budget, lien.
-- **La plante du hero** : graine qui tombe, tige qui monte, trois feuilles qui s'ouvrent, puis trois
-  cartes « Devis reçu » de la couleur de leur feuille. Une seule fois au chargement ; rien sous
-  `prefers-reduced-motion`.
+- **Boutons** : 8 px de rayon, filet 1,5 px. `btn-pollen` (une seule action principale), `btn-ink`, `btn-light`.
+- **Cartes** : papier, filet fin `--card-border`, `--shadow-rest`, 12 px de rayon.
+- **Planche** (hero de l'accueil) : photo dans un cadre papier avec repères de coupe aux quatre coins (signature
+  du monde, une fois par page), étiquette jaune « Ta demande », trois marques « Devis reçu ».
+- **Tuiles métier** (formulaire de l'accueil) : photo + nom ; un clic ouvre `/demande?s=<métier>`.
 
 ## Imagery
 
-- Illustrations plates aux couleurs de la marque, trait encre de 3 px, coins ronds.
-- Photos : `public/photos/metiers/<slug>.jpg` (une par métier), `projets/sapin.jpg`, `confiance/*.jpg` (poignée de
-  main, artisan chez un client, pro qui lit une demande). Générées par IA (ElevenLabs, gpt-image-2.5, décembre 2026)
-  dans une seule direction : photo documentaire, lumière du jour, ombres légèrement lavande, un objet jaune pollen
-  dans le cadre, visages de dos ou flous. 1152 × 720 (8:5), JPEG < 180 Ko. Ni logo, ni nom, ni texte lisible ;
-  jamais présentées comme de vrais clients ou de vrais pros (pas de nom, pas d'avis à côté). Tant qu'un fichier
-  manque, la couleur du sachet reste. La section « fondateur » attend la vraie photo de Youssef : jamais de visage
-  généré à sa place.
+- Photos : `public/photos/metiers/<slug>.jpg` (une par métier), `public/photos/projets/sapin.jpg`,
+  `public/photos/confiance/*.jpg`. Générées par IA (ElevenLabs, décembre 2026), photo documentaire, lumière du jour,
+  un objet jaune dans le cadre, visages de dos ou flous, 1152 × 720. Ni logo, ni nom, ni texte lisible ; jamais
+  présentées comme de vrais clients ou pros. La section « fondateur » attend la vraie photo de Youssef.
 
 ## Motion
 
-- Une animation automatique par page (la plante) : la graine tombe, la tige pousse, les feuilles
-  s'ouvrent, puis chaque carte « Devis reçu » sort de sa feuille (flou → net, `--ease-out`), sans
-  rebond. Les sections ne « montent » plus au défilement. Survol : ombre qui s'élève, scène qui
-  zoome de 3 %. Un bouton pressé cède à 0,97 (`:active`, ease-out, 120 ms). Pas de carrousel, pas d'inclinaison, pas d'onglet qui tourne seul.
-- Tout respecte `prefers-reduced-motion`.
+- Un seul moment : les trois marques « Devis reçu » apparaissent sur la planche (flou → net, ease-out). Survol :
+  ombre qui s'élève, photo qui zoome de 3–4 %. Bouton pressé : 0,97. Tout respecte `prefers-reduced-motion`.
 
 ## Responsive
 
 - Vérifier à 1440, 1024, 768, 390 et 320 px (skill `playwright-cli`).
-- Téléphone : le formulaire commence sur le premier écran ; la plante passe en dessous ; cibles
+- Téléphone : le formulaire commence sur le premier écran ; la planche photo passe en dessous ; cibles
   tactiles ≥ 44 px ; la barre « Faire ma demande » n'apparaît qu'une fois le formulaire passé.
 
 ## Copy

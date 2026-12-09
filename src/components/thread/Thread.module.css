@@ -28,7 +28,7 @@
 .message[data-kind='quote'] {
   background: var(--paper);
   color: var(--ink);
-  border: 2px solid var(--ink);
+  border: 1.5px solid var(--ink);
 }
 
 .meta {
@@ -55,6 +55,7 @@
 
 .amount strong {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 1.2rem;
   color: var(--indigo);
 }
@@ -94,7 +95,7 @@
   gap: 8px;
   padding: 16px 18px;
   background: var(--paper);
-  border: 2px solid var(--ink);
+  border: 1.5px solid var(--ink);
   border-radius: var(--radius-field);
 }
 
@@ -136,6 +137,7 @@
 
 .quoteAmount strong {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 1.6rem;
   color: var(--indigo);
 }
