@@ -104,13 +104,41 @@
   margin-top: 10px;
 }
 
+.rates {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-field);
+  overflow: hidden;
+}
+
+.rates li {
+  padding: 10px 8px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--paper);
+}
+
+.rates li + li {
+  border-left: 1px solid var(--line);
+}
+
+.rates li[data-success] {
+  background: var(--pollen);
+  color: var(--ink);
+}
+
 .packsTitle {
   margin: 0;
 }
 
 .packs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 260px));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   margin-top: 24px;
 }

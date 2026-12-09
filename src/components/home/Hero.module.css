@@ -49,8 +49,9 @@
 
 .legend {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   margin-bottom: 12px;
   font-family: var(--font-display);
   font-stretch: var(--display-stretch);
@@ -59,6 +60,14 @@
 }
 
 /* Six trades as pictures: the photo says the job before the word does. Missing photo = the packet colour. */
+.hint {
+  font-family: var(--font-body);
+  font-stretch: 100%;
+  font-weight: 500;
+  font-size: var(--step--1);
+  color: var(--ink-faint);
+}
+
 .tiles {
   list-style: none;
   margin: 0;
@@ -79,13 +88,27 @@
   border: 1.5px solid var(--line-strong);
   color: var(--ink);
   text-decoration: none;
-  transition: border-color 0.15s var(--ease-out), box-shadow 0.2s var(--ease-out);
+  transition: border-color 0.15s var(--ease-out), box-shadow 0.2s var(--ease-out), transform 0.12s var(--ease-out);
 }
 
-.tile:hover,
+/* A tile gives a little under the finger, like the buttons. */
+.tile:active {
+  transform: scale(0.97);
+}
+
 .tile:focus-visible {
   border-color: var(--ink);
   box-shadow: var(--shadow-lift);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover {
+    border-color: var(--ink);
+    box-shadow: var(--shadow-lift);
+  }
+  .tile:hover .tilePhoto {
+    transform: scale(1.04);
+  }
 }
 
 .tilePhoto {
@@ -107,10 +130,6 @@
 
 .tile[data-packet='indigo'] {
   --packet: var(--indigo);
-}
-
-.tile:hover .tilePhoto {
-  transform: scale(1.04);
 }
 
 .tileName {
@@ -183,12 +202,45 @@
 
 .plate {
   position: relative;
-  margin: 0;
+  margin: 44px 0 0;
   padding: 14px;
   background: var(--paper);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-packet);
   box-shadow: var(--shadow-lift);
+}
+
+/* The dimension line: two end ticks, a hairline, the measurement in the middle. */
+.dim {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: -38px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-inline: 1.5px solid var(--ink);
+}
+
+.dim::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid var(--ink);
+}
+
+.dim span {
+  position: relative;
+  padding: 0 10px;
+  background: var(--air);
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: var(--ink);
+  white-space: nowrap;
 }
 
 /* Crop marks at the four corners of the sheet, the one drawn signature of the page. */
@@ -246,8 +298,7 @@
   font-weight: 700;
   font-size: 0.85rem;
   line-height: 1.2;
-  opacity: 0;
-  animation: appear 0.6s var(--ease-out) forwards;
+  animation: appear 0.6s var(--ease-out) backwards;
 }
 
 .tagText {
@@ -307,31 +358,17 @@
   background: var(--bloom);
 }
 
+/* Visible by default; the entrance only settles each mark into place (no blur at rest, nothing hidden). */
 @keyframes appear {
   from {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(10px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    filter: blur(0);
-    transform: none;
-  }
-}
-
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
+    opacity: 0.6;
+    transform: translateY(8px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tag {
-    animation: fade 0.4s ease-out forwards;
+    animation: none;
   }
 
   .tile,
@@ -358,7 +395,7 @@
   .plate {
     order: 2;
     max-width: 520px;
-    margin: 24px auto 0;
+    margin: 56px auto 0;
   }
 
   .photo {
@@ -385,7 +422,7 @@
   }
 
   .plate {
-    margin: 24px 6px 0;
+    margin: 56px 6px 0;
     padding: 10px;
   }
 

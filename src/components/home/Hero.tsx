@@ -30,7 +30,10 @@ export function Hero() {
 
           <form className={styles.form} onSubmit={onSubmit}>
             <fieldset className={styles.step}>
-              <legend className={styles.legend}>{t.hero.sectorLegend}</legend>
+              <legend className={styles.legend}>
+                {t.hero.sectorLegend}
+                <span className={styles.hint}>{t.hero.pickHint}</span>
+              </legend>
               {/* The most asked trades as pictures: one tap opens the form already set on the trade. */}
               <ul className={styles.tiles}>
                 {FEATURED.map((slug) => {
@@ -73,6 +76,10 @@ export function Hero() {
 
         {/* The plate: one job, annotated like a plan, where the three quotes land. */}
         <figure className={styles.plate} aria-label={t.hero.rootsLabel}>
+          {/* A dimension line over the sheet: the quotes are the measurements that land on the request. */}
+          <span className={styles.dim} aria-hidden="true">
+            <span>{t.hero.plateDim}</span>
+          </span>
           <img
             className={styles.photo}
             src="/photos/confiance/chez-le-client.jpg"

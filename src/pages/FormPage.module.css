@@ -194,7 +194,7 @@
 
 .requestIntro h1 {
   font-size: clamp(2.2rem, 4.6vw, 3.4rem);
-  color: var(--indigo);
+  color: var(--ink);
 }
 
 .requestForm {
@@ -228,5 +228,100 @@
 
   .requestSteps {
     position: static;
+  }
+}
+
+/* The request sits on the same drawing paper as the home page's top. */
+.paper {
+  background: var(--grid), var(--air);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Steps named on top of the card: done in blue, current in ink, next in grey. */
+.stepper {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.stepper li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--ink-faint);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.stepBar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.stepper li[data-state='done'] .stepBar {
+  background: var(--indigo);
+}
+
+.stepper li[data-state='current'] .stepBar {
+  background: var(--ink);
+}
+
+.stepper li[data-state='current'] {
+  color: var(--ink);
+}
+
+.stepper li[data-state='done'] {
+  color: var(--indigo);
+}
+
+.stepName {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.2;
+}
+
+.stepNum {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.stepper li[data-state='current'] .stepNum {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+/* Trade choices carry a small photo of the job, like the home page's tiles. */
+.tradeChip {
+  gap: 10px;
+  padding-left: 6px;
+}
+
+.tradeThumb {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background-color: var(--air-deep);
+  background-size: cover;
+  background-position: center;
+}
+
+@media (max-width: 560px) {
+  .stepName {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
