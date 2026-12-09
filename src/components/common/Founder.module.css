@@ -1,0 +1,132 @@
+.section {
+  padding: clamp(48px, 7vw, 88px) 0 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 88px);
+  align-items: center;
+}
+
+.section[data-variant='short'] .grid {
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: clamp(24px, 5vw, 56px);
+}
+
+.section[data-variant='short'] h2 {
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+}
+
+/* The photo sits on a plan sheet: paper mount, hairline, crop marks at the four corners. */
+.plate {
+  position: relative;
+  margin: 9px;
+  padding: 12px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-packet);
+  box-shadow: var(--shadow-lift);
+}
+
+.plate::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--ink), var(--ink)) top left / 18px 1.5px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) top left / 1.5px 18px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) top right / 18px 1.5px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) top right / 1.5px 18px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) bottom left / 18px 1.5px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) bottom left / 1.5px 18px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) bottom right / 18px 1.5px no-repeat,
+    linear-gradient(var(--ink), var(--ink)) bottom right / 1.5px 18px no-repeat;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: calc(var(--radius-packet) - 6px);
+  background: var(--air-deep);
+}
+
+/* The name tag, like a title block on a drawing. */
+.label {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-field);
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+}
+
+.label strong {
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.byline {
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.byline strong {
+  color: var(--ink);
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 34em;
+}
+
+.copy h2,
+.copy p {
+  margin: 0;
+}
+
+.copy :global(.btn) {
+  margin-top: 8px;
+}
+
+.more {
+  font-weight: 700;
+  color: var(--indigo);
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 720px) {
+  .grid,
+  .section[data-variant='short'] .grid {
+    grid-template-columns: 1fr;
+  }
+  .plate {
+    max-width: 320px;
+  }
+  .section[data-variant='short'] .grid {
+    grid-template-columns: 132px minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+  }
+  .section[data-variant='short'] .plate {
+    padding: 6px;
+    margin: 6px;
+  }
+  .section[data-variant='short'] .plate::before {
+    inset: -6px;
+    background-size: 12px 1.5px, 1.5px 12px, 12px 1.5px, 1.5px 12px, 12px 1.5px, 1.5px 12px, 12px 1.5px, 1.5px 12px;
+  }
+}
