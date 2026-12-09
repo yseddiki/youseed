@@ -73,6 +73,9 @@ export function ContactPage() {
         <aside className={form.aside}>
           <h1>{c.title}</h1>
           <p className="lead">{c.lead}</p>
+          <p>
+            <Link to="/appel">{c.callCta}</Link>
+          </p>
           <p className={styles.hint}>
             {c.requestHint} <Link to="/demande">{c.requestCta}</Link>
           </p>

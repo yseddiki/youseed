@@ -28,16 +28,13 @@
   margin-top: 32px;
 }
 
-.commissionNote {
-  margin-top: 8px;
-}
 
 .howItem {
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding-top: 18px;
-  border-top: 4px solid var(--leaf);
+  border-top: 1.5px solid var(--ink);
   color: var(--ink-soft);
 }
 
@@ -45,40 +42,74 @@
   color: var(--ink);
 }
 
+/* Prices first, as one index in two columns; the top-up packs underneath. */
 .pricing {
   display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
   gap: 56px;
 }
 
 .table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 24px 0 14px;
+  margin: 24px 0 0;
+  columns: 2;
+  column-gap: 56px;
 }
 
-.table th,
-.table td {
-  padding: 16px 0;
+.table > div {
+  break-inside: avoid;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 14px 0;
   border-bottom: 1px solid var(--line-strong);
-  text-align: left;
 }
 
-.table th {
+.table dt {
   font-weight: 500;
 }
 
-.table td {
-  text-align: right;
+.table dd {
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   color: var(--indigo);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.commission {
+  columns: 1;
+  margin-top: 0;
+}
+
+.commission > div {
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 56px;
+  margin-top: 18px;
+}
+
+.notes p {
+  margin: 0;
+}
+
+.notes :global(.notice) {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+}
+
+.packsTitle {
+  margin: 0;
 }
 
 .packs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 260px));
   gap: 14px;
   margin-top: 24px;
 }
@@ -145,8 +176,18 @@
 @media (max-width: 900px) {
   .how,
   .pricing,
-  .packs {
+  .notes {
     grid-template-columns: 1fr;
+  }
+  .table {
+    columns: 1;
+  }
+  .packs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .pack {
+    padding: 14px 12px;
   }
 }
 
@@ -205,4 +246,10 @@
 .places a[aria-current='page'] {
   border-color: var(--ink);
   font-weight: 700;
+}
+
+/* The country and trade index at the foot of the page: a quiet directory, not a section headline. */
+.placesTitle {
+  font-size: var(--step-1);
+  margin: 24px 0 12px;
 }

@@ -133,13 +133,36 @@
   }
 }
 
+/* On a phone each project is one row: the scene as a thumbnail on the left, the text on the right. */
 @media (max-width: 560px) {
   .grid {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 12px;
+  }
+  .link {
+    flex-direction: row;
   }
   .photo {
-    aspect-ratio: 16 / 8;
+    flex: none;
+    width: 112px;
+    aspect-ratio: auto;
+  }
+  .trade {
+    display: none;
+  }
+  .body {
+    gap: 4px;
+    padding: 14px 16px;
+  }
+  .title {
+    font-size: 1rem;
+  }
+  .budget {
+    font-size: 0.88rem;
+  }
+  .go {
+    padding-top: 4px;
+    font-size: 0.95rem;
   }
 }
 

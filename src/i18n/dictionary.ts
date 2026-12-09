@@ -55,7 +55,7 @@ const fr = {
   },
   hero: {
     title: 'Jusqu’à trois devis de pros près de chez toi.',
-    lead: 'Deux minutes, et ton projet part chez jusqu’à trois pros de ta région. C’est gratuit, et ton numéro reste caché.',
+    lead: 'Décris ton projet en deux minutes. Jusqu’à trois pros de ta région te répondent sur ta page privée.',
     sectorLegend: 'Ton projet',
     needLegend: 'Ce qu’il te faut',
     cta: 'Recevoir mes devis',
@@ -75,8 +75,8 @@ const fr = {
     note: 'Aucun devis ne te convient ? Tu refuses en un clic : rien à payer, personne ne te relance.',
   },
   sectors: {
-    title: 'Les marchés qu’on couvre',
-    lead: 'La maison et l’énergie, les dépannages du quotidien et les services aux entreprises : des métiers où l’on compare avant de signer, et où trouver trois pros disponibles prend du temps.',
+    title: 'Tous les métiers',
+    lead: 'Choisis ton métier : le formulaire s’ouvre déjà réglé dessus, avec le budget habituel pour te situer.',
     universes: { maison: 'Maison & énergie', quotidien: 'Le quotidien', entreprises: 'Entreprises' },
     ticket: 'Projet type',
     ask: 'Demander des devis',
@@ -190,9 +190,9 @@ const fr = {
         title: 'Pompe à chaleur air-eau',
         status: '3 devis à comparer',
         pros: [
-          { who: 'Installateur certifié · Namur', price: '9 800 €', note: 'Pose, raccordement, mise en service' },
-          { who: 'Chauffagiste · Gembloux', price: '10 450 €', note: 'Avec reprise de l’ancienne chaudière' },
-          { who: 'Installateur · Wavre', price: '', note: 'Prépare son devis…' },
+          { who: 'Installateur certifié, Namur', price: '9 800 €', note: 'Pose, raccordement, mise en service' },
+          { who: 'Chauffagiste, Gembloux', price: '10 450 €', note: 'Avec reprise de l’ancienne chaudière' },
+          { who: 'Installateur, Wavre', price: '', note: 'Prépare son devis…' },
         ],
         accept: 'Accepter',
         hidden: 'Ton numéro reste caché jusqu’à ton choix',
@@ -211,7 +211,7 @@ const fr = {
     items: [
       { q: 'Combien ça coûte ?', a: 'Rien pour toi : planter ta demande est gratuit. Ce sont les pros qui paient le service.' },
       { q: 'À combien de pros ma demande est-elle envoyée ?', a: 'Trois au maximum. Assez pour comparer, pas assez pour être harcelé.' },
-      { q: 'Les pros ont-ils mon numéro ?', a: 'Non. Ils t’écrivent et déposent leur devis sur ta page privée, dont tu reçois le lien par e-mail. Vous échangez vos coordonnées au moment où tu acceptes un devis.' },
+      { q: 'Les pros ont-ils mon numéro ?', a: 'Non. Ils t’écrivent et déposent leur devis sur ta page privée, dont tu reçois le lien par e-mail. Tes coordonnées ne vont qu’au pro dont tu acceptes le devis, une fois sa commission réglée.' },
       { q: 'Comment choisissez-vous les pros ?', a: 'Ils sont actifs dans ton secteur et ta région, inscrits avec un numéro d’entreprise valide, et on retire ceux dont les clients se plaignent.' },
       { q: 'Que faites-vous de mes données ?', a: 'Ta demande part chez les pros choisis sans ton téléphone ni ton e-mail. Tes coordonnées ne sont données qu’au professionnel dont tu acceptes le devis. Pas de revente, pas de newsletter.' },
       { q: 'Suis-je obligé d’accepter un devis ?', a: 'Non. Tu compares, tu choisis, ou tu ne donnes pas suite : rien ne t’engage. Si tu acceptes un devis, le contrat se signe ensuite directement avec le professionnel.' },
@@ -221,6 +221,7 @@ const fr = {
   footer: {
     tagline: 'On sème ta demande, on fait pousser les bonnes connexions.',
     legal: 'Mentions légales',
+    legalTitle: 'Légal',
     privacy: 'Confidentialité',
     terms: 'Conditions des pros',
     made: 'Fait en Belgique',
@@ -286,8 +287,8 @@ const fr = {
     howTitle: 'Ce que vous recevez',
     how: [
       { title: 'Une demande détaillée', body: 'Secteur, besoin, précisions techniques, province, délai et budget : de quoi répondre sans premier coup de fil.' },
-      { title: 'Au plus deux concurrents', body: 'Chaque demande est prise par trois pros maximum à la fois : vous la voyez dans votre espace pro et vous la prenez avant toute attribution automatique. Si le client refuse un devis, il peut demander qu’un autre pro prenne cette place.' },
-      { title: 'Un échange direct sur YouSeed', body: 'Vous écrivez au client et déposez votre devis depuis votre espace pro. Quand il accepte votre devis, vous recevez son téléphone et son e-mail, et lui les vôtres.' },
+      { title: 'Au plus deux concurrents', body: 'Trois pros au plus par demande. Elle apparaît d’abord dans votre espace pro : vous la prenez avant toute attribution automatique.' },
+      { title: 'Un échange direct sur YouSeed', body: 'Vous écrivez au client et déposez votre devis depuis votre espace pro. Devis accepté et commission réglée : vous échangez vos coordonnées.' },
       { title: 'Un client qui ne répond pas ? Recrédité', body: 'Signalez-le sous 7 jours depuis votre espace pro : le prix du contact revient sur votre solde, automatiquement.' },
     ],
     priceTitle: 'Ce que vous payez',
@@ -297,9 +298,9 @@ const fr = {
     faq: (rate: string, days: number) => [
       {
         q: 'Pourquoi n’ai-je pas le téléphone du client ?',
-        a: 'Les coordonnées restent masquées des deux côtés jusqu’à ce que le client accepte un devis sur YouSeed. Vous lui écrivez et déposez votre devis depuis votre espace pro ; à l’acceptation, vous recevez son téléphone et son e-mail, et lui les vôtres.',
+        a: 'Les coordonnées restent masquées des deux côtés jusqu’à ce que le client accepte un devis sur YouSeed et que la commission soit réglée. D’ici là, vous lui écrivez et déposez votre devis depuis votre espace pro.',
       },
-      { q: 'Comment organiser une visite avant de chiffrer ?', a: 'Proposez-la par message : le client vous répond sur sa page privée. Vous déposez ensuite votre devis sur YouSeed.' },
+      { q: 'Comment organiser une visite avant de chiffrer ?', a: 'Demandez une visite depuis la demande, dans votre espace pro. Si le client l’accepte, 10 € HTVA sont pris sur votre solde (déduits de la commission si votre devis est accepté ensuite) et vous recevez ses coordonnées pour fixer le rendez-vous.' },
       {
         q: 'Quand la commission est-elle due ?',
         a: `Seulement quand un client accepte votre devis sur YouSeed : ${rate} de son montant HTVA, payable sous ${days} jours. Pas de devis accepté, pas de commission. Si le chantier n’a finalement pas lieu, écrivez-nous : la commission est annulée après vérification.`,
@@ -452,7 +453,7 @@ const fr = {
     cta: 'Demander jusqu’à trois devis',
     prosTitle: (sector: string) => `Professionnel en ${sector.toLowerCase()}\u00a0?`,
     prosCta: 'Recevoir ces demandes',
-    price: 'Prix par contact pour les pros',
+    price: 'Prix par contact',
     example: 'Exemple de demande',
     why: 'Pourquoi maintenant',
     howTitle: 'Comment \u00e7a se passe',
@@ -726,7 +727,7 @@ const fr = {
     selection: [
       { title: 'Un num\u00e9ro d\u2019entreprise', body: 'Chaque professionnel s\u2019inscrit avec son num\u00e9ro d\u2019entreprise et accepte nos conditions.' },
       { title: 'Le bon m\u00e9tier, la bonne province', body: 'Un pro ne re\u00e7oit que les demandes des secteurs et des provinces qu\u2019il a choisis.' },
-      { title: 'Premier arrivé', body: 'Une demande est d’abord visible de tous les pros de la zone, qui la prennent eux-mêmes ; les places encore libres après le délai vont aux pros qui ont accepté l’attribution automatique. Personne ne paie pour passer devant.' },
+      { title: 'Qui la reçoit', body: 'Une demande est d’abord visible des pros de la zone, qui la prennent eux-mêmes ; les places encore libres après le délai vont aux pros qui ont accepté l’attribution automatique. Un pro qui choisit une commission plus élevée passe en premier, et nos conditions le disent.' },
       { title: 'Des plaintes ? Dehors', body: 'Un compte qui cumule les plaintes de clients est suspendu.' },
     ],
     commitmentsTitle: 'Nos engagements',
@@ -746,7 +747,7 @@ const fr = {
   },
   booking: {
     title: 'Réserver un appel avec Youssef',
-    lead: 'Youssef dirige YouSeed. Il ne répond plus aux e-mails un par un : il appelle. Choisissez un créneau de 20 minutes, entre 12 h et 14 h (heure de Bruxelles), en semaine. Il vous appelle au numéro indiqué.',
+    lead: 'Youssef, qui dirige YouSeed, vous appelle au numéro indiqué. Choisissez un créneau de 20 minutes, entre 12 h et 14 h (heure de Bruxelles), en semaine.',
     pick: 'Choisissez un créneau',
     none: 'Plus aucun créneau libre pour l’instant. Écrivez-nous via la page Contact.',
     loading: 'Chargement des créneaux…',
@@ -772,7 +773,8 @@ const fr = {
   },
   contact: {
     title: 'Nous \u00e9crire',
-    lead: 'Une question sur une demande, votre compte pro, un partenariat ? Votre message arrive directement chez Youssef, Project Lead de YouSeed. Réponse sous un jour ouvrable. YouSeed n’a pas de service téléphonique : tout passe par la plateforme ou par e-mail.',
+    lead: 'Une question sur une demande, votre compte pro, un partenariat ? Votre message arrive directement chez Youssef, qui dirige YouSeed. Vous préférez en parler ? Réservez un appel de 20 minutes.',
+    callCta: 'Réserver un appel',
     requestHint: 'Vous cherchez des devis ? Le formulaire de demande est plus rapide.',
     requestCta: 'Faire une demande',
     topic: 'Sujet',
@@ -997,7 +999,7 @@ const nl: Dictionary = {
   },
   hero: {
     title: 'Tot drie offertes van vakmensen bij jou in de buurt.',
-    lead: 'Twee minuten, en je project gaat naar tot drie vakmensen in je regio. Het is gratis, en je nummer blijft verborgen.',
+    lead: 'Beschrijf je project in twee minuten. Tot drie vakmensen uit je regio antwoorden op je privépagina.',
     sectorLegend: 'Je project',
     needLegend: 'Wat je nodig hebt',
     cta: 'Mijn offertes ontvangen',
@@ -1017,8 +1019,8 @@ const nl: Dictionary = {
     note: 'Past geen enkele offerte? Je weigert met één klik: niets te betalen, niemand valt je lastig.',
   },
   sectors: {
-    title: 'De markten die we dekken',
-    lead: 'Woning en energie, dagelijkse herstellingen en diensten voor bedrijven: vakgebieden waar je vergelijkt voor je tekent, en waar drie beschikbare vakmensen vinden tijd kost.',
+    title: 'Alle vakgebieden',
+    lead: 'Kies je vakgebied: het formulier opent er meteen op, met het gebruikelijke budget om je te situeren.',
     universes: { maison: 'Woning & energie', quotidien: 'Dagelijks', entreprises: 'Bedrijven' },
     ticket: 'Typisch project',
     ask: 'Offertes aanvragen',
@@ -1132,9 +1134,9 @@ const nl: Dictionary = {
         title: 'Lucht-waterwarmtepomp',
         status: '3 offertes te vergelijken',
         pros: [
-          { who: 'Erkend installateur · Namen', price: '9.800 €', note: 'Plaatsing, aansluiting, ingebruikname' },
-          { who: 'Verwarmingstechnicus · Gembloers', price: '10.450 €', note: 'Met afvoer van de oude ketel' },
-          { who: 'Installateur · Waver', price: '', note: 'Maakt zijn offerte klaar…' },
+          { who: 'Erkend installateur, Namen', price: '9.800 €', note: 'Plaatsing, aansluiting, ingebruikname' },
+          { who: 'Verwarmingstechnicus, Gembloers', price: '10.450 €', note: 'Met afvoer van de oude ketel' },
+          { who: 'Installateur, Waver', price: '', note: 'Maakt zijn offerte klaar…' },
         ],
         accept: 'Aanvaarden',
         hidden: 'Je nummer blijft verborgen tot je keuze',
@@ -1153,7 +1155,7 @@ const nl: Dictionary = {
     items: [
       { q: 'Wat kost het?', a: 'Niets voor jou: je aanvraag planten is gratis. De vakmensen betalen de dienst.' },
       { q: 'Naar hoeveel vakmensen gaat mijn aanvraag?', a: 'Maximaal drie. Genoeg om te vergelijken, niet genoeg om lastiggevallen te worden.' },
-      { q: 'Krijgen de vakmensen mijn nummer?', a: 'Nee. Ze schrijven je en bezorgen hun offerte op je privépagina; de link krijg je per e-mail. Jullie wisselen gegevens uit op het moment dat je een offerte aanvaardt.' },
+      { q: 'Krijgen de vakmensen mijn nummer?', a: 'Nee. Ze schrijven je en bezorgen hun offerte op je privépagina; de link krijg je per e-mail. Je gegevens gaan alleen naar de vakman van wie je de offerte aanvaardt, zodra hij zijn commissie betaald heeft.' },
       { q: 'Hoe kiezen jullie de vakmensen?', a: 'Ze zijn actief in jouw sector en regio, ingeschreven met een geldig ondernemingsnummer, en wie klachten krijgt, verdwijnt.' },
       { q: 'Wat doen jullie met mijn gegevens?', a: 'Je aanvraag gaat naar de gekozen vakmensen zonder je telefoonnummer of e-mailadres. Je gegevens gaan alleen naar de vakman van wie je de offerte aanvaardt. Geen doorverkoop, geen nieuwsbrief.' },
       { q: 'Moet ik een offerte aanvaarden?', a: 'Nee. Je vergelijkt, je kiest, of je gaat er niet op in: je zit nergens aan vast. Aanvaard je een offerte, dan sluit je het contract daarna rechtstreeks met de vakman.' },
@@ -1163,6 +1165,7 @@ const nl: Dictionary = {
   footer: {
     tagline: 'Wij zaaien je aanvraag en laten de juiste connecties groeien.',
     legal: 'Wettelijke vermeldingen',
+    legalTitle: 'Juridisch',
     privacy: 'Privacy',
     terms: 'Voorwaarden voor vakmensen',
     made: 'Gemaakt in België',
@@ -1228,8 +1231,8 @@ const nl: Dictionary = {
     howTitle: 'Wat u ontvangt',
     how: [
       { title: 'Een gedetailleerde aanvraag', body: 'Sector, nood, technische details, provincie, termijn en budget: genoeg om te antwoorden zonder eerste telefoontje.' },
-      { title: 'Hoogstens twee concurrenten', body: 'Elke aanvraag wordt door maximaal drie vakmensen tegelijk genomen: u ziet ze in uw pro-ruimte en neemt ze vóór elke automatische toewijzing. Weigert de klant een offerte, dan kan hij vragen dat een andere vakman die plaats inneemt.' },
-      { title: 'Rechtstreeks overleg via YouSeed', body: 'U schrijft de klant en bezorgt uw offerte vanuit uw pro-ruimte. Aanvaardt hij uw offerte, dan krijgt u zijn telefoonnummer en e-mailadres, en hij de uwe.' },
+      { title: 'Hoogstens twee concurrenten', body: 'Maximaal drie vakmensen per aanvraag. Ze verschijnt eerst in uw pro-ruimte: u neemt ze vóór elke automatische toewijzing.' },
+      { title: 'Rechtstreeks overleg via YouSeed', body: 'U schrijft de klant en bezorgt uw offerte vanuit uw pro-ruimte. Offerte aanvaard en commissie betaald: u wisselt uw contactgegevens uit.' },
       { title: 'Klant die niet antwoordt? Teruggestort', body: 'Meld het binnen 7 dagen in uw pro-ruimte: de prijs van het contact komt automatisch terug op uw saldo.' },
     ],
     priceTitle: 'Wat u betaalt',
@@ -1239,9 +1242,9 @@ const nl: Dictionary = {
     faq: (rate: string, days: number) => [
       {
         q: 'Waarom krijg ik het telefoonnummer van de klant niet?',
-        a: 'Contactgegevens blijven aan beide kanten verborgen tot de klant een offerte aanvaardt via YouSeed. U schrijft hem en bezorgt uw offerte vanuit uw pro-ruimte; bij aanvaarding krijgt u zijn telefoonnummer en e-mailadres, en hij de uwe.',
+        a: 'Contactgegevens blijven aan beide kanten verborgen tot de klant een offerte aanvaardt via YouSeed en de commissie betaald is. Tot dan schrijft u hem en bezorgt u uw offerte vanuit uw pro-ruimte.',
       },
-      { q: 'Hoe regel ik een bezoek voor ik een offerte maak?', a: 'Stel het voor in een bericht: de klant antwoordt u op zijn privépagina. Daarna bezorgt u uw offerte via YouSeed.' },
+      { q: 'Hoe regel ik een bezoek voor ik een offerte maak?', a: 'Vraag een bezoek aan vanuit de aanvraag, in uw pro-ruimte. Aanvaardt de klant het, dan gaat er 10 € excl. btw van uw saldo af (afgetrokken van de commissie als uw offerte daarna aanvaard wordt) en krijgt u zijn contactgegevens om de afspraak te regelen.' },
       {
         q: 'Wanneer is de commissie verschuldigd?',
         a: `Alleen wanneer een klant uw offerte aanvaardt via YouSeed: ${rate} van het bedrag excl. btw, betaalbaar binnen ${days} dagen. Geen aanvaarde offerte, geen commissie. Gaat de werf uiteindelijk niet door, schrijf ons dan: de commissie wordt na controle geannuleerd.`,
@@ -1394,7 +1397,7 @@ const nl: Dictionary = {
     cta: 'Tot drie offertes aanvragen',
     prosTitle: (sector: string) => `Vakman in ${sector.toLowerCase()}?`,
     prosCta: 'Deze aanvragen ontvangen',
-    price: 'Prijs per contact voor vakmensen',
+    price: 'Prijs per contact',
     example: 'Voorbeeld van een aanvraag',
     why: 'Waarom nu',
     howTitle: 'Hoe het verloopt',
@@ -1668,7 +1671,7 @@ const nl: Dictionary = {
     selection: [
       { title: 'Een ondernemingsnummer', body: 'Elke vakman schrijft zich in met zijn ondernemingsnummer en aanvaardt onze voorwaarden.' },
       { title: 'Het juiste vak, de juiste provincie', body: 'Een vakman ontvangt alleen aanvragen uit de sectoren en provincies die hij gekozen heeft.' },
-      { title: 'Wie eerst komt', body: 'Een aanvraag is eerst zichtbaar voor alle vakmensen uit de regio, die ze zelf nemen; plaatsen die na de termijn vrij blijven, gaan naar vakmensen die automatische toewijzing aanvaardden. Niemand betaalt om voor te gaan.' },
+      { title: 'Wie ze krijgt', body: 'Een aanvraag is eerst zichtbaar voor de vakmensen uit de regio, die ze zelf nemen; plaatsen die na de termijn vrij blijven, gaan naar vakmensen die automatische toewijzing aanvaardden. Een vakman die een hogere commissie kiest, komt eerst aan de beurt, en onze voorwaarden zeggen dat.' },
       { title: 'Klachten? Dan stopt het', body: 'Een account dat klachten van klanten opstapelt, wordt geschorst.' },
     ],
     commitmentsTitle: 'Wat we beloven',
@@ -1688,7 +1691,7 @@ const nl: Dictionary = {
   },
   booking: {
     title: 'Een gesprek met Youssef boeken',
-    lead: 'Youssef leidt YouSeed. Hij beantwoordt geen e-mails meer één voor één: hij belt. Kies een moment van 20 minuten, tussen 12 en 14 uur (Brusselse tijd), op een werkdag. Hij belt u op het opgegeven nummer.',
+    lead: 'Youssef, die YouSeed leidt, belt u op het opgegeven nummer. Kies een moment van 20 minuten, tussen 12 en 14 uur (Brusselse tijd), op een werkdag.',
     pick: 'Kies een moment',
     none: 'Er is op dit moment geen vrij moment meer. Schrijf ons via de contactpagina.',
     loading: 'Momenten laden…',
@@ -1714,7 +1717,8 @@ const nl: Dictionary = {
   },
   contact: {
     title: 'Schrijf ons',
-    lead: 'Een vraag over een aanvraag, uw pro-account, een samenwerking? Uw bericht komt rechtstreeks bij Youssef, Project Lead van YouSeed, terecht. Antwoord binnen één werkdag. YouSeed heeft geen telefonische dienst: alles verloopt via het platform of per e-mail.',
+    lead: 'Een vraag over een aanvraag, uw pro-account, een samenwerking? Uw bericht komt rechtstreeks bij Youssef, die YouSeed leidt. Liever even praten? Boek een gesprek van 20 minuten.',
+    callCta: 'Een gesprek boeken',
     requestHint: 'Zoekt u offertes? Het aanvraagformulier gaat sneller.',
     requestCta: 'Aanvraag doen',
     topic: 'Onderwerp',
@@ -1937,7 +1941,7 @@ const en: Dictionary = {
   },
   hero: {
     title: 'Up to three quotes from pros near you.',
-    lead: 'Two minutes, and your project goes to up to three pros in your area. It’s free, and your number stays hidden.',
+    lead: 'Describe your project in two minutes. Up to three pros near you reply on your private page.',
     sectorLegend: 'Your project',
     needLegend: 'What you need',
     cta: 'Get my quotes',
@@ -1957,8 +1961,8 @@ const en: Dictionary = {
     note: 'No quote suits you? Decline in one click: nothing to pay, nobody chases you.',
   },
   sectors: {
-    title: 'The markets we cover',
-    lead: 'Home and energy, everyday repairs and services for companies: trades where you compare before signing, and where finding three available pros takes time.',
+    title: 'Every trade',
+    lead: 'Pick your trade: the form opens already set to it, with the usual budget to give you an idea.',
     universes: { maison: 'Home & energy', quotidien: 'Everyday', entreprises: 'Business' },
     ticket: 'Typical project',
     ask: 'Get quotes',
@@ -2072,9 +2076,9 @@ const en: Dictionary = {
         title: 'Air-to-water heat pump',
         status: '3 quotes to compare',
         pros: [
-          { who: 'Certified installer · Namur', price: '€9,800', note: 'Fitting, connection, commissioning' },
-          { who: 'Heating engineer · Gembloux', price: '€10,450', note: 'Old boiler taken away' },
-          { who: 'Installer · Wavre', price: '', note: 'Preparing a quote…' },
+          { who: 'Certified installer, Namur', price: '€9,800', note: 'Fitting, connection, commissioning' },
+          { who: 'Heating engineer, Gembloux', price: '€10,450', note: 'Old boiler taken away' },
+          { who: 'Installer, Wavre', price: '', note: 'Preparing a quote…' },
         ],
         accept: 'Accept',
         hidden: 'Your number stays hidden until you choose',
@@ -2093,7 +2097,7 @@ const en: Dictionary = {
     items: [
       { q: 'What does it cost?', a: 'Nothing for you: planting your request is free. The pros pay for the service.' },
       { q: 'How many pros receive my request?', a: 'Three at most. Enough to compare, not enough to be pestered.' },
-      { q: 'Do the pros get my number?', a: 'No. They write to you and post their quote on your private page; the link comes by email. You exchange contact details when you accept a quote.' },
+      { q: 'Do the pros get my number?', a: 'No. They write to you and post their quote on your private page; the link comes by email. Your details go only to the pro whose quote you accept, once they have paid their commission.' },
       { q: 'How do you choose the pros?', a: 'They are active in your sector and area, registered with a valid company number, and we remove those clients complain about.' },
       { q: 'What do you do with my data?', a: 'Your request goes to the chosen pros without your phone number or email. Your details are only given to the professional whose quote you accept. No resale, no newsletter.' },
       { q: 'Do I have to accept a quote?', a: 'No. You compare, you choose, or you take it no further: there is no commitment. If you accept a quote, the contract is then signed directly with the professional.' },
@@ -2103,6 +2107,7 @@ const en: Dictionary = {
   footer: {
     tagline: 'We plant your request and grow the right connections.',
     legal: 'Legal notice',
+    legalTitle: 'Legal',
     privacy: 'Privacy',
     terms: 'Terms for pros',
     made: 'Made in Belgium',
@@ -2168,8 +2173,8 @@ const en: Dictionary = {
     howTitle: 'What you get',
     how: [
       { title: 'A detailed request', body: 'Sector, need, technical details, province, timing and budget: enough to answer without a first phone call.' },
-      { title: 'Two competitors at most', body: 'Each request is taken by three pros at most at a time: you see it in your pro area and take it before any automatic assignment. If the client declines a quote, they can ask for another pro to take that place.' },
-      { title: 'A direct exchange on YouSeed', body: 'You write to the client and post your quote from your pro area. When they accept it, you get their phone number and email, and they get yours.' },
+      { title: 'Two competitors at most', body: 'Three pros at most per request. It shows up in your pro area first: you take it before any automatic assignment.' },
+      { title: 'A direct exchange on YouSeed', body: 'You write to the client and post your quote from your pro area. Quote accepted and commission paid: you swap contact details.' },
       { title: 'Client not answering? Credited back', body: 'Flag it within 7 days in your pro area and the contact’s price goes back to your balance automatically.' },
     ],
     priceTitle: 'What you pay',
@@ -2179,9 +2184,9 @@ const en: Dictionary = {
     faq: (rate: string, days: number) => [
       {
         q: 'Why don’t I get the client’s phone number?',
-        a: 'Contact details stay hidden on both sides until the client accepts a quote on YouSeed. You write to them and post your quote from your pro area; on acceptance you get their phone number and email, and they get yours.',
+        a: 'Contact details stay hidden on both sides until the client accepts a quote on YouSeed and the commission is paid. Until then, you write to them and post your quote from your pro area.',
       },
-      { q: 'How do I arrange a visit before quoting?', a: 'Suggest it in a message: the client answers on their private page. You then post your quote on YouSeed.' },
+      { q: 'How do I arrange a visit before quoting?', a: 'Ask for a visit from the request, in your pro area. If the client accepts, €10 excl. VAT comes off your balance (deducted from the commission if your quote is accepted later) and you get their contact details to set the appointment.' },
       {
         q: 'When is the commission due?',
         a: `Only when a client accepts your quote on YouSeed: ${rate} of its amount excl. VAT, payable within ${days} days. No accepted quote, no commission. If the job does not go ahead after all, write to us: the commission is cancelled after a check.`,
@@ -2334,7 +2339,7 @@ const en: Dictionary = {
     cta: 'Get up to three quotes',
     prosTitle: (sector: string) => `${sector} professional?`,
     prosCta: 'Get these requests',
-    price: 'Price per contact for pros',
+    price: 'Price per contact',
     example: 'Example request',
     why: 'Why now',
     howTitle: 'How it works',
@@ -2608,7 +2613,7 @@ const en: Dictionary = {
     selection: [
       { title: 'A company number', body: 'Every professional signs up with their company number and accepts our terms.' },
       { title: 'The right trade, the right province', body: 'A pro only receives requests from the sectors and provinces they picked.' },
-      { title: 'First come', body: 'A request is first visible to every pro in the area, who take it themselves; places still free after the delay go to pros who accepted automatic assignment. Nobody pays to jump the queue.' },
+      { title: 'Who gets it', body: 'A request is first visible to the pros in the area, who take it themselves; places still free after the delay go to pros who accepted automatic assignment. A pro who picks a higher commission goes first, and our terms say so.' },
       { title: 'Complaints? Out', body: 'An account that piles up client complaints is suspended.' },
     ],
     commitmentsTitle: 'What we commit to',
@@ -2628,7 +2633,7 @@ const en: Dictionary = {
   },
   booking: {
     title: 'Book a call with Youssef',
-    lead: 'Youssef runs YouSeed. He no longer answers emails one by one: he calls. Pick a 20-minute slot between 12:00 and 14:00 (Brussels time) on a working day. He calls you at the number you give.',
+    lead: 'Youssef, who runs YouSeed, calls you at the number you give. Pick a 20-minute slot between 12:00 and 14:00 (Brussels time) on a working day.',
     pick: 'Pick a slot',
     none: 'No free slot left for now. Write to us through the Contact page.',
     loading: 'Loading slots…',
@@ -2654,7 +2659,8 @@ const en: Dictionary = {
   },
   contact: {
     title: 'Write to us',
-    lead: 'A question about a request, your pro account, a partnership? Your message goes straight to Youssef, Project Lead at YouSeed. Reply within one working day. YouSeed has no phone line: everything goes through the platform or by email.',
+    lead: 'A question about a request, your pro account, a partnership? Your message goes straight to Youssef, who runs YouSeed. Rather talk it through? Book a 20-minute call.',
+    callCta: 'Book a call',
     requestHint: 'Looking for quotes? The request form is faster.',
     requestCta: 'Make a request',
     topic: 'Subject',

@@ -106,7 +106,7 @@
   flex-direction: column;
   gap: 10px;
   padding-top: 18px;
-  border-top: 4px solid var(--leaf);
+  border-top: 1.5px solid var(--ink);
   color: var(--ink-soft);
 }
 

@@ -3,8 +3,8 @@ import { useI18n } from '../../i18n/useI18n'
 import styles from './PagePreview.module.css'
 
 /**
- * What the client gets, shown rather than told: three points on the left, a phone with an example of the
- * private page on the right (marked « Exemple », no names, contacts hidden), like the service marketplaces do.
+ * How it works, shown rather than told: the three steps on the left, a phone with an example of the private page on
+ * the right (marked « Exemple », no names, contacts hidden).
  */
 export function PagePreview() {
   const { t } = useI18n()
@@ -13,15 +13,19 @@ export function PagePreview() {
     <section className={styles.section} aria-labelledby="preview-title">
       <div className={`wrap ${styles.grid}`}>
         <div>
-          <h2 id="preview-title">{p.title}</h2>
+          <h2 id="preview-title">{t.how.title}</h2>
           <ol className={styles.points}>
-            {p.points.map((point) => (
-              <li key={point.title}>
-                <h3>{point.title}</h3>
-                <p>{point.body}</p>
+            {t.how.steps.map((step, i) => (
+              <li key={step.title}>
+                <span className={styles.n} aria-hidden="true">
+                  {i + 1}
+                </span>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
               </li>
             ))}
           </ol>
+          <p className={styles.after}>{t.how.note}</p>
           <Link to="/demande" className="btn btn-ink">
             {t.hero.cta}
           </Link>
@@ -43,7 +47,7 @@ export function PagePreview() {
                 </li>
               ))}
             </ul>
-            <span className={styles.hidden}>🔒 {p.mock.hidden}</span>
+            <span className={styles.hidden}>{p.mock.hidden}</span>
           </div>
         </figure>
       </div>
