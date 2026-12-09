@@ -61,9 +61,10 @@ encadrés noirs épais, les dégradés.
 
 - `.wrap` 1180 px max. Une idée par section.
 - Accueil : hero (titre, formulaire en six métiers photographiés + liste, planche photo annotée « Devis reçu »)
-  → demandes du moment → comment ça pousse → tous les métiers (vignette photo par ligne) → bande pros → FAQ →
+  → demandes du moment → comment ça pousse → « Chercher seul, ou planter une demande » (légende à deux colonnes) → tous les métiers (vignette photo par ligne) → bande pros → FAQ →
   appel final avec la poignée de main.
-- Page métier : papier quadrillé, titre, photo du métier, formulaire réglé sur le métier.
+- Page métier : papier quadrillé, titre, photo du métier, carte « Ce qu’il te faut » dont chaque besoin est un lien vers `/demande?s=…&sv=…` ; la comparaison « seul / avec YouSeed » et la FAQ (questions du métier + coût, numéro, engagement) plus bas.
+- `/demande` : arrivé avec le métier (`?s=`), il est replié sur une ligne avec « Changer de métier » ; les trois garanties sous les boutons de chaque étape.
 - Pros et Entreprises : bande tirage bleu, texte à gauche, photo à droite.
 - Liste des pays (bas de `/pros`) : une légende de plan, code pays dans sa case puis le nom, colonnes égales.
 

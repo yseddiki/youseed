@@ -455,3 +455,7 @@
     bottom: 20px;
   }
 }
+
+.copy > .checks {
+  margin-top: -8px;
+}

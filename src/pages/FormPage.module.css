@@ -325,3 +325,76 @@
     align-items: flex-start;
   }
 }
+
+/* The trade already chosen (home tile, trade page, ad): one line, with a way back to the full list. */
+.tradePicked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.tradePicked :global(.legend) {
+  flex-basis: 100%;
+}
+
+.tradePickedName {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 6px 16px 6px 6px;
+  border-radius: var(--radius-seed);
+  background: var(--indigo);
+  color: #fff;
+  font-weight: 600;
+}
+
+.tradeChange {
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: var(--indigo);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.tradeChange:focus-visible {
+  outline: var(--focus);
+  outline-offset: 3px;
+}
+
+/* Free, no commitment, number hidden: under the buttons of every step. */
+.reassure {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 14px;
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+  font-weight: 500;
+}
+
+.reassure li::before {
+  content: '';
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.35em;
+  vertical-align: -0.12em;
+  background: var(--leaf-text);
+  -webkit-mask: var(--icon-check) center / contain no-repeat;
+  mask: var(--icon-check) center / contain no-repeat;
+}
+
+@media (max-width: 560px) {
+  .reassure {
+    justify-content: flex-start;
+  }
+}

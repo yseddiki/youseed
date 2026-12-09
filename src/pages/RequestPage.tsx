@@ -65,6 +65,9 @@ export function RequestPage() {
     }
   })
   const chosen = Boolean(findSector(form.sector))
+  // A visitor sent here with the trade already chosen (home tile, trade page, ad) sees it folded to one line:
+  // the needs, and « Continuer », come up to the first screen. « Changer » opens the full list again.
+  const [pickTrade, setPickTrade] = useState(() => !findSector(params.get('s') ?? undefined))
   const sector = findSector(form.sector) ?? SECTORS[0]
 
   useSeo({ title: t.seo.request.title, description: t.seo.request.description, path: '/demande' })
@@ -232,6 +235,18 @@ export function RequestPage() {
 
           {step === 1 && (
             <>
+              {chosen && !pickTrade ? (
+                <div className={styles.tradePicked}>
+                  <span className="legend">{t.request.sector}</span>
+                  <span className={styles.tradePickedName}>
+                    <span className={styles.tradeThumb} style={{ backgroundImage: `url(/photos/metiers/${sector.slug}.jpg)` }} aria-hidden="true" />
+                    {tr(sector.short)}
+                  </span>
+                  <button type="button" className={styles.tradeChange} onClick={() => setPickTrade(true)}>
+                    {t.request.changeTrade}
+                  </button>
+                </div>
+              ) : (
               <fieldset>
                 <legend className="legend">{t.request.sector}</legend>
                 <div className="chips">
@@ -244,6 +259,7 @@ export function RequestPage() {
                   ))}
                 </div>
               </fieldset>
+              )}
               {chosen && (
               <>
               <fieldset>
@@ -411,6 +427,12 @@ export function RequestPage() {
               {status === 'sending' ? t.common.sending : step === TOTAL ? t.request.submit : t.common.next}
             </button>
           </div>
+          {/* What the visitor keeps, said again next to the button: free, no commitment, the number hidden. */}
+          <ul className={styles.reassure}>
+            {t.boost.checks.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
         </form>
         <aside className={styles.requestSteps}>
           <ol className={styles.list}>

@@ -1,0 +1,115 @@
+.section {
+  padding: clamp(56px, 8vw, 96px) 0 0;
+}
+
+.head {
+  display: grid;
+  gap: 12px;
+  max-width: 46rem;
+  margin-bottom: 28px;
+}
+
+.head h2 {
+  margin: 0;
+}
+
+/* A plan's legend: two columns, hairlines between the rows, the YouSeed side inked and ticked. */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  border-top: 1.5px solid var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.table th {
+  padding: 14px 20px 12px 0;
+  text-align: left;
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-size: var(--step--1);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.table th + th {
+  color: var(--indigo);
+}
+
+.table td {
+  padding: 16px 24px 16px 0;
+  vertical-align: top;
+  color: var(--ink-faint);
+  border-bottom: 1px solid var(--line);
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.table td + td {
+  padding-left: 30px;
+  color: var(--ink);
+  font-weight: 500;
+  position: relative;
+}
+
+.table td + td::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 1.2em;
+  width: 1em;
+  height: 1em;
+  background: var(--leaf-text);
+  -webkit-mask: var(--icon-check) center / contain no-repeat;
+  mask: var(--icon-check) center / contain no-repeat;
+}
+
+.cta {
+  margin-top: 28px;
+}
+
+/* On a phone each row becomes a pair: the old way, then what changes, under it. */
+@media (max-width: 640px) {
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .table tr {
+    display: grid;
+    gap: 6px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .table tr:last-child {
+    border-bottom: 0;
+  }
+
+  .table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .table td:first-child {
+    text-decoration: line-through;
+    text-decoration-color: var(--line-strong);
+    font-size: var(--step--1);
+  }
+
+  .table td + td {
+    padding-left: 26px;
+  }
+
+  .table td + td::before {
+    top: 0.2em;
+  }
+}
