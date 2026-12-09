@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ClosingCta } from '../components/common/ClosingCta'
+import { Compare } from '../components/common/Compare'
 import { Founder } from '../components/common/Founder'
 import { Faq } from '../components/common/Faq'
 import { Hero } from '../components/home/Hero'
@@ -57,6 +58,8 @@ export function HomePage() {
       <NetworkPulse />
 
       <PagePreview />
+
+      <Compare />
 
       <Reviews />
 

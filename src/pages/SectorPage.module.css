@@ -32,15 +32,8 @@
   box-shadow: var(--shadow-rest);
 }
 
-.startStep {
-  border: 0;
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-}
-
 .startLegend {
-  margin-bottom: 12px;
+  margin: 0;
   font-family: var(--font-display);
   font-stretch: var(--display-stretch);
   font-weight: 600;
@@ -48,43 +41,78 @@
 }
 
 .needs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
+/* Each need is a link: one tap opens the form on this trade and this need. */
 .need {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  gap: 8px;
+  min-height: 44px;
   padding: 6px 15px;
   border-radius: var(--radius-seed);
   border: 1.5px solid var(--line-strong);
   background: var(--paper);
+  color: var(--ink);
   font-weight: 600;
-  cursor: pointer;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.need input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
+.need::after {
+  content: '→';
+  color: var(--ink-faint);
+  transition: transform 0.15s ease;
 }
 
 .need:hover {
   border-color: var(--ink);
 }
 
-.need:has(input:focus-visible) {
+@media (hover: hover) {
+  .need:hover::after {
+    transform: translateX(2px);
+    color: var(--ink);
+  }
+}
+
+.need:focus-visible {
   outline: var(--focus);
   outline-offset: 3px;
 }
 
-.need:has(input:checked) {
+/* The need an ad named (?sv=): marked, the main button carries it. */
+.need[aria-current] {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--paper);
+}
+
+.need[aria-current]::after {
+  color: var(--paper);
+}
+
+.startHint {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-body);
+  font-stretch: 100%;
+  font-weight: 400;
+  font-size: var(--step--1);
+  color: var(--ink-faint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .need,
+  .need::after {
+    transition: none;
+  }
 }
 
 .checks {

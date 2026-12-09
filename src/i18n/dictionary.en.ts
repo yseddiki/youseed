@@ -235,6 +235,7 @@ const en: Dictionary = {
   },
   request: {
     title: 'Your request',
+    changeTrade: 'Change trade',
     steps: ['Your need', 'Where and when', 'Your details'],
     stepOf: (n: number, total: number) => `Step ${n} of ${total}`,
     sector: 'Your project',
@@ -463,6 +464,7 @@ const en: Dictionary = {
     callOptInHint: 'A short call from YouSeed’s voice assistant (an AI, which says so from the start), weekdays 9:00–18:00, on the number in your profile. The email goes out anyway.',
   },
   sectorPage: {
+    needHint: 'Tap what you need: the form opens on it.',
     services: 'What we cover',
     ticket: 'Usual budget',
     cta: 'Get up to three quotes',

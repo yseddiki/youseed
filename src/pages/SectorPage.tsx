@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ClosingCta } from '../components/common/ClosingCta'
+import { Compare } from '../components/common/Compare'
 import { Faq } from '../components/common/Faq'
 import { Steps } from '../components/common/Steps'
 import { LocalPros } from '../components/sectors/LocalPros'
@@ -12,6 +12,9 @@ import styles from './SectorPage.module.css'
 
 /** Belgian provinces get their own page per trade (/secteurs/:slug/:region): where the pros are today. */
 const PROVINCES = REGIONS.filter((r) => r.country === 'be')
+
+/** Home FAQ answers added under each trade's own: the cost, the hidden number, no obligation to accept. */
+const GENERAL_FAQ = [0, 2, 5] as const
 
 export function SectorPage() {
   const { slug, region: regionSlug } = useParams()
@@ -27,23 +30,24 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
   const content = (t.sectorContent as Partial<Record<string, (typeof t.sectorContent)[keyof typeof t.sectorContent]>>)[sector.slug]
 
   const zone = region ? tr(region.name) : ''
-  const navigate = useNavigate()
   const [params] = useSearchParams()
-  // An ad can name the service (?sv=…): the form opens with it already ticked.
-  const [service, setService] = useState(() => (sector.services.some((s) => s.key === params.get('sv')) ? (params.get('sv') as string) : ''))
-  function onStart(event: FormEvent) {
-    event.preventDefault()
+  // An ad can name the service (?sv=…): it is marked, and the main button carries it to the form.
+  const preset = sector.services.some((s) => s.key === params.get('sv')) ? (params.get('sv') as string) : ''
+  /** The form, already set on this trade (and this province, and a need when given). */
+  function askFor(service?: string) {
     const next = new URLSearchParams({ s: sector.slug })
     if (service) next.set('sv', service)
     if (region) next.set('r', region.slug)
-    navigate(`/demande?${next.toString()}`)
+    return `/demande?${next.toString()}`
   }
-  const ask = `/demande?s=${sector.slug}${region ? `&r=${region.slug}` : ''}`
+  const ask = askFor()
+  // The trade's own questions, then the three every visitor asks before trusting a stranger with their project.
+  const faq = content ? [...content.faq, ...GENERAL_FAQ.map((i) => t.faq.items[i])] : []
   useSeo({
     title: region ? t.seo.sectorIn(tr(sector.short), zone) : t.seo.sector(tr(sector.short)),
     description: region ? `${tr(sector.pitch)} ${t.sectorPage.regionLead(zone)}` : tr(sector.pitch),
     path: `/secteurs/${sector.slug}${region ? `/${region.slug}` : ''}`,
-    jsonLd: content ? [faqJsonLd(content.faq)] : undefined,
+    jsonLd: content ? [faqJsonLd(faq)] : undefined,
   })
 
   return (
@@ -57,28 +61,30 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
             <span className={styles.heroPhoto} style={{ backgroundImage: `url(/photos/metiers/${sector.slug}.webp)` }} aria-hidden="true" />
           </div>
 
-          {/* The request starts here: the trade is already chosen, one tap on the need and the form opens on it. */}
-          <form className={styles.start} onSubmit={onStart}>
-            <fieldset className={styles.startStep}>
-              <legend className={styles.startLegend}>{t.hero.needLegend}</legend>
-              <div className={styles.needs}>
-                {sector.services.map((s) => (
-                  <label key={s.key} className={styles.need}>
-                    <input type="radio" name="service" value={s.key} checked={service === s.key} onChange={() => setService(s.key)} />
+          {/* The request starts here: one tap on the need and the form opens on it, trade and need already set. */}
+          <div className={styles.start}>
+            <p className={styles.startLegend}>
+              {t.hero.needLegend}
+              <span className={styles.startHint}>{t.sectorPage.needHint}</span>
+            </p>
+            <ul className={styles.needs}>
+              {sector.services.map((s) => (
+                <li key={s.key}>
+                  <Link to={askFor(s.key)} className={styles.need} aria-current={preset === s.key ? 'true' : undefined}>
                     {tr(s.label)}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <button type="submit" className="btn btn-pollen">
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link to={askFor(preset)} className="btn btn-pollen">
               {t.hero.cta}
-            </button>
+            </Link>
             <ul className={styles.checks}>
               {t.boost.checks.map((c) => (
                 <li key={c}>{c}</li>
               ))}
             </ul>
-          </form>
+          </div>
         </div>
       </section>
 
@@ -115,6 +121,8 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
         </>
       )}
 
+      <Compare to={ask} />
+
       <section className={styles.section} aria-labelledby="sector-provinces">
         <div className="wrap">
           {region && <LocalPros sector={sector.slug} region={region.slug} />}
@@ -133,7 +141,7 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
         <section className={styles.section} aria-labelledby="sector-faq">
           <div className="wrap">
             <h2 id="sector-faq">{t.sectorPage.faqTitle}</h2>
-            <Faq items={content.faq} />
+            <Faq items={faq} />
           </div>
         </section>
       )}

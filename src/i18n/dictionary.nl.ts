@@ -235,6 +235,7 @@ const nl: Dictionary = {
   },
   request: {
     title: 'Je aanvraag',
+    changeTrade: 'Ander vak kiezen',
     steps: ['Je nood', 'Waar en wanneer', 'Je gegevens'],
     stepOf: (n: number, total: number) => `Stap ${n} van ${total}`,
     sector: 'Je project',
@@ -463,6 +464,7 @@ const nl: Dictionary = {
     callOptInHint: 'Een kort gesprek met de spraakassistent van YouSeed (een AI, die dat meteen zegt), op weekdagen van 9 tot 18 uur, op het nummer in uw profiel. De e-mail vertrekt hoe dan ook.',
   },
   sectorPage: {
+    needHint: 'Tik aan wat je nodig hebt: het formulier opent daarop.',
     services: 'Wat we dekken',
     ticket: 'Gebruikelijk budget',
     cta: 'Tot drie offertes aanvragen',

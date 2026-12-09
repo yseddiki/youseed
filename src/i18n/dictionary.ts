@@ -234,6 +234,7 @@ const fr = {
   },
   request: {
     title: 'Ta demande',
+    changeTrade: 'Changer de métier',
     steps: ['Ton besoin', 'Où et quand', 'Tes coordonnées'],
     stepOf: (n: number, total: number) => `Étape ${n} sur ${total}`,
     sector: 'Ton projet',
@@ -463,6 +464,7 @@ const fr = {
     callOptInHint: 'Un appel court de l’assistant vocal de YouSeed (une IA, qui le dit dès le début), en semaine de 9 h à 18 h, au numéro de votre profil. L’e-mail part de toute façon.',
   },
   sectorPage: {
+    needHint: 'Touche ce qu’il te faut : le formulaire s’ouvre dessus.',
     services: 'Ce qu’on couvre',
     ticket: 'Budget habituel',
     cta: 'Demander jusqu’à trois devis',
