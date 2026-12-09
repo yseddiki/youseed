@@ -29,3 +29,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Moteur Impeccable téléchargé au premier lancement (vérifié par engine-checksums.txt), jamais versionné
+.claude/skills/impeccable/scripts/bin/

@@ -34,15 +34,6 @@
   max-width: 60ch;
 }
 
-.badge {
-  display: inline-block;
-  padding: 3px 12px;
-  border-radius: var(--radius-seed);
-  background: var(--bloom);
-  color: var(--ink);
-  font-weight: 700;
-  font-size: var(--step--1);
-}
 
 .action {
   display: flex;

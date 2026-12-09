@@ -23,7 +23,7 @@ export function PagePreview() {
             ))}
           </ol>
           <Link to="/demande" className="btn btn-ink">
-            {p.cta}
+            {t.hero.cta}
           </Link>
         </div>
 

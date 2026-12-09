@@ -33,7 +33,6 @@ export function SeasonBanner() {
             <circle cx="44" cy="36" r="3" fill="#fff" />
           </svg>
           <div className={styles.copy}>
-            <span className={styles.badge}>{t.season.badge}</span>
             <h2 id="season-title">{t.season.title}</h2>
             <p>{t.season.body}</p>
             <p className={styles.also}>

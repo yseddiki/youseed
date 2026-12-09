@@ -30,7 +30,7 @@ export function StickyCta() {
     <div className={styles.bar} data-shown={shown} aria-hidden={!shown}>
       <span className={styles.note}>{t.boost.stickyNote}</span>
       <Link to="/demande" className="btn btn-pollen" tabIndex={shown ? 0 : -1}>
-        {t.boost.sticky}
+        {t.hero.cta}
       </Link>
     </div>
   )

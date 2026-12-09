@@ -32,7 +32,7 @@
 
 .doneTitle {
   font-size: var(--step-4);
-  color: var(--leaf);
+  color: var(--leaf-text);
 }
 
 .form {

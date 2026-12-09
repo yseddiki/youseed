@@ -18,8 +18,20 @@
 }
 
 .points li {
-  padding-left: 20px;
-  border-left: 4px solid var(--leaf);
+  position: relative;
+  padding-left: 30px;
+}
+
+.points li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 15px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--leaf);
+  transform: rotate(-15deg);
 }
 
 .points h3 {
@@ -43,7 +55,7 @@
   border: 3px solid var(--ink);
   border-radius: 40px;
   background: var(--ink);
-  box-shadow: 10px 10px 0 var(--indigo);
+  box-shadow: 0 2px 6px rgba(42, 26, 143, 0.12), 0 32px 60px -24px rgba(42, 26, 143, 0.5);
   transform: rotate(2deg);
 }
 
@@ -74,7 +86,7 @@
 }
 
 .status {
-  color: var(--leaf);
+  color: var(--leaf-text);
   font-weight: 700;
   font-size: 0.85rem;
 }

@@ -119,7 +119,7 @@ export function Hero() {
           </svg>
           <span className={styles.seedLabel}>{t.hero.rootsSeed}</span>
           {t.hero.rootsPros.map((pro, i) => (
-            <span key={pro} className={styles.tag} data-spot={i} data-tone={SHOOTS[i].tone} style={{ animationDelay: `${1.9 + i * 0.18}s` }}>
+            <span key={pro} className={styles.tag} data-spot={i} data-tone={SHOOTS[i].tone} style={{ animationDelay: `${2 + i * 0.15}s` }}>
               <span className={styles.dot} aria-hidden="true" />
               <span className={styles.tagText}>
                 {pro}

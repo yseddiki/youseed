@@ -103,10 +103,10 @@ const fr = {
   trust: {
     title: 'Ce à quoi on s’engage',
     items: [
-      { figure: '3', label: 'pros au maximum', body: 'Ta demande part chez trois professionnels au plus, pas un de plus, chacun inscrit avec son numéro d’entreprise.' },
-      { figure: 'Privé', label: 'ton téléphone, ton e-mail', body: 'Les pros t’écrivent sur ta page privée. Tes coordonnées ne vont qu’à celui dont tu acceptes le devis.' },
-      { figure: '0', label: 'engagement', body: 'Tu compares les devis sur ta page et tu n’acceptes que celui qui te va, ou aucun.' },
-      { figure: '0 €', label: 'pour toi', body: 'Planter ta demande est gratuit. Ce sont les pros qui paient le service.' },
+      { figure: '3', label: 'Jusqu’à trois pros', body: 'Ta demande part chez trois professionnels au plus, pas un de plus, chacun inscrit avec son numéro d’entreprise.' },
+      { figure: 'Privé', label: 'Ton numéro reste privé', body: 'Les pros t’écrivent sur ta page privée. Tes coordonnées ne vont qu’à celui dont tu acceptes le devis.' },
+      { figure: '0', label: 'Aucun engagement', body: 'Tu compares les devis sur ta page et tu n’acceptes que celui qui te va, ou aucun.' },
+      { figure: '0 €', label: 'Gratuit pour toi', body: 'Planter ta demande est gratuit. Ce sont les pros qui paient le service.' },
     ],
   },
   pulse: {
@@ -1045,10 +1045,10 @@ const nl: Dictionary = {
   trust: {
     title: 'Wat we beloven',
     items: [
-      { figure: '3', label: 'vakmensen maximaal', body: 'Je aanvraag gaat naar hoogstens drie vakmensen, niet één meer, elk ingeschreven met een ondernemingsnummer.' },
-      { figure: 'Privé', label: 'je telefoon, je e-mail', body: 'De vakmensen schrijven je op je privépagina. Je gegevens gaan alleen naar de vakman van wie je de offerte aanvaardt.' },
-      { figure: '0', label: 'verplichtingen', body: 'Je vergelijkt de offertes op je pagina en aanvaardt alleen de offerte die je past, of geen enkele.' },
-      { figure: '0 €', label: 'voor jou', body: 'Je aanvraag planten is gratis. De vakmensen betalen de dienst.' },
+      { figure: '3', label: 'Tot drie vakmensen', body: 'Je aanvraag gaat naar hoogstens drie vakmensen, niet één meer, elk ingeschreven met een ondernemingsnummer.' },
+      { figure: 'Privé', label: 'Je nummer blijft privé', body: 'De vakmensen schrijven je op je privépagina. Je gegevens gaan alleen naar de vakman van wie je de offerte aanvaardt.' },
+      { figure: '0', label: 'Geen verplichting', body: 'Je vergelijkt de offertes op je pagina en aanvaardt alleen de offerte die je past, of geen enkele.' },
+      { figure: '0 €', label: 'Gratis voor jou', body: 'Je aanvraag planten is gratis. De vakmensen betalen de dienst.' },
     ],
   },
   pulse: {
@@ -1985,10 +1985,10 @@ const en: Dictionary = {
   trust: {
     title: 'What we commit to',
     items: [
-      { figure: '3', label: 'pros at most', body: 'Your request goes to at most three professionals, not one more, each registered with a company number.' },
-      { figure: 'Private', label: 'your phone, your email', body: 'Pros write to you on your private page. Your details only go to the one whose quote you accept.' },
-      { figure: '0', label: 'commitment', body: 'You compare the quotes on your page and accept only the one that suits you, or none.' },
-      { figure: '€0', label: 'for you', body: 'Planting your request is free. The pros pay for the service.' },
+      { figure: '3', label: 'Up to three pros', body: 'Your request goes to at most three professionals, not one more, each registered with a company number.' },
+      { figure: 'Private', label: 'Your number stays private', body: 'Pros write to you on your private page. Your details only go to the one whose quote you accept.' },
+      { figure: '0', label: 'No commitment', body: 'You compare the quotes on your page and accept only the one that suits you, or none.' },
+      { figure: '€0', label: 'Free for you', body: 'Planting your request is free. The pros pay for the service.' },
     ],
   },
   pulse: {

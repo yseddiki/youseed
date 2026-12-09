@@ -92,7 +92,7 @@
 
 .pack[data-highlight='true'] {
   border-color: var(--ink);
-  box-shadow: 5px 5px 0 var(--ink);
+  box-shadow: var(--shadow-rest);
 }
 
 .pack h3 {
@@ -101,7 +101,7 @@
 
 .packNote {
   font-size: var(--step--1);
-  color: var(--leaf);
+  color: var(--leaf-text);
   font-weight: 700;
   margin: 4px 0 14px;
 }

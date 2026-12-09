@@ -11,7 +11,7 @@
   background: var(--paper);
   border: 2px solid var(--ink);
   border-radius: var(--radius-seed);
-  box-shadow: 4px 4px 0 var(--ink);
+  box-shadow: var(--shadow-rest);
   opacity: 0;
   pointer-events: none;
   transform: translateY(20px);

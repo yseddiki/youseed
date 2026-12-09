@@ -15,7 +15,6 @@ import { SITE_URL } from '../data/company'
 import { SEASON_FREE_UNTIL, SECTORS, UNIVERSES, commissionLabel, euros, guessCountry, leadPriceFor } from '../data/sectors'
 import { useI18n } from '../i18n/useI18n'
 import { inSeason } from '../lib/season'
-import { useReveal } from '../lib/useReveal'
 import { faqJsonLd, useSeo } from '../lib/seo'
 import styles from './HomePage.module.css'
 
@@ -24,7 +23,6 @@ export function HomePage() {
   // Prices follow the visitor's country (the full list per country is on the pros page).
   const country = guessCountry()
   const cheapest = Math.min(...SECTORS.map((s) => leadPriceFor(s, country)))
-  useReveal()
   // The pros' Christmas offer, decided after mount like every seasonal block.
   const [prosXmas, setProsXmas] = useState(false)
   useEffect(() => {
@@ -64,8 +62,7 @@ export function HomePage() {
           <ul className={styles.trustList}>
             {t.trust.items.map((item) => (
               <li key={item.label} className={styles.trustItem}>
-                <span className={styles.figure}>{item.figure}</span>
-                <strong>{item.label}</strong>
+                <strong className={styles.trustLabel}>{item.label}</strong>
                 <p>{item.body}</p>
               </li>
             ))}
@@ -83,7 +80,7 @@ export function HomePage() {
           <GrowStory steps={t.how.steps} note={t.how.note} />
           <div className={styles.sectionCta}>
             <Link to="/demande" className="btn btn-ink">
-              {t.boost.howCta}
+              {t.hero.cta}
             </Link>
             <span>{t.hero.note}</span>
           </div>
@@ -147,7 +144,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <ClosingCta title={t.closing.title} lead={t.closing.lead} cta={t.closing.cta} to="/demande" note={t.closing.note} />
+      <ClosingCta title={t.closing.title} lead={t.closing.lead} cta={t.hero.cta} to="/demande" note={t.closing.note} />
 
       <StickyCta />
     </>

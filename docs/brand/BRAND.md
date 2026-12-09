@@ -63,7 +63,7 @@ Chaque secteur a une couleur de « sachet » tirée de la palette (voir `src/dat
 - **Graine** (rayon complet) : boutons et puces de secteur.
 - **Sachet** (22 px) : grandes surfaces, tuiles secteur, bandeaux.
 - **Champ** (14 px) : champs de formulaire.
-- Pas d’ombres grises génériques : la profondeur vient des aplats de couleur et d’un décalage net (`4px 4px 0 var(--ink)`) réservé aux sachets secteur.
+- Pas d’ombres grises génériques : la profondeur vient des aplats de couleur et d’une ombre douce teintée d’encre (`--shadow-rest`, `--shadow-lift`). Le décalage net et les rayures ont été retirés le 9 décembre 2026 (relecture Impeccable : ils faisaient « interface générée »).
 - Cartes ordinaires (étapes, avis, publics, comparatif) : papier et filet fin (`--card-border`) ; le trait encre épais reste aux boutons, aux puces, aux formulaires et aux sachets, pour que l’action se voie d’abord. Détail : `DESIGN.md`.
 
 ## 7. Illustration et motion
