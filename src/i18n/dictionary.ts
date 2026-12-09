@@ -17,6 +17,7 @@ const fr = {
     contact: 'Contact',
     menu: 'Menu',
     language: 'Langue',
+    panelNote: 'Gratuit pour le demandeur. Jusqu’à trois pros par demande.',
   },
   seo: {
     request: {
@@ -748,6 +749,13 @@ const fr = {
     contactTitle: 'Une question ?',
     contactLead: 'Écrivez-nous : le message arrive directement chez Youssef, Project Lead de YouSeed.',
     contactCta: 'Nous \u00e9crire',
+    founderTitle: 'Qui est derrière YouSeed',
+    founderName: 'Youssef Seddiki',
+    founderRole: 'Fondateur de YouSeed',
+    founderBody: 'J’ai lancé YouSeed pour qu’une demande de devis reste simple : une seule description, jusqu’à trois pros qui répondent, et des coordonnées qui restent cachées tant qu’aucun devis n’est accepté.',
+    founderNote: 'Les messages envoyés à YouSeed arrivent directement chez moi.',
+    founderAlt: 'Youssef Seddiki, fondateur de YouSeed',
+    founderMore: 'En savoir plus sur YouSeed',
   },
   booking: {
     title: 'Réserver un appel avec Youssef',
@@ -965,6 +973,7 @@ const nl: Dictionary = {
     contact: 'Contact',
     menu: 'Menu',
     language: 'Taal',
+    panelNote: 'Gratis voor de aanvrager. Tot drie vakmensen per aanvraag.',
   },
   seo: {
     request: {
@@ -1696,6 +1705,13 @@ const nl: Dictionary = {
     contactTitle: 'Een vraag?',
     contactLead: 'Schrijf ons: uw bericht komt rechtstreeks bij Youssef, Project Lead van YouSeed, terecht.',
     contactCta: 'Contact opnemen',
+    founderTitle: 'Wie zit er achter YouSeed',
+    founderName: 'Youssef Seddiki',
+    founderRole: 'Oprichter van YouSeed',
+    founderBody: 'Ik ben YouSeed begonnen zodat een offerte aanvragen eenvoudig blijft: één beschrijving, tot drie vakmensen die antwoorden, en contactgegevens die verborgen blijven tot een offerte is aanvaard.',
+    founderNote: 'Berichten aan YouSeed komen rechtstreeks bij mij terecht.',
+    founderAlt: 'Youssef Seddiki, oprichter van YouSeed',
+    founderMore: 'Over YouSeed',
   },
   booking: {
     title: 'Een gesprek met Youssef boeken',
@@ -1911,6 +1927,7 @@ const en: Dictionary = {
     contact: 'Contact',
     menu: 'Menu',
     language: 'Language',
+    panelNote: 'Free for the person asking. Up to three pros per request.',
   },
   seo: {
     request: {
@@ -2642,6 +2659,13 @@ const en: Dictionary = {
     contactTitle: 'A question?',
     contactLead: 'Write to us: your message goes straight to Youssef, Project Lead at YouSeed.',
     contactCta: 'Contact us',
+    founderTitle: 'Who is behind YouSeed',
+    founderName: 'Youssef Seddiki',
+    founderRole: 'Founder of YouSeed',
+    founderBody: 'I started YouSeed so that asking for a quote stays simple: one description, up to three pros who answer, and contact details that stay hidden until a quote is accepted.',
+    founderNote: 'Messages sent to YouSeed reach me directly.',
+    founderAlt: 'Youssef Seddiki, founder of YouSeed',
+    founderMore: 'About YouSeed',
   },
   booking: {
     title: 'Book a call with Youssef',

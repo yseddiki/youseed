@@ -1,5 +1,6 @@
 import { LogoMark } from '../brand/Logo'
 import { ClosingCta } from '../components/common/ClosingCta'
+import { Founder } from '../components/common/Founder'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
 import styles from './AboutPage.module.css'
@@ -22,6 +23,8 @@ export function AboutPage() {
           <span className={styles.introPhoto} aria-hidden="true" />
         </div>
       </section>
+
+      <Founder />
 
       <section className={styles.section} aria-labelledby="about-name">
         <div className={`wrap ${styles.name}`}>
