@@ -130,3 +130,32 @@
     background-size: 12px 1.5px, 1.5px 12px, 12px 1.5px, 1.5px 12px, 12px 1.5px, 1.5px 12px, 12px 1.5px, 1.5px 12px;
   }
 }
+
+/* ── The small badge beside the contact and booking forms ─────────────── */
+
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 0;
+}
+
+.badge img {
+  width: 64px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--air-deep);
+}
+
+.badge figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.badge span {
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}

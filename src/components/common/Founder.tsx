@@ -54,3 +54,17 @@ export function Founder({ variant = 'full' }: { variant?: 'full' | 'short' }) {
     </section>
   )
 }
+
+/** Youssef small, next to a form that reaches him (contact, call booking): who reads the message. */
+export function FounderBadge() {
+  const { t } = useI18n()
+  return (
+    <figure className={styles.badge}>
+      <img src="/photos/fondateur/youssef-seddiki-440.webp" alt="" width={440} height={550} loading="lazy" decoding="async" />
+      <figcaption>
+        <strong translate="no">{t.about.founderName}</strong>
+        <span>{t.about.founderRole}</span>
+      </figcaption>
+    </figure>
+  )
+}

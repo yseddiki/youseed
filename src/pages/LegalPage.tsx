@@ -2,7 +2,8 @@ import { CONTACT_EMAIL } from '../data/company'
 import { COMMISSION_DUE_DAYS, commissionLabel } from '../data/sectors'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
-import form from './FormPage.module.css'
+import { Link } from 'react-router-dom'
+import styles from './LegalPage.module.css'
 
 /**
  * Legal texts — French version is authoritative. Placeholders in [brackets]
@@ -62,10 +63,32 @@ const PAGES = {
       ['Contacts non valables', 'Un contact qui ne correspond pas à un vrai projet, dont le demandeur ne répond pas, hors du métier déclaré ou en double peut être signalé dans l’espace pro sous 7 jours. Il est recrédité automatiquement dans la limite de 20 % des contacts du mois (2 au minimum) ; au-delà, après vérification.'],
       ['Engagements du professionnel', 'Répondre au demandeur rapidement et poliment sur la plateforme, n’utiliser ses coordonnées, une fois reçues, que pour le chantier concerné, être en règle (BCE, assurances, agréments requis par le métier). YouSeed peut suspendre un compte en cas de plaintes répétées.'],
       ['Pause et résiliation', 'Le professionnel peut suspendre la réception des demandes à tout moment depuis son espace pro, ou fermer son compte par e-mail.'],
-      ['Droit applicable', 'Droit belge. Tribunaux de l’arrondissement de [ville du siège].'],
+      ['Droit applicable', 'Droit belge. Tribunaux de l’arrondissement judiciaire de Bruxelles.'],
     ],
   },
 } as const
+
+/** The three legal texts, as tabs at the top of each one. */
+const TABS = [
+  ['legal', 'Mentions légales'],
+  ['privacy', 'Confidentialité'],
+  ['terms', 'Conditions des pros'],
+] as const
+
+/** A section id from its title: « Prix du contact » → prix-du-contact. */
+function anchor(title: string): string {
+  return title
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+}
+
+/** Long sections read in paragraphs: a new one starts at each « Label : » the text already carries. */
+function paragraphs(body: string): string[] {
+  return body.split(/\s(?=(?:Visite sur place|Classement) :)/)
+}
 
 export function LegalPage({ page }: { page: keyof typeof PAGES }) {
   const { locale } = useI18n()
@@ -74,17 +97,46 @@ export function LegalPage({ page }: { page: keyof typeof PAGES }) {
   useSeo({ title: `${content.title} — YouSeed`, description: content.description, path: content.path, translated: false })
 
   return (
-    <div className={`wrap ${form.page}`}>
-      <article style={{ maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 26 }}>
-        <h1 style={{ fontSize: 'var(--step-4)', color: 'var(--indigo)' }}>{content.title}</h1>
+    <div className={styles.paper}>
+      <div className={`wrap ${styles.page}`}>
+        <nav className={styles.tabs} aria-label="Textes légaux">
+          {TABS.map(([key, label]) => (
+            <Link key={key} to={PAGES[key].path} aria-current={key === page ? 'page' : undefined}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <h1 className={styles.title}>{content.title}</h1>
         {locale !== 'fr' && <p className="notice notice-ok">{locale === 'nl' ? 'Deze tekst bestaat enkel in het Frans.' : 'This text is available in French only.'}</p>}
-        {content.sections.map(([title, body]) => (
-          <section key={title} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <h2 style={{ fontSize: 'var(--step-1)' }}>{title}</h2>
-            <p style={{ color: 'var(--ink-soft)' }}>{body}</p>
-          </section>
-        ))}
-      </article>
+        <div className={styles.layout}>
+          <nav className={styles.toc} aria-label="Sommaire">
+            <p className={styles.tocTitle}>Sommaire</p>
+            <ol>
+              {content.sections.map(([title], i) => (
+                <li key={title}>
+                  <a href={`#${anchor(title)}`}>
+                    <span className={styles.num}>{String(i + 1).padStart(2, '0')}</span>
+                    {title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+          <article className={styles.sheet}>
+            {content.sections.map(([title, body], i) => (
+              <section key={title} id={anchor(title)} className={styles.section}>
+                <h2>
+                  <span className={styles.num}>{String(i + 1).padStart(2, '0')}</span>
+                  {title}
+                </h2>
+                {paragraphs(body).map((text) => (
+                  <p key={text.slice(0, 24)}>{text}</p>
+                ))}
+              </section>
+            ))}
+          </article>
+        </div>
+      </div>
     </div>
   )
 }

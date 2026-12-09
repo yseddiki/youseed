@@ -1,0 +1,165 @@
+/* Legal texts on plan paper: tabs between the three texts, a numbered table of contents, one white sheet. */
+.paper {
+  background: var(--grid), var(--air);
+  margin-bottom: -96px;
+  padding-bottom: 96px;
+}
+
+.page {
+  padding-top: clamp(32px, 5vw, 56px);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+.tabs a {
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-seed);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+
+.tabs a:hover {
+  border-color: var(--ink);
+}
+
+.tabs a[aria-current='page'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.title {
+  font-size: clamp(2rem, 4.4vw, 3.2rem);
+  color: var(--ink);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin: 0 0 32px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 720px);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+}
+
+.toc {
+  position: sticky;
+  top: calc(var(--header-height) + 24px);
+}
+
+.tocTitle {
+  margin: 0 0 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  border-left: 1px solid var(--line-strong);
+}
+
+.toc a {
+  display: flex;
+  gap: 10px;
+  padding: 6px 12px;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.toc a:hover,
+.toc a:focus-visible {
+  color: var(--indigo);
+  border-left-color: var(--indigo);
+}
+
+.num {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--indigo);
+}
+
+.sheet {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-packet);
+  box-shadow: var(--shadow-rest);
+  padding: clamp(24px, 4vw, 48px);
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scroll-margin-top: calc(var(--header-height) + 24px);
+}
+
+.section + .section {
+  padding-top: 28px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.section h2 {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  font-size: var(--step-1);
+  margin: 0;
+}
+
+.section h2 .num {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+}
+
+.section p {
+  margin: 0;
+  color: var(--ink-soft);
+  max-width: 62ch;
+  line-height: 1.65;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .toc {
+    position: static;
+  }
+
+  .toc ol {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    border-left: 0;
+    gap: 0 16px;
+  }
+
+  .toc a {
+    border-left: 0;
+    padding: 6px 0;
+  }
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { apiGet, apiPost, errorText } from '../lib/api'
+import { FounderBadge } from '../components/common/Founder'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
 import type { Locale } from '../i18n/types'
@@ -138,6 +139,7 @@ export function BookingPage() {
         <aside className={form.aside}>
           <h1>{b.title}</h1>
           <p className="lead">{b.lead}</p>
+          <FounderBadge />
         </aside>
 
         <div className={form.card}>
