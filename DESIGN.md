@@ -108,7 +108,7 @@ Pas de violet de « template IA » en dégradé, pas de dégradé du tout : des 
   (secondaire), `btn-light` (sur indigo). Libellé = verbe + objet (« Recevoir mes devis »).
 - **Puces de choix** (métier, besoin) : radio cachée, étiquette cliquable de 40 px de haut au moins,
   état coché = aplat (couleur du sachet ou encre).
-- **Sachet métier** : bandeau de couleur unie (nom), budget type, « Demander des devis → ». Toute la
+- **Sachet métier** : bandeau de couleur unie (nom), budget type, « Demander des devis » (pas de flèche collée aux libellés : la carte entière est le lien). Toute la
   carte est un lien vers la page métier. Sur le vert feuille, le texte est encre (le blanc n'a que 3:1).
 - **Un seul nom pour l'action du client** : « Recevoir mes devis » partout sur l'accueil (hero,
   étapes, page privée, appel final, barre du téléphone). L'en-tête garde « Faire une demande ».
@@ -129,7 +129,7 @@ Pas de violet de « template IA » en dégradé, pas de dégradé du tout : des 
 - Une animation automatique par page (la plante) : la graine tombe, la tige pousse, les feuilles
   s'ouvrent, puis chaque carte « Devis reçu » sort de sa feuille (flou → net, `--ease-out`), sans
   rebond. Les sections ne « montent » plus au défilement. Survol : ombre qui s'élève, scène qui
-  zoome de 3 %. Pas de carrousel, pas d'inclinaison, pas d'onglet qui tourne seul.
+  zoome de 3 %. Un bouton pressé cède à 0,97 (`:active`, ease-out, 120 ms). Pas de carrousel, pas d'inclinaison, pas d'onglet qui tourne seul.
 - Tout respecte `prefers-reduced-motion`.
 
 ## Responsive

@@ -131,7 +131,7 @@ export function HomePage() {
             </p>
             <p className={styles.priceFoot}>{t.prosBand.commission(commissionLabel(locale))}</p>
             <Link to="/pros#prix" className={styles.priceLink}>
-              {t.prosBand.allPrices}&nbsp;→
+              {t.prosBand.allPrices}
             </Link>
           </div>
         </div>

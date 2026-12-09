@@ -421,7 +421,7 @@
   from {
     opacity: 0;
     filter: blur(6px);
-    transform: translate(var(--from-x), var(--from-y)) scale(0.7);
+    transform: translate(var(--from-x), var(--from-y)) scale(0.92);
   }
   to {
     opacity: 1;

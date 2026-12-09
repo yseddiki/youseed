@@ -18,7 +18,7 @@ export function SectorPacket({ sector }: { sector: Sector }) {
         <span>{t.sectors.ticket}</span>
         <strong>{tr(sector.ticket)}</strong>
       </span>
-      <span className={styles.go}>{t.sectors.ask}&nbsp;→</span>
+      <span className={styles.go}>{t.sectors.ask}</span>
     </Link>
   )
 }

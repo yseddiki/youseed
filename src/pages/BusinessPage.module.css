@@ -66,9 +66,6 @@
 }
 
 /* Non-breaking space: the arrow never wraps alone onto the next line. */
-.cardLink::after {
-  content: '\00a0→';
-}
 
 .cardLink:hover {
   color: var(--indigo);

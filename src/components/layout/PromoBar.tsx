@@ -32,7 +32,7 @@ export function PromoBar() {
       <div className={`wrap ${styles.inner}`}>
         <span className={styles.text}>{pros ? t.boost.barPros : t.boost.barClient}</span>
         <Link to={to} className={styles.link}>
-          {pros ? t.boost.barProsCta : t.boost.barClientCta} →
+          {pros ? t.boost.barProsCta : t.boost.barClientCta}
         </Link>
       </div>
     </div>

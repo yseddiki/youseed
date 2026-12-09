@@ -63,7 +63,7 @@ export function PopularProjects() {
                         </>
                       )}
                     </span>
-                    <span className={styles.go}>{b.ask} →</span>
+                    <span className={styles.go}>{b.ask}</span>
                   </span>
                 </Link>
               </li>
