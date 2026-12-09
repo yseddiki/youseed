@@ -43,6 +43,13 @@
   color: var(--indigo);
 }
 
+/* Where you are: the current page is underlined, like a selected sheet. */
+.link[aria-current='page'] {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 8px;
+}
+
 /* ── Sector list: a full-width sheet under the bar ──────────────────────── */
 
 .menuButton {

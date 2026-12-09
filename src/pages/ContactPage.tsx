@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { apiPost, errorText } from '../lib/api'
+import { FounderBadge } from '../components/common/Founder'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
 import form from './FormPage.module.css'
@@ -68,13 +69,17 @@ export function ContactPage() {
   }
 
   return (
-    <div className={`wrap ${form.page}`}>
+    <div className={form.paper}>
+      <div className={`wrap ${form.page}`}>
       <div className={form.layout}>
         <aside className={form.aside}>
           <h1>{c.title}</h1>
           <p className="lead">{c.lead}</p>
+          <FounderBadge />
           <p>
-            <Link to="/appel">{c.callCta}</Link>
+            <Link to="/appel" className="btn btn-ghost btn-small">
+              {c.callCta}
+            </Link>
           </p>
           <p className={styles.hint}>
             {c.requestHint} <Link to="/demande">{c.requestCta}</Link>
@@ -143,6 +148,7 @@ export function ContactPage() {
             </button>
           </div>
         </form>
+      </div>
       </div>
     </div>
   )
