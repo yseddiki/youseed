@@ -2,20 +2,17 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ClosingCta } from '../components/common/ClosingCta'
 import { Faq } from '../components/common/Faq'
-import { GrowStory } from '../components/home/GrowStory'
 import { Hero } from '../components/home/Hero'
 import { NetworkPulse } from '../components/home/NetworkPulse'
 import { PagePreview } from '../components/home/PagePreview'
 import { PopularProjects } from '../components/home/PopularProjects'
 import { Reviews } from '../components/home/Reviews'
-import { SeasonBanner } from '../components/home/SeasonBanner'
 import { SectorPacket } from '../components/home/SectorPacket'
 import { StickyCta } from '../components/home/StickyCta'
 import { SITE_URL } from '../data/company'
 import { SEASON_FREE_UNTIL, SECTORS, UNIVERSES, commissionLabel, euros, guessCountry, leadPriceFor } from '../data/sectors'
 import { useI18n } from '../i18n/useI18n'
 import { inSeason } from '../lib/season'
-import { useReveal } from '../lib/useReveal'
 import { faqJsonLd, useSeo } from '../lib/seo'
 import styles from './HomePage.module.css'
 
@@ -24,7 +21,6 @@ export function HomePage() {
   // Prices follow the visitor's country (the full list per country is on the pros page).
   const country = guessCountry()
   const cheapest = Math.min(...SECTORS.map((s) => leadPriceFor(s, country)))
-  useReveal()
   // The pros' Christmas offer, decided after mount like every seasonal block.
   const [prosXmas, setProsXmas] = useState(false)
   useEffect(() => {
@@ -54,41 +50,10 @@ export function HomePage() {
     <>
       <Hero />
 
-      <SeasonBanner />
-
-      <section className={styles.trust} aria-labelledby="trust-title">
-        <div className="wrap">
-          <h2 id="trust-title" className="visually-hidden">
-            {t.trust.title}
-          </h2>
-          <ul className={styles.trustList}>
-            {t.trust.items.map((item) => (
-              <li key={item.label} className={styles.trustItem}>
-                <span className={styles.figure}>{item.figure}</span>
-                <strong>{item.label}</strong>
-                <p>{item.body}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
 
       <PopularProjects />
 
       <NetworkPulse />
-
-      <section className={styles.how} aria-labelledby="how-title">
-        <div className="wrap">
-          <h2 id="how-title">{t.how.title}</h2>
-          <GrowStory steps={t.how.steps} note={t.how.note} />
-          <div className={styles.sectionCta}>
-            <Link to="/demande" className="btn btn-ink">
-              {t.boost.howCta}
-            </Link>
-            <span>{t.hero.note}</span>
-          </div>
-        </div>
-      </section>
 
       <PagePreview />
 
@@ -100,16 +65,18 @@ export function HomePage() {
             <h2 id="sectors-title">{t.sectors.title}</h2>
             <p className="lead">{t.sectors.lead}</p>
           </div>
-          {UNIVERSES.map((u) => (
-            <div key={u} className={styles.universe}>
-              <h3 className={styles.universeTitle}>{t.sectors.universes[u]}</h3>
-              <div className={styles.packets}>
-                {SECTORS.filter((s) => s.universe === u).map((s) => (
-                  <SectorPacket key={s.slug} sector={s} />
-                ))}
+          <div className={styles.universes}>
+            {UNIVERSES.map((u) => (
+              <div key={u}>
+                <h3 className={styles.universeTitle}>{t.sectors.universes[u]}</h3>
+                <div className={styles.packets}>
+                  {SECTORS.filter((s) => s.universe === u).map((s) => (
+                    <SectorPacket key={s.slug} sector={s} />
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
@@ -134,7 +101,7 @@ export function HomePage() {
             </p>
             <p className={styles.priceFoot}>{t.prosBand.commission(commissionLabel(locale))}</p>
             <Link to="/pros#prix" className={styles.priceLink}>
-              {t.prosBand.allPrices}&nbsp;→
+              {t.prosBand.allPrices}
             </Link>
           </div>
         </div>
@@ -147,7 +114,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <ClosingCta title={t.closing.title} lead={t.closing.lead} cta={t.closing.cta} to="/demande" note={t.closing.note} />
+      <ClosingCta title={t.closing.title} lead={t.closing.lead} cta={t.hero.cta} to="/demande" note={t.closing.note} />
 
       <StickyCta />
     </>

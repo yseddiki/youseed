@@ -10,6 +10,7 @@
   --pollen: #ffcb3d; /* la graine — actions principales */
   --pollen-deep: #f0b400;
   --leaf: #17a86b; /* feuille droite — succès, « en ligne » */
+  --leaf-text: #0f7a4c; /* la feuille quand elle est du texte (AA sur papier) */
   --bloom: #ff7aa8; /* touches rares — nouveautés */
   --air: #f4f2ff; /* fond de page */
   --air-deep: #e7e2ff; /* disque derrière la plante, bandes calmes */
@@ -17,7 +18,7 @@
 
   /* Dérivés */
   --ink-soft: #4a4370;
-  --ink-faint: #7b7699;
+  --ink-faint: #655f8a; /* AA sur air et papier (5,3:1) */
   --line: rgba(23, 15, 59, 0.12);
   --line-strong: rgba(23, 15, 59, 0.24);
   --on-indigo-soft: rgba(255, 255, 255, 0.74);
@@ -32,6 +33,14 @@
 
   /* Cartes ordinaires : un filet fin ; le trait encre épais reste aux sachets, boutons et au formulaire */
   --card-border: 1.5px solid var(--line-strong);
+
+  /* Profondeur : une ombre douce teintée d'encre, avec un décalage et un flou ; jamais de bloc dur décalé */
+  --shadow-rest: 0 1px 2px rgba(23, 15, 59, 0.06), 0 6px 18px -10px rgba(23, 15, 59, 0.22);
+  --shadow-lift: 0 2px 4px rgba(23, 15, 59, 0.06), 0 18px 36px -16px rgba(23, 15, 59, 0.32);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Icône « coche », dessinée une fois, utilisée en masque (couleur = currentColor) */
+  --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   /* Typographie */
   --font-display: 'Unbounded', 'Arial Rounded MT Bold', system-ui, sans-serif;

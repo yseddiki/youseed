@@ -208,26 +208,28 @@ export function ProsPage() {
                 }}
               />
             </div>
-            <table className={styles.table}>
-              <tbody>
-                {SECTORS.map((s) => (
-                  <tr key={s.slug}>
-                    <th scope="row">{sectorText(s, 'name')}</th>
-                    <td>{euros(leadPriceFor(s, country), locale)}</td>
-                  </tr>
-                ))}
-                <tr>
-                  <th scope="row">{t.prosPage.commissionRow}</th>
-                  <td>{commissionLabel(locale)}</td>
-                </tr>
-              </tbody>
-            </table>
-            <p className="muted">{t.prosPage.priceNote}</p>
-            <p className={`muted ${styles.commissionNote}`}>{t.prosPage.commissionNote(commissionLabel(locale), COMMISSION_DUE_DAYS)}</p>
-            <p className="notice">{t.prosPage.successNote(commissionLabel(locale, COMMISSION_SUCCESS_BP))}</p>
+            <dl className={styles.table}>
+              {SECTORS.map((s) => (
+                <div key={s.slug}>
+                  <dt>{sectorText(s, 'name')}</dt>
+                  <dd>{euros(leadPriceFor(s, country), locale)}</dd>
+                </div>
+              ))}
+            </dl>
+            <dl className={`${styles.table} ${styles.commission}`}>
+              <div>
+                <dt>{t.prosPage.commissionRow}</dt>
+                <dd>{commissionLabel(locale)}</dd>
+              </div>
+            </dl>
+            <div className={styles.notes}>
+              <p className="muted">{t.prosPage.priceNote}</p>
+              <p className="muted">{t.prosPage.commissionNote(commissionLabel(locale), COMMISSION_DUE_DAYS)}</p>
+              <p className="notice">{t.prosPage.successNote(commissionLabel(locale, COMMISSION_SUCCESS_BP))}</p>
+            </div>
           </div>
           <div>
-            <h2>{t.prosPage.packsTitle}</h2>
+            <h2 className={styles.packsTitle}>{t.prosPage.packsTitle}</h2>
             <div className={styles.packs}>
               {PACKS.map((p) => (
                 <div key={p.id} className={styles.pack} data-highlight={'highlight' in p}>
@@ -280,7 +282,7 @@ export function ProsPage() {
                 </div>
                 <label className="field">
                   <span>{t.prosPage.email}</span>
-                  <input name="email" type="email" className="input" required maxLength={254} autoComplete="email" defaultValue={known?.email} />
+                  <input name="email" type="email" spellCheck={false} className="input" required maxLength={254} autoComplete="email" defaultValue={known?.email} />
                 </label>
                 <fieldset>
                   <legend className="legend">{t.prosPage.sectors}</legend>
@@ -350,7 +352,7 @@ export function ProsPage() {
         <div className="wrap">
           {land && (
             <>
-              <h2>{t.prosPage.sectors}</h2>
+              <h2 className={styles.placesTitle}>{t.prosPage.sectors}</h2>
               <ul className={styles.places}>
                 {SECTORS.map((s) => (
                   <li key={s.slug}>
@@ -362,7 +364,7 @@ export function ProsPage() {
               </ul>
             </>
           )}
-          <h2>{t.common.country}</h2>
+          <h2 className={styles.placesTitle}>{t.common.country}</h2>
           <ul className={styles.places}>
             {[...COUNTRIES]
               .sort((a, b) => countryLabel(a).localeCompare(countryLabel(b), lang))

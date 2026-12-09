@@ -42,14 +42,14 @@
   overflow: hidden;
   color: var(--ink);
   text-decoration: none;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  box-shadow: var(--shadow-rest);
+  transition: box-shadow 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
 }
 
 .link:hover,
 .link:focus-visible {
-  transform: translateY(-2px);
   border-color: var(--ink);
-  box-shadow: 0 4px 0 var(--ink);
+  box-shadow: var(--shadow-lift);
 }
 
 /* The drawn scene, with the photo laid over it once the file exists. */
@@ -66,7 +66,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  transition: transform 0.3s ease;
+  transition: transform 0.4s var(--ease-out);
 }
 
 .shot {
@@ -133,13 +133,36 @@
   }
 }
 
+/* On a phone each project is one row: the scene as a thumbnail on the left, the text on the right. */
 @media (max-width: 560px) {
   .grid {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 12px;
+  }
+  .link {
+    flex-direction: row;
   }
   .photo {
-    aspect-ratio: 16 / 8;
+    flex: none;
+    width: 112px;
+    aspect-ratio: auto;
+  }
+  .trade {
+    display: none;
+  }
+  .body {
+    gap: 4px;
+    padding: 14px 16px;
+  }
+  .title {
+    font-size: 1rem;
+  }
+  .budget {
+    font-size: 0.88rem;
+  }
+  .go {
+    padding-top: 4px;
+    font-size: 0.95rem;
   }
 }
 

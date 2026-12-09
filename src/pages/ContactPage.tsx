@@ -73,6 +73,9 @@ export function ContactPage() {
         <aside className={form.aside}>
           <h1>{c.title}</h1>
           <p className="lead">{c.lead}</p>
+          <p>
+            <Link to="/appel">{c.callCta}</Link>
+          </p>
           <p className={styles.hint}>
             {c.requestHint} <Link to="/demande">{c.requestCta}</Link>
           </p>
@@ -105,7 +108,7 @@ export function ContactPage() {
           <div className={form.row}>
             <label className="field">
               <span>{c.email}</span>
-              <input name="email" type="email" className="input" required maxLength={254} autoComplete="email" />
+              <input name="email" type="email" spellCheck={false} className="input" required maxLength={254} autoComplete="email" />
             </label>
             <label className="field">
               <span>

@@ -2,8 +2,10 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding-left: 18px;
-  border-left: 4px solid var(--pollen);
+  padding: 16px 20px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-field);
+  background: var(--paper);
 }
 
 .direct span {
@@ -27,5 +29,5 @@
 
 .doneTitle {
   font-size: var(--step-4);
-  color: var(--leaf);
+  color: var(--leaf-text);
 }

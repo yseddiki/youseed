@@ -218,7 +218,7 @@ export function BookingPage() {
                   <div className={form.row}>
                     <label className="field">
                       <span>{b.email}</span>
-                      <input name="email" type="email" className="input" required maxLength={254} autoComplete="email" />
+                      <input name="email" type="email" spellCheck={false} className="input" required maxLength={254} autoComplete="email" />
                     </label>
                     <label className="field">
                       <span>{b.phone}</span>

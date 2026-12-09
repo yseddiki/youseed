@@ -73,14 +73,8 @@
 
 .empty,
 .hint {
-  color: var(--ink-faint);
-  font-size: 0.95rem;
-}
-
-.hint {
   margin-top: 10px;
-  padding-left: 12px;
-  border-left: 4px solid var(--pollen);
+  font-size: 0.95rem;
   color: var(--ink-soft);
 }
 

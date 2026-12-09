@@ -9,11 +9,10 @@
   gap: 32px;
   padding: clamp(28px, 5vw, 52px);
   background-color: var(--pollen);
-  background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.16) 0 12px, transparent 12px 24px);
   color: var(--ink);
   border: 2px solid var(--ink);
   border-radius: var(--radius-packet);
-  box-shadow: 6px 6px 0 var(--ink);
+  box-shadow: var(--shadow-rest);
 }
 
 .copy {

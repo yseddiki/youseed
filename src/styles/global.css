@@ -56,10 +56,39 @@ h3 {
 
 p {
   margin: 0;
+  text-wrap: pretty;
 }
 
 a {
   color: var(--indigo);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1.5px;
+}
+
+/* A drawn check mark before an item: add .check-before to a list, or use the mixin below in a module. */
+.check-before > li::before,
+.icon-check {
+  content: '';
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.35em;
+  vertical-align: -0.12em;
+  background: var(--leaf-text);
+  -webkit-mask: var(--icon-check) center / contain no-repeat;
+  mask: var(--icon-check) center / contain no-repeat;
+}
+
+/* The parts the browser draws carry the palette too. */
+::selection {
+  background: var(--pollen);
+  color: var(--ink);
+}
+
+html {
+  caret-color: var(--indigo);
+  accent-color: var(--indigo);
+  scrollbar-color: var(--line-strong) transparent;
 }
 
 img,
@@ -140,7 +169,12 @@ textarea {
   font-size: 1rem;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  /* A button answers the press: it gives a little under the finger (scale 0.97, ease-out). */
+  transition: background-color 0.15s var(--ease-out), color 0.15s var(--ease-out), border-color 0.15s var(--ease-out), transform 0.12s var(--ease-out);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .btn:disabled {
@@ -335,15 +369,23 @@ legend {
   }
 }
 
-/* ── Sections that rise into place on scroll (useReveal) ───────────────── */
-
-.reveal {
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
+/* Web Interface Guidelines: no double-tap zoom delay on controls, an intentional tap colour, and anchors that land
+   below the sticky header. */
+a,
+button,
+label,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(76, 43, 230, 0.12);
 }
 
-.reveal.is-in {
-  opacity: 1;
-  transform: none;
+[id] {
+  scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+select {
+  background-color: var(--paper);
+  color: var(--ink);
 }

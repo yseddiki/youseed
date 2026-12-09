@@ -18,8 +18,34 @@
 }
 
 .points li {
-  padding-left: 20px;
-  border-left: 4px solid var(--leaf);
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  column-gap: 16px;
+}
+
+.points li > * {
+  grid-column: 2;
+}
+
+/* The step number sits on a seed of the logo's pollen. */
+.points .n {
+  grid-column: 1;
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--pollen);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.after {
+  margin: -8px 0 28px;
+  color: var(--ink-soft);
+  max-width: 52ch;
 }
 
 .points h3 {
@@ -43,8 +69,7 @@
   border: 3px solid var(--ink);
   border-radius: 40px;
   background: var(--ink);
-  box-shadow: 10px 10px 0 var(--indigo);
-  transform: rotate(2deg);
+  box-shadow: 0 2px 6px rgba(42, 26, 143, 0.12), 0 32px 60px -24px rgba(42, 26, 143, 0.5);
 }
 
 .screen {
@@ -74,7 +99,7 @@
 }
 
 .status {
-  color: var(--leaf);
+  color: var(--leaf-text);
   font-weight: 700;
   font-size: 0.85rem;
 }
@@ -158,9 +183,6 @@
 @media (max-width: 860px) {
   .grid {
     grid-template-columns: 1fr;
-  }
-  .phone {
-    transform: none;
   }
   .screen {
     min-height: 0;

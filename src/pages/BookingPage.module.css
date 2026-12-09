@@ -21,8 +21,8 @@
   justify-content: space-between;
   gap: 10px;
   padding: 12px 16px;
-  border-left: 4px solid var(--pollen);
-  background: var(--paper-2, #f4f2ff);
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
   border-radius: 12px;
 }
 
@@ -32,7 +32,7 @@
 
 .doneTitle {
   font-size: var(--step-4);
-  color: var(--leaf);
+  color: var(--leaf-text);
 }
 
 .form {

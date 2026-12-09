@@ -6,7 +6,8 @@ description: Une place de marché de services locaux, chaleureuse et claire, pos
 colors:
   ink: "#170F3B"
   ink-soft: "#4A4370"
-  ink-faint: "#7B7699"
+  ink-faint: "#655F8A"
+  leaf-text: "#0F7A4C"
   indigo: "#4B2EE3"
   indigo-deep: "#2A1A8F"
   pollen: "#FFCB3D"
@@ -90,11 +91,16 @@ Pas de violet de « template IA » en dégradé, pas de dégradé du tout : des 
 
 ## Elevation
 
-- Pas d'ombre grise floue. La profondeur vient d'un **décalage net encre** (`4px 4px 0 var(--ink)`),
-  réservé aux sachets métiers, au formulaire de la page métier et aux cartes de la plante.
-- Cartes ordinaires (étapes, avis, publics, comparatif, demandes du moment) : papier + filet fin
-  (`--card-border`), au survol le filet passe à l'encre et la carte monte de 2 px.
-- Le trait encre de 2 px reste pour les boutons, les puces du formulaire, le formulaire d'accueil.
+- Plus de bloc dur décalé (`4px 4px 0`) ni de rayures en dégradé : Impeccable les relève comme des
+  signatures d'interface générée, et c'est ce qui faisait « site codé ».
+- Une seule profondeur : ombre douce **teintée d'encre**, avec décalage et flou (`--shadow-rest`,
+  `--shadow-lift` au survol). Jamais de gris neutre.
+- Cartes : papier + filet fin (`--card-border`) + `--shadow-rest`. Au survol, le filet passe à
+  l'encre et l'ombre s'élève ; la carte ne bouge pas (seul un enfant peut bouger, ex. la scène qui
+  zoome).
+- Le trait encre de 2 px reste pour les boutons, les puces et le formulaire d'accueil.
+- Pas de barre colorée sur un seul côté d'un bloc : une petite graine devant l'élément à la place.
+- Coches : icône dessinée (`--icon-check`, classe `.icon-check`), pas le caractère ✓.
 
 ## Components
 
@@ -102,8 +108,10 @@ Pas de violet de « template IA » en dégradé, pas de dégradé du tout : des 
   (secondaire), `btn-light` (sur indigo). Libellé = verbe + objet (« Recevoir mes devis »).
 - **Puces de choix** (métier, besoin) : radio cachée, étiquette cliquable de 40 px de haut au moins,
   état coché = aplat (couleur du sachet ou encre).
-- **Sachet métier** : bandeau coloré rayé (nom), budget type, « Demander des devis → ». Toute la carte
-  est un lien vers la page métier.
+- **Sachet métier** : bandeau de couleur unie (nom), budget type, « Demander des devis » (pas de flèche collée aux libellés : la carte entière est le lien). Toute la
+  carte est un lien vers la page métier. Sur le vert feuille, le texte est encre (le blanc n'a que 3:1).
+- **Un seul nom pour l'action du client** : « Recevoir mes devis » partout sur l'accueil (hero,
+  étapes, page privée, appel final, barre du téléphone). L'en-tête garde « Faire une demande ».
 - **Carte « demande du moment »** : scène dessinée (`ProjectArt`) sur la couleur du métier, une photo
   `/photos/projets/<id>.jpg` vient s'y superposer quand elle existe ; titre, budget, lien.
 - **La plante du hero** : graine qui tombe, tige qui monte, trois feuilles qui s'ouvrent, puis trois
@@ -118,8 +126,10 @@ Pas de violet de « template IA » en dégradé, pas de dégradé du tout : des 
 
 ## Motion
 
-- Une animation automatique par page (la plante). Survol : carte +2 px, bouton qui s'enfonce au clic,
-  scène qui zoome de 3 %. Pas de carrousel, pas d'inclinaison, pas d'onglet qui tourne seul.
+- Une animation automatique par page (la plante) : la graine tombe, la tige pousse, les feuilles
+  s'ouvrent, puis chaque carte « Devis reçu » sort de sa feuille (flou → net, `--ease-out`), sans
+  rebond. Les sections ne « montent » plus au défilement. Survol : ombre qui s'élève, scène qui
+  zoome de 3 %. Un bouton pressé cède à 0,97 (`:active`, ease-out, 120 ms). Pas de carrousel, pas d'inclinaison, pas d'onglet qui tourne seul.
 - Tout respecte `prefers-reduced-motion`.
 
 ## Responsive

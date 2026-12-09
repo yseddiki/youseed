@@ -37,8 +37,8 @@ export function Footer() {
           <Link to="/a-propos">{t.nav.about}</Link>
           <Link to="/contact">{t.nav.contact}</Link>
         </nav>
-        <nav aria-label={t.footer.legal} className={styles.col}>
-          <h2 className={styles.heading}>{t.footer.legal}</h2>
+        <nav aria-label={t.footer.legalTitle} className={styles.col}>
+          <h2 className={styles.heading}>{t.footer.legalTitle}</h2>
           <Link to="/mentions-legales">{t.footer.legal}</Link>
           <Link to="/confidentialite">{t.footer.privacy}</Link>
           <Link to="/conditions-pros">{t.footer.terms}</Link>

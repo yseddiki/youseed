@@ -1,12 +1,11 @@
 .hero {
   border-bottom: 2px solid var(--ink);
   padding: clamp(32px, 6vw, 80px) 0;
-  background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.08) 0 12px, transparent 12px 24px);
 }
 
 .hero[data-packet='leaf'] {
   background-color: var(--leaf);
-  color: #fff;
+  color: var(--ink);
 }
 
 .hero[data-packet='pollen'] {
@@ -42,7 +41,7 @@
   color: var(--ink);
   border: 2px solid var(--ink);
   border-radius: var(--radius-packet);
-  box-shadow: 6px 6px 0 var(--ink);
+  box-shadow: var(--shadow-rest);
 }
 
 .startStep {
@@ -111,9 +110,15 @@
 }
 
 .checks li::before {
-  content: '✓\00a0';
-  color: var(--leaf);
-  font-weight: 700;
+  content: '';
+  display: inline-block;
+  width: 0.95em;
+  height: 0.95em;
+  margin-right: 0.35em;
+  vertical-align: -0.12em;
+  background: var(--leaf-text);
+  -webkit-mask: var(--icon-check) center / contain no-repeat;
+  mask: var(--icon-check) center / contain no-repeat;
 }
 
 @media (max-width: 900px) {
@@ -189,19 +194,28 @@
   color: var(--ink);
 }
 
+/* For the pros of the trade: one quiet line under the page's last call to action, not a second box. */
+.prosLine {
+  margin-top: clamp(40px, 6vw, 64px);
+  border-top: 1px solid var(--line);
+}
+
 .pros {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 24px;
-  padding: 36px;
-  background: var(--paper);
-  border: var(--card-border);
-  border-radius: var(--radius-packet);
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding-block: 22px;
 }
 
-.pros h2 {
-  margin-bottom: 10px;
+.pros p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.pros strong {
+  color: var(--ink);
 }
 
 .pros :global(.btn) {
@@ -221,9 +235,8 @@
   font-size: var(--step-2);
   line-height: 1.35;
   font-weight: 500;
-  padding-left: 22px;
-  border-left: 6px solid var(--pollen);
   max-width: 28em;
+  text-wrap: pretty;
 }
 
 /* ── Coverage ──────────────────────────────────────────────────────────── */
@@ -237,12 +250,27 @@
   gap: 8px;
 }
 
-.regions li {
+.regions li > * {
+  display: inline-block;
   padding: 8px 16px;
   border: 1.5px solid var(--line-strong);
   border-radius: var(--radius-seed);
   background: var(--paper);
   font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
+}
+
+.regions a:hover {
+  border-color: var(--ink);
+  color: var(--indigo);
+}
+
+.regions strong {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
 }
 
 @media (max-width: 820px) {

@@ -90,7 +90,7 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
             </div>
             <div>
               <dt>{t.sectorPage.example}</dt>
-              <dd className={styles.example}>“{tr(sector.example)}”</dd>
+              <dd className={styles.example}>{locale === 'fr' ? `« ${tr(sector.example)} »` : `“${tr(sector.example)}”`}</dd>
             </div>
           </dl>
         </div>
@@ -137,25 +137,21 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
         </section>
       )}
 
-      <section className={styles.section}>
-        <div className="wrap">
-          <div className={styles.pros}>
-            <div>
-              <h2>{t.sectorPage.prosTitle(tr(sector.short))}</h2>
-              <p className="lead">
-                {t.sectorPage.price}
-                {locale === 'fr' ? ' : ' : ': '}
-                <strong>{euros(leadPriceFor(sector, guessCountry()), locale)}</strong>
-              </p>
-            </div>
-            <Link to={`/pros?s=${sector.slug}#signup`} className="btn btn-ink">
-              {t.sectorPage.prosCta}
-            </Link>
-          </div>
+      <ClosingCta title={t.closing.title} lead={t.closing.lead} cta={t.hero.cta} to={ask} note={t.closing.note} />
+
+      <section className={styles.prosLine} aria-label={t.sectorPage.prosTitle(tr(sector.short))}>
+        <div className={`wrap ${styles.pros}`}>
+          <p>
+            <strong>{t.sectorPage.prosTitle(tr(sector.short))}</strong> {t.sectorPage.price}
+            {locale === 'fr' ? ' : ' : ': '}
+            {euros(leadPriceFor(sector, guessCountry()), locale)}.
+          </p>
+          <Link to={`/pros?s=${sector.slug}#signup`} className="btn btn-ink btn-small">
+            {t.sectorPage.prosCta}
+          </Link>
         </div>
       </section>
 
-      <ClosingCta title={t.closing.title} lead={t.closing.lead} cta={t.closing.cta} to={ask} note={t.closing.note} />
     </>
   )
 }
