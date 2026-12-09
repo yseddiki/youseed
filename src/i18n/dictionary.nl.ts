@@ -18,6 +18,7 @@ const nl: Dictionary = {
     contact: 'Contact',
     menu: 'Menu',
     language: 'Taal',
+    panelNote: 'Gratis voor de aanvrager. Tot drie vakmensen per aanvraag.',
   },
   seo: {
     request: {
@@ -758,6 +759,13 @@ const nl: Dictionary = {
     contactTitle: 'Een vraag?',
     contactLead: 'Schrijf ons: uw bericht komt rechtstreeks bij Youssef, Project Lead van YouSeed, terecht.',
     contactCta: 'Contact opnemen',
+    founderTitle: 'Wie zit er achter YouSeed',
+    founderName: 'Youssef Seddiki',
+    founderRole: 'Oprichter van YouSeed',
+    founderBody: 'Ik ben YouSeed begonnen zodat een offerte aanvragen eenvoudig blijft: één beschrijving, tot drie vakmensen die antwoorden, en contactgegevens die verborgen blijven tot een offerte is aanvaard.',
+    founderNote: 'Berichten aan YouSeed komen rechtstreeks bij mij terecht.',
+    founderAlt: 'Youssef Seddiki, oprichter van YouSeed',
+    founderMore: 'Over YouSeed',
   },
   booking: {
     title: 'Een gesprek met Youssef boeken',

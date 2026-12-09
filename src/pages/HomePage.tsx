@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ClosingCta } from '../components/common/ClosingCta'
+import { Founder } from '../components/common/Founder'
 import { Faq } from '../components/common/Faq'
 import { Hero } from '../components/home/Hero'
 import { NetworkPulse } from '../components/home/NetworkPulse'
@@ -107,6 +108,8 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      <Founder variant="short" />
 
       <section className={styles.faq} aria-labelledby="faq-title">
         <div className="wrap">

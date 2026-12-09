@@ -17,6 +17,7 @@ const fr = {
     contact: 'Contact',
     menu: 'Menu',
     language: 'Langue',
+    panelNote: 'Gratuit pour le demandeur. Jusqu’à trois pros par demande.',
   },
   seo: {
     request: {
@@ -758,6 +759,13 @@ const fr = {
     contactTitle: 'Une question ?',
     contactLead: 'Écrivez-nous : le message arrive directement chez Youssef, Project Lead de YouSeed.',
     contactCta: 'Nous \u00e9crire',
+    founderTitle: 'Qui est derrière YouSeed',
+    founderName: 'Youssef Seddiki',
+    founderRole: 'Fondateur de YouSeed',
+    founderBody: 'J’ai lancé YouSeed pour qu’une demande de devis reste simple : une seule description, jusqu’à trois pros qui répondent, et des coordonnées qui restent cachées tant qu’aucun devis n’est accepté.',
+    founderNote: 'Les messages envoyés à YouSeed arrivent directement chez moi.',
+    founderAlt: 'Youssef Seddiki, fondateur de YouSeed',
+    founderMore: 'En savoir plus sur YouSeed',
   },
   booking: {
     title: 'Réserver un appel avec Youssef',
