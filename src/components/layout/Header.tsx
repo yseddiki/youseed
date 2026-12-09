@@ -78,23 +78,47 @@ export function Header() {
               {t.nav.sectors}
               <span className={styles.caret} aria-hidden="true" />
             </button>
-            <ul id="nav-sectors" className={styles.panel} hidden={!sectorsOpen}>
-              {UNIVERSES.map((u) => (
-                <li key={u} className={styles.panelGroup}>
-                  <span className={styles.panelGroupTitle}>{t.sectors.universes[u]}</span>
-                  <ul className={styles.panelList}>
-                    {SECTORS.filter((s) => s.universe === u).map((s) => (
-                      <li key={s.slug}>
-                        <NavLink to={`/secteurs/${s.slug}`} className={styles.panelLink}>
-                          <span className={styles.seed} data-packet={s.packet} aria-hidden="true" />
-                          {tr(s.short)}
+            <div id="nav-sectors" className={styles.panel} hidden={!sectorsOpen}>
+              <div className={`wrap ${styles.panelInner}`}>
+                <ul className={styles.panelGroups}>
+                  {UNIVERSES.map((u) => (
+                    <li key={u} className={styles.panelGroup}>
+                      <span className={styles.panelGroupTitle}>{t.sectors.universes[u]}</span>
+                      <ul className={styles.panelList}>
+                        {SECTORS.filter((s) => s.universe === u).map((s) => (
+                          <li key={s.slug}>
+                            <NavLink to={`/secteurs/${s.slug}`} className={styles.panelLink}>
+                              <img
+                                className={styles.thumb}
+                                src={`/photos/metiers/mini/${s.slug}.webp`}
+                                alt=""
+                                width={48}
+                                height={30}
+                                loading="lazy"
+                                decoding="async"
+                              />
+                              <span className={styles.panelName}>{tr(s.short)}</span>
+                            </NavLink>
+                          </li>
+                        ))}
+                      </ul>
+                      {u === 'entreprises' && (
+                        <NavLink to="/entreprises" className={styles.panelAside}>
+                          {t.nav.business}
+                          <span aria-hidden="true"> →</span>
                         </NavLink>
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                <div className={styles.panelFoot}>
+                  <p>{t.nav.panelNote}</p>
+                  <Link to="/demande" className="btn btn-ink btn-small">
+                    {t.nav.request}
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
           <NavLink to="/entreprises" className={styles.link}>
             {t.nav.business}

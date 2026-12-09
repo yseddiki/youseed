@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(244, 242, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--line);
 }
@@ -43,11 +43,7 @@
   color: var(--indigo);
 }
 
-/* ── Sector list ───────────────────────────────────────────────────────── */
-
-.menu {
-  position: relative;
-}
+/* ── Sector list: a full-width sheet under the bar ──────────────────────── */
 
 .menuButton {
   display: inline-flex;
@@ -56,6 +52,7 @@
   border: 0;
   background: transparent;
   padding: 0;
+  font: inherit;
   font-weight: 500;
   color: var(--ink);
   cursor: pointer;
@@ -72,69 +69,120 @@
   border-right: 2px solid currentColor;
   border-bottom: 2px solid currentColor;
   transform: translateY(-2px) rotate(45deg);
-  transition: transform 0.15s ease;
+  transition: transform 0.15s var(--ease-out);
 }
 
 .menuButton[aria-expanded='true'] .caret {
   transform: translateY(2px) rotate(-135deg);
 }
 
-.panel {
-  list-style: none;
-  margin: 0;
-  padding: 8px;
-  position: absolute;
-  top: calc(100% + 20px);
-  left: -22px;
-  min-width: 250px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  background: var(--paper);
-  border: 1.5px solid var(--ink);
-  border-radius: var(--radius-packet);
-}
-
 .panel[hidden] {
   display: none;
+}
+
+.panelGroups {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px 32px;
+}
+
+.panelGroup {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.panelGroupTitle {
+  padding: 0 8px 8px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.panelList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
 }
 
 .panelLink {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 11px 14px;
+  min-height: 44px;
+  padding: 6px 8px;
   border-radius: var(--radius-field);
   color: var(--ink);
   text-decoration: none;
-  font-weight: 700;
+  font-weight: 600;
+  transition: background-color 0.12s var(--ease-out), color 0.12s var(--ease-out);
 }
 
-.panelLink:hover,
+.panelLink:focus-visible,
 .panelLink[aria-current='page'] {
   background: var(--air);
   color: var(--indigo);
 }
 
-/* A small seed in the sector's packet colour. */
-.seed {
+@media (hover: hover) and (pointer: fine) {
+  .panelLink:hover {
+    background: var(--air);
+    color: var(--indigo);
+  }
+}
+
+/* A small photo of the trade, the same one as on its page. */
+.thumb {
   flex: none;
-  width: 15px;
-  height: 12px;
-  border-radius: 50%;
-  border: 1.5px solid var(--ink);
+  width: 48px;
+  height: 30px;
+  object-fit: cover;
+  border-radius: 4px;
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+  background: var(--air-deep);
 }
 
-.seed[data-packet='leaf'] {
-  background: var(--leaf);
+.panelName {
+  min-width: 0;
 }
 
-.seed[data-packet='pollen'] {
-  background: var(--pollen);
+.panelAside {
+  margin: 12px 8px 0;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line-strong);
+  color: var(--indigo);
+  font-weight: 700;
+  text-decoration: none;
 }
 
-.seed[data-packet='indigo'] {
-  background: var(--indigo);
+.panelAside:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.panelFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.panelFoot p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
 }
 
 /* ── Languages ─────────────────────────────────────────────────────────── */
@@ -242,51 +290,82 @@
     width: 100%;
   }
 
+  .panelInner {
+    padding: 0;
+  }
+
   .panel {
-    position: static;
-    min-width: 0;
-    margin-top: 10px;
-    padding: 4px 0 0;
-    border: 0;
-    background: transparent;
+    margin-top: 14px;
+  }
+
+  .panelGroups {
+    gap: 20px;
+  }
+
+  .panelList {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
   }
 
   .panelLink {
-    padding: 10px 4px;
+    padding-inline: 4px;
+  }
+
+  .panelFoot {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 
-/* The trades menu: one column per universe on a wide screen. */
+/* On a wide screen the sheet spans the page under the bar: one column per universe, one line per trade. */
 @media (min-width: 1041px) {
   .panel {
-    flex-direction: row;
-    gap: 8px;
-    min-width: 0;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line-strong);
+    box-shadow: 0 24px 40px -28px rgba(15, 27, 45, 0.35);
+    animation: sheet 0.16s var(--ease-out);
+  }
+
+  /* The page underneath dims a little, so the sheet reads as on top instead of cutting the hero. */
+  .panel::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 100vh;
+    background: rgba(15, 27, 45, 0.16);
+    pointer-events: none;
+  }
+
+  .panelInner {
+    padding-top: 24px;
+    padding-bottom: 20px;
+  }
+
+  .panelGroups {
+    grid-template-columns: 1.2fr 1.2fr 1fr;
+  }
+
+  .panelName {
+    white-space: nowrap;
   }
 }
 
-.panelGroup {
-  display: flex;
-  flex-direction: column;
-  min-width: 200px;
+@keyframes sheet {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 
-.panelGroupTitle {
-  padding: 8px 12px 4px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-
-.panelList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
 }
 
 /* The widened wordmark, the request button and the menu share 320 px: the button tightens first. */

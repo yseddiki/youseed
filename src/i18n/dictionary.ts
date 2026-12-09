@@ -17,6 +17,7 @@ const fr = {
     contact: 'Contact',
     menu: 'Menu',
     language: 'Langue',
+    panelNote: 'Gratuit pour le demandeur. Jusqu’à trois pros par demande.',
   },
   seo: {
     request: {
@@ -972,6 +973,7 @@ const nl: Dictionary = {
     contact: 'Contact',
     menu: 'Menu',
     language: 'Taal',
+    panelNote: 'Gratis voor de aanvrager. Tot drie vakmensen per aanvraag.',
   },
   seo: {
     request: {
@@ -1925,6 +1927,7 @@ const en: Dictionary = {
     contact: 'Contact',
     menu: 'Menu',
     language: 'Language',
+    panelNote: 'Free for the person asking. Up to three pros per request.',
   },
   seo: {
     request: {
