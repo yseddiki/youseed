@@ -121,8 +121,13 @@ Pas de violet de « template IA » en dégradé, pas de dégradé du tout : des 
 ## Imagery
 
 - Illustrations plates aux couleurs de la marque, trait encre de 3 px, coins ronds.
-- Photos (quand on en aura) : vrais artisans, lumière naturelle, ni logo ni nom lisible, ni poignée de
-  main (voir `/mnt/project-files/site/photos_a_chercher.md`). Jamais de nom ou logo de pro en public.
+- Photos : `public/photos/metiers/<slug>.jpg` (une par métier), `projets/sapin.jpg`, `confiance/*.jpg` (poignée de
+  main, artisan chez un client, pro qui lit une demande). Générées par IA (ElevenLabs, gpt-image-2.5, décembre 2026)
+  dans une seule direction : photo documentaire, lumière du jour, ombres légèrement lavande, un objet jaune pollen
+  dans le cadre, visages de dos ou flous. 1152 × 720 (8:5), JPEG < 180 Ko. Ni logo, ni nom, ni texte lisible ;
+  jamais présentées comme de vrais clients ou de vrais pros (pas de nom, pas d'avis à côté). Tant qu'un fichier
+  manque, la couleur du sachet reste. La section « fondateur » attend la vraie photo de Youssef : jamais de visage
+  généré à sa place.
 
 ## Motion
 

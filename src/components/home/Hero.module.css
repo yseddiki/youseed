@@ -116,6 +116,8 @@
   font-weight: 700;
   font-size: 0.95rem;
   line-height: 1.2;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .go {
@@ -140,6 +142,7 @@
 
 .other select {
   min-height: 54px;
+  border-radius: var(--radius-field);
 }
 
 .cta {
@@ -512,14 +515,18 @@
     top: 84px;
   }
 
+  /* Three across on a phone, so the six trades and the action fit near the first screen. */
   .tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
+  .tilePhoto {
+    aspect-ratio: 4 / 3;
+  }
+
   .tileName {
-    padding: 7px 10px 8px;
-    font-size: 0.9rem;
+    padding: 6px 8px 7px;
+    font-size: 0.8rem;
   }
 
   .cta {
