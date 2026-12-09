@@ -20,14 +20,28 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download, crop and compress
         run: |
-          while IFS=$'\t' read -r dest url; do
-            [ -z "$dest" ] && continue
-            case "$dest" in \#*) continue;; public/photos/*.jpg) ;; *) echo "refused $dest"; continue;; esac
-            mkdir -p "$(dirname "$dest")"
-            curl -fsSL --retry 2 -o /tmp/src "$url" || { echo "failed $dest"; continue; }
-            convert /tmp/src -resize '1152x720^' -gravity center -extent 1152x720 -strip -interlace Plane -sampling-factor 4:2:0 -quality 78 "$dest"
-            echo "ok $dest $(stat -c %s "$dest")"
-          done < scripts/images/sources.tsv
+          python3 -m pip install --quiet pillow
+          python3 - <<'PY'
+          import os, subprocess
+          from PIL import Image
+          for line in open('scripts/images/sources.tsv'):
+              line = line.rstrip('\n')
+              if not line or line.startswith('#'):
+                  continue
+              dest, url = line.split('\t', 1)
+              if not (dest.startswith('public/photos/') and dest.endswith('.jpg')) or '..' in dest:
+                  print('refused', dest); continue
+              os.makedirs(os.path.dirname(dest), exist_ok=True)
+              if subprocess.run(['curl', '-fsSL', '--retry', '2', '-o', '/tmp/src', url]).returncode:
+                  print('failed', dest); continue
+              im = Image.open('/tmp/src').convert('RGB')
+              w, h = im.size
+              tw = min(w, round(h * 8 / 5)); th = round(tw * 5 / 8)
+              left, top = (w - tw) // 2, (h - th) // 2
+              im = im.crop((left, top, left + tw, top + th)).resize((1152, 720), Image.LANCZOS)
+              im.save(dest, 'JPEG', quality=78, optimize=True, progressive=True)
+              print('ok', dest, os.path.getsize(dest))
+          PY
       - name: Commit
         run: |
           git config user.name "github-actions[bot]"
