@@ -27,6 +27,12 @@ export function Hero() {
         <div className={styles.copy}>
           <h1 className={styles.title}>{t.hero.title}</h1>
           <p className="lead">{t.hero.lead}</p>
+          {/* Free, no commitment, number hidden: read before the form, on the first screen of a phone too. */}
+          <ul className={styles.checks}>
+            {t.boost.checks.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
 
           <form className={styles.form} onSubmit={onSubmit}>
             <fieldset className={styles.step}>
@@ -66,11 +72,6 @@ export function Hero() {
                 {t.hero.cta}
               </button>
             </div>
-            <ul className={styles.checks}>
-              {t.boost.checks.map((c) => (
-                <li key={c}>{c}</li>
-              ))}
-            </ul>
           </form>
         </div>
 

@@ -234,6 +234,7 @@ const fr = {
   },
   request: {
     title: 'Ta demande',
+    changeTrade: 'Changer de métier',
     steps: ['Ton besoin', 'Où et quand', 'Tes coordonnées'],
     stepOf: (n: number, total: number) => `Étape ${n} sur ${total}`,
     sector: 'Ton projet',
@@ -453,6 +454,7 @@ const fr = {
     callOptInHint: 'Un appel court de l’assistant vocal de YouSeed (une IA, qui le dit dès le début), en semaine de 9 h à 18 h, au numéro de votre profil. L’e-mail part de toute façon.',
   },
   sectorPage: {
+    needHint: 'Touche ce qu’il te faut : le formulaire s’ouvre dessus.',
     services: 'Ce qu’on couvre',
     ticket: 'Budget habituel',
     cta: 'Demander jusqu’à trois devis',
@@ -1190,6 +1192,7 @@ const nl: Dictionary = {
   },
   request: {
     title: 'Je aanvraag',
+    changeTrade: 'Ander vak kiezen',
     steps: ['Je nood', 'Waar en wanneer', 'Je gegevens'],
     stepOf: (n: number, total: number) => `Stap ${n} van ${total}`,
     sector: 'Je project',
@@ -1409,6 +1412,7 @@ const nl: Dictionary = {
     callOptInHint: 'Een kort gesprek met de spraakassistent van YouSeed (een AI, die dat meteen zegt), op weekdagen van 9 tot 18 uur, op het nummer in uw profiel. De e-mail vertrekt hoe dan ook.',
   },
   sectorPage: {
+    needHint: 'Tik aan wat je nodig hebt: het formulier opent daarop.',
     services: 'Wat we dekken',
     ticket: 'Gebruikelijk budget',
     cta: 'Tot drie offertes aanvragen',
@@ -2144,6 +2148,7 @@ const en: Dictionary = {
   },
   request: {
     title: 'Your request',
+    changeTrade: 'Change trade',
     steps: ['Your need', 'Where and when', 'Your details'],
     stepOf: (n: number, total: number) => `Step ${n} of ${total}`,
     sector: 'Your project',
@@ -2363,6 +2368,7 @@ const en: Dictionary = {
     callOptInHint: 'A short call from YouSeed’s voice assistant (an AI, which says so from the start), weekdays 9:00–18:00, on the number in your profile. The email goes out anyway.',
   },
   sectorPage: {
+    needHint: 'Tap what you need: the form opens on it.',
     services: 'What we cover',
     ticket: 'Usual budget',
     cta: 'Get up to three quotes',
