@@ -1,0 +1,38 @@
+name: Fetch images
+
+# Temporary helper for the images branch (approved by Youssef): the cloud session that prepares the pictures cannot
+# reach the image host, so this job downloads each URL listed in scripts/images/sources.tsv, crops it to 8:5 and
+# commits it. Removed before the branch is merged.
+
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['scripts/images/sources.tsv']
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, crop and compress
+        run: |
+          while IFS=$'\t' read -r dest url; do
+            [ -z "$dest" ] && continue
+            case "$dest" in \#*) continue;; public/photos/*.jpg) ;; *) echo "refused $dest"; continue;; esac
+            mkdir -p "$(dirname "$dest")"
+            curl -fsSL --retry 2 -o /tmp/src "$url" || { echo "failed $dest"; continue; }
+            convert /tmp/src -resize '1152x720^' -gravity center -extent 1152x720 -strip -interlace Plane -sampling-factor 4:2:0 -quality 78 "$dest"
+            echo "ok $dest $(stat -c %s "$dest")"
+          done < scripts/images/sources.tsv
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add public/photos
+          git diff --cached --quiet && exit 0
+          git commit -m "Images : téléchargées et recadrées (8:5)"
+          git push
