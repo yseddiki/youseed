@@ -279,3 +279,15 @@
   font-size: 0.95rem;
   max-width: 52ch;
 }
+
+/* A pro on the street reading a new request: the band speaks to them with a picture of their day. */
+.prices {
+  overflow: hidden;
+}
+
+.prosPhoto {
+  display: block;
+  margin: -28px -28px 16px;
+  aspect-ratio: 16 / 9;
+  background: var(--air-deep) url(/photos/confiance/pro-telephone.jpg) center / cover no-repeat;
+}

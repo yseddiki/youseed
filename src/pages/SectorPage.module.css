@@ -145,6 +145,26 @@
   max-width: 34em;
 }
 
+/* The job in one picture, so a visitor from an ad sees at once that they landed on the right trade. */
+.heroPhoto {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-packet);
+  border: 2px solid var(--ink);
+  background-color: var(--air-deep);
+  background-size: cover;
+  background-position: center;
+  box-shadow: var(--shadow-rest);
+}
+
+@media (max-width: 900px) {
+  .heroPhoto {
+    aspect-ratio: 16 / 7;
+  }
+}
+
 .section {
   padding: clamp(48px, 7vw, 80px) 0 0;
 }

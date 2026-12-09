@@ -8,7 +8,7 @@ import styles from './PopularProjects.module.css'
 
 /**
  * Ready-made projects, the way service marketplaces open their catalogue: a picture, a budget, one button that
- * opens the form already filled (trade, service, example). The picture is /photos/projets/<id>.jpg when it exists;
+ * opens the form already filled (trade, service, example). The picture is the trade's photo (/photos/metiers/<trade>.jpg, the tree: /photos/projets/sapin.jpg) when it exists;
  * until then the card shows its drawn scene (ProjectArt), so a missing photo never shows a broken image.
  */
 const PROJECTS = [
@@ -49,7 +49,7 @@ export function PopularProjects() {
                 <Link to={to} className={styles.link}>
                   <span className={styles.photo} aria-hidden="true">
                     <ProjectArt id={p.id} />
-                    <span className={styles.shot} style={{ backgroundImage: `url(/photos/projets/${p.id}.jpg)` }} />
+                    <span className={styles.shot} style={{ backgroundImage: `url(${p.id === 'sapin' ? '/photos/projets/sapin.jpg' : `/photos/metiers/${p.sector}.jpg`})` }} />
                     <span className={styles.trade}>{tr(sector.short)}</span>
                   </span>
                   <span className={styles.body}>
