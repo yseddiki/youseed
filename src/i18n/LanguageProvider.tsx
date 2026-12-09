@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { LOCALES, type Locale } from './types'
-import { dictionaries } from './dictionary'
+import { getDictionary, loadDictionary, type Dictionary } from './dictionary'
 import { LanguageContext, type LanguageContextValue } from './context'
 import { EXTRA_LOADERS, isExtraLang, type ExtraLang, type ProPages } from './extra/types'
 
@@ -35,7 +35,7 @@ function remember(locale: Lang) {
  * `chosen` tells a decision (1, 2) from a guess (3, 4): a page written for one
  * country may replace a guess with that country's language, never a decision.
  */
-function detectLocale(): { lang: Lang; chosen: boolean } {
+export function detectLocale(): { lang: Lang; chosen: boolean } {
   const fromUrl = new URLSearchParams(window.location.search).get(URL_PARAM)
   if (isLocale(fromUrl) || isExtraLang(fromUrl)) {
     remember(fromUrl)
@@ -65,6 +65,24 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   // An extra language rides on the English site: its own pages replace the English ones once loaded.
   const locale: Locale = isLocale(lang) ? lang : 'en'
   const [extra, setExtra] = useState<{ lang: ExtraLang; pages: ProPages } | null>(null)
+  // Dutch and English are downloaded on demand (src/main.tsx waits for the first one before drawing the page).
+  const [, setLoaded] = useState<Dictionary | null>(null)
+  const ready = getDictionary(locale)
+  const shown = useRef<Dictionary>(getDictionary('fr')!)
+  if (ready) shown.current = ready
+
+  useEffect(() => {
+    if (ready) return
+    let cancelled = false
+    loadDictionary(locale)
+      .then((dict) => !cancelled && setLoaded(dict))
+      .catch(() => {
+        // Offline: the page stays in the language already drawn.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [locale, ready])
 
   useEffect(() => {
     if (!isExtraLang(lang)) return
@@ -97,7 +115,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo<LanguageContextValue>(() => {
-    const base = dictionaries[locale]
+    // While a language switch downloads, the previous words stay (French is always there).
+    const base = ready ?? shown.current
     const pages = extra && extra.lang === lang ? extra.pages : null
     const tr: LanguageContextValue['tr'] = (input) => (typeof input === 'string' ? input : input[locale])
     return {
@@ -110,7 +129,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       sectorText: (sector, kind) => pages?.sectors[sector.slug]?.[kind] ?? tr(sector[kind]),
       englishNote: pages?.englishNote ?? '',
     }
-  }, [locale, lang, extra, setLocale, suggestLang])
+  }, [locale, lang, extra, setLocale, suggestLang, ready])
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
 }

@@ -5,7 +5,9 @@
 - Conversion (textes qui poussent à faire une demande) : skills `cro`, `copywriting`, `copy-editing`, `marketing-psychology` (Corey Haines, voir `SOURCES.md`), avec `.claude/product-marketing.md`. Les règles de com de ce fichier passent avant leurs conseils (pas de faux chiffre, d’avis inventé, de délai ni de rareté).
 - Pubs : elles mènent à `/secteurs/<métier>` (formulaire déjà réglé sur le métier, `?sv=` pré-coche le besoin), voir `docs/pubs-liens.md`.
 - Secteurs, provinces, prix et packs existent en double : `src/data/sectors.ts` et `functions/packages/site/api/catalog.js`. Toujours modifier les deux.
-- Tout texte d'interface passe par `src/i18n/dictionary.ts` (FR, NL, EN). L'admin et les pages légales sont en français seulement.
+- Tout texte d'interface passe par le dictionnaire : le français dans `src/i18n/dictionary.ts`, le néerlandais et l'anglais dans `dictionary.nl.ts` et `dictionary.en.ts` (mêmes clés, TypeScript vérifie ; téléchargés seulement par un visiteur NL/EN). L'admin et les pages légales sont en français seulement.
+- Vitesse mobile : un visiteur français garde le HTML pré-rendu (`hydrateRoot` dans `main.tsx`), donc une page publique doit rendre exactement la même chose au navigateur qu'à la build. Photos en `.webp` (`<nom>.webp` 1152 px, `<nom>-s.webp` 480 px pour les vignettes), jamais le `.jpg` à l'écran.
+- Tester en local sans toucher aux vraies données : `npm run build` puis `npm run local` (base en mémoire, e-mails dans `local-outbox.log`, voir `scripts/local-api.cjs`).
 - Les fonctions sont du CommonJS exécuté tel quel (Node 22) : pas de build, pas d'import du front.
 - Prospection : rien de lié à CBRE, jamais (`EXCLUDED_ORGS` dans `prospects.js`, refusé à l’ajout et avant chaque envoi ; règle n° 1 de Youssef). Ne jamais assouplir les règles de `prospects.js` (adresses génériques seulement, désinscription, liste d'opposition, 2 e-mails max, plafond quotidien).
 - Argent : seules les routes `ADMIN_ROUTES` modifient un solde à la main ; un agent n'y a pas accès.

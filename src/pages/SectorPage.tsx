@@ -58,7 +58,7 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
             <h1 className={styles.title}>{region ? `${tr(sector.name)} — ${zone}` : tr(sector.name)}</h1>
             <p className={styles.pitch}>{tr(sector.pitch)}</p>
             {region && <p className={styles.pitch}>{t.sectorPage.regionLead(zone)}</p>}
-            <span className={styles.heroPhoto} style={{ backgroundImage: `url(/photos/metiers/${sector.slug}.jpg)` }} aria-hidden="true" />
+            <span className={styles.heroPhoto} style={{ backgroundImage: `url(/photos/metiers/${sector.slug}.webp)` }} aria-hidden="true" />
           </div>
 
           {/* The request starts here: one tap on the need and the form opens on it, trade and need already set. */}

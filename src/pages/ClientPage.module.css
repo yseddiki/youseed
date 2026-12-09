@@ -1,10 +1,61 @@
-/* The requester's private page: the request, then one block per professional. */
+/* The requester's private page: the request, then one block per professional. Plan world (DESIGN.md): drawing
+   paper and its grid behind the title, fine-ruled cards; the thick ink line is kept for the quote to decide on. */
+
+.sheet {
+  position: relative;
+  isolation: isolate;
+}
+
+.sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 380px;
+  z-index: -1;
+  background: var(--grid), var(--air);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
 
 .page {
   display: flex;
   flex-direction: column;
   gap: 24px;
   max-width: 860px;
+}
+
+.aside {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Wide screen: the conversation on the left, where things stand on the right, always in view. */
+@media (min-width: 1080px) {
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    column-gap: 48px;
+    row-gap: 0;
+    max-width: none;
+    align-items: start;
+  }
+
+  .page > * {
+    grid-column: 1;
+    margin-bottom: 24px;
+  }
+
+  /* A narrow column: the four moments stack as a list. */
+  .aside .track {
+    grid-template-columns: 1fr;
+  }
+
+  .page > .aside {
+    grid-column: 2;
+    grid-row: 1 / span 40;
+    position: sticky;
+    top: 96px;
+  }
 }
 
 .head {
@@ -29,8 +80,9 @@
   gap: 8px;
   padding: 20px 22px;
   background: var(--paper);
-  border: 1.5px solid var(--ink);
+  border: var(--card-border);
   border-radius: var(--radius-packet);
+  box-shadow: var(--shadow-rest);
 }
 
 .recap h2 {
@@ -40,8 +92,9 @@
 
 .recapMeta {
   font-size: var(--step--1);
-  font-weight: 500;
-  color: var(--ink-faint);
+  font-weight: 600;
+  color: var(--indigo);
+  font-variant-numeric: tabular-nums;
 }
 
 .recapText {
@@ -54,7 +107,8 @@
   flex-direction: column;
   gap: 8px;
   padding: 28px;
-  border: 2px dashed var(--line-strong);
+  background: var(--paper);
+  border: 1.5px dashed var(--line-strong);
   border-radius: var(--radius-packet);
   color: var(--ink-soft);
 }
@@ -78,14 +132,13 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 22px;
-  background: var(--paper);
-  border: 1.5px solid var(--line-strong);
-  border-radius: var(--radius-packet);
+  /* One sheet per pro, split by a rule: the quote to decide on is the only framed block (Impeccable, nested cards). */
+  padding: 24px 0 8px;
+  border-top: 1.5px solid var(--ink);
 }
 
 .pro[data-state='accepted'] {
-  border: 2px solid var(--leaf);
+  border-top: 3px solid var(--leaf);
 }
 
 .pro[data-state='closed'] {
@@ -170,7 +223,7 @@
 
 @media (max-width: 520px) {
   .pro {
-    padding: 18px 16px;
+    padding: 18px 0 4px;
   }
 
   .contact dl {
@@ -189,7 +242,8 @@
   display: flex;
   flex-direction: column;
   background: var(--paper);
-  border: 1.5px solid var(--ink);
+  border: var(--card-border);
+  box-shadow: var(--shadow-rest);
   border-radius: var(--radius-packet);
   overflow: hidden;
 }

@@ -121,7 +121,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <ClosingCta title={t.closing.title} lead={t.closing.lead} cta={t.hero.cta} to="/demande" note={t.closing.note} image="/photos/confiance/poignee-de-main.jpg" />
+      <ClosingCta title={t.closing.title} lead={t.closing.lead} cta={t.hero.cta} to="/demande" note={t.closing.note} image="/photos/confiance/poignee-de-main.webp" />
 
       <StickyCta />
     </>

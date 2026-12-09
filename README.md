@@ -114,6 +114,17 @@ npm run dev      # http://localhost:5173 — les appels /api échouent sans les 
 npm run build    # tsc + vite, doit passer sans erreur
 ```
 
+Avec des comptes de test, sans base de données ni clé réelle :
+
+```bash
+(cd functions/packages/site/api && npm install)
+npm run build && npm run local   # http://localhost:4173 — base en mémoire, e-mails dans local-outbox.log
+```
+
+Un pro de test s'inscrit sur `/pros` puis ouvre le lien « Activez votre compte » de `local-outbox.log` ; un client
+fait une demande sur `/demande` puis ouvre son lien `/ma-demande`. L'admin local répond à la clé
+`local-admin-key-0123456789abcdef`, valable seulement sur cette machine. Rien ne part : ni e-mail, ni paiement.
+
 ## Mise en ligne (une fois)
 
 1. **Domaine** `youseed.eu` (enregistré chez Infomaniak ; déposer la marque à l’OBPI/BOIP).

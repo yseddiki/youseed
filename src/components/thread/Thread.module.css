@@ -28,7 +28,7 @@
 .message[data-kind='quote'] {
   background: var(--paper);
   color: var(--ink);
-  border: 1.5px solid var(--ink);
+  border: 1px solid var(--line-strong);
 }
 
 .meta {
