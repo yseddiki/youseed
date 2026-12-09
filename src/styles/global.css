@@ -368,3 +368,24 @@ legend {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Web Interface Guidelines: no double-tap zoom delay on controls, an intentional tap colour, and anchors that land
+   below the sticky header. */
+a,
+button,
+label,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(76, 43, 230, 0.12);
+}
+
+[id] {
+  scroll-margin-top: calc(var(--header-height) + 16px);
+}
+
+select {
+  background-color: var(--paper);
+  color: var(--ink);
+}

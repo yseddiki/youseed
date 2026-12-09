@@ -366,7 +366,7 @@ export function RequestPage() {
               <div className={styles.row}>
                 <label className="field">
                   <span>{t.request.email}</span>
-                  <input className="input" type="email" required maxLength={254} autoComplete="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
+                  <input className="input" type="email" spellCheck={false} required maxLength={254} autoComplete="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
                 </label>
                 <label className="field">
                   <span>{t.request.phone}</span>

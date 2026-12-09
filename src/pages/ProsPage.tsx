@@ -282,7 +282,7 @@ export function ProsPage() {
                 </div>
                 <label className="field">
                   <span>{t.prosPage.email}</span>
-                  <input name="email" type="email" className="input" required maxLength={254} autoComplete="email" defaultValue={known?.email} />
+                  <input name="email" type="email" spellCheck={false} className="input" required maxLength={254} autoComplete="email" defaultValue={known?.email} />
                 </label>
                 <fieldset>
                   <legend className="legend">{t.prosPage.sectors}</legend>

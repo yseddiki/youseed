@@ -240,7 +240,7 @@ function Login({ initialError }: { initialError: string }) {
           <>
             <label className="field">
               <span>{t.proArea.email}</span>
-              <input name="email" type="email" className="input" required autoComplete="email" />
+              <input name="email" type="email" spellCheck={false} className="input" required autoComplete="email" />
             </label>
             {error && (
               <p className="notice notice-error" role="alert">
