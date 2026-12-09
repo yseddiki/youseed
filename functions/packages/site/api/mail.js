@@ -655,6 +655,19 @@ function outreachLang(prospect) {
 }
 
 /**
+ * What a client of this trade typically describes, for the pros' e-mail (FR, NL, EN). It says how the site works,
+ * never that such a request is waiting: only `waiting` (a real request in the cell) may say that.
+ */
+const PRO_JOBS = {
+  serrurerie: { fr: 'une porte claquée, un cylindre à changer, une serrure à remettre en état après une effraction', nl: 'een dichtgevallen deur, een cilinder die vervangen moet worden, een slot dat na een inbraak hersteld moet worden', en: 'a door slammed shut, a cylinder to replace, a lock to repair after a break-in' },
+  plomberie: { fr: 'une fuite, un débouchage, un chauffe-eau à remplacer', nl: 'een lek, een ontstopping, een boiler die vervangen moet worden', en: 'a leak, a blocked drain, a water heater to replace' },
+  electricite: { fr: 'une panne, un tableau électrique, une mise en conformité', nl: 'een stroomstoring, een zekeringkast, een installatie die gekeurd moet worden', en: 'a power failure, a fuse box, an installation to bring up to standard' },
+  chauffagiste: { fr: 'une chaudière en panne, un entretien, un remplacement', nl: 'een ketel in panne, een onderhoud, een vervanging', en: 'a boiler breakdown, a service, a replacement' },
+  demenagement: { fr: 'un déménagement complet, un monte-meubles, des bureaux à transférer', nl: 'een volledige verhuizing, een verhuislift, een kantoor dat verhuist', en: 'a full move, a furniture lift, an office to relocate' },
+  toiture: { fr: 'une fuite, un toit plat, des gouttières', nl: 'een lek, een plat dak, dakgoten', en: 'a leak, a flat roof, gutters' },
+}
+
+/**
  * B2B prospection e-mail. Sent only to generic company addresses, always with
  * sender identity and a one-click unsubscribe (Belgian Code of Economic Law,
  * art. XII.13 and Royal Decree of 4 April 2003; the other countries and their
@@ -679,15 +692,16 @@ function prospectOutreach(prospect, { step, demand, waiting = 0 }) {
   const signup = pageUrl(`/pros?s=${encodeURIComponent(prospect.sector)}&r=${encodeURIComponent(prospect.region)}&ref=${encodeURIComponent(prospect.unsubToken.slice(0, 12))}`, lang)
   const rate = `${COMMISSION_BP / 100}`.replace('.', ',')
   // The « au succès » formula, offered next to the usual one: no contact fee, a higher commission.
+  const jobs = PRO_JOBS[prospect.sector]
   const success = lang === 'en' ? `${COMMISSION_SUCCESS_BP / 100}%` : `${COMMISSION_SUCCESS_BP / 100}\u00a0%`
   const T = {
     fr: {
       subject: step === 0 ? `Demandes ${short} à ${region}` : `Relance : ${short} à ${region}`,
       title: step === 0 ? `Des demandes en ${sector} près de chez vous` : 'Je me permets de relancer',
       hello: `Bonjour l’équipe ${prospect.company},`,
-      body0: `YouSeed reçoit des demandes de particuliers, d’entreprises et de communes qui cherchent un professionnel en ${sector}. ${demand > 0 ? `Ce mois-ci, ${demand} demande${demand > 1 ? 's' : ''} sont arrivées pour la région ${region}.` : `Nous ouvrons la région ${region} et cherchons quelques pros de confiance.`}`,
-      body1: `Le principe : vous recevez les demandes qui correspondent à vos services et à votre zone, vous échangez avec le client et lui envoyez votre devis sur YouSeed. Pas d’abonnement : vous payez le contact reçu (les 2 premiers sont offerts) et une commission de ${commissionRate('fr')} seulement si le client accepte votre devis. Ou, si vous préférez, la formule au succès : aucun contact à payer, ${success} seulement quand un client accepte votre devis.`,
-      bodyF: `Je reviens vers vous au sujet des demandes en ${sector} à ${region}. Votre compte est déjà préparé : un clic l’active, et vos 2 premiers contacts sont offerts.`,
+      body0: `YouSeed reçoit des demandes de particuliers, d’entreprises et de communes qui cherchent un professionnel en ${sector}. ${demand > 0 ? `Ce mois-ci, ${demand} demande${demand > 1 ? 's' : ''} sont arrivées pour la région ${region}.` : `Nous ouvrons la région ${region} et cherchons quelques pros de confiance.`}${jobs ? ` Le client décrit son besoin (${jobs.fr}…), et jusqu’à trois pros de sa région lui répondent : pas une foule.` : ''}`,
+      body1: `Le site vient d’être refait : la page pros montre en une minute ce que vous recevez et ce que vous payez. Le principe : vous recevez les demandes qui correspondent à vos services et à votre zone, vous échangez avec le client et lui envoyez votre devis sur YouSeed. Pas d’abonnement : vous payez le contact reçu (les 2 premiers sont offerts) et une commission de ${commissionRate('fr')} seulement si le client accepte votre devis. Ou, si vous préférez, la formule au succès : aucun contact à payer, ${success} seulement quand un client accepte votre devis.`,
+      bodyF: `Je reviens vers vous au sujet des demandes en ${sector} à ${region}. Le site vient d’être refait : la page pros montre en une minute ce que vous recevez et ce que vous payez. Votre compte est déjà préparé : un clic l’active, et vos 2 premiers contacts sont offerts.`,
       cta: 'Recevoir les demandes',
       sign: 'Youssef — Project Lead chez YouSeed',
       unsub: `Vous recevez ce message parce que l’adresse ${prospect.email} est publiée sur le site de votre entreprise. Ne plus recevoir nos e-mails : ${unsubscribe}`,
@@ -696,9 +710,9 @@ function prospectOutreach(prospect, { step, demand, waiting = 0 }) {
       subject: step === 0 ? `Aanvragen ${short} in ${region}` : `Opvolging: ${short} in ${region}`,
       title: step === 0 ? `Aanvragen voor ${sector} in uw buurt` : 'Even een herinnering',
       hello: `Beste team van ${prospect.company},`,
-      body0: `YouSeed ontvangt aanvragen van particulieren, bedrijven en gemeenten die een vakman zoeken voor ${sector}. ${demand > 0 ? `Deze maand kwamen er ${demand} aanvra${demand > 1 ? 'gen' : 'ag'} binnen voor ${region}.` : `We openen de regio ${region} en zoeken enkele betrouwbare vakmensen.`}`,
-      body1: `Het principe: u ontvangt de aanvragen die bij uw diensten en zone passen, u overlegt met de klant en bezorgt uw offerte via YouSeed. Geen abonnement: u betaalt het ontvangen contact (de eerste 2 zijn gratis) en een commissie van ${commissionRate('nl')} alleen als de klant uw offerte aanvaardt. Of, als u dat verkiest, de succesformule: geen contact te betalen, alleen ${success} wanneer een klant uw offerte aanvaardt.`,
-      bodyF: `Ik kom terug op de aanvragen voor ${sector} in ${region}. Uw account staat al klaar: één klik activeert het, en uw eerste 2 contacten zijn gratis.`,
+      body0: `YouSeed ontvangt aanvragen van particulieren, bedrijven en gemeenten die een vakman zoeken voor ${sector}. ${demand > 0 ? `Deze maand kwamen er ${demand} aanvra${demand > 1 ? 'gen' : 'ag'} binnen voor ${region}.` : `We openen de regio ${region} en zoeken enkele betrouwbare vakmensen.`}${jobs ? ` De klant beschrijft wat hij nodig heeft (${jobs.nl}…), en tot drie vakmensen uit zijn regio antwoorden: geen hele menigte.` : ''}`,
+      body1: `De site is net vernieuwd: de pagina voor vakmensen toont in één minuut wat u ontvangt en wat u betaalt. Het principe: u ontvangt de aanvragen die bij uw diensten en zone passen, u overlegt met de klant en bezorgt uw offerte via YouSeed. Geen abonnement: u betaalt het ontvangen contact (de eerste 2 zijn gratis) en een commissie van ${commissionRate('nl')} alleen als de klant uw offerte aanvaardt. Of, als u dat verkiest, de succesformule: geen contact te betalen, alleen ${success} wanneer een klant uw offerte aanvaardt.`,
+      bodyF: `Ik kom terug op de aanvragen voor ${sector} in ${region}. De site is net vernieuwd: de pagina voor vakmensen toont in één minuut wat u ontvangt en wat u betaalt. Uw account staat al klaar: één klik activeert het, en uw eerste 2 contacten zijn gratis.`,
       cta: 'Aanvragen ontvangen',
       sign: 'Youssef — Project Lead bij YouSeed',
       unsub: `U ontvangt dit bericht omdat het adres ${prospect.email} op de website van uw bedrijf staat. Geen e-mails meer ontvangen: ${unsubscribe}`,
@@ -707,9 +721,9 @@ function prospectOutreach(prospect, { step, demand, waiting = 0 }) {
       subject: step === 0 ? `${short} requests in ${region}` : `Follow-up: ${short} in ${region}`,
       title: step === 0 ? `Requests for ${sector} near you` : 'A quick follow-up',
       hello: `Hello ${prospect.company} team,`,
-      body0: `YouSeed receives requests from individuals, companies and municipalities looking for a ${sector} professional. ${demand > 0 ? `This month, ${demand} request${demand > 1 ? 's' : ''} came in for ${region}.` : `We’re opening ${region} and looking for a few trusted pros.`}`,
-      body1: `How it works: you receive the requests that match your services and area, talk to the client and send your quote on YouSeed. No subscription: you pay for each contact received (the first 2 are free) and a ${commissionRate('en')} commission only if the client accepts your quote. Or, if you prefer, the success plan: no contact to pay, only ${success} when a client accepts your quote.`,
-      bodyF: `Following up about ${sector} requests in ${region}. Your account is already prepared: one click switches it on, and your first 2 contacts are free.`,
+      body0: `YouSeed receives requests from individuals, companies and municipalities looking for a ${sector} professional. ${demand > 0 ? `This month, ${demand} request${demand > 1 ? 's' : ''} came in for ${region}.` : `We’re opening ${region} and looking for a few trusted pros.`}${jobs ? ` The client describes the job (${jobs.en}…), and up to three pros from their area answer: not a crowd.` : ''}`,
+      body1: `The site has just been rebuilt: the pros page shows in one minute what you get and what you pay. How it works: you receive the requests that match your services and area, talk to the client and send your quote on YouSeed. No subscription: you pay for each contact received (the first 2 are free) and a ${commissionRate('en')} commission only if the client accepts your quote. Or, if you prefer, the success plan: no contact to pay, only ${success} when a client accepts your quote.`,
+      bodyF: `Following up about ${sector} requests in ${region}. The site has just been rebuilt: the pros page shows in one minute what you get and what you pay. Your account is already prepared: one click switches it on, and your first 2 contacts are free.`,
       cta: 'Get the requests',
       sign: 'Youssef — Project Lead at YouSeed',
       unsub: `You’re receiving this because ${prospect.email} is published on your company website. Stop receiving our emails: ${unsubscribe}`,
