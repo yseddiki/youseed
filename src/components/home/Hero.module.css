@@ -54,116 +54,95 @@
   font-size: 0.95rem;
 }
 
-.num {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 0.8rem;
+/* Six trades as pictures: the photo says the job before the word does. Missing photo = the packet colour. */
+.tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
 
-.sectors {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.sector {
+.tile {
   position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 6px 15px;
-  font-size: 0.98rem;
-  border-radius: var(--radius-seed);
-  border: 2px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: var(--radius-field);
+  overflow: hidden;
+  background: var(--paper);
+  border: 1.5px solid var(--line-strong);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.15s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+
+.tile:hover,
+.tile:focus-visible {
+  border-color: var(--ink);
+  box-shadow: var(--shadow-lift);
+}
+
+.tilePhoto {
+  display: block;
+  aspect-ratio: 16 / 10;
+  background-color: var(--packet, var(--air-deep));
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.4s var(--ease-out);
+}
+
+.tile[data-packet='leaf'] {
+  --packet: var(--leaf);
+}
+
+.tile[data-packet='pollen'] {
+  --packet: var(--pollen);
+}
+
+.tile[data-packet='indigo'] {
+  --packet: var(--indigo);
+}
+
+.tile:hover .tilePhoto {
+  transform: scale(1.04);
+}
+
+.tileName {
+  position: relative;
+  padding: 9px 12px 10px;
   background: var(--paper);
   font-weight: 700;
-  cursor: pointer;
-}
-
-.sector input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.sector:has(input:focus-visible) {
-  outline: var(--focus);
-  outline-offset: 3px;
-}
-
-.sector:has(input:checked)[data-packet='leaf'] {
-  background: var(--leaf);
-  color: var(--ink);
-}
-
-.sector:has(input:checked)[data-packet='pollen'] {
-  background: var(--pollen);
-}
-
-.sector:has(input:checked)[data-packet='indigo'] {
-  background: var(--indigo);
-  color: #fff;
-}
-
-.needs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.need {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 38px;
-  padding: 6px 14px;
-  border-radius: var(--radius-seed);
-  border: 1.5px solid var(--line-strong);
-  background: var(--air);
   font-size: 0.95rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.need input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.need:hover {
-  border-color: var(--ink);
-}
-
-.need:has(input:focus-visible) {
-  outline: var(--focus);
-  outline-offset: 3px;
-}
-
-.need:has(input:checked) {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  line-height: 1.2;
+  hyphens: auto;
+  overflow-wrap: anywhere;
 }
 
 .go {
-  /* Stays in sight while the choices scroll: the action is never below the fold. */
-  position: sticky;
-  bottom: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   flex-wrap: wrap;
-  gap: 12px 18px;
-  margin: 0 calc(-1 * clamp(18px, 2.4vw, 26px)) calc(-1 * clamp(18px, 2.4vw, 26px));
-  padding: 14px clamp(18px, 2.4vw, 26px);
-  background: var(--paper);
-  border-top: 2px solid var(--ink);
-  border-radius: 0 0 calc(var(--radius-packet) - 2px) calc(var(--radius-packet) - 2px);
+  gap: 12px;
+}
+
+.other {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.otherLabel {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.other select {
+  min-height: 54px;
+  border-radius: var(--radius-field);
 }
 
 .cta {
@@ -458,6 +437,11 @@
   .tag {
     animation: fade 0.4s ease-out forwards;
   }
+
+  .tile,
+  .tilePhoto {
+    transition: none;
+  }
 }
 
 @media (max-width: 960px) {
@@ -529,6 +513,20 @@
   .tag[data-spot='2'] {
     right: 0;
     top: 84px;
+  }
+
+  /* Three across on a phone, so the six trades and the action fit near the first screen. */
+  .tiles {
+    gap: 8px;
+  }
+
+  .tilePhoto {
+    aspect-ratio: 4 / 3;
+  }
+
+  .tileName {
+    padding: 6px 8px 7px;
+    font-size: 0.8rem;
   }
 
   .cta {

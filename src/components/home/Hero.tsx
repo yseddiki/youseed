@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { SECTORS } from '../../data/sectors'
 import { useI18n } from '../../i18n/useI18n'
 import styles from './Hero.module.css'
@@ -16,19 +16,19 @@ const SHOOTS = [
   { d: 'M220 396 C 245 350, 292 340, 326 306', at: '326 306', turn: 44, tone: 'leaf' },
 ] as const
 const ROOTS = ['M200 466 C 176 470, 150 468, 128 478', 'M240 462 C 264 466, 290 464, 312 474']
+/** Six trades shown as pictures on the first screen; the other nine are in the list next to them. */
+const FEATURED = ['plomberie', 'chauffagiste', 'toiture', 'electricite', 'pompe-a-chaleur', 'demenagement'] as const
+
 const LEAF = 'M0 0 C -30 -16, -34 -58, 0 -88 C 34 -58, 30 -16, 0 0 Z'
 
 export function Hero() {
   const { t, tr } = useI18n()
   const navigate = useNavigate()
   const [sector, setSector] = useState('')
-  const [service, setService] = useState('')
-  const current = SECTORS.find((s) => s.slug === sector)
 
   function onSubmit(event: FormEvent) {
     event.preventDefault()
     const params = new URLSearchParams(sector ? { s: sector } : {})
-    if (service) params.set('sv', service)
     navigate(`/demande?${params.toString()}`)
   }
 
@@ -41,58 +41,44 @@ export function Hero() {
 
           <form className={styles.form} onSubmit={onSubmit}>
             <fieldset className={styles.step}>
-              <legend className={styles.legend}>
-                <span className={styles.num} aria-hidden="true">
-                  1
-                </span>
-                {t.hero.sectorLegend}
-              </legend>
-              <div className={styles.sectors}>
-                {SECTORS.map((s) => (
-                  <label key={s.slug} className={styles.sector} data-packet={s.packet}>
-                    <input
-                      type="radio"
-                      name="sector"
-                      value={s.slug}
-                      checked={sector === s.slug}
-                      onChange={() => {
-                        setSector(s.slug)
-                        setService('')
-                      }}
-                    />
-                    {tr(s.short)}
-                  </label>
-                ))}
-              </div>
+              <legend className={styles.legend}>{t.hero.sectorLegend}</legend>
+              {/* The most asked trades as pictures: one tap opens the form already set on the trade. */}
+              <ul className={styles.tiles}>
+                {FEATURED.map((slug) => {
+                  const s = SECTORS.find((x) => x.slug === slug)
+                  if (!s) return null
+                  return (
+                    <li key={slug}>
+                      <Link to={`/demande?s=${slug}`} className={styles.tile} data-packet={s.packet}>
+                        <span className={styles.tilePhoto} style={{ backgroundImage: `url(/photos/metiers/${slug}.jpg)` }} aria-hidden="true" />
+                        <span className={styles.tileName}>{tr(s.short)}</span>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
             </fieldset>
-            {current && (
-            <fieldset className={styles.step}>
-              <legend className={styles.legend}>
-                <span className={styles.num} aria-hidden="true">
-                  2
-                </span>
-                {t.hero.needLegend}
-              </legend>
-              <div className={styles.needs}>
-                {current.services.map((s) => (
-                  <label key={s.key} className={styles.need}>
-                    <input type="radio" name="service" value={s.key} checked={service === s.key} onChange={() => setService(s.key)} />
-                    {tr(s.label)}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            )}
             <div className={styles.go}>
+              <label className={styles.other}>
+                <span className={styles.otherLabel}>{t.hero.otherTrade}</span>
+                <select value={sector} onChange={(e) => setSector(e.target.value)}>
+                  <option value="">{t.hero.chooseTrade}</option>
+                  {SECTORS.map((s) => (
+                    <option key={s.slug} value={s.slug}>
+                      {tr(s.short)}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <button type="submit" className={`btn btn-pollen ${styles.cta}`}>
                 {t.hero.cta}
               </button>
-              <ul className={styles.checks}>
-                {t.boost.checks.map((c) => (
-                  <li key={c}>{c}</li>
-                ))}
-              </ul>
             </div>
+            <ul className={styles.checks}>
+              {t.boost.checks.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
           </form>
         </div>
 

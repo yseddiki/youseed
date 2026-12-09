@@ -40,9 +40,63 @@
   font-weight: 500;
 }
 
+/* With a photo: the picture fills the left of the packet, the text and the action share the right. */
+.packet[data-image] {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  grid-template-areas: 'photo copy' 'photo action';
+  align-items: start;
+  gap: 18px 40px;
+  padding: 0 clamp(28px, 5vw, 52px) 0 0;
+  overflow: hidden;
+}
+
+.packet[data-image] .copy {
+  grid-area: copy;
+  align-self: end;
+  padding-top: clamp(28px, 4vw, 44px);
+}
+
+.packet[data-image] .action {
+  grid-area: action;
+  padding-bottom: clamp(28px, 4vw, 44px);
+}
+
+.photo {
+  grid-area: photo;
+  align-self: stretch;
+  min-height: 280px;
+  background-color: var(--pollen);
+  background-size: cover;
+  background-position: center;
+  border-right: 2px solid var(--ink);
+}
+
 @media (max-width: 820px) {
   .packet {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .packet[data-image] {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'photo' 'copy' 'action';
+    padding: 0 0 clamp(24px, 5vw, 36px);
+  }
+
+  .packet[data-image] .copy,
+  .packet[data-image] .action {
+    padding: 0 clamp(22px, 5vw, 36px);
+  }
+
+  .packet[data-image] .copy {
+    padding-top: 6px;
+  }
+
+  .photo {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+    border-right: 0;
+    border-bottom: 2px solid var(--ink);
   }
 }

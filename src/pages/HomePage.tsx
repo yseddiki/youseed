@@ -95,6 +95,7 @@ export function HomePage() {
             </Link>
           </div>
           <div className={styles.prices}>
+            <span className={styles.prosPhoto} aria-hidden="true" />
             <p className={styles.priceFrom}>{t.prosBand.from}</p>
             <p className={styles.priceBig}>
               {euros(cheapest, locale)} <span>{t.prosBand.perLead}</span>
@@ -114,7 +115,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <ClosingCta title={t.closing.title} lead={t.closing.lead} cta={t.hero.cta} to="/demande" note={t.closing.note} />
+      <ClosingCta title={t.closing.title} lead={t.closing.lead} cta={t.hero.cta} to="/demande" note={t.closing.note} image="/photos/confiance/poignee-de-main.jpg" />
 
       <StickyCta />
     </>

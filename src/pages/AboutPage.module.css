@@ -198,3 +198,20 @@
     justify-items: start;
   }
 }
+
+/* A pro at a client's kitchen table, going through the work: what a request turns into. */
+.introPhoto {
+  display: block;
+  margin-top: clamp(24px, 4vw, 40px);
+  aspect-ratio: 21 / 9;
+  border-radius: var(--radius-packet);
+  border: 2px solid var(--ink);
+  background: var(--air-deep) url(/photos/confiance/chez-le-client.jpg) center / cover no-repeat;
+  box-shadow: var(--shadow-rest);
+}
+
+@media (max-width: 560px) {
+  .introPhoto {
+    aspect-ratio: 4 / 3;
+  }
+}

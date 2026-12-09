@@ -19,6 +19,7 @@ export function AboutPage() {
         <div className="wrap">
           <h1 className={styles.title}>{a.title}</h1>
           <p className="lead">{a.lead}</p>
+          <span className={styles.introPhoto} aria-hidden="true" />
         </div>
       </section>
 
