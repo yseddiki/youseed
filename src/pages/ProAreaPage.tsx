@@ -174,7 +174,7 @@ function Profile({ partner, session, onDone }: { partner: Partner; session: stri
   }
 
   return (
-    <form className={`${form.card} ${styles.profile}`} onSubmit={onSubmit}>
+    <form id="profile" className={`${form.card} ${styles.profile}`} onSubmit={onSubmit}>
       <div>
         <h2>{t.proArea.confirmTitle}</h2>
         <p className="muted">{t.proArea.confirmLead}</p>
@@ -357,6 +357,7 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
   const { partner, leads } = me
   const commissionDue = partner.commissionDueCents ?? 0
   return (
+    <div className={styles.sheet}>
     <div className={`wrap ${form.page} ${styles.dash}`}>
       <div className={styles.head}>
         <div>
@@ -367,6 +368,47 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
           {t.proArea.logout}
         </button>
       </div>
+
+      {/* The title block of a plan: one frame, one cell per figure, the status last. */}
+      <dl className={styles.cartouche}>
+        <div>
+          <dt>{t.proArea.balance}</dt>
+          <dd>
+            <strong>{euros(partner.balanceCents, locale)}</strong>
+            {partner.freeLeads > 0 && <em>{t.proArea.freeLeads(partner.freeLeads)}</em>}
+          </dd>
+        </div>
+        <div>
+          <dt>{t.proArea.received}</dt>
+          <dd>
+            <strong>{partner.leadsReceived}</strong>
+          </dd>
+        </div>
+        {commissionDue > 0 && (
+          <div data-tone={partner.commissionBlocked ? 'alert' : undefined}>
+            <dt>{t.proArea.commissionTile}</dt>
+            <dd>
+              <strong>{euros(commissionDue, locale)}</strong>
+            </dd>
+          </div>
+        )}
+        <div data-tone={partner.paused ? 'off' : 'on'}>
+          <dt>{t.proArea.status}</dt>
+          <dd>
+            <strong className={styles.status}>{partner.paused ? t.proArea.paused : t.proArea.active}</strong>
+            <button type="button" className="btn btn-ghost btn-small" disabled={busy} onClick={() => post('/pros/settings', { paused: !partner.paused })}>
+              {partner.paused ? t.proArea.resume : t.proArea.pause}
+            </button>
+          </dd>
+        </div>
+      </dl>
+
+      <nav className={styles.jump} aria-label={t.proArea.jumpLabel}>
+        <a href="#market">{t.proArea.marketTitle}</a>
+        <a href="#leads-block">{t.proArea.leadsTitle}</a>
+        <a href="#topup-block">{t.proArea.topUp}</a>
+        <a href="#zones-block">{t.proArea.settingsTitle}</a>
+      </nav>
 
       {paid && <p className="notice notice-ok">{t.proArea.paidThanks}</p>}
       {partner.profileComplete === false && <Profile partner={partner} session={session} onDone={load} />}
@@ -380,51 +422,6 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
           {error}
         </p>
       )}
-
-      <div className={styles.tiles}>
-        <div className={styles.tile} data-tone="pollen">
-          <span>{t.proArea.balance}</span>
-          <strong>{euros(partner.balanceCents, locale)}</strong>
-          {partner.freeLeads > 0 && <em>{t.proArea.freeLeads(partner.freeLeads)}</em>}
-        </div>
-        <div className={styles.tile}>
-          <span>{t.proArea.received}</span>
-          <strong>{partner.leadsReceived}</strong>
-        </div>
-        {commissionDue > 0 && (
-          <div className={styles.tile} data-tone={partner.commissionBlocked ? 'alert' : undefined}>
-            <span>{t.proArea.commissionTile}</span>
-            <strong>{euros(commissionDue, locale)}</strong>
-          </div>
-        )}
-        <div className={styles.tile} data-tone={partner.paused ? 'off' : 'leaf'}>
-          <span>{t.proArea.status}</span>
-          <strong>{partner.paused ? t.proArea.paused : t.proArea.active}</strong>
-          <button type="button" className="btn btn-light btn-small" disabled={busy} onClick={() => post('/pros/settings', { paused: !partner.paused })}>
-            {partner.paused ? t.proArea.resume : t.proArea.pause}
-          </button>
-        </div>
-      </div>
-
-      <section className={styles.block} aria-labelledby="topup">
-        <h2 id="topup">{t.proArea.topUp}</h2>
-        <div className={styles.packRow}>
-          {PACKS.map((p) => (
-            <button key={p.id} type="button" className={styles.packBtn} disabled={busy} onClick={() => checkout('/pros/checkout', { pack: p.id })}>
-              <strong>{euros(p.payCents, locale)}</strong>
-              <span>
-                {t.prosPage.get} {euros(p.creditCents, locale)}
-              </span>
-            </button>
-          ))}
-          {partner.testPack && (
-            <button type="button" className={styles.packBtn} disabled={busy} onClick={() => checkout('/pros/checkout', { pack: TEST_PACK.id })}>
-              <strong>{euros(TEST_PACK.payCents, locale)}</strong>
-              <span>{t.proArea.testPack}</span>
-            </button>
-          )}
-        </div>
-      </section>
 
       <section className={styles.block} aria-labelledby="market-title" id="market">
         <h2 id="market-title">{t.proArea.marketTitle}</h2>
@@ -446,7 +443,7 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
                     {r.budget ? ` · ${r.budget}` : ''}
                   </span>
                 </div>
-                {r.description && <p className={styles.marketText}>{r.description}</p>}
+                {r.description && r.description !== r.title && <p className={styles.marketText}>{r.description}</p>}
                 {(r.photoCount ?? 0) > 0 && <p className="muted">{t.proArea.photoCount(r.photoCount ?? 0)}</p>}
                 <div className={styles.marketFoot}>
                   <span className="muted">
@@ -464,13 +461,18 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
                     {r.priceCents ? t.proArea.takePrice(euros(r.priceCents, locale)) : t.proArea.takeFree}
                   </button>
                 </div>
+                {partner.profileComplete === false && (
+                  <p className={styles.hint}>
+                    <a href="#profile">{t.proArea.takeNeedsProfile}</a>
+                  </p>
+                )}
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      <section className={styles.block} aria-labelledby="leads">
+      <section className={styles.block} aria-labelledby="leads" id="leads-block">
         <h2 id="leads">{t.proArea.leadsTitle}</h2>
         {leads.length === 0 ? (
           <p className={styles.empty}>{t.proArea.empty}</p>
@@ -495,7 +497,27 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
         )}
       </section>
 
-      <section className={styles.block} aria-labelledby="zones">
+      <section className={styles.block} aria-labelledby="topup" id="topup-block">
+        <h2 id="topup">{t.proArea.topUp}</h2>
+        <div className={styles.packRow}>
+          {PACKS.map((p) => (
+            <button key={p.id} type="button" className={styles.packBtn} disabled={busy} onClick={() => checkout('/pros/checkout', { pack: p.id })}>
+              <strong>{euros(p.payCents, locale)}</strong>
+              <span>
+                {t.prosPage.get} {euros(p.creditCents, locale)}
+              </span>
+            </button>
+          ))}
+          {partner.testPack && (
+            <button type="button" className={styles.packBtn} disabled={busy} onClick={() => checkout('/pros/checkout', { pack: TEST_PACK.id })}>
+              <strong>{euros(TEST_PACK.payCents, locale)}</strong>
+              <span>{t.proArea.testPack}</span>
+            </button>
+          )}
+        </div>
+      </section>
+
+      <section className={styles.block} aria-labelledby="zones" id="zones-block">
         <h2 id="zones">{t.proArea.settingsTitle}</h2>
         <fieldset>
           <legend className="legend">{t.prosPage.sectors}</legend>
@@ -581,6 +603,7 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
           </span>
         </label>
       </section>
+    </div>
     </div>
   )
 }

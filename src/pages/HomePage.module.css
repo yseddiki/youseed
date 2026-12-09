@@ -291,5 +291,5 @@
   display: block;
   margin: -28px -28px 16px;
   aspect-ratio: 16 / 9;
-  background: var(--air-deep) url(/photos/confiance/pro-telephone.jpg) center / cover no-repeat;
+  background: var(--air-deep) url(/photos/confiance/pro-telephone.webp) center / cover no-repeat;
 }

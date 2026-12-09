@@ -6,6 +6,7 @@ import { REGIONS, REQUESTER_TYPES, SECTORS, TIMINGS, euros, findSector, guessCou
 import { API, ApiError, apiPost, errorText } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
+import { Planting } from '../components/client/Planting'
 import styles from './FormPage.module.css'
 
 interface Form {
@@ -80,6 +81,16 @@ export function RequestPage() {
     track(step === 1 ? 'open' : `step${step}`)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step])
+
+  // On a phone « Continuer » sits at the bottom of the card: bring the next step, and the result, back into view.
+  const cardTop = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    const card = cardTop.current
+    if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start' })
+  }, [step])
+  useEffect(() => {
+    if (matched !== null || pay) window.scrollTo({ top: 0 })
+  }, [matched, pay])
 
   function set<K extends keyof Form>(key: K, value: Form[K]) {
     setForm((f) => ({ ...f, [key]: value }))
@@ -193,6 +204,12 @@ export function RequestPage() {
         <div className={`${styles.card} ${styles.narrow}`}>
           <div className={styles.done} role="status">
             <h2>{t.request.doneTitle}</h2>
+            {/* Reaching this screen means nothing was paid: the request is free for this client. */}
+            <Planting
+              steps={form.requesterType === 'particulier' ? t.request.plant.steps : t.request.plant.stepsFormal}
+              free={form.requesterType === 'particulier' ? t.request.plant.free : t.request.plant.freeFormal}
+              label={t.request.plant.label}
+            />
             <p className="lead">{matched > 0 ? t.request.doneMatched(matched) : t.request.doneWaiting}</p>
             <Link to="/" className="btn btn-ghost">
               {t.request.another}
@@ -212,7 +229,7 @@ export function RequestPage() {
           <p className="lead">{t.hero.lead}</p>
         </div>
 
-        <form className={`${styles.card} ${styles.requestForm}`} onSubmit={next} noValidate={false}>
+        <form ref={cardTop} className={`${styles.card} ${styles.requestForm}`} onSubmit={next} noValidate={false}>
           {params.get('unpaid') === '1' && <p className="notice notice-error">{t.request.pay.cancelled}</p>}
           {/* The three steps named on top of the card, the current one inked: the visitor always knows where they are. */}
           <ol className={styles.stepper} aria-label={t.request.stepOf(step, TOTAL)}>
@@ -238,7 +255,7 @@ export function RequestPage() {
                   {SECTORS.map((s) => (
                     <label key={s.slug} className={`chip ${styles.tradeChip}`}>
                       <input type="radio" name="sector" checked={form.sector === s.slug} onChange={() => setForm((f) => ({ ...f, sector: s.slug, services: [], details: {} }))} />
-                      <span className={styles.tradeThumb} style={{ backgroundImage: `url(/photos/metiers/${s.slug}.jpg)` }} aria-hidden="true" />
+                      <span className={styles.tradeThumb} style={{ backgroundImage: `url(/photos/metiers/${s.slug}-s.webp)` }} aria-hidden="true" />
                       {tr(s.short)}
                     </label>
                   ))}

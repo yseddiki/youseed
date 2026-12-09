@@ -3,8 +3,8 @@
 .figure {
   margin: 0;
   padding: 12px;
-  background: var(--air);
-  border: 1.5px solid var(--ink);
+  background: var(--grid), var(--air);
+  border: var(--card-border);
   border-radius: var(--radius-packet);
 }
 

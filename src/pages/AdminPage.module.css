@@ -14,6 +14,22 @@
 
 /* ── Shell: navigation on the left, the view on the right ───────────────── */
 
+/* Plan world (DESIGN.md): drawing paper and its grid behind the top of every view. */
+.ground {
+  position: relative;
+  isolation: isolate;
+}
+
+.ground::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 360px;
+  z-index: -1;
+  background: var(--grid), var(--air);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
 .shell {
   width: 100%;
   max-width: 1480px;
@@ -204,9 +220,11 @@ button.tile:hover {
   width: 100%;
   border-collapse: collapse;
   background: var(--paper);
-  border-radius: var(--radius-field);
+  border-radius: var(--radius-packet);
   overflow: hidden;
   font-size: 0.92rem;
+  /* A fine frame like every card (a border would not follow the rounded corners of a collapsed table). */
+  box-shadow: 0 0 0 1px var(--line-strong), var(--shadow-rest);
 }
 
 .table th,
@@ -220,6 +238,13 @@ button.tile:hover {
 .table th {
   background: var(--air);
   font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--ink-faint);
+  border-bottom-color: var(--line-strong);
+}
+
+.table tbody tr:hover td {
+  background: color-mix(in srgb, var(--air) 70%, var(--paper));
 }
 
 .rowLink {
@@ -334,28 +359,31 @@ button.tile:hover {
   gap: 8px;
   padding: 12px 10px;
   background: var(--paper);
-  border: 1.5px solid var(--line);
-  border-top: 5px solid var(--line-strong);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-field);
   min-height: 160px;
+  /* The stage's colour as a band inside the frame, so it follows the rounded corners. */
+  --stage: var(--line-strong);
+  box-shadow: inset 0 5px 0 var(--stage);
+  padding-top: 17px;
 }
 
 .column[data-stage='contacted'],
 .column[data-stage='signed_up'] {
-  border-top-color: var(--pollen);
+  --stage: var(--pollen);
 }
 
 .column[data-stage='replied'] {
-  border-top-color: var(--bloom);
+  --stage: var(--bloom);
 }
 
 .column[data-stage='active'],
 .column[data-stage='request'] {
-  border-top-color: var(--leaf);
+  --stage: var(--leaf);
 }
 
 .column[data-stage='customer'] {
-  border-top-color: var(--indigo);
+  --stage: var(--indigo);
 }
 
 /* Two classes: must win over `.stack h2`. */
@@ -725,7 +753,7 @@ button.tile:hover {
   gap: 4px;
   padding: 4px;
   background: var(--paper);
-  border: 2px solid var(--ink);
+  border: var(--card-border);
   border-radius: var(--radius-seed);
 }
 
@@ -827,8 +855,9 @@ button.tile:hover {
   gap: 2px;
   padding: 18px 20px;
   background: var(--paper);
-  border: 2px solid var(--ink);
+  border: var(--card-border);
   border-radius: var(--radius-packet);
+  box-shadow: var(--shadow-rest);
 }
 
 .kpi span {
@@ -863,7 +892,8 @@ button.tile:hover {
   padding: 22px 24px;
   background: var(--paper);
   border-radius: var(--radius-packet);
-  border: 1.5px solid var(--line-strong);
+  border: var(--card-border);
+  box-shadow: var(--shadow-rest);
 }
 
 .stack .panel h2 {
@@ -927,7 +957,7 @@ button.tile:hover {
   gap: 10px;
   padding: 6px 8px 6px 10px;
   background: var(--paper);
-  border: 2px solid var(--ink);
+  border: var(--card-border);
   border-radius: var(--radius-seed);
 }
 
@@ -944,7 +974,7 @@ button.tile:hover {
 .map {
   margin: 0;
   background: color-mix(in srgb, var(--indigo) 7%, var(--air));
-  border: 2px solid var(--ink);
+  border: var(--card-border);
   border-radius: var(--radius-packet);
   overflow: hidden;
 }
@@ -1020,7 +1050,7 @@ button.tile:hover {
   gap: 8px 18px;
   padding: 12px 18px;
   background: var(--paper);
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--line-strong);
   font-size: 0.9rem;
 }
 

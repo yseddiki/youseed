@@ -1,6 +1,6 @@
 // Writes one HTML file per public page (dist/<path>/index.html), rendered in French at build time, so that search
 // engines and link previews read each page without running JavaScript. Pages come from public/sitemap.xml.
-// The browser still renders the page itself (createRoot), in the visitor's language.
+// A French visitor's browser hydrates it (hydrateRoot); in another language the app renders the page itself.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -57,7 +57,9 @@ for (const p of paths) {
   // until the app has drawn the right one.
   const guard = `<script>if(location.pathname.replace(/\\/$/,'')!==${JSON.stringify(p.replace(/\/$/, ''))})document.documentElement.setAttribute('data-spa','')</script><style>[data-spa] [data-prerendered]{display:none}</style>`
   html = html.replace('</head>', `    ${guard}\n  </head>`)
-  html = html.replace('<div id="root"></div>', `<div id="root"><div data-prerendered>${out.html}</div></div>`)
+  // The browser hydrates this markup when the visitor reads French (src/main.tsx): it is kept as is, so the page is
+  // usable as soon as the HTML arrives. In another language, or at another address, the app draws the page itself.
+  html = html.replace('<div id="root"></div>', `<div id="root" data-prerendered>${out.html}</div>`)
   const file = p === '/' ? path.join(dist, 'index.html') : path.join(dist, p, 'index.html')
   fs.mkdirSync(path.dirname(file), { recursive: true })
   fs.writeFileSync(file, html)

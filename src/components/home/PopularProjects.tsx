@@ -49,7 +49,7 @@ export function PopularProjects() {
                 <Link to={to} className={styles.link}>
                   <span className={styles.photo} aria-hidden="true">
                     <ProjectArt id={p.id} />
-                    <span className={styles.shot} style={{ backgroundImage: `url(${p.id === 'sapin' ? '/photos/projets/sapin.jpg' : `/photos/metiers/${p.sector}.jpg`})` }} />
+                    <span className={styles.shot} style={{ backgroundImage: `url(${p.id === 'sapin' ? '/photos/projets/sapin-s.webp' : `/photos/metiers/${p.sector}-s.webp`})` }} />
                     <span className={styles.trade}>{tr(sector.short)}</span>
                   </span>
                   <span className={styles.body}>

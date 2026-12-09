@@ -37,7 +37,7 @@ export function BusinessPage() {
               <span className={styles.note}>{b.note}</span>
             </div>
           </div>
-          <img className={styles.introPhoto} src="/photos/metiers/nettoyage.jpg" alt="" width={1152} height={720} fetchPriority="high" />
+          <img className={styles.introPhoto} src="/photos/metiers/nettoyage.webp" srcSet="/photos/metiers/nettoyage-s.webp 480w, /photos/metiers/nettoyage.webp 1152w" sizes="(max-width: 760px) 100vw, 50vw" alt="" width={1152} height={720} fetchPriority="high" />
         </div>
       </section>
 

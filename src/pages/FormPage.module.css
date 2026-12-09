@@ -199,6 +199,7 @@
 
 .requestForm {
   grid-area: form;
+  scroll-margin-top: 88px; /* under the sticky header */
 }
 
 .requestSteps {

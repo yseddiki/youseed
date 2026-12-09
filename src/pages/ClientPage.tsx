@@ -110,7 +110,7 @@ export function ClientPage() {
     setNotice('')
     try {
       const { replaced } = await apiPost<{ replaced: boolean }>('/client/replace', { t: token, matchId })
-      const said = data?.request.formal ? formalClientArea[locale] : t.clientArea
+      const said = data?.request.formal ? formalClientArea(locale, t) : t.clientArea
       setNotice(replaced ? said.replaced : said.replaceLater)
       load()
       return true
@@ -158,7 +158,7 @@ export function ClientPage() {
   const { request, pros } = data
   const plants = data.plants ?? []
   // A company, a property manager or a municipality reads the same page, addressed formally.
-  const c = request.formal ? formalClientArea[locale] : t.clientArea
+  const c = request.formal ? formalClientArea(locale, t) : t.clientArea
   const quotes = pros.filter((p) => p.thread.quote).length
   const pending = pros.filter((p) => p.thread.state === 'open' && p.thread.quote?.status === 'pending').length
   // Four moments, ticked as they happen; the sentence under them says what is expected of the client now.
@@ -177,6 +177,7 @@ export function ClientPage() {
   const region = REGIONS.find((r) => r.slug === request.region)
 
   return (
+    <div className={styles.sheet}>
     <div className={`wrap ${form.page}`}>
      <div className={styles.page}>
       <header className={styles.head}>
@@ -200,6 +201,28 @@ export function ClientPage() {
             labels={{ title: c.photosTitle, hint: request.decided ? undefined : c.photosHint, add: c.photosAdd, remove: c.photosRemove, photo: c.photoN, failed: c.photosFailed }}
           />
         )}
+      </section>
+
+      {/* Beside the conversation on a wide screen (sticky), above it on a phone: where things stand, the map, the prices. */}
+      <aside className={styles.aside}>
+      <section className={styles.journey} aria-label={c.journeyLabel}>
+        <ol className={styles.track}>
+          {c.journey.map((label, i) => (
+            <li key={label} className={styles.stage} data-done={reached[i]} aria-current={i === current ? 'step' : undefined}>
+              <span className={styles.mark} aria-hidden="true">
+                {reached[i] ? '✓' : i + 1}
+              </span>
+              <span>
+                {label}
+                {counts[i] && <strong> {counts[i]}</strong>}
+              </span>
+            </li>
+          ))}
+        </ol>
+        <div className={styles.now} role="status">
+          <strong>{c.nowTitle}</strong>
+          <p>{now}</p>
+        </div>
       </section>
 
       {/* The client's map: the seed in their zone and a root to each pro, whatever the stage. */}
@@ -242,6 +265,8 @@ export function ClientPage() {
         </section>
       )}
 
+      </aside>
+
       {request.dead && (
         <section className="notice">
           <p>{c.dead}</p>
@@ -250,26 +275,6 @@ export function ClientPage() {
           </Link>
         </section>
       )}
-
-      <section className={styles.journey} aria-label={c.journeyLabel}>
-        <ol className={styles.track}>
-          {c.journey.map((label, i) => (
-            <li key={label} className={styles.stage} data-done={reached[i]} aria-current={i === current ? 'step' : undefined}>
-              <span className={styles.mark} aria-hidden="true">
-                {reached[i] ? '✓' : i + 1}
-              </span>
-              <span>
-                {label}
-                {counts[i] && <strong> {counts[i]}</strong>}
-              </span>
-            </li>
-          ))}
-        </ol>
-        <div className={styles.now} role="status">
-          <strong>{c.nowTitle}</strong>
-          <p>{now}</p>
-        </div>
-      </section>
 
       {error && (
         <p className="notice notice-error" role="alert">
@@ -334,6 +339,7 @@ export function ClientPage() {
         </Link>
       </section>
      </div>
+    </div>
     </div>
   )
 }
@@ -561,7 +567,7 @@ function ProBlock({ pro, c, busy, confirming, onConfirm, onMessage, onDecide, on
 /** The paid AI price analysis: the offer (with the immediate-delivery box), the wait, then the text. */
 function Analysis({ analysis, formalVoice, token }: { analysis: NonNullable<ClientData['request']['analysis']>; formalVoice: boolean; token: string }) {
   const { t, locale } = useI18n()
-  const a = (formalVoice ? formalClientArea[locale] : t.clientArea).analysis
+  const a = (formalVoice ? formalClientArea(locale, t) : t.clientArea).analysis
   const [waiver, setWaiver] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')

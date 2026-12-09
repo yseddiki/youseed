@@ -12,7 +12,7 @@ export function SectorPacket({ sector }: { sector: Sector }) {
   return (
     <Link to={`/secteurs/${sector.slug}`} className={styles.row}>
       <span className={styles.thumb} data-packet={sector.packet} aria-hidden="true">
-        <span style={{ backgroundImage: `url(/photos/metiers/${sector.slug}.jpg)` }} />
+        <span style={{ backgroundImage: `url(/photos/metiers/${sector.slug}-s.webp)` }} />
       </span>
       <span className={styles.name}>{tr(sector.short)}</span>
       <span className={styles.ticket}>{tr(sector.ticket)}</span>

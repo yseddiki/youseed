@@ -108,6 +108,7 @@ function Workspace({ adminKey, logout }: { adminKey: string; logout: () => void 
   const title = NAV.flatMap((group) => group.items).find(([id]) => id === view.id)?.[1] ?? ''
 
   return (
+    <div className={styles.ground}>
     <div className={styles.shell}>
       <nav className={styles.nav} aria-label="Pilotage">
         {NAV.map((group) => (
@@ -134,6 +135,7 @@ function Workspace({ adminKey, logout }: { adminKey: string; logout: () => void 
       </div>
 
       {contact && <ContactDrawer key={contact} email={contact} adminKey={adminKey} onExpired={logout} onClose={closeContact} onChanged={changed} />}
+    </div>
     </div>
   )
 }

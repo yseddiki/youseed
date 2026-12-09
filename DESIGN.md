@@ -77,15 +77,23 @@ encadrés noirs épais, les dégradés.
 
 ## Imagery
 
-- Photos : `public/photos/metiers/<slug>.jpg` (une par métier), `public/photos/projets/sapin.jpg`,
+- Photos : `public/photos/metiers/<slug>.jpg` (une par métier ; à l'écran, toujours `<slug>.webp` ou la vignette `<slug>-s.webp`), `public/photos/projets/sapin.jpg`,
   `public/photos/confiance/*.jpg`. Générées par IA (ElevenLabs, décembre 2026), photo documentaire, lumière du jour,
   un objet jaune dans le cadre, visages de dos ou flous, 1152 × 720. Ni logo, ni nom, ni texte lisible ; jamais
   présentées comme de vrais clients ou pros. La section « fondateur » attend la vraie photo de Youssef.
 
 ## Motion
 
-- Un seul moment : les trois marques « Devis reçu » apparaissent sur la planche (flou → net, ease-out). Survol :
+- Un seul moment : les trois marques « Devis reçu » apparaissent sur la planche (flou → net, ease-out). Après l'envoi d'une demande : la graine tombe sur le plan, germe, et trois racines vont vers trois pros anonymes (`components/client/Planting.tsx`, environ 3 s, une fois), avec « Gratuit pour toi » quand la demande n'a rien coûté. Survol :
   ombre qui s'élève, photo qui zoome de 3–4 %. Bouton pressé : 0,97. Tout respecte `prefers-reduced-motion`.
+
+## Espaces connectés
+
+- Espace pro, page du client, admin : même papier quadrillé derrière le titre, cartes à filet fin. Les chiffres du
+  pro se lisent dans un cartouche (un cadre, une case par chiffre, l'état en dernier), pas dans des blocs colorés ;
+  chaque section est une planche numérotée (« 01 », « 02 »). Page du client sur ordinateur : la conversation à
+  gauche, l'état de la demande à droite, toujours visible. Le seul bloc encadré d'encre dans un échange est le devis
+  à accepter.
 
 ## Responsive
 

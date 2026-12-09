@@ -42,7 +42,7 @@ export function Hero() {
                   return (
                     <li key={slug}>
                       <Link to={`/demande?s=${slug}`} className={styles.tile} data-packet={s.packet}>
-                        <span className={styles.tilePhoto} style={{ backgroundImage: `url(/photos/metiers/${slug}.jpg)` }} aria-hidden="true" />
+                        <span className={styles.tilePhoto} style={{ backgroundImage: `url(/photos/metiers/${slug}-s.webp)` }} aria-hidden="true" />
                         <span className={styles.tileName}>{tr(s.short)}</span>
                       </Link>
                     </li>
@@ -82,7 +82,9 @@ export function Hero() {
           </span>
           <img
             className={styles.photo}
-            src="/photos/confiance/chez-le-client.jpg"
+            src="/photos/confiance/chez-le-client.webp"
+            srcSet="/photos/confiance/chez-le-client-s.webp 480w, /photos/confiance/chez-le-client.webp 1152w"
+            sizes="(max-width: 760px) 100vw, 50vw"
             alt=""
             width={1152}
             height={720}
