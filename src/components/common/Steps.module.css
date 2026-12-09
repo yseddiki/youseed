@@ -25,8 +25,9 @@
   height: 46px;
   border-radius: 50%;
   background: var(--pollen);
-  border: 2px solid var(--ink);
+  border: 1.5px solid var(--ink);
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-weight: 700;
   color: var(--ink);
   margin-bottom: 6px;

@@ -33,7 +33,7 @@
   align-items: flex-start;
   gap: 6px;
   padding: 20px;
-  border: 2px solid var(--ink);
+  border: 1.5px solid var(--ink);
   border-radius: var(--radius-packet);
   background: var(--paper);
 }
@@ -45,6 +45,7 @@
 
 .tile strong {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 1.9rem;
   line-height: 1.1;
 }
@@ -93,7 +94,7 @@
   gap: 2px;
   min-width: 170px;
   padding: 14px 20px;
-  border: 2px solid var(--ink);
+  border: 1.5px solid var(--ink);
   border-radius: var(--radius-packet);
   background: var(--paper);
   cursor: pointer;
@@ -106,6 +107,7 @@
 
 .packBtn strong {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 1.3rem;
 }
 
@@ -264,7 +266,7 @@ p.contact {
   justify-content: space-between;
   gap: 10px 20px;
   padding: 14px 16px;
-  border: 2px solid var(--ink);
+  border: 1.5px solid var(--ink);
   border-radius: var(--radius-field);
 }
 
@@ -277,6 +279,7 @@ p.contact {
 
 .commission strong {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 1.25rem;
 }
 

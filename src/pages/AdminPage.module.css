@@ -145,6 +145,7 @@ button.tile:hover {
 
 .tile strong {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 1.5rem;
 }
 
@@ -374,6 +375,7 @@ button.tile:hover {
 
 .columnHead span {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   color: var(--ink-faint);
 }
 
@@ -755,6 +757,7 @@ button.tile:hover {
   background: var(--indigo);
   color: var(--paper);
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -783,6 +786,7 @@ button.tile:hover {
 
 .cash > strong {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-weight: 800;
   font-size: clamp(2.2rem, 4vw, 3.4rem);
   line-height: 1.05;
@@ -807,6 +811,7 @@ button.tile:hover {
 .cash dd {
   margin: 0;
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-weight: 600;
 }
 
@@ -833,6 +838,7 @@ button.tile:hover {
 
 .kpi strong {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-weight: 800;
   font-size: 2rem;
   line-height: 1.1;
@@ -998,6 +1004,7 @@ button.tile:hover {
 
 .mapMarker text {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 11px;
   font-weight: 700;
   fill: var(--ink);
@@ -1151,6 +1158,7 @@ button.tile:hover {
 
 .mapStory b {
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: 0.78rem;
   min-width: 5.2em;
 }
@@ -1206,6 +1214,7 @@ button.tile:hover {
 .journey strong {
   text-align: right;
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
 }
 
 .journey[data-line='client'] .bar span {
@@ -1430,6 +1439,7 @@ button.tile:hover {
 .callSheet summary {
   cursor: pointer;
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-weight: 700;
   font-size: 1rem;
 }

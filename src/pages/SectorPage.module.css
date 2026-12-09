@@ -1,20 +1,8 @@
 .hero {
-  border-bottom: 2px solid var(--ink);
-  padding: clamp(32px, 6vw, 80px) 0;
-}
-
-.hero[data-packet='leaf'] {
-  background-color: var(--leaf);
-  color: var(--ink);
-}
-
-.hero[data-packet='pollen'] {
-  background-color: var(--pollen);
-}
-
-.hero[data-packet='indigo'] {
-  background-color: var(--indigo);
-  color: #fff;
+  border-bottom: 1px solid var(--line);
+  padding: clamp(32px, 6vw, 72px) 0;
+  /* Every trade on the same drawing paper: the photo carries the trade, not a colour. */
+  background: var(--grid), var(--air);
 }
 
 .heroInner {
@@ -39,7 +27,7 @@
   padding: clamp(18px, 2.6vw, 28px);
   background: var(--paper);
   color: var(--ink);
-  border: 2px solid var(--ink);
+  border: 1.5px solid var(--ink);
   border-radius: var(--radius-packet);
   box-shadow: var(--shadow-rest);
 }
@@ -54,6 +42,7 @@
 .startLegend {
   margin-bottom: 12px;
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-weight: 600;
   font-size: 0.95rem;
 }
@@ -136,7 +125,7 @@
 .title {
   font-size: clamp(2.2rem, 5vw, 3.8rem);
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
   max-width: 14em;
 }
 
@@ -152,7 +141,7 @@
   max-width: 560px;
   aspect-ratio: 16 / 9;
   border-radius: var(--radius-packet);
-  border: 2px solid var(--ink);
+  border: 1px solid var(--line-strong);
   background-color: var(--air-deep);
   background-size: cover;
   background-position: center;
@@ -162,6 +151,13 @@
 @media (max-width: 900px) {
   .heroPhoto {
     aspect-ratio: 16 / 7;
+  }
+}
+
+/* On a phone the ad's visitor must reach the form fast: the photo becomes a short strip. */
+@media (max-width: 560px) {
+  .heroPhoto {
+    aspect-ratio: 16 / 5;
   }
 }
 
@@ -196,6 +192,7 @@
 .facts dd {
   margin: 4px 0 0;
   font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
   font-size: var(--step-3);
   font-weight: 700;
   color: var(--indigo);

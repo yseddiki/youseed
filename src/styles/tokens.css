@@ -1,27 +1,48 @@
 /*
- * YouSeed design tokens — source of truth: docs/brand/BRAND.md
- * Palette « sachet de graines » : encre violette, indigo, pollen, feuille, éclosion, air.
+ * YouSeed design tokens — monde « plan d'architecte » (décembre 2026) : papier à dessin, encre de plan, bleu de
+ * tirage, surligneur jaune pour l'action. Les noms des jetons restent ceux de l'ancienne palette pour que tout le
+ * site suive : --indigo = bleu de plan, --pollen = surligneur, --air = papier à dessin.
  */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('/fonts/archivo-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('/fonts/archivo-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 :root {
   /* Couleurs de marque */
-  --ink: #170f3b; /* texte, tige du logo */
-  --indigo: #4b2ee3; /* couleur principale, feuille gauche */
-  --indigo-deep: #2a1a8f; /* fonds pleins, hover */
-  --pollen: #ffcb3d; /* la graine — actions principales */
-  --pollen-deep: #f0b400;
-  --leaf: #17a86b; /* feuille droite — succès, « en ligne » */
-  --leaf-text: #0f7a4c; /* la feuille quand elle est du texte (AA sur papier) */
-  --bloom: #ff7aa8; /* touches rares — nouveautés */
-  --air: #f4f2ff; /* fond de page */
-  --air-deep: #e7e2ff; /* disque derrière la plante, bandes calmes */
+  --ink: #0f1b2d; /* encre de plan : texte, traits */
+  --indigo: #2340c8; /* bleu de plan : liens, chiffres, grands aplats */
+  --indigo-deep: #172a8c; /* tirage bleu : bandes pros, pied de page */
+  --pollen: #ffd23f; /* surligneur — l'action principale, une seule par écran */
+  --pollen-deep: #f2bc00;
+  --leaf: #1a9b62; /* succès, « en ligne » */
+  --leaf-text: #0e6e46; /* la feuille quand elle est du texte (AA sur papier) */
+  --bloom: #f0643c; /* marque de géomètre : touches rares */
+  --air: #f4f6f9; /* papier à dessin : fond de page */
+  --air-deep: #e4eaf3; /* bandes calmes, fonds de vignettes */
   --paper: #ffffff;
 
   /* Dérivés */
-  --ink-soft: #4a4370;
-  --ink-faint: #655f8a; /* AA sur air et papier (5,3:1) */
-  --line: rgba(23, 15, 59, 0.12);
-  --line-strong: rgba(23, 15, 59, 0.24);
-  --on-indigo-soft: rgba(255, 255, 255, 0.74);
+  --ink-soft: #3b4a5f;
+  --ink-faint: #56647a; /* AA sur air et papier */
+  --line: rgba(15, 27, 45, 0.12);
+  --line-strong: rgba(15, 27, 45, 0.26);
+  --on-indigo-soft: rgba(255, 255, 255, 0.8);
   --danger: #d63a4a;
 
   /* Illustrations des projets (src/components/home/ProjectArt.tsx) : matières, jamais pour du texte */
@@ -32,19 +53,20 @@
   --carton-light: #e6b47e;
 
   /* Cartes ordinaires : un filet fin ; le trait encre épais reste aux sachets, boutons et au formulaire */
-  --card-border: 1.5px solid var(--line-strong);
+  --card-border: 1px solid var(--line-strong);
 
   /* Profondeur : une ombre douce teintée d'encre, avec un décalage et un flou ; jamais de bloc dur décalé */
-  --shadow-rest: 0 1px 2px rgba(23, 15, 59, 0.06), 0 6px 18px -10px rgba(23, 15, 59, 0.22);
-  --shadow-lift: 0 2px 4px rgba(23, 15, 59, 0.06), 0 18px 36px -16px rgba(23, 15, 59, 0.32);
+  --shadow-rest: 0 1px 2px rgba(15, 27, 45, 0.05), 0 8px 20px -14px rgba(15, 27, 45, 0.22);
+  --shadow-lift: 0 2px 4px rgba(15, 27, 45, 0.06), 0 18px 36px -18px rgba(15, 27, 45, 0.3);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Icône « coche », dessinée une fois, utilisée en masque (couleur = currentColor) */
   --icon-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 
   /* Typographie */
-  --font-display: 'Unbounded', 'Arial Rounded MT Bold', system-ui, sans-serif;
-  --font-body: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Archivo', system-ui, sans-serif;
+  --display-stretch: 118%; /* Archivo élargie pour les titres : le lettrage d'un cartouche de plan */
+  --font-body: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   /* Échelle (ratio 1,25 — quarte majeure sur base 17 px) */
   --step--1: 0.85rem;
@@ -56,13 +78,15 @@
   --step-5: clamp(2.6rem, 6.4vw, 4.6rem);
 
   /* Formes — la hiérarchie se lit dans les rayons */
-  --radius-seed: 999px; /* boutons, puces : forme de graine */
-  --radius-packet: 22px; /* sachets / grandes surfaces */
-  --radius-field: 14px; /* champs de formulaire */
+  --radius-seed: 8px; /* boutons, puces */
+  --radius-packet: 12px; /* cartes, cartouches, photos */
+  --radius-field: 8px; /* champs de formulaire */
 
   /* Mise en page */
   --page-max: 1180px;
   --page-pad: clamp(18px, 4vw, 32px);
   --header-height: 72px;
   --focus: 3px solid var(--indigo);
+  /* Quadrillage du papier à dessin, posé sur les hauts de page seulement */
+  --grid: linear-gradient(rgba(35, 64, 200, 0.07) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, rgba(35, 64, 200, 0.07) 1px, transparent 1px) 0 0 / 24px 24px;
 }

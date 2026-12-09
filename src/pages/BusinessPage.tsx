@@ -26,15 +26,18 @@ export function BusinessPage() {
   return (
     <>
       <section className={styles.intro}>
-        <div className="wrap">
-          <h1 className={styles.title}>{b.title}</h1>
-          <p className="lead">{b.lead}</p>
-          <div className={styles.introActions}>
-            <Link to={REQUEST} className="btn btn-pollen">
-              {b.cta}
-            </Link>
-            <span className={styles.note}>{b.note}</span>
+        <div className={`wrap ${styles.introGrid}`}>
+          <div className={styles.introCopy}>
+            <h1 className={styles.title}>{b.title}</h1>
+            <p className="lead">{b.lead}</p>
+            <div className={styles.introActions}>
+              <Link to={REQUEST} className="btn btn-pollen">
+                {b.cta}
+              </Link>
+              <span className={styles.note}>{b.note}</span>
+            </div>
           </div>
+          <img className={styles.introPhoto} src="/photos/metiers/nettoyage.jpg" alt="" width={1152} height={720} />
         </div>
       </section>
 
