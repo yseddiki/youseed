@@ -68,6 +68,10 @@ export function Footer() {
               <dt aria-hidden="true">⌖</dt>
               <dd>{t.footer.made}</dd>
             </div>
+            <div>
+              <dt aria-hidden="true">§</dt>
+              <dd translate="no">{t.footer.company}</dd>
+            </div>
           </dl>
         </div>
       </div>

@@ -230,6 +230,7 @@ const fr = {
     privacy: 'Confidentialité',
     terms: 'Conditions des pros',
     made: 'Fait en Belgique',
+    company: 'Un service de SEDDIKI.WORK, BE0798.906.846',
     coverage: 'Ouvert dans 34 pays : l’Union européenne, le Royaume-Uni, la Suisse, la Norvège, l’Islande, les États-Unis, le Canada et l’Australie',
   },
   request: {
