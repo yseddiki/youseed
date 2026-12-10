@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { SECTORS } from '../../data/sectors'
 import { useI18n } from '../../i18n/useI18n'
+import { FreePromise } from '../common/FreePromise'
 import styles from './Hero.module.css'
 
 /** Six trades shown as pictures on the first screen; the other nine are in the list next to them. */
@@ -27,12 +28,8 @@ export function Hero() {
         <div className={styles.copy}>
           <h1 className={styles.title}>{t.hero.title}</h1>
           <p className="lead">{t.hero.lead}</p>
-          {/* Free, no commitment, number hidden: read before the form, on the first screen of a phone too. */}
-          <ul className={styles.checks}>
-            {t.boost.checks.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
+          {/* Free, no commitment, we search, the price is theirs to discuss: read before the form, on a phone's first screen too. */}
+          <FreePromise className={styles.promise} />
 
           <form className={styles.form} onSubmit={onSubmit}>
             <fieldset className={styles.step}>

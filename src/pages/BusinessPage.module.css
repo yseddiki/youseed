@@ -26,11 +26,6 @@
   gap: 14px 22px;
 }
 
-.note {
-  color: var(--on-indigo-soft);
-  font-size: var(--step--1);
-}
-
 .section {
   padding: clamp(48px, 7vw, 88px) 0 0;
 }
@@ -212,4 +207,10 @@
 
 .introCopy {
   min-width: 0;
+}
+
+/* The free promise under the button, on paper against the blueprint band. */
+.introCopy > :last-child {
+  margin-top: 26px;
+  max-width: 34em;
 }

@@ -7,6 +7,7 @@ import { API, ApiError, apiPost, errorText } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
 import { Planting } from '../components/client/Planting'
+import { FreePromise } from '../components/common/FreePromise'
 import styles from './FormPage.module.css'
 
 interface Form {
@@ -230,6 +231,7 @@ export function RequestPage() {
         <div className={styles.requestIntro}>
           <h1>{t.request.title}</h1>
           <p className="lead">{t.hero.lead}</p>
+          <FreePromise compact />
         </div>
 
         <form ref={cardTop} className={`${styles.card} ${styles.requestForm}`} onSubmit={next} noValidate={false}>

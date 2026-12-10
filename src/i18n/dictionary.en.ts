@@ -206,11 +206,30 @@ const en: Dictionary = {
     },
     prosXmas: 'Until 31 December, Christmas tree and lights contacts are free. The commission only applies to an accepted quote.',
   },
+  promise: {
+    figure: '€0',
+    casual: {
+      title: 'Your request is free.',
+      points: [
+        'No commitment, and your number stays hidden.',
+        'Two minutes to describe your project: we look for the pros for you.',
+        'You then discuss the price directly with them.',
+      ],
+    },
+    formal: {
+      title: 'Your request is free.',
+      points: [
+        'No commitment, and your contact details stay hidden.',
+        'Two minutes to describe the job: we look for the pros for you.',
+        'You then discuss the price directly with them.',
+      ],
+    },
+  },
   closing: {
     title: 'Ready to compare up to three quotes?',
     lead: 'Two minutes to describe your project, up to three professionals to answer it.',
     cta: 'Make my request',
-    note: 'Free for you.',
+    note: 'Free, no commitment. We look for the pros for you.',
   },
   faq: {
     title: 'Frequently asked questions',

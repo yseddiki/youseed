@@ -2,6 +2,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ClosingCta } from '../components/common/ClosingCta'
 import { Compare } from '../components/common/Compare'
 import { Faq } from '../components/common/Faq'
+import { FreePromise } from '../components/common/FreePromise'
 import { Steps } from '../components/common/Steps'
 import { LocalPros } from '../components/sectors/LocalPros'
 import { REGIONS, euros, findSector, guessCountry, leadPriceFor, type Sector } from '../data/sectors'
@@ -79,11 +80,7 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
             <Link to={askFor(preset)} className="btn btn-pollen">
               {t.hero.cta}
             </Link>
-            <ul className={styles.checks}>
-              {t.boost.checks.map((c) => (
-                <li key={c}>{c}</li>
-              ))}
-            </ul>
+            <FreePromise compact flat />
           </div>
         </div>
       </section>

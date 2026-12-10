@@ -205,11 +205,30 @@ const fr = {
     },
     prosXmas: 'Jusqu’au 31 décembre, les contacts sapin et illuminations sont offerts. La commission ne s’applique que sur un devis accepté.',
   },
+  promise: {
+    figure: '0 €',
+    casual: {
+      title: 'Ta demande est gratuite.',
+      points: [
+        'Sans engagement, et ton numéro reste caché.',
+        'Deux minutes pour décrire ton projet : on cherche les pros pour toi.',
+        'Le prix, tu le discutes ensuite directement avec eux.',
+      ],
+    },
+    formal: {
+      title: 'Votre demande est gratuite.',
+      points: [
+        'Sans engagement, et vos coordonnées restent cachées.',
+        'Deux minutes pour décrire le chantier : nous cherchons les pros pour vous.',
+        'Le prix, vous le discutez ensuite directement avec eux.',
+      ],
+    },
+  },
   closing: {
     title: 'Prêt à comparer jusqu’à trois devis ?',
     lead: 'Deux minutes pour décrire ton projet, jusqu’à trois professionnels pour y répondre.',
     cta: 'Faire ma demande',
-    note: 'Gratuit pour toi.',
+    note: 'Gratuit et sans engagement. On cherche les pros pour toi.',
   },
   faq: {
     title: 'Questions fréquentes',
