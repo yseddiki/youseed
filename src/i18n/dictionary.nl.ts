@@ -231,6 +231,7 @@ const nl: Dictionary = {
     privacy: 'Privacy',
     terms: 'Voorwaarden voor vakmensen',
     made: 'Gemaakt in België',
+    company: 'Een dienst van SEDDIKI.WORK, BE0798.906.846',
     coverage: 'Open in 34 landen: de Europese Unie, het Verenigd Koninkrijk, Zwitserland, Noorwegen, IJsland, de Verenigde Staten, Canada en Australië',
   },
   request: {

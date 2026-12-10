@@ -231,6 +231,7 @@ const en: Dictionary = {
     privacy: 'Privacy',
     terms: 'Terms for pros',
     made: 'Made in Belgium',
+    company: 'A service of SEDDIKI.WORK, BE0798.906.846',
     coverage: 'Open in 34 countries: the European Union, the United Kingdom, Switzerland, Norway, Iceland, the United States, Canada and Australia',
   },
   request: {
