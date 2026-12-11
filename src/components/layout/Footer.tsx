@@ -27,6 +27,7 @@ export function Footer() {
             <h2 className={styles.heading}>YouSeed</h2>
             <Link to="/entreprises">{t.nav.business}</Link>
             <Link to="/pros">{t.nav.pros}</Link>
+            <Link to="/ma-demande">{t.nav.clientArea}</Link>
             <Link to="/espace-pro">{t.nav.proArea}</Link>
             <Link to="/a-propos">{t.nav.about}</Link>
             <Link to="/contact">{t.nav.contact}</Link>

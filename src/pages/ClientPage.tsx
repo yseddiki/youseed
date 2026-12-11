@@ -6,6 +6,7 @@ import { SeedSearch } from '../components/client/SeedSearch'
 import { Photos } from '../components/common/Photos'
 import { REGIONS, euros, findSector } from '../data/sectors'
 import { ApiError, apiGet, apiPost, errorText } from '../lib/api'
+import { forgetClient, recallClient, rememberClient } from '../lib/clientKey'
 import { formalClientArea, type Dictionary } from '../i18n/dictionary'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
@@ -44,12 +45,15 @@ const REFRESH_MS = 45_000
  */
 export function ClientPage() {
   const { t, tr, locale } = useI18n()
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const token = params.get('t') ?? ''
   // Back from the 1 € payment: the seed is planted once, with its animation.
   const planted = params.get('planted') === '1'
   const [data, setData] = useState<ClientData | null>(null)
-  const [invalid, setInvalid] = useState(!token)
+  // No key, or one that opens nothing: the page asks for the e-mail address and sends the link (« Mes demandes »).
+  const [invalid, setInvalid] = useState(false)
+  // This device keeps the key: « Mes demandes » opens the page without the e-mail.
+  const [kept, setKept] = useState(true)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   // One confirmation at a time: accepting a quote is final.
@@ -61,8 +65,10 @@ export function ClientPage() {
 
   const fail = useCallback(
     (err: unknown) => {
-      if (err instanceof ApiError && (err.code === 'invalid_link' || err.code === 'link_expired')) setInvalid(true)
-      else setError(errorText(err, t.errors, t.common.genericError))
+      if (err instanceof ApiError && (err.code === 'invalid_link' || err.code === 'link_expired')) {
+        if (recallClient() === token) forgetClient()
+        setInvalid(true)
+      } else setError(errorText(err, t.errors, t.common.genericError))
     },
     [t],
   )
@@ -73,11 +79,21 @@ export function ClientPage() {
       .then((res) => {
         setData(res)
         setError('')
+        // Their « account »: the key stays in this browser, so they can come back from the site's header.
+        rememberClient(token)
       })
       .catch(fail)
   }, [token, fail])
 
   useEffect(load, [load])
+
+  // Reached without a key (header, footer): the one kept on this device, or the e-mail form.
+  useEffect(() => {
+    if (token) return
+    const kept = recallClient()
+    if (kept) setParams({ t: kept }, { replace: true })
+    else setInvalid(true)
+  }, [token, setParams])
 
   // Just paid: the request is planted within seconds (Stripe webhook, then the list), so look again soon.
   const paying = Boolean(data?.request.search?.paying) || data?.request.analysis?.status === 'pending'
@@ -123,21 +139,7 @@ export function ClientPage() {
     }
   }
 
-  if (invalid) {
-    return (
-      <div className={`wrap ${form.page}`}>
-        <div className={`${form.card} ${form.narrow}`}>
-          <h1 className={styles.invalidTitle}>{t.clientArea.invalidTitle}</h1>
-          <p className="lead">{t.clientArea.invalidBody}</p>
-          <div>
-            <Link to="/contact?sujet=demande" className="btn btn-ink">
-              {t.clientArea.invalidCta}
-            </Link>
-          </div>
-        </div>
-      </div>
-    )
-  }
+  if (invalid) return <ClientLogin broken={Boolean(token)} />
 
   if (!data) {
     return (
@@ -337,6 +339,21 @@ export function ClientPage() {
         <Link to="/demande" className="btn btn-ink btn-small">
           {c.plantNew}
         </Link>
+        {kept && (
+          <p className={styles.device}>
+            <span className="muted">{c.deviceNote}</span>{' '}
+            <button
+              type="button"
+              className={styles.deviceForget}
+              onClick={() => {
+                forgetClient()
+                setKept(false)
+              }}
+            >
+              {c.deviceForget}
+            </button>
+          </p>
+        )}
       </section>
      </div>
     </div>
@@ -612,5 +629,66 @@ function Analysis({ analysis, formalVoice, token }: { analysis: NonNullable<Clie
         </form>
       )}
     </section>
+  )
+}
+
+/**
+ * « Mes demandes » without a key: the e-mail address of a request is enough, the link to the latest one (which lists
+ * all the others) is sent there. No password, and the answer is the same whether the address is known or not.
+ */
+function ClientLogin({ broken }: { broken: boolean }) {
+  const { t } = useI18n()
+  const c = t.clientArea
+  const [address, setAddress] = useState('')
+  const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle')
+  const [error, setError] = useState('')
+
+  async function submit(event: FormEvent) {
+    event.preventDefault()
+    setState('sending')
+    setError('')
+    try {
+      await apiPost('/client/login', { email: address })
+      setState('sent')
+    } catch (err) {
+      setState('idle')
+      setError(errorText(err, t.errors, t.common.genericError))
+    }
+  }
+
+  return (
+    <div className={`wrap ${form.page}`}>
+      <div className={`${form.card} ${form.narrow}`}>
+        <h1 className={styles.invalidTitle}>{broken ? c.invalidTitle : c.loginTitle}</h1>
+        <p className="lead">{c.loginBody}</p>
+        {state === 'sent' ? (
+          <p className="notice" role="status">
+            {c.loginSent}
+          </p>
+        ) : (
+          <form className={styles.login} onSubmit={submit}>
+            <label className="field">
+              <span>{c.loginLabel}</span>
+              <input type="email" required autoComplete="email" inputMode="email" value={address} onChange={(e) => setAddress(e.target.value)} />
+            </label>
+            {error && (
+              <p className="notice notice-error" role="alert">
+                {error}
+              </p>
+            )}
+            <div>
+              <button type="submit" className="btn btn-ink" disabled={state === 'sending'}>
+                {state === 'sending' ? t.common.sending : c.loginSubmit}
+              </button>
+            </div>
+          </form>
+        )}
+        <p className={styles.loginMore}>
+          {c.loginNone} <Link to="/demande">{t.nav.request}</Link>
+          <span aria-hidden="true"> · </span>
+          <Link to="/contact?sujet=demande">{c.invalidCta}</Link>
+        </p>
+      </div>
+    </div>
   )
 }
