@@ -85,7 +85,7 @@ encadrés noirs épais, les dégradés.
 
 ## Motion
 
-- Un seul moment : les trois marques « Devis reçu » apparaissent sur la planche (flou → net, ease-out). Après l'envoi d'une demande : la graine tombe sur le plan, germe, et trois racines vont vers trois pros anonymes (`components/client/Planting.tsx`, environ 3 s, une fois), avec « Gratuit pour toi » quand la demande n'a rien coûté. Survol :
+- Un seul moment : les trois marques « Devis reçu » apparaissent sur la planche (flou → net, ease-out). Après l'envoi d'une demande : la graine tombe sur le plan et germe, une vague part vers les pros du métier de la zone (« nourrisseurs » anonymes : badge rond, buste, casque de chantier, en pointillés), puis la demande court le long de racines vers jusqu'à trois d'entre eux, qui s'allument (`components/client/Planting.tsx`, environ 3,5 s, une fois ; même badge et même vague sur la carte de la page du client, `SeedSearch.tsx`), avec « Gratuit pour toi » quand la demande n'a rien coûté. Survol :
   ombre qui s'élève, photo qui zoome de 3–4 %. Bouton pressé : 0,97. Tout respecte `prefers-reduced-motion`.
 
 ## Espaces connectés

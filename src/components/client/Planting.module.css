@@ -1,6 +1,7 @@
 /*
  * The planting (once, after a request is sent). Plan world: drawing paper with its grid, ink lines, plan blue roots,
- * the highlighter for « gratuit ». About 3 s in all, ease-out; everything rests in its final state.
+ * the highlighter for the request and « gratuit ». About 3.5 s in all, ease-out; everything rests in its final state:
+ * the sprout, the zone, up to three growers linked by a root, the others in dashes.
  */
 .figure {
   margin: 0;
@@ -64,32 +65,126 @@
   animation-delay: 1.2s;
 }
 
+/* The region of the trade, drawn as a zone on the plan. */
+.zone {
+  fill: rgba(35, 64, 200, 0.035);
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  animation: fade 0.5s var(--ease-out) 1.3s both;
+}
+
+/* The wave sent from the seed to every pro of the trade around it. */
+.wave {
+  fill: none;
+  stroke: var(--indigo);
+  stroke-width: 1.2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wave 1.4s var(--ease-out) calc(1.35s + var(--i) * 0.35s) both;
+}
+
+/* A soft highlighter ring around the seed, once the request goes out. */
+.halo {
+  fill: none;
+  stroke: var(--pollen-deep);
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: halo 1.2s var(--ease-out) 1.3s both;
+}
+
 .root {
   fill: none;
   stroke: var(--indigo);
   stroke-width: 1.8;
+  stroke-linecap: round;
   stroke-dasharray: 1;
-  animation: draw 0.7s var(--ease-out) calc(1.45s + var(--i) * 0.18s) both;
+  animation: draw 0.6s var(--ease-out) calc(2.1s + var(--i) * 0.15s) both;
 }
 
-.proBox {
+/* The request itself, a short highlighter dash running down each root. */
+.pulse {
+  fill: none;
+  stroke: var(--pollen);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 0.08 2;
+  stroke-dashoffset: 0.08;
+  opacity: 0;
+  animation: run 0.75s cubic-bezier(0.45, 0, 0.25, 1) calc(2.2s + var(--i) * 0.15s) both;
+}
+
+/* The growers (« nourrisseurs »): anonymous pros of the trade, as round badges. */
+.grower {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.badge {
   fill: var(--paper);
   stroke: var(--ink);
   stroke-width: 1.5;
 }
 
-.pro {
-  animation: arrive 0.35s var(--ease-out) calc(2s + var(--i) * 0.18s) both;
+.body,
+.head {
+  fill: var(--indigo);
 }
 
-.proCheck {
+.helmet {
+  fill: var(--pollen);
+  stroke: var(--ink);
+  stroke-width: 0.8;
+}
+
+/* Every pro of the trade who sees the request: drawn in dashes, quiet. */
+.idle {
+  animation: arrive 0.4s var(--ease-out) calc(1.55s + var(--d) * 0.12s) both;
+}
+
+.idle .badge {
+  stroke: var(--ink-faint);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+
+.idle .body,
+.idle .head {
+  fill: var(--ink-faint);
+  opacity: 0.4;
+}
+
+.idle .helmet {
+  fill: var(--air-deep);
+  stroke: var(--ink-faint);
+}
+
+/* The ones the request links to: they light up over their quiet drawing. */
+.linked {
+  animation: light 0.45s var(--ease-out) calc(2.75s + var(--i) * 0.15s) both;
+}
+
+.tick {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) calc(2.95s + var(--i) * 0.15s) both;
+}
+
+.tickDot {
+  fill: var(--leaf);
+  stroke: var(--paper);
+  stroke-width: 1.5;
+}
+
+.tickMark {
   fill: none;
-  stroke: var(--leaf-text);
-  stroke-width: 2.4;
+  stroke: var(--paper);
+  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 1;
-  animation: draw 0.3s var(--ease-out) calc(2.25s + var(--i) * 0.18s) both;
 }
 
 /* « Gratuit pour toi » : a highlighter stamp in the corner of the sheet. */
@@ -127,7 +222,7 @@
   align-items: baseline;
   color: var(--ink);
   font-weight: 500;
-  animation: rise 0.4s var(--ease-out) calc(0.6s + var(--i) * 0.75s) both;
+  animation: rise 0.4s var(--ease-out) calc(0.6s + var(--i) * 1.05s) both;
 }
 
 .steps li::before {
@@ -141,6 +236,62 @@
   font-size: 0.8rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes wave {
+  from {
+    opacity: 0.55;
+    transform: scale(0.04);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+@keyframes halo {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+@keyframes run {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 0.08;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -1;
+  }
+}
+
+@keyframes light {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
 }
 
 @keyframes drop {
@@ -186,13 +337,22 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .wave,
+  .halo,
+  .pulse {
+    display: none;
+  }
+
+
   .seed,
   .stem,
   .leafLeft,
   .leafRight,
+  .zone,
   .root,
-  .pro,
-  .proCheck,
+  .idle,
+  .linked,
+  .tick,
   .free,
   .steps li {
     animation: none;
