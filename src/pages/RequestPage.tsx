@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { CountrySelect } from '../components/common/CountrySelect'
 import { LocalPros } from '../components/sectors/LocalPros'
 import { REGIONS, REQUESTER_TYPES, SECTORS, TIMINGS, euros, findSector, guessCountry, regionsOf, type CountryCode, type RequesterType, type Timing } from '../data/sectors'
 import { API, ApiError, apiPost, errorText } from '../lib/api'
+import { rememberClient } from '../lib/clientKey'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
 import { Planting } from '../components/client/Planting'
@@ -38,6 +39,7 @@ export function RequestPage() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'error'>('idle')
   const [error, setError] = useState('')
   const [matched, setMatched] = useState<number | null>(null)
+  const navigate = useNavigate()
   /** The request waits for its 1 € (« planter ») before reaching the pros. */
   const [pay, setPay] = useState<{ token: string; cents: number; expressCents?: number; formal: boolean } | null>(null)
   const [waiver, setWaiver] = useState(false)
@@ -153,10 +155,15 @@ export function RequestPage() {
     setStatus('sending')
     track('submit')
     try {
-      const res = await apiPost<{ matched: number; pay?: { token: string; cents: number; expressCents?: number; formal: boolean } }>('/requests', { ...form, description: describe(), locale, website: honeypot })
-      if (res.pay) setPay(res.pay)
-      else setMatched(res.matched)
+      const res = await apiPost<{ matched: number; t?: string; pay?: { token: string; cents: number; expressCents?: number; formal: boolean } }>('/requests', { ...form, description: describe(), locale, website: honeypot })
       track('sent')
+      if (res.pay) setPay(res.pay)
+      else if (res.t) {
+        // Their space opens at once (no password): the request planted, the pros' answers to come, all their requests.
+        rememberClient(res.t)
+        navigate(`/ma-demande?t=${encodeURIComponent(res.t)}&planted=1`, { replace: true })
+        return
+      } else setMatched(res.matched)
       setStatus('idle')
     } catch (err) {
       track(`error:${err instanceof ApiError ? err.code : 'server_error'}`)

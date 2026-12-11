@@ -1393,7 +1393,25 @@ function commissionReminder(partner, cents) {
   return send({ to: partner.email, subject: T.subject, html, text, category: 'pro-billing', by: 'suivi', keepBody: true })
 }
 
+/**
+ * « Retrouver mes demandes » (POST /client/login): the link to the person's latest request page, which lists all
+ * their requests. The body carries the private link: not kept in the journal.
+ */
+function clientLogin(request) {
+  const T = {
+    fr: { subject: 'Ton lien vers tes demandes YouSeed', title: 'Tes demandes', body: `Bonjour ${request.name},\n\nVoici le lien vers ta page YouSeed : ta dernière demande, les messages et les devis des pros, et la liste de toutes tes demandes.`, cta: 'Ouvrir mes demandes', small: 'Tu n’as rien demandé ? Ignore cet e-mail : sans ce lien, personne n’ouvre ta page.' },
+    frPro: { subject: 'Votre lien vers vos demandes YouSeed', title: 'Vos demandes', body: `Bonjour ${request.name},\n\nVoici le lien vers votre page YouSeed : votre dernière demande, les messages et les devis des pros, et la liste de toutes vos demandes.`, cta: 'Ouvrir mes demandes', small: 'Vous n’avez rien demandé ? Ignorez cet e-mail : sans ce lien, personne n’ouvre votre page.' },
+    nl: { subject: 'Je link naar je YouSeed-aanvragen', title: 'Je aanvragen', body: `Hallo ${request.name},\n\nHier is de link naar je YouSeed-pagina: je laatste aanvraag, de berichten en offertes van de vakmensen, en de lijst van al je aanvragen.`, cta: 'Mijn aanvragen openen', small: 'Niets gevraagd? Negeer deze e-mail: zonder deze link opent niemand je pagina.' },
+    nlPro: { subject: 'Uw link naar uw YouSeed-aanvragen', title: 'Uw aanvragen', body: `Dag ${request.name},\n\nHier is de link naar uw YouSeed-pagina: uw laatste aanvraag, de berichten en offertes van de vakmensen, en de lijst van al uw aanvragen.`, cta: 'Mijn aanvragen openen', small: 'Niets gevraagd? Negeer deze e-mail: zonder deze link opent niemand uw pagina.' },
+    en: { subject: 'Your link to your YouSeed requests', title: 'Your requests', body: `Hi ${request.name},\n\nHere is the link to your YouSeed page: your latest request, the pros’ messages and quotes, and the list of all your requests.`, cta: 'Open my requests', small: 'Didn’t ask for this? Ignore this email: without this link, nobody opens your page.' },
+  }
+  const said = T[voice(request)] || T.fr
+  const { html, text } = compose({ title: said.title, blocks: [said.body, { button: [said.cta, clientPage(request)] }, { small: said.small }] })
+  return send({ to: request.email, subject: said.subject, html, text, category: 'requester' })
+}
+
 module.exports = {
+  clientLogin,
   requesterNoPro,
   copyAddress,
   forgetCopyAddress,
