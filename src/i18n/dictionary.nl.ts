@@ -310,7 +310,7 @@ const nl: Dictionary = {
       freeFormal: 'Gratis voor u',
       steps: ['Je zaadje is geplant.', 'Je aanvraag gaat naar de vakmensen van dit vak in je regio.', 'Tot drie vakmensen antwoorden je op je privépagina.'],
       stepsFormal: ['Uw zaadje is geplant.', 'Uw aanvraag gaat naar de vakmensen van dit vak in uw regio.', 'Tot drie vakmensen antwoorden u op uw privépagina.'],
-      label: 'Een zaadje geplant in je regio, met drie wortels naar drie vakmensen',
+      label: 'Een zaadje geplant in je regio: het verwittigt de vakmensen uit dat vak in de buurt, en een wortel verbindt het met elke vakman die je antwoordt, tot drie',
     },
     details: 'Enkele details',
     detailsHint: 'Klik aan wat je weet, sla de rest over. De vakmensen hebben je nummer niet om het te vragen.',
