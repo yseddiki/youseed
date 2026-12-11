@@ -8,6 +8,7 @@ import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
 import { Planting } from '../components/client/Planting'
 import { FreePromise } from '../components/common/FreePromise'
+import { locate } from '../lib/locate'
 import styles from './FormPage.module.css'
 
 interface Form {
@@ -40,6 +41,15 @@ export function RequestPage() {
   /** The request waits for its 1 € (« planter ») before reaching the pros. */
   const [pay, setPay] = useState<{ token: string; cents: number; expressCents?: number; formal: boolean } | null>(null)
   const [waiver, setWaiver] = useState(false)
+  const [where, setWhere] = useState<'idle' | 'busy' | 'fail'>('idle')
+  const fillFromPosition = async () => {
+    setWhere('busy')
+    const found = await locate()
+    if (!found) return setWhere('fail')
+    setCountry(found.country)
+    setForm((f) => ({ ...f, region: found.region || (regionsOf(found.country).length === 1 ? regionsOf(found.country)[0].slug : ''), postalCode: found.postalCode || f.postalCode }))
+    setWhere(found.region ? 'idle' : 'fail')
+  }
   // Only narrows the list of regions: the request itself carries its region.
   const [country, setCountry] = useState<CountryCode>(() => (REGIONS.find((x) => x.slug === params.get('r'))?.country as CountryCode | undefined) ?? guessCountry())
   const [form, setForm] = useState<Form>(() => {
@@ -329,6 +339,16 @@ export function RequestPage() {
 
           {step === 2 && (
             <>
+              <div>
+                <button type="button" className="btn btn-ghost" disabled={where === 'busy'} onClick={fillFromPosition}>
+                  {where === 'busy' ? t.request.locating : t.request.locate}
+                </button>
+                {where === 'fail' && (
+                  <p className="hint" role="status">
+                    {t.request.locateFail}
+                  </p>
+                )}
+              </div>
               <CountrySelect
                 value={country}
                 onChange={(next) => {
