@@ -7,7 +7,7 @@ export interface Located {
 }
 
 /** Belgian postcodes map to a province without guessing (bpost ranges). */
-function belgianRegion(postcode: string): string {
+export function belgianRegion(postcode: string): string {
   const n = Number(postcode.slice(0, 4))
   if (!n) return ''
   if (n < 1300) return 'bruxelles'
