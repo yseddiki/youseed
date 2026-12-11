@@ -206,11 +206,30 @@ const nl: Dictionary = {
     },
     prosXmas: 'Tot 31 december zijn contacten voor kerstbomen en kerstverlichting gratis. De commissie geldt alleen bij een aanvaarde offerte.',
   },
+  promise: {
+    figure: '0 €',
+    casual: {
+      title: 'Je aanvraag is gratis.',
+      points: [
+        'Vrijblijvend, en je nummer blijft verborgen.',
+        'Twee minuten om je project te beschrijven: wij zoeken de vakmensen voor je.',
+        'Over de prijs praat je daarna rechtstreeks met hen.',
+      ],
+    },
+    formal: {
+      title: 'Uw aanvraag is gratis.',
+      points: [
+        'Vrijblijvend, en uw gegevens blijven verborgen.',
+        'Twee minuten om de werken te beschrijven: wij zoeken de vakmensen voor u.',
+        'Over de prijs praat u daarna rechtstreeks met hen.',
+      ],
+    },
+  },
   closing: {
     title: 'Klaar om tot drie offertes te vergelijken?',
     lead: 'Twee minuten om je project te beschrijven, tot drie vakmensen om erop te antwoorden.',
     cta: 'Mijn aanvraag doen',
-    note: 'Gratis voor jou.',
+    note: 'Gratis en vrijblijvend. Wij zoeken de vakmensen voor je.',
   },
   faq: {
     title: 'Veelgestelde vragen',

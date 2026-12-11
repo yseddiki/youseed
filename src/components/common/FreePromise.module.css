@@ -1,0 +1,131 @@
+/* A plan's title block: the figure in its own cell, the terms beside it. Paper, fine rule, no yellow (the button keeps it). */
+.block {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: stretch;
+  background: var(--paper);
+  border: var(--card-border);
+  border-radius: var(--radius-packet);
+  box-shadow: var(--shadow-rest);
+  overflow: hidden;
+}
+
+.figure {
+  display: grid;
+  place-items: center;
+  min-width: 5.6rem;
+  padding: 14px 16px;
+  border-right: var(--card-border);
+  background: var(--air);
+  color: var(--indigo);
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.copy {
+  padding: 14px 18px 15px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-stretch: var(--display-stretch);
+  font-weight: 800;
+  font-size: 1.12rem;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.points li {
+  padding-left: 1.35em;
+  position: relative;
+}
+
+.points li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.22em;
+  width: 0.95em;
+  height: 0.95em;
+  background: var(--leaf-text);
+  -webkit-mask: var(--icon-check) center / contain no-repeat;
+  mask: var(--icon-check) center / contain no-repeat;
+}
+
+.block[data-compact] .figure {
+  min-width: 4.4rem;
+  padding: 10px 12px;
+  font-size: 1.55rem;
+}
+
+.block[data-compact] .copy {
+  padding: 11px 14px 12px;
+}
+
+.block[data-compact] .title {
+  font-size: 1rem;
+}
+
+.block[data-compact] .points {
+  font-size: 0.88rem;
+}
+
+@media (max-width: 520px) {
+  .figure {
+    min-width: 4.4rem;
+    padding: 10px 12px;
+    font-size: 1.55rem;
+  }
+
+  .copy {
+    padding: 12px 14px 13px;
+  }
+
+  .title {
+    font-size: 1.02rem;
+  }
+
+  .points {
+    font-size: 0.9rem;
+  }
+}
+
+/* Inside a card (the trade page): a rule above, no second box. */
+.block[data-flat] {
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  box-shadow: none;
+  padding-top: 4px;
+}
+
+.block[data-flat] .figure {
+  background: none;
+  border-right: 1px solid var(--line);
+  padding-left: 0;
+  min-width: 3.6rem;
+  justify-content: start;
+}

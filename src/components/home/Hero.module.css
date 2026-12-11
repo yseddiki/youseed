@@ -174,30 +174,6 @@
   font-size: 1.08rem;
 }
 
-.checks {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 14px;
-  color: var(--ink-soft);
-  font-size: var(--step--1);
-  font-weight: 500;
-}
-
-.checks li::before {
-  content: '';
-  display: inline-block;
-  width: 0.95em;
-  height: 0.95em;
-  margin-right: 0.35em;
-  vertical-align: -0.12em;
-  background: var(--leaf-text);
-  -webkit-mask: var(--icon-check) center / contain no-repeat;
-  mask: var(--icon-check) center / contain no-repeat;
-}
-
 /* ── The plate: a photo of a job, annotated like a plan ─────────────────── */
 
 .plate {
@@ -456,6 +432,7 @@
   }
 }
 
-.copy > .checks {
-  margin-top: -8px;
+.copy > .promise {
+  margin-top: -6px;
+  max-width: 560px;
 }
