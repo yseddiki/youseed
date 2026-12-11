@@ -3,12 +3,12 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { CountrySelect } from '../components/common/CountrySelect'
 import { LocalPros } from '../components/sectors/LocalPros'
 import { REGIONS, REQUESTER_TYPES, SECTORS, TIMINGS, euros, findSector, guessCountry, regionsOf, type CountryCode, type RequesterType, type Timing } from '../data/sectors'
-import { API, ApiError, apiPost, errorText } from '../lib/api'
+import { API, ApiError, apiPost, errorText, store } from '../lib/api'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
 import { Planting } from '../components/client/Planting'
 import { FreePromise } from '../components/common/FreePromise'
-import { locate } from '../lib/locate'
+import { belgianRegion, locate } from '../lib/locate'
 import styles from './FormPage.module.css'
 
 interface Form {
@@ -30,6 +30,19 @@ interface Form {
 }
 
 const TOTAL = 3
+
+/** Name, e-mail and phone kept on this device after a request went out, to fill the next one (« Effacer » forgets them). */
+const CONTACT_KEY = 'youseed-contact'
+type Contact = Pick<Form, 'requesterType' | 'name' | 'organisation' | 'email' | 'phone'>
+
+function savedContact(): Partial<Contact> | null {
+  try {
+    const raw = store.get(CONTACT_KEY)
+    return raw ? (JSON.parse(raw) as Partial<Contact>) : null
+  } catch {
+    return null
+  }
+}
 
 export function RequestPage() {
   const { t, tr, locale } = useI18n()
@@ -77,6 +90,36 @@ export function RequestPage() {
     }
   })
   const chosen = Boolean(findSector(form.sector))
+  // Read only after the first render: the pre-rendered page has to match what the browser draws.
+  const [remembered, setRemembered] = useState(false)
+  useEffect(() => {
+    const saved = savedContact()
+    if (!saved?.email) return
+    setForm((f) => ({
+      ...f,
+      // A type given by the link (?type=) wins over the one remembered.
+      requesterType: params.get('type') ? f.requesterType : REQUESTER_TYPES.includes(saved.requesterType as RequesterType) ? (saved.requesterType as RequesterType) : f.requesterType,
+      name: f.name || (saved.name ?? ''),
+      organisation: f.organisation || (saved.organisation ?? ''),
+      email: f.email || (saved.email ?? ''),
+      phone: f.phone || (saved.phone ?? ''),
+    }))
+    setRemembered(true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  function forget() {
+    store.set(CONTACT_KEY, null)
+    setRemembered(false)
+    setForm((f) => ({ ...f, name: '', organisation: '', email: '', phone: '' }))
+  }
+
+  /** A Belgian postal code names its province: the list follows what is typed. */
+  function setPostal(value: string) {
+    const postalCode = value.toUpperCase()
+    const region = country === 'be' && /^\d{4}$/.test(postalCode.trim()) ? belgianRegion(postalCode.trim()) : ''
+    setForm((f) => ({ ...f, postalCode, region: region || f.region }))
+  }
   // A visitor sent here with the trade already chosen (home tile, trade page, ad) sees it folded to one line:
   // the needs, and « Continuer », come up to the first screen. « Changer » opens the full list again.
   const [pickTrade, setPickTrade] = useState(() => !findSector(params.get('s') ?? undefined))
@@ -154,6 +197,7 @@ export function RequestPage() {
     track('submit')
     try {
       const res = await apiPost<{ matched: number; pay?: { token: string; cents: number; expressCents?: number; formal: boolean } }>('/requests', { ...form, description: describe(), locale, website: honeypot })
+      store.set(CONTACT_KEY, JSON.stringify({ requesterType: form.requesterType, name: form.name, organisation: form.organisation, email: form.email, phone: form.phone } satisfies Contact))
       if (res.pay) setPay(res.pay)
       else setMatched(res.matched)
       track('sent')
@@ -375,7 +419,7 @@ export function RequestPage() {
                   <span>
                     {t.request.postalCode} <small>({t.common.optional})</small>
                   </span>
-                  <input className="input" maxLength={10} autoComplete="postal-code" value={form.postalCode} onChange={(e) => set('postalCode', e.target.value.toUpperCase())} />
+                  <input className="input" maxLength={10} autoComplete="postal-code" value={form.postalCode} onChange={(e) => setPostal(e.target.value)} />
                 </label>
               </div>
               {form.region && <LocalPros sector={sector.slug} region={form.region} heading={false} />}
@@ -401,6 +445,14 @@ export function RequestPage() {
 
           {step === 3 && (
             <>
+              {remembered && (
+                <p className={`hint ${styles.remembered}`}>
+                  {t.request.remembered}{' '}
+                  <button type="button" className={styles.tradeChange} onClick={forget}>
+                    {t.request.forget}
+                  </button>
+                </p>
+              )}
               <fieldset>
                 <legend className="legend">{t.request.requesterType}</legend>
                 <div className="chips">
