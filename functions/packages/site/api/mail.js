@@ -110,6 +110,36 @@ function esc(value) {
   return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 }
 
+// The plan world of the site (DESIGN.md), in what e-mail clients understand: tables, inline styles, PNG and JPEG
+// only (no SVG, no WebP), Archivo where the client loads web fonts (Apple Mail), Arial elsewhere.
+const E = {
+  ink: '#0F1B2D', inkSoft: '#3B4A5F', inkFaint: '#56647A', blue: '#2340C8', pollen: '#FFD23F', leafText: '#0E6E46',
+  air: '#F4F6F9', paper: '#FFFFFF', line: '#C2C7CE', lineSoft: '#E4EAF3',
+  font: "Archivo,'Helvetica Neue',Helvetica,Arial,sans-serif",
+}
+
+/**
+ * The pictures of the e-mails, hosted on the site (public/email, drawn by scripts/email-images.mjs; photos of the
+ * trades from public/photos/metiers). Every one has its alt text, in the reader's language.
+ */
+const ART_ALT = {
+  seme: { fr: 'Une graine plantée, trois racines vers trois pros', nl: 'Een zaadje geplant, drie wortels naar drie vakmensen', en: 'A seed planted, three roots towards three pros' },
+  devis: { fr: 'Un devis reçu', nl: 'Een offerte ontvangen', en: 'A quote received' },
+  message: { fr: 'Un message sur YouSeed', nl: 'Een bericht op YouSeed', en: 'A message on YouSeed' },
+  accord: { fr: 'Le client et le pro se rejoignent', nl: 'Klant en vakman vinden elkaar', en: 'Client and pro come together' },
+  cle: { fr: 'La clé de votre espace pro', nl: 'De sleutel van uw pro-ruimte', en: 'The key to your pro area' },
+  solde: { fr: 'Votre solde de contacts', nl: 'Uw contactsaldo', en: 'Your contact balance' },
+}
+function art(name, locale) {
+  const alt = ART_ALT[name]
+  return { src: siteUrl(`/email/${name}.png`), alt: alt[locale] || alt.fr || alt.en, width: 504, height: 212 }
+}
+/** The photo of a trade (one per sector, 1152 × 720), or a drawing when the sector is unknown. */
+function tradePhoto(slug, locale) {
+  if (!SECTORS[slug]) return art('seme', locale)
+  return { src: siteUrl(`/photos/metiers/${slug}.jpg`), alt: sectorName(slug, locale), width: 504, height: 315 }
+}
+
 /**
  * The small print under an e-mail. A line that ends with « label : https://… »
  * (the opt-out) becomes a real link on its label instead of a long raw address:
@@ -121,66 +151,99 @@ function footerHtml(footer, asButton) {
     .split('\n')
     .map((line) => {
       const m = /^(.*?)\s?:\s(https?:\/\/\S+)$/.exec(line)
-      if (!m) return esc(line)
+      if (!m) return esc(line).replace(/(https?:\/\/[^\s<]+)/g, (u) => `<a href="${u}" style="color:${E.inkFaint};text-decoration:underline">${u.replace(/^https?:\/\//, '')}</a>`)
       const before = m[1].trim()
       const cut = Math.max(before.lastIndexOf('. '), before.lastIndexOf('! '), before.lastIndexOf('? '))
       const intro = cut >= 0 ? before.slice(0, cut + 1) : ''
       const label = cut >= 0 ? before.slice(cut + 2).trim() : before
       const link = asButton
-        ? `<a href="${esc(m[2])}" style="display:inline-block;margin-top:8px;padding:7px 14px;border:1px solid #7B7699;border-radius:999px;color:#4A4370;text-decoration:none;font-weight:600">${esc(label)}</a>`
-        : `<a href="${esc(m[2])}" style="color:#4A4370;text-decoration:underline">${esc(label)}</a>`
+        ? `<a href="${esc(m[2])}" style="display:inline-block;margin-top:8px;padding:7px 14px;border:1px solid ${E.line};border-radius:8px;background:${E.paper};color:${E.inkSoft};text-decoration:none;font-weight:600">${esc(label)}</a>`
+        : `<a href="${esc(m[2])}" style="color:${E.inkSoft};text-decoration:underline">${esc(label)}</a>`
       return `${intro ? `${esc(intro)}<br>` : ''}${link}`
     })
     .join('<br>')
 }
 
 /**
- * blocks: strings (paragraphs) or { rows: [[label, value]] } or { button: [label, url] } or { small: text }.
+ * blocks: strings (paragraphs) or { rows: [[label, value]] } or { button: [label, url] } or { small: text }
+ * or { steps: [text, …] } (numbered, like the planting on the site).
+ * `hero` ({ src, alt, width, height }, from art() or tradePhoto()): the picture at the top of the card.
+ * `tag`: a short highlighter label above the title (« Gratuit pour toi »).
  * The text version is derived from the same blocks so both always say the same thing.
  */
-function compose({ title, blocks, footer }) {
+function compose({ title, blocks, footer, hero, tag }) {
+  const p = (body, style = '') => `<p style="margin:0 0 16px;font-family:${E.font};font-size:16px;line-height:1.6;color:${E.inkSoft};${style}">${body}</p>`
   const htmlBlocks = blocks
     .map((b) => {
-      if (typeof b === 'string') return `<p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:#170F3B">${esc(b).replace(/\n/g, '<br>')}</p>`
-      if (b.rows)
-        return `<table role="presentation" style="width:100%;border-collapse:collapse;margin:4px 0 18px;background:#F4F2FF;border-radius:14px">${b.rows
-          .filter(([, v]) => v)
+      if (typeof b === 'string') return b ? p(esc(b).replace(/\n/g, '<br>')) : ''
+      if (b.rows) {
+        const rows = b.rows.filter(([, v]) => v)
+        return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;border-collapse:separate;margin:6px 0 22px;border:1px solid ${E.line};border-radius:8px">${rows
           .map(
-            ([k, v]) =>
-              `<tr><td style="padding:9px 14px;font-size:13px;color:#4A4370;width:34%;vertical-align:top">${esc(k)}</td><td style="padding:9px 14px;font-size:15px;color:#170F3B">${esc(v).replace(/\n/g, '<br>')}</td></tr>`,
+            ([k, v], i) =>
+              `<tr><td style="padding:10px 14px;${i ? `border-top:1px solid ${E.lineSoft};` : ''}font-family:${E.font};font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${E.inkFaint};width:32%;vertical-align:top">${esc(k)}</td><td style="padding:10px 14px;${i ? `border-top:1px solid ${E.lineSoft};` : ''}border-left:1px solid ${E.lineSoft};font-family:${E.font};font-size:15px;line-height:1.45;color:${E.ink};vertical-align:top">${esc(v).replace(/\n/g, '<br>')}</td></tr>`,
+          )
+          .join('')}</table>`
+      }
+      if (b.steps)
+        return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px">${b.steps
+          .map(
+            (s, i) =>
+              `<tr><td style="padding:0 14px 12px 0;vertical-align:top"><div style="width:24px;height:24px;border:1.5px solid ${E.ink};border-radius:50%;text-align:center;font-family:${E.font};font-size:12px;font-weight:700;line-height:24px;color:${E.ink}">${i + 1}</div></td><td style="padding:2px 0 12px;font-family:${E.font};font-size:16px;line-height:1.5;color:${E.ink};vertical-align:top">${esc(s)}</td></tr>`,
           )
           .join('')}</table>`
       if (b.button)
-        return `<p style="margin:22px 0"><a href="${esc(b.button[1])}" style="display:inline-block;background:#FFCB3D;color:#170F3B;font-weight:700;text-decoration:none;padding:13px 24px;border-radius:999px;font-size:15px">${esc(b.button[0])}</a></p>`
-      if (b.small) return `<p style="margin:16px 0 0;font-size:13px;line-height:1.5;color:#7B7699">${esc(b.small).replace(/\n/g, '<br>')}</p>`
+        return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 8px"><tr><td style="background:${E.pollen};border:1.5px solid ${E.ink};border-radius:8px"><a href="${esc(b.button[1])}" style="display:inline-block;padding:14px 26px;font-family:${E.font};font-size:16px;font-weight:700;color:${E.ink};text-decoration:none">${esc(b.button[0])}&nbsp;&rarr;</a></td></tr></table>`
+      if (b.small) return `<p style="margin:20px 0 0;padding-top:16px;border-top:1px solid ${E.lineSoft};font-family:${E.font};font-size:13px;line-height:1.55;color:${E.inkFaint}">${esc(b.small).replace(/\n/g, '<br>')}</p>`
       return ''
     })
     .join('')
+  // The first lines show next to the subject in the inbox.
+  const first = blocks.find((b) => typeof b === 'string' && b)
+  const preheader = first ? first.replace(/\s+/g, ' ').slice(0, 140) : ''
+  const picture = hero
+    ? `<tr><td class="ys-pad" style="padding:28px 28px 0"><img src="${esc(hero.src)}" width="${hero.width || 504}" alt="${esc(hero.alt)}" style="display:block;width:100%;max-width:${hero.width || 504}px;height:auto;border:0;border-radius:10px;background:${E.air};font-family:${E.font};font-size:13px;color:${E.inkFaint}"></td></tr>`
+    : ''
 
-  const html = `<!doctype html><html><body style="margin:0;background:#F4F2FF;font-family:'Hanken Grotesk',Arial,sans-serif">
-<table role="presentation" style="width:100%;background:#F4F2FF;padding:28px 12px"><tr><td align="center">
-<table role="presentation" style="width:100%;max-width:560px;background:#FFFFFF;border-radius:22px;overflow:hidden">
-<tr><td style="background:#4B2EE3;padding:20px 28px;color:#FFFFFF;font-size:20px;font-weight:700;letter-spacing:-0.02em">youseed</td></tr>
-<tr><td style="padding:28px">
-<h1 style="margin:0 0 18px;font-size:23px;line-height:1.25;color:#170F3B">${esc(title)}</h1>
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">
+<title>${esc(title)}</title>
+<style>@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;src:url(${siteUrl('/fonts/archivo-latin.woff2')}) format('woff2')}
+@media (max-width:600px){.ys-pad{padding-left:20px!important;padding-right:20px!important}.ys-h1{font-size:26px!important}}</style></head>
+<body style="margin:0;padding:0;background:${E.air};-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${E.air}">${esc(preheader)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;background:${E.air}"><tr><td align="center" style="padding:28px 12px 32px">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="560" style="width:100%;max-width:560px">
+<tr><td style="padding:0 4px 16px"><a href="${siteUrl('/')}" style="text-decoration:none"><img src="${siteUrl('/email/logo.png')}" width="149" height="34" alt="youseed" style="display:block;border:0;font-family:${E.font};font-size:22px;font-weight:800;color:${E.ink}"></a></td></tr>
+<tr><td style="background:${E.paper};border:1px solid ${E.line};border-radius:12px">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%">
+${picture}
+<tr><td class="ys-pad" style="padding:${hero ? 26 : 32}px 28px 30px">
+${tag ? `<div style="display:inline-block;margin:0 0 12px;padding:5px 11px;background:${E.pollen};border:1.5px solid ${E.ink};border-radius:6px;font-family:${E.font};font-size:13px;font-weight:800;color:${E.ink}">${esc(tag)}</div>` : ''}
+<h1 class="ys-h1" style="margin:0 0 18px;font-family:${E.font};font-stretch:118%;font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-0.02em;color:${E.leafText}">${esc(title)}</h1>
 ${htmlBlocks}
 </td></tr></table>
-<p style="max-width:560px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#7B7699">${footerHtml(footer || legalLine(), true)}</p>
+</td></tr>
+<tr><td style="padding:18px 4px 0;font-family:${E.font};font-size:12px;line-height:1.6;color:${E.inkFaint}">${footerHtml(footer || legalLine(), true)}</td></tr>
+</table>
 </td></tr></table></body></html>`
 
   const text = [
+    tag ? `[${tag}]` : '',
     title,
     '',
     ...blocks.map((b) => {
-      if (typeof b === 'string') return `${b}\n`
+      if (typeof b === 'string') return b ? `${b}\n` : ''
       if (b.rows) return b.rows.filter(([, v]) => v).map(([k, v]) => `${k} : ${v}`).join('\n') + '\n'
+      if (b.steps) return b.steps.map((s, i) => `${i + 1}. ${s}`).join('\n') + '\n'
       if (b.button) return `${b.button[0]} : ${b.button[1]}\n`
       if (b.small) return `${b.small}\n`
       return ''
     }),
     '—',
     footer || legalLine(),
-  ].join('\n')
+  ]
+    .filter((line, i) => i > 0 || line)
+    .join('\n')
 
   return { html, text }
 }
@@ -294,58 +357,68 @@ function requesterUpdate(request, partners, { first }) {
   const T = {
     fr: {
       subject: partners.length ? `${partners.length} pro${many ? 's' : ''} pour ta demande — ${sectorName(request.sector, 'fr')}` : 'Demande bien reçue — on cherche tes pros',
-      title: partners.length ? (first ? 'C’est parti : tes pros arrivent' : 'Un pro de plus pour ta demande') : 'Demande bien reçue',
-      found: `Bonjour ${request.name},\n\n${many ? 'Ces professionnels ont' : 'Ce professionnel a'} reçu ta demande. Les messages et les devis arrivent sur ta page privée, en général sous 24 h :`,
-      none: `Bonjour ${request.name},\n\nTa demande est enregistrée. Nous cherchons en ce moment les meilleurs pros de ta région : tu recevras un e-mail dès qu’un professionnel la reçoit. Si personne n’est disponible dans les 48 heures, nous te le dirons franchement.`,
+      title: partners.length ? (first ? 'C’est parti : tes pros arrivent' : 'Un pro de plus pour ta demande') : 'C’est semé.',
+      found: `Bonjour ${request.name},\n\n${many ? 'Ces professionnels ont' : 'Ce professionnel a'} reçu ta demande. Les messages et les devis arrivent sur ta page privée :`,
+      none: `Bonjour ${request.name},\n\nTa demande est enregistrée : tu recevras un e-mail dès qu’un professionnel la reçoit. Si personne n’est disponible dans les 48 heures, nous te le dirons franchement.`,
       tip: 'Ton téléphone et ton e-mail restent cachés : tu ne les donnes qu’au professionnel dont tu acceptes le devis. Compare calmement, le service est gratuit pour toi.',
       tipPaid: 'Ton téléphone et ton e-mail restent cachés : tu ne les donnes qu’au professionnel dont tu acceptes le devis. Compare calmement : rien d’autre à payer que le 1 € déjà réglé.',
       cta: 'Ouvrir ma page',
       keep: 'Garde cet e-mail : ce lien est ta clé pour suivre ta demande.',
       recap: 'Ta demande',
+      free: 'Gratuit pour toi',
+      steps: (n) => ['Ta graine est plantée.', 'Ta demande part vers les pros de ce métier dans ta région.', `Jusqu’à ${n} pros te répondent sur ta page privée.`],
     },
     nl: {
       subject: partners.length ? `${partners.length} vakman${many ? 'nen' : ''} voor je aanvraag — ${sectorName(request.sector, 'nl')}` : 'Aanvraag ontvangen — we zoeken je vakmannen',
-      title: partners.length ? (first ? 'We zijn vertrokken: je vakmannen komen eraan' : 'Nog een vakman voor je aanvraag') : 'Aanvraag ontvangen',
-      found: `Hallo ${request.name},\n\n${many ? 'Deze vakmensen hebben' : 'Deze vakman heeft'} je aanvraag ontvangen. Berichten en offertes komen op je privépagina, meestal binnen 24 uur:`,
-      none: `Hallo ${request.name},\n\nJe aanvraag is geregistreerd. We zoeken nu de beste vakmensen in je regio: je krijgt een e-mail zodra een vakman ze ontvangt. Is er binnen 48 uur niemand beschikbaar, dan zeggen we je dat eerlijk.`,
+      title: partners.length ? (first ? 'We zijn vertrokken: je vakmannen komen eraan' : 'Nog een vakman voor je aanvraag') : 'Gezaaid.',
+      found: `Hallo ${request.name},\n\n${many ? 'Deze vakmensen hebben' : 'Deze vakman heeft'} je aanvraag ontvangen. Berichten en offertes komen op je privépagina:`,
+      none: `Hallo ${request.name},\n\nJe aanvraag is geregistreerd: je krijgt een e-mail zodra een vakman ze ontvangt. Is er binnen 48 uur niemand beschikbaar, dan zeggen we je dat eerlijk.`,
       tip: 'Je telefoonnummer en e-mailadres blijven verborgen: je geeft ze alleen aan de vakman van wie je de offerte aanvaardt. Vergelijk rustig, de dienst is gratis voor jou.',
       tipPaid: 'Je telefoonnummer en e-mailadres blijven verborgen: je geeft ze alleen aan de vakman van wie je de offerte aanvaardt. Vergelijk rustig: niets anders te betalen dan de 1 € die je al betaalde.',
       cta: 'Mijn pagina openen',
       keep: 'Bewaar deze e-mail: deze link is je sleutel om je aanvraag te volgen.',
       recap: 'Je aanvraag',
+      free: 'Gratis voor jou',
+      steps: (n) => ['Je zaadje is geplant.', 'Je aanvraag gaat naar de vakmensen van dit vak in je regio.', `Tot ${n} vakmensen antwoorden je op je privépagina.`],
     },
     frPro: {
       subject: partners.length ? `${partners.length} pro${many ? 's' : ''} pour votre demande — ${sectorName(request.sector, 'fr')}` : 'Demande bien reçue — nous cherchons vos pros',
-      title: partners.length ? (first ? 'C’est parti : vos pros arrivent' : 'Un pro de plus pour votre demande') : 'Demande bien reçue',
-      found: `Bonjour ${request.name},\n\n${many ? 'Ces professionnels ont' : 'Ce professionnel a'} reçu votre demande. Les messages et les devis arrivent sur votre page privée, en général sous 24 h :`,
-      none: `Bonjour ${request.name},\n\nVotre demande est enregistrée. Nous cherchons en ce moment les meilleurs pros de votre région : vous recevrez un e-mail dès qu’un professionnel la reçoit. Si personne n’est disponible dans les 48 heures, nous vous le dirons franchement.`,
+      title: partners.length ? (first ? 'C’est parti : vos pros arrivent' : 'Un pro de plus pour votre demande') : 'C’est semé.',
+      found: `Bonjour ${request.name},\n\n${many ? 'Ces professionnels ont' : 'Ce professionnel a'} reçu votre demande. Les messages et les devis arrivent sur votre page privée :`,
+      none: `Bonjour ${request.name},\n\nVotre demande est enregistrée : vous recevrez un e-mail dès qu’un professionnel la reçoit. Si personne n’est disponible dans les 48 heures, nous vous le dirons franchement.`,
       tip: 'Votre téléphone et votre e-mail restent cachés : vous ne les donnez qu’au professionnel dont vous acceptez le devis. Comparez à votre rythme, le service est gratuit pour vous.',
       tipPaid: 'Votre téléphone et votre e-mail restent cachés : vous ne les donnez qu’au professionnel dont vous acceptez le devis. Comparez à votre rythme : rien d’autre à payer que le 1 € déjà réglé.',
       cta: 'Ouvrir ma page',
       keep: 'Gardez cet e-mail : ce lien est votre clé pour suivre votre demande.',
       recap: 'Votre demande',
+      free: 'Gratuit pour vous',
+      steps: (n) => ['Votre graine est plantée.', 'Votre demande part vers les pros de ce métier dans votre région.', `Jusqu’à ${n} pros vous répondent sur votre page privée.`],
     },
     nlPro: {
       subject: partners.length ? `${partners.length} vakman${many ? 'nen' : ''} voor uw aanvraag — ${sectorName(request.sector, 'nl')}` : 'Aanvraag ontvangen — we zoeken uw vakmannen',
-      title: partners.length ? (first ? 'We zijn vertrokken: uw vakmannen komen eraan' : 'Nog een vakman voor uw aanvraag') : 'Aanvraag ontvangen',
-      found: `Dag ${request.name},\n\n${many ? 'Deze vakmensen hebben' : 'Deze vakman heeft'} uw aanvraag ontvangen. Berichten en offertes komen op uw privépagina, meestal binnen 24 uur:`,
-      none: `Dag ${request.name},\n\nUw aanvraag is geregistreerd. We zoeken nu de beste vakmensen in uw regio: u krijgt een e-mail zodra een vakman ze ontvangt. Is er binnen 48 uur niemand beschikbaar, dan zeggen we u dat eerlijk.`,
+      title: partners.length ? (first ? 'We zijn vertrokken: uw vakmannen komen eraan' : 'Nog een vakman voor uw aanvraag') : 'Gezaaid.',
+      found: `Dag ${request.name},\n\n${many ? 'Deze vakmensen hebben' : 'Deze vakman heeft'} uw aanvraag ontvangen. Berichten en offertes komen op uw privépagina:`,
+      none: `Dag ${request.name},\n\nUw aanvraag is geregistreerd: u krijgt een e-mail zodra een vakman ze ontvangt. Is er binnen 48 uur niemand beschikbaar, dan zeggen we u dat eerlijk.`,
       tip: 'Uw telefoonnummer en e-mailadres blijven verborgen: u geeft ze alleen aan de vakman van wie u de offerte aanvaardt. Vergelijk rustig, de dienst is gratis voor u.',
       tipPaid: 'Uw telefoonnummer en e-mailadres blijven verborgen: u geeft ze alleen aan de vakman van wie u de offerte aanvaardt. Vergelijk rustig: niets anders te betalen dan de 1 € die u al betaalde.',
       cta: 'Mijn pagina openen',
       keep: 'Bewaar deze e-mail: deze link is uw sleutel om uw aanvraag te volgen.',
       recap: 'Uw aanvraag',
+      free: 'Gratis voor u',
+      steps: (n) => ['Uw zaadje is geplant.', 'Uw aanvraag gaat naar de vakmensen van dit vak in uw regio.', `Tot ${n} vakmensen antwoorden u op uw privépagina.`],
     },
     en: {
       subject: partners.length ? `${partners.length} pro${many ? 's' : ''} for your request — ${sectorName(request.sector, 'en')}` : 'Request received — we’re finding your pros',
-      title: partners.length ? (first ? 'You’re all set: your pros are on their way' : 'One more pro for your request') : 'Request received',
-      found: `Hi ${request.name},\n\n${many ? 'These professionals have' : 'This professional has'} received your request. Messages and quotes arrive on your private page, usually within 24 hours:`,
-      none: `Hi ${request.name},\n\nYour request is saved. We’re now finding the best pros in your area: you’ll get an email as soon as one receives it. If nobody is available within 48 hours, we will tell you plainly.`,
+      title: partners.length ? (first ? 'You’re all set: your pros are on their way' : 'One more pro for your request') : 'Planted.',
+      found: `Hi ${request.name},\n\n${many ? 'These professionals have' : 'This professional has'} received your request. Messages and quotes arrive on your private page:`,
+      none: `Hi ${request.name},\n\nYour request is saved: you’ll get an email as soon as one receives it. If nobody is available within 48 hours, we will tell you plainly.`,
       tip: 'Your phone number and email stay hidden: you only share them with the professional whose quote you accept. Compare at your own pace, the service is free for you.',
       tipPaid: 'Your phone number and email stay hidden: you only share them with the professional whose quote you accept. Compare at your own pace: nothing else to pay beyond the €1 already paid.',
       cta: 'Open my page',
       keep: 'Keep this email: the link is your key to follow your request.',
       recap: 'Your request',
+      free: 'Free for you',
+      steps: (n) => ['Your seed is planted.', 'Your request goes to the pros of this trade in your area.', `Up to ${n} pros reply on your private page.`],
     },
   }[voice(request)]
   const tip = request.feeCents && request.feePaidAt ? T.tipPaid : T.tip
@@ -361,9 +434,12 @@ function requesterUpdate(request, partners, { first }) {
         en: `Confirmation: on ${when} you paid ${paidAmount} and asked for your request to be published to pros as soon as you paid, acknowledging that you lose your 14-day right of withdrawal once it is.`,
       }[voice(request)]
     : ''
-  const blocks = partners.length ? [T.found, list, tip] : [T.none]
+  // « Jusqu'à » three pros, ten with the plante express (matching.poolOf).
+  const pool = { fr: request.express ? 'dix' : 'trois', nl: request.express ? 'tien' : 'drie', en: request.express ? 'ten' : 'three' }[['nl', 'en'].includes(locale) ? locale : 'fr']
+  const blocks = partners.length ? [T.found, list, tip] : [T.none, { steps: T.steps(pool) }]
   blocks.push({ button: [T.cta, clientPage(request)] }, { small: `${confirm ? `${confirm}\n` : ''}${T.keep}\n${T.recap} : ${request.description}` })
-  const { html, text } = compose({ title: T.title, blocks })
+  const free = !request.feeCents && !request.feePaidAt
+  const { html, text } = compose({ title: T.title, blocks, hero: art('seme', locale), tag: first && free ? T.free : '' })
   // The body carries the private link: not kept in the journal.
   return send({ to: request.email, subject: T.subject, html, text, category: 'requester' })
 }
@@ -418,6 +494,7 @@ function partnerLead(partner, request, match) {
   }[locale]
   const small = [tender ? '' : T.hidden, T.cost, T.dispute].filter(Boolean).join('\n')
   const { html, text } = compose({
+    hero: tradePhoto(request.sector, locale),
     title: T.title,
     blocks: [T.intro, { rows: requestRows(request, locale) }, request.description, { button: [T.cta, pageUrl('/espace-pro', locale)] }, { small }],
   })
@@ -456,6 +533,7 @@ function partnerOpportunity(partner, request, { priceCents, hours, express, succ
     },
   }[locale]
   const { html, text } = compose({
+    hero: tradePhoto(request.sector, locale),
     title: T.title,
     blocks: [T.intro, { rows: requestRows(request, locale) }, maskContacts(request.description || '').text, { button: [T.cta, pageUrl('/espace-pro#market', locale)] }, { small: T.cost }],
   })
@@ -493,7 +571,7 @@ function partnerInvite(partner, token, { by }) {
       small: 'Link valid for 7 days. Until you click, the account stays inactive and nothing is owed.',
     },
   }[locale]
-  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, url] }, { small: T.small }] })
+  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, url] }, { small: T.small }], hero: art('cle', partner.locale) })
   return send({ to: partner.email, subject: T.subject, html, text, category: 'pro-invite', by })
 }
 
@@ -529,7 +607,7 @@ function partnerLink(partner, token, { welcome }) {
       small: 'Didn’t ask for this? Ignore this email.',
     },
   }[locale]
-  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, url] }, { small: T.small }] })
+  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, url] }, { small: T.small }], hero: art('cle', partner.locale) })
   return send({ to: partner.email, subject: T.subject, html, text, category: 'pro-auth' })
 }
 
@@ -540,7 +618,7 @@ function partnerLowBalance(partner) {
     nl: { subject: 'Uw YouSeed-saldo is op', title: 'Er wachten aanvragen op u', body: 'Uw saldo dekt het volgende contact niet meer. Nieuwe aanvragen in uw sectoren gaan dus naar andere vakmensen. Laad in twee minuten op om ze weer te ontvangen.', cta: 'Saldo opladen' },
     en: { subject: 'Your YouSeed balance is empty', title: 'Requests are waiting for you', body: 'Your balance no longer covers the next contact, so new requests in your sectors go to other pros. Top up in two minutes to receive them again.', cta: 'Top up my balance' },
   }[locale]
-  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, pageUrl('/espace-pro', locale)] }] })
+  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, pageUrl('/espace-pro', locale)] }], hero: art('solde', partner.locale) })
   return send({ to: partner.email, subject: T.subject, html, text, category: 'pro-billing' })
 }
 
@@ -977,7 +1055,7 @@ function partnerActivationReminder(partner, token) {
       small: 'This link is valid for 7 days. No longer want an account? Ignore this email: we won’t remind you again.',
     },
   }[locale]
-  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, url] }, { small: T.small }] })
+  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, url] }, { small: T.small }], hero: art('cle', partner.locale) })
   // The body carries a sign-in link: not kept in the journal.
   return send({ to: partner.email, subject: T.subject, html, text, category: 'pro-onboarding', by: 'suivi' })
 }
@@ -1009,7 +1087,7 @@ function partnerWaitingDemand(partner, n) {
       small: 'Prefer a break? Pause requests in your pro area and we won’t write about this again.',
     },
   }[locale]
-  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, pageUrl('/espace-pro', locale)] }, { small: T.small }] })
+  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, pageUrl('/espace-pro', locale)] }, { small: T.small }], hero: art('seme', partner.locale) })
   return send({ to: partner.email, subject: T.subject, html, text, category: 'pro-billing', by: 'suivi', keepBody: true })
 }
 
@@ -1033,11 +1111,11 @@ function personal({ to, subject, body, unsub, by, logId }) {
   }
   const paragraphs = clean
     .split(/\n{2,}/)
-    .map((p) => `<p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:#170F3B">${esc(p).replace(/\n/g, '<br>')}</p>`)
+    .map((p) => `<p style="margin:0 0 14px;font-size:16px;line-height:1.55;color:${E.ink}">${esc(p).replace(/\n/g, '<br>')}</p>`)
     .join('')
-  const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#FFFFFF;font-family:'Hanken Grotesk',Arial,sans-serif">
+  const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#FFFFFF;font-family:${E.font}">
 ${paragraphs}
-<p style="margin:26px 0 0;font-size:12px;line-height:1.5;color:#7B7699">${footerHtml(footer.join('\n'), false)}</p>
+<p style="margin:26px 0 0;font-size:12px;line-height:1.5;color:${E.inkFaint}">${footerHtml(footer.join('\n'), false)}</p>
 </body></html>`
   const text = `${clean}\n\n—\n${footer.join('\n')}`
   return send({
@@ -1116,7 +1194,7 @@ function requesterNoPro(request, { until, reaching }) {
       cta: 'Open my page',
     },
   }[voice(request)]
-  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, clientPage(request)] }] })
+  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, clientPage(request)] }], hero: art('seme', request.locale) })
   // The body carries the private link: not kept in the journal.
   return send({ to: request.email, subject: T.subject, html, text, category: 'requester' })
 }
@@ -1165,7 +1243,7 @@ function threadToClient(request, partner, { text: message, amountCents }) {
   }[voice(request)]
   const blocks = quote ? [{ rows: [[T.amount, amount]] }, message] : [message]
   blocks.push({ button: [T.cta, clientPage(request)] }, { small: T.small })
-  const { html, text } = compose({ title: T.title, blocks })
+  const { html, text } = compose({ title: T.title, blocks, hero: art(quote ? 'devis' : 'message', request.locale) })
   return send({ to: request.email, subject: T.subject, html, text, category: 'thread' })
 }
 
@@ -1178,7 +1256,7 @@ function threadToPro(partner, request, { text: message }) {
     nl: { subject: `Antwoord van de klant — ${about}`, title: 'De klant heeft geantwoord', cta: 'Het gesprek openen', small: 'Antwoord via uw pro-ruimte, niet op deze e-mail.' },
     en: { subject: `Client reply — ${about}`, title: 'The client replied', cta: 'Open the conversation', small: 'Reply from your pro area, not to this email.' },
   }[locale]
-  const { html, text } = compose({ title: T.title, blocks: [message, { button: [T.cta, pageUrl('/espace-pro', locale)] }, { small: T.small }] })
+  const { html, text } = compose({ title: T.title, blocks: [message, { button: [T.cta, pageUrl('/espace-pro', locale)] }, { small: T.small }], hero: art('message', partner.locale) })
   return send({ to: partner.email, subject: T.subject, html, text, category: 'thread' })
 }
 
@@ -1231,7 +1309,7 @@ function quoteDecisionToPro(partner, request, match, { accepted }) {
       small: 'The job isn’t going ahead after all? Reply to this email: the commission is cancelled once checked.',
     },
   }[locale]
-  const { html, text } = compose({ title: T.title, blocks: [T.body, T.commission, { button: [T.cta, url] }, { small: T.small }] })
+  const { html, text } = compose({ title: T.title, blocks: [T.body, T.commission, { button: [T.cta, url] }, { small: T.small }], hero: art('accord', partner.locale) })
   return send({ to: partner.email, subject: T.subject, html, text, category: 'deal' })
 }
 
@@ -1297,7 +1375,7 @@ function contactsToPro(partner, request, match) {
     en: { subject: `Client’s contact details — ${about}`, title: 'Your client’s contact details', body: 'The commission is settled, thank you. Here are the client’s contact details to sign the contract and plan the job; they have received yours.', cta: 'Open my pro area' },
   }[locale]
   const rows = [[l.name, request.name], [l.org, request.organisation], [l.email, request.email], [l.phone, request.phone]]
-  const { html, text } = compose({ title: T.title, blocks: [T.body, { rows }, { button: [T.cta, pageUrl('/espace-pro', locale)] }] })
+  const { html, text } = compose({ title: T.title, blocks: [T.body, { rows }, { button: [T.cta, pageUrl('/espace-pro', locale)] }], hero: art('accord', partner.locale) })
   return send({ to: partner.email, subject: T.subject, html, text, category: 'deal' })
 }
 
@@ -1315,7 +1393,7 @@ function dealToClient(request, partner, match, { contacts }) {
       nlPro: { subject: `U koos ${partner.company}`, body: `Dag ${request.name},\n\nU hebt de offerte van ${partner.company} aanvaard (${amountNow} excl. btw). Deze vakman betaalt nu de commissie van YouSeed: zodra dat gebeurd is, krijgt u zijn contactgegevens per e-mail en op uw pagina, en krijgt hij de uwe. De andere vakmensen zijn verwittigd.`, cta: 'Mijn pagina openen' },
       en: { subject: `You chose ${partner.company}`, body: `Hi ${request.name},\n\nYou accepted the quote from ${partner.company} (${amountNow} excl. VAT). This professional now pays the YouSeed commission: as soon as that is done, you receive their contact details by email and on your page, and they receive yours. The other professionals have been told.`, cta: 'Open my page' },
     }[voice(request)]
-    const waiting = compose({ title: W.subject, blocks: [W.body, { button: [W.cta, clientPage(request)] }] })
+    const waiting = compose({ title: W.subject, blocks: [W.body, { button: [W.cta, clientPage(request)] }], hero: art('accord', request.locale) })
     return send({ to: request.email, subject: W.subject, html: waiting.html, text: waiting.text, category: 'deal' })
   }
   const locale = request.locale
@@ -1358,7 +1436,7 @@ function dealToClient(request, partner, match, { contacts }) {
     },
   }[voice(request)]
   const values = [partner.company, partner.contactName, partner.phone, partner.email, partner.website, partner.vat]
-  const { html, text } = compose({ title: T.subject, blocks: [T.body, { rows: T.labels.map((label, i) => [label, values[i]]) }, T.contract, { button: [T.cta, clientPage(request)] }] })
+  const { html, text } = compose({ title: T.subject, blocks: [T.body, { rows: T.labels.map((label, i) => [label, values[i]]) }, T.contract, { button: [T.cta, clientPage(request)] }], hero: art('accord', request.locale) })
   return send({ to: request.email, subject: T.subject, html, text, category: 'deal' })
 }
 
@@ -1389,7 +1467,7 @@ function commissionReminder(partner, cents) {
       small: 'The job didn’t go ahead? Reply to this email: the commission is cancelled once checked.',
     },
   }[locale]
-  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, pageUrl('/espace-pro', locale)] }, { small: T.small }] })
+  const { html, text } = compose({ title: T.title, blocks: [T.body, { button: [T.cta, pageUrl('/espace-pro', locale)] }, { small: T.small }], hero: art('solde', partner.locale) })
   return send({ to: partner.email, subject: T.subject, html, text, category: 'pro-billing', by: 'suivi', keepBody: true })
 }
 
@@ -1399,6 +1477,8 @@ module.exports = {
   forgetCopyAddress,
   send,
   compose,
+  art,
+  tradePhoto,
   requesterUpdate,
   partnerLead,
   partnerOpportunity,
