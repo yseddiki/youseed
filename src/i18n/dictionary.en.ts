@@ -315,6 +315,8 @@ const en: Dictionary = {
       stepsFormal: ['Your seed is planted.', 'Your request goes to the pros of this trade in your area.', 'Up to three pros reply on your private page.'],
       label: 'A seed planted in your area, with three roots towards three pros',
     },
+    remembered: 'Details taken from the last request made on this device.',
+    forget: 'Clear',
     details: 'A few details',
     detailsHint: 'Click what you know, skip the rest. The pros don’t have your number to ask you.',
   },

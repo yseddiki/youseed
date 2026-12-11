@@ -315,6 +315,8 @@ const nl: Dictionary = {
       stepsFormal: ['Uw zaadje is geplant.', 'Uw aanvraag gaat naar de vakmensen van dit vak in uw regio.', 'Tot drie vakmensen antwoorden u op uw privépagina.'],
       label: 'Een zaadje geplant in je regio, met drie wortels naar drie vakmensen',
     },
+    remembered: 'Gegevens overgenomen van de laatste aanvraag op dit toestel.',
+    forget: 'Wissen',
     details: 'Enkele details',
     detailsHint: 'Klik aan wat je weet, sla de rest over. De vakmensen hebben je nummer niet om het te vragen.',
   },

@@ -315,6 +315,8 @@ const fr = {
       stepsFormal: ['Votre graine est plantée.', 'Votre demande part vers les pros de ce métier dans votre région.', 'Jusqu’à trois pros vous répondent sur votre page privée.'],
       label: 'Une graine plantée dans ta région, avec trois racines vers trois pros',
     },
+    remembered: 'Coordonnées reprises de la dernière demande faite sur cet appareil.',
+    forget: 'Effacer',
     details: 'Quelques précisions',
     detailsHint: 'Clique ce que tu sais, saute le reste. Les pros n’ont pas ton numéro pour te le demander.',
   },
