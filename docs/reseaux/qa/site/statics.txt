@@ -1,0 +1,14 @@
+s01|/|0|Nouveau site|Jusqu’à trois devis de pros près de chez toi.
+s02|/secteurs/plomberie|0|Plomberie|Une fuite ? Jusqu’à trois plombiers te répondent.
+s03|/pros|1|Pour les pros|Des demandes, sans prospecter.
+s04|/demande|0|Faire une demande|Touche ton métier. C’est parti.
+s05|/entreprises|1|Entreprises et syndics|Un seul cahier des charges.
+s06|/secteurs/chauffagiste|0|Chauffage|Plus de chauffage ? Décris la panne.
+s07|/secteurs/toiture|0|Toiture|Une tuile, une fuite, un toit à refaire.
+s08|/secteurs/serrurerie|0|Serrurerie|Porte claquée, serrure bloquée.
+s09|/secteurs/demenagement|0|Déménagement|Volume, étage, date : c’est tout.
+s10|/secteurs/jardin|0|Jardin|Haie, pelouse, élagage.
+s11|/secteurs/panneaux-solaires|0|Panneaux solaires|Compare avant de signer.
+s12|/secteurs/nettoyage|1|Entreprises|Nettoyage des bureaux, sans dix coups de fil.
+s13|/secteurs/electricite|0|Électricité|Une prise, un tableau, une rénovation.
+s14|/secteurs/pompe-a-chaleur|0|Pompe à chaleur|Plusieurs devis pour comparer.
