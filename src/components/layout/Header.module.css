@@ -360,6 +360,27 @@
   .panelName {
     white-space: nowrap;
   }
+
+  /* One line each: a label broken in two makes the bar twice as tall. */
+  .link,
+  .menuButton,
+  .nav :global(.btn) {
+    white-space: nowrap;
+  }
+}
+
+/* Too narrow for every link on one line: « Mes demandes » stays in the footer and on the client's page. */
+@media (min-width: 1041px) and (max-width: 1139px) {
+  .clientLink {
+    display: none;
+  }
+}
+
+/* Between the burger and a wide screen, the links sit closer. */
+@media (min-width: 1041px) and (max-width: 1279px) {
+  .nav {
+    gap: 14px;
+  }
 }
 
 @keyframes sheet {

@@ -117,7 +117,8 @@ async function submit(db, input, headers) {
     status: { $ne: 'unpaid' },
     ...(requesterType === 'particulier' ? {} : { description }),
   })
-  if (duplicate) return respond(200, { ok: true, matched: duplicate.matchedCount || 0 })
+  // The form opens the client's page right away (their « account »): the same person (same phone too) gets its key.
+  if (duplicate) return respond(200, { ok: true, matched: duplicate.matchedCount || 0, ...(duplicate.phone === phone && duplicate.clientToken ? { t: duplicate.clientToken } : {}) })
 
   const { insertedId } = await db.collection('requests').insertOne(request)
   request._id = insertedId
@@ -137,7 +138,26 @@ async function submit(db, input, headers) {
 
   // Into the pros' list first; free places are given automatically when its time there is over (matching.announce).
   const won = request.spam ? [] : await announce(db, request)
-  return respond(200, { ok: true, matched: won.length })
+  // The key to their page: the form sends the client straight there, and the browser keeps it (ClientPage).
+  return respond(200, { ok: true, matched: won.length, t: request.clientToken })
+}
+
+/**
+ * POST /client/login { email } — « Retrouver mes demandes »: the link to the person's latest request page, where
+ * all their requests are listed, is sent to that address. Always answers ok, so addresses can't be probed.
+ */
+async function clientLogin(db, input, headers) {
+  await throttle(db, `client-login:${clientIp(headers)}`, 8)
+  const address = email(input.email)
+  await throttle(db, `client-login:${hash(address)}`, 3)
+  const request = await db
+    .collection('requests')
+    .find({ email: address, clientToken: { $exists: true }, spam: { $ne: true }, status: { $ne: 'unpaid' }, source: { $ne: 'tender' } })
+    .sort({ createdAt: -1 })
+    .limit(1)
+    .next()
+  if (request) await mail.clientLogin(request)
+  return respond(200, { ok: true })
 }
 
 /**
@@ -328,4 +348,4 @@ async function markSpam(db, input) {
   return respond(200, { ok: true })
 }
 
-module.exports = { submit, checkout, settleFees, ingestTender, list, rematch, markSpam, feeOf }
+module.exports = { submit, clientLogin, checkout, settleFees, ingestTender, list, rematch, markSpam, feeOf }

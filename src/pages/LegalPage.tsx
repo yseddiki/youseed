@@ -39,6 +39,7 @@ const PAGES = {
       ['Destinataires', 'Les professionnels choisis pour ta demande reçoivent ton projet, ta province, ton prénom et l’initiale de ton nom, sans ton téléphone ni ton e-mail. Le professionnel dont tu acceptes le devis reçoit tes coordonnées, et tu reçois les siennes. Nos sous-traitants techniques (DigitalOcean, SendGrid, Stripe) sont liés par contrat. Aucune revente de données.'],
       ['Tes droits', `Accès, rectification, effacement, opposition, limitation et portabilité : écris à ${CONTACT_EMAIL}. Tu peux aussi introduire une plainte auprès de l’Autorité de protection des données (autoriteprotectiondonnees.be).`],
       ['Cookies', 'Ce site n’utilise aucun cookie publicitaire. Seuls la langue choisie et la session de l’espace pro sont gardées dans ton navigateur. Les visites des pages publiques sont comptées avec l’outil de Metricool (Metricool Software S.L., Espagne), sans cookie ; les pages privées (ta demande, l’espace pro) ne sont pas mesurées.'],
+      ['Position', 'Le bouton « Remplir avec ma position » du formulaire de demande n’agit que sur ton clic et avec l’accord de ton navigateur : ta position est envoyée à OpenStreetMap (service Nominatim) pour trouver ton pays, ta province et ton code postal, puis oubliée. Elle n’est ni envoyée à YouSeed ni gardée.'],
     ],
   },
   terms: {

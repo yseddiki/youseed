@@ -32,6 +32,7 @@ const PUBLIC_ROUTES = {
   'GET /health': (db) => admin.health(db),
   // The client's private page: the secret link sent by e-mail (`t`) is the credential.
   'GET /client/request': (db, input) => threads.clientView(db, input),
+  'POST /client/login': (db, input, headers) => requests.clientLogin(db, input, headers),
   'POST /client/messages': (db, input) => threads.clientMessage(db, input),
   'POST /client/quote': (db, input) => threads.clientQuote(db, input),
   // After declining a quote: the client asks for another pro in that pro's place.

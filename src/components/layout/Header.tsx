@@ -126,6 +126,10 @@ export function Header() {
           <NavLink to="/pros" className={styles.link}>
             {t.nav.pros}
           </NavLink>
+          {/* The client's space: their requests and the pros' answers (the key is kept in this browser, or sent again by e-mail). */}
+          <NavLink to="/ma-demande" className={`${styles.link} ${styles.clientLink}`}>
+            {t.nav.clientArea}
+          </NavLink>
           <NavLink to="/espace-pro" className={styles.link}>
             {t.nav.proArea}
           </NavLink>

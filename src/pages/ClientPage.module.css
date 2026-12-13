@@ -493,3 +493,32 @@
 .analysisText {
   white-space: pre-line;
 }
+
+/* « Mes demandes » without a key: the e-mail address, then the link by e-mail. */
+.login {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.loginMore {
+  margin: 0;
+  font-size: var(--step--1);
+}
+
+/* The key kept on this device, and how to stop keeping it (a shared computer). */
+.device {
+  margin: 12px 0 0;
+  font-size: var(--step--1);
+}
+
+.deviceForget {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--indigo);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
