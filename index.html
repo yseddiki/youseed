@@ -30,7 +30,7 @@
     </noscript>
     <!-- Metricool visit tracker (no cookie). Public pages only: private pages carry a personal link in their address. -->
     <script>
-      if (!/^\/(ma-demande|espace-pro|admin|desinscription)/.test(location.pathname)) {
+      if (!/^\/((nl|en)\/)?(ma-demande|espace-pro|admin|desinscription)/.test(location.pathname)) {
         var s = document.createElement('script')
         s.src = 'https://tracker.metricool.com/resources/be.js'
         s.onload = function () {

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { CONTACT_EMAIL, SITE_URL } from '../data/company'
 import { useI18n } from '../i18n/useI18n'
 import { LOCALES, type Locale } from '../i18n/types'
+import { localePath, splitLocalePath } from '../i18n/path'
 
 const DEFAULT_TITLE = 'YouSeed'
 const OG_LOCALE: Record<Locale, string> = { fr: 'fr_BE', nl: 'nl_BE', en: 'en_GB' }
@@ -44,18 +45,20 @@ function setLink(rel: string, href: string, hreflang?: string) {
 }
 
 /**
- * The language an address stands for: the one in ?lang=, otherwise French. The canonical follows the address, never
+ * The language an address stands for: its prefix (/nl, /en), else the one in ?lang=, otherwise French. The canonical follows the address, never
  * the language guessed from the browser, so that a French page always names itself (and an English reader's
  * browser does not tell search engines that /secteurs/… is the English page).
  */
 function addressLocale(): Locale {
+  const fromPath = splitLocalePath(window.location.pathname).locale
+  if (fromPath) return fromPath
   const lang = new URLSearchParams(window.location.search).get('lang')
   return (LOCALES as readonly string[]).includes(lang ?? '') ? (lang as Locale) : 'fr'
 }
 
-/** French is the default language of a URL; the others are reachable with ?lang=. */
+/** French keeps the bare address; Dutch and English have theirs under /nl and /en. */
 function localizedUrl(path: string, locale: Locale): string {
-  return `${SITE_URL}${path}${locale === 'fr' ? '' : `?lang=${locale}`}`
+  return `${SITE_URL}${localePath(locale, path)}`
 }
 
 /**
@@ -86,7 +89,7 @@ export function useSeo({ title, description, path, noindex = false, translated =
 
   // Rendering at build time (no document): effects don't run, so the tags are kept for the HTML file instead.
   if (typeof document === 'undefined') {
-    const pagePath = path ?? window.location.pathname
+    const pagePath = path ?? splitLocalePath(window.location.pathname).rest
     const alternates = translated && !noindex
     snapshot = {
       title,
@@ -99,7 +102,7 @@ export function useSeo({ title, description, path, noindex = false, translated =
   }
 
   useEffect(() => {
-    const pagePath = path ?? window.location.pathname
+    const pagePath = path ?? splitLocalePath(window.location.pathname).rest
     const alternates = translated && !noindex
     const url = localizedUrl(pagePath, alternates ? addressLocale() : 'fr')
     document.title = title

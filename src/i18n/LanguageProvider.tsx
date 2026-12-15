@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { LOCALES, type Locale } from './types'
 import { getDictionary, loadDictionary, type Dictionary } from './dictionary'
 import { LanguageContext, type LanguageContextValue } from './context'
+import { localePath, splitLocalePath } from './path'
 import { EXTRA_LOADERS, isExtraLang, type ExtraLang, type ProPages } from './extra/types'
 
 const STORAGE_KEY = 'youseed-locale'
@@ -34,7 +35,7 @@ function remember(locale: Lang) {
 }
 
 /**
- * 1. `?lang=nl` in the URL (links from e-mails, search results) — remembered;
+ * 1. the address: /nl/… or /en/… (search results), or `?lang=nl` (links from e-mails) — remembered;
  * 2. the language chosen on a previous visit;
  * 3. the browser's preferred language when we speak it;
  * 4. French.
@@ -46,6 +47,11 @@ function remember(locale: Lang) {
  * country may replace a guess with that country's language, never a decision.
  */
 export function detectLocale(): { lang: Lang; chosen: boolean } {
+  const fromPath = splitLocalePath(window.location.pathname).locale
+  if (fromPath) {
+    remember(fromPath)
+    return { lang: fromPath, chosen: true }
+  }
   const fromUrl = new URLSearchParams(window.location.search).get(URL_PARAM)
   if (isLocale(fromUrl) || isExtraLang(fromUrl)) {
     remember(fromUrl)
@@ -117,6 +123,15 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     setLang(next)
     setChosen(true)
     remember(next)
+    // On a language's own address (/nl/…), the choice opens the same page at the other language's address.
+    const { locale: shown, rest } = splitLocalePath(window.location.pathname)
+    if (shown && shown !== next) {
+      const url = new URL(window.location.href)
+      url.pathname = localePath(next, rest)
+      url.searchParams.delete(URL_PARAM)
+      window.location.assign(url.toString())
+      return
+    }
     // A stale ?lang= would win again on reload: drop it once the visitor chooses.
     const url = new URL(window.location.href)
     if (url.searchParams.has(URL_PARAM)) {
