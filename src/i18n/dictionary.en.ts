@@ -3,7 +3,7 @@ import type { Dictionary } from './dictionary'
 /** The English site, loaded only for a visitor who reads it (see `loadDictionary` in dictionary.ts). */
 const en: Dictionary = {
   meta: {
-    title: 'YouSeed — One request, three trusted pros near you',
+    title: 'Free quotes in Belgium: up to three pros near you — YouSeed',
     description:
       'Heat pumps, solar panels, roofing, windows, office cleaning: describe your project and YouSeed sends it to at most three professionals in your area. Free for you.',
   },
@@ -44,8 +44,8 @@ const en: Dictionary = {
     booking: { title: 'Book a call with Youssef — YouSeed', description: 'Pick a 20-minute slot between 12:00 and 14:00: Youssef, who runs YouSeed, will call you.' },
     unsubscribe: { title: 'Unsubscribe — YouSeed', description: 'Stop receiving prospecting emails from YouSeed.' },
     notFound: { title: 'Page not found — YouSeed', description: 'This page doesn’t exist (anymore).' },
-    sector: (name: string) => `${name}: up to three quotes in Belgium — YouSeed`,
-    sectorIn: (name: string, region: string) => `${name} — ${region}: up to three quotes — YouSeed`,
+    sector: (name: string) => `${name}: up to three free quotes in Belgium — YouSeed`,
+    sectorIn: (name: string, region: string) => `${name} — ${region}: up to three free quotes — YouSeed`,
   },
   common: {
     back: 'Back',

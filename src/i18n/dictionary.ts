@@ -2,7 +2,7 @@ import type { Locale } from './types'
 
 const fr = {
   meta: {
-    title: 'YouSeed — Une demande, jusqu’à trois pros sérieux près de chez toi',
+    title: 'Devis gratuits en Belgique : jusqu’à trois pros près de chez toi — YouSeed',
     description:
       'Pompe à chaleur, panneaux solaires, toiture, châssis, nettoyage de bureaux : décris ton besoin, YouSeed le transmet à trois professionnels au plus de ta région. Gratuit pour toi.',
   },
@@ -43,8 +43,8 @@ const fr = {
     booking: { title: 'Réserver un appel avec Youssef — YouSeed', description: 'Choisissez un créneau de 20 minutes entre 12 h et 14 h : Youssef, qui dirige YouSeed, vous appelle.' },
     unsubscribe: { title: 'Désinscription — YouSeed', description: 'Ne plus recevoir les e-mails de prospection de YouSeed.' },
     notFound: { title: 'Page introuvable — YouSeed', description: 'Cette page n’existe pas ou plus.' },
-    sector: (name: string) => `${name} : jusqu’à trois devis en Belgique — YouSeed`,
-    sectorIn: (name: string, region: string) => `${name} — ${region} : jusqu’à trois devis — YouSeed`,
+    sector: (name: string) => `${name} : jusqu’à trois devis gratuits en Belgique — YouSeed`,
+    sectorIn: (name: string, region: string) => `${name} — ${region} : jusqu’à trois devis gratuits — YouSeed`,
   },
   common: {
     back: 'Retour',

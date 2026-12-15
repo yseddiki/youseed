@@ -3,7 +3,7 @@ import type { Dictionary } from './dictionary'
 /** The Dutch site, loaded only for a visitor who reads it (see `loadDictionary` in dictionary.ts). */
 const nl: Dictionary = {
   meta: {
-    title: 'YouSeed — Eén aanvraag, drie betrouwbare vakmensen in je buurt',
+    title: 'Gratis offertes in België: tot drie vakmensen in je buurt — YouSeed',
     description:
       'Warmtepomp, zonnepanelen, dakwerken, ramen, kantoorschoonmaak: beschrijf je project, YouSeed bezorgt het aan hoogstens drie vakmensen in je regio. Gratis voor jou.',
   },
@@ -44,8 +44,8 @@ const nl: Dictionary = {
     booking: { title: 'Een gesprek met Youssef boeken — YouSeed', description: 'Kies een moment van 20 minuten tussen 12 en 14 uur: Youssef, die YouSeed leidt, belt u.' },
     unsubscribe: { title: 'Uitschrijven — YouSeed', description: 'Geen prospectiemails van YouSeed meer ontvangen.' },
     notFound: { title: 'Pagina niet gevonden — YouSeed', description: 'Deze pagina bestaat niet (meer).' },
-    sector: (name: string) => `${name}: tot drie offertes in België — YouSeed`,
-    sectorIn: (name: string, region: string) => `${name} — ${region}: tot drie offertes — YouSeed`,
+    sector: (name: string) => `${name}: tot drie gratis offertes in België — YouSeed`,
+    sectorIn: (name: string, region: string) => `${name} — ${region}: tot drie gratis offertes — YouSeed`,
   },
   common: {
     back: 'Terug',

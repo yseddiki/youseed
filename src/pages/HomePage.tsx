@@ -11,11 +11,10 @@ import { PopularProjects } from '../components/home/PopularProjects'
 import { Reviews } from '../components/home/Reviews'
 import { SectorPacket } from '../components/home/SectorPacket'
 import { StickyCta } from '../components/home/StickyCta'
-import { SITE_URL } from '../data/company'
 import { SEASON_FREE_UNTIL, SECTORS, UNIVERSES, commissionLabel, euros, guessCountry, leadPriceFor } from '../data/sectors'
 import { useI18n } from '../i18n/useI18n'
 import { inSeason } from '../lib/season'
-import { faqJsonLd, useSeo } from '../lib/seo'
+import { faqJsonLd, organizationJsonLd, useSeo, websiteJsonLd } from '../lib/seo'
 import styles from './HomePage.module.css'
 
 export function HomePage() {
@@ -35,15 +34,8 @@ export function HomePage() {
     description: t.meta.description,
     path: '/',
     jsonLd: [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'Organization',
-        name: 'YouSeed',
-        url: SITE_URL,
-        logo: `${SITE_URL}/logo-mark.svg`,
-        description: t.meta.description,
-        areaServed: { '@type': 'Place', name: 'European Union' },
-      },
+      organizationJsonLd(t.meta.description),
+      websiteJsonLd(),
       faqJsonLd(t.faq.items),
     ],
   })

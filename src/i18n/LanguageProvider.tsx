@@ -13,6 +13,16 @@ function isLocale(value: string | null | undefined): value is Locale {
 
 const DEFAULT_LOCALE: Locale = 'fr'
 
+/**
+ * Search engines and link previews. Googlebot renders pages with an American browser (en-US): left to the browser
+ * guess, it read every French address in English and found an English canonical there. A crawler reads the language
+ * of the address it asked for: French, or the one in ?lang=.
+ */
+const CRAWLER = /bot\b|bot\/|crawler|spider|slurp|google-inspectiontool|googleother|lighthouse|facebookexternalhit|linkedinbot|embedly|preview/i
+export function isCrawler(): boolean {
+  return typeof navigator !== 'undefined' && CRAWLER.test(navigator.userAgent ?? '')
+}
+
 type Lang = Locale | ExtraLang
 
 function remember(locale: Lang) {
@@ -41,6 +51,7 @@ export function detectLocale(): { lang: Lang; chosen: boolean } {
     remember(fromUrl)
     return { lang: fromUrl, chosen: true }
   }
+  if (isCrawler()) return { lang: DEFAULT_LOCALE, chosen: false }
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (isLocale(stored) || isExtraLang(stored)) return { lang: stored, chosen: true }

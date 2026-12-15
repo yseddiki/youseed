@@ -7,7 +7,7 @@ import { Steps } from '../components/common/Steps'
 import { LocalPros } from '../components/sectors/LocalPros'
 import { REGIONS, euros, findSector, guessCountry, leadPriceFor, type Sector } from '../data/sectors'
 import { useI18n } from '../i18n/useI18n'
-import { faqJsonLd, useSeo } from '../lib/seo'
+import { breadcrumbJsonLd, faqJsonLd, serviceJsonLd, useSeo } from '../lib/seo'
 import { NotFoundPage } from './NotFoundPage'
 import styles from './SectorPage.module.css'
 
@@ -44,11 +44,22 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
   const ask = askFor()
   // The trade's own questions, then the three every visitor asks before trusting a stranger with their project.
   const faq = content ? [...content.faq, ...GENERAL_FAQ.map((i) => t.faq.items[i])] : []
+  const pagePath = `/secteurs/${sector.slug}${region ? `/${region.slug}` : ''}`
+  const description = region ? `${tr(sector.pitch)} ${t.sectorPage.regionLead(zone)}` : tr(sector.pitch)
+  const trail = [
+    { name: 'YouSeed', path: '/' },
+    { name: tr(sector.name), path: `/secteurs/${sector.slug}` },
+    ...(region ? [{ name: zone, path: pagePath }] : []),
+  ]
   useSeo({
     title: region ? t.seo.sectorIn(tr(sector.short), zone) : t.seo.sector(tr(sector.short)),
-    description: region ? `${tr(sector.pitch)} ${t.sectorPage.regionLead(zone)}` : tr(sector.pitch),
-    path: `/secteurs/${sector.slug}${region ? `/${region.slug}` : ''}`,
-    jsonLd: content ? [faqJsonLd(faq)] : undefined,
+    description,
+    path: pagePath,
+    jsonLd: [
+      serviceJsonLd({ name: tr(sector.name), description, path: pagePath, area: region ? zone : 'Belgium' }),
+      breadcrumbJsonLd(trail),
+      ...(content ? [faqJsonLd(faq)] : []),
+    ],
   })
 
   return (
