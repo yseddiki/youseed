@@ -320,3 +320,10 @@
   margin-top: 12px;
   color: var(--ink-soft, inherit);
 }
+
+/* Links to the urgent-problem pages of this trade (/urgences/…). */
+.urgentLinks {
+  margin-top: 24px;
+  max-width: 68ch;
+  line-height: 1.6;
+}

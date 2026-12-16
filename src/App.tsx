@@ -8,6 +8,7 @@ import { HomePage } from './pages/HomePage'
 import { RequestPage } from './pages/RequestPage'
 import { ProsPage } from './pages/ProsPage'
 import { SectorPage } from './pages/SectorPage'
+import { UrgentPage } from './pages/UrgentPage'
 import { BusinessPage } from './pages/BusinessPage'
 import { AboutPage } from './pages/AboutPage'
 import { ContactPage } from './pages/ContactPage'
@@ -45,6 +46,7 @@ function App() {
             <Route path="/pros/:country/:sector" element={<ProsPage />} />
             <Route path="/secteurs/:slug" element={<SectorPage />} />
             <Route path="/secteurs/:slug/:region" element={<SectorPage />} />
+            <Route path="/urgences/:slug" element={<UrgentPage />} />
             <Route path="/entreprises" element={<BusinessPage />} />
             <Route path="/a-propos" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />

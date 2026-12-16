@@ -518,6 +518,82 @@ const fr = {
     localInvited: (n: number) => `${n} autre${n > 1 ? 's' : ''} entreprise${n > 1 ? 's' : ''} de la zone ${n > 1 ? 'ont été invitées' : 'a été invitée'} à les rejoindre.`,
     localOnlyInvited: (n: number) => `${n} entreprise${n > 1 ? 's' : ''} de la zone ${n > 1 ? 'ont été invitées' : 'a été invitée'} à rejoindre YouSeed pour ce métier. Une demande ici leur donne une raison de venir.`,
   },
+  urgent: {
+    waitTitle: 'En attendant',
+    describeTitle: 'Ce qu’il faut écrire dans ta demande',
+    faqTitle: 'Questions fréquentes',
+    regionsTitle: (pro: string) => `${pro} dans ta province`,
+    sectorLink: (pro: string) => `Tout sur le métier : ${pro.toLowerCase()}`,
+    seeAlso: 'Une urgence ?',
+    pages: {
+      'fuite-eau': {
+        seoTitle: 'Fuite d’eau : que faire, et jusqu’à trois devis de plombiers — YouSeed',
+        seoDescription: 'Une fuite d’eau chez toi ? Les bons gestes en attendant le plombier, puis une demande gratuite : jusqu’à trois plombiers de ta région te répondent.',
+        title: 'Fuite d’eau : que faire tout de suite',
+        lead: 'Coupe l’eau, protège ce qui peut l’être, puis décris la fuite : jusqu’à trois plombiers de ta région te répondent sur ta page privée.',
+        wait: [
+          'Ferme le robinet d’arrêt le plus proche, ou le robinet général près du compteur.',
+          'Si l’eau approche d’une prise ou d’un appareil, coupe l’électricité au tableau.',
+          'Éponge, mets un seau sous la fuite et éloigne ce qui craint l’eau.',
+          'Prends deux ou trois photos : elles aident le plombier et ton assurance.',
+          'En appartement, préviens le voisin du dessous et le syndic.',
+        ],
+        describe: ['Où ça fuit : sous l’évier, au plafond, au compteur, derrière le WC…', 'Depuis quand, et si l’eau est coupée.', 'Maison ou appartement, et l’étage.'],
+        faq: [
+          { q: 'Qui paie une fuite en appartement ?', a: 'Ça dépend d’où vient la fuite (partie privative ou commune) et de ton contrat d’assurance. Préviens le syndic et ton assureur, et garde les photos et le devis.' },
+        ],
+      },
+      'wc-bouche': {
+        seoTitle: 'WC bouché : que faire, et jusqu’à trois devis de plombiers — YouSeed',
+        seoDescription: 'WC, évier ou douche bouché ? Ce qu’on peut essayer soi-même, puis une demande gratuite : jusqu’à trois plombiers de ta région te répondent.',
+        title: 'WC bouché : que faire avant d’appeler',
+        lead: 'Arrête de tirer la chasse, essaie la ventouse, et si ça ne passe pas, décris le problème : jusqu’à trois plombiers de ta région te répondent.',
+        wait: [
+          'Ne tire plus la chasse : l’eau risque de déborder.',
+          'Essaie une ventouse, en couvrant bien l’ouverture.',
+          'Évite de mélanger des produits chimiques : ils abîment les tuyaux et sont dangereux s’ils remontent.',
+          'Si plusieurs évacuations sont bouchées en même temps (WC, douche, évier), le problème est sans doute plus loin dans la canalisation : dis-le dans ta demande.',
+        ],
+        describe: ['Ce qui est bouché : WC, évier, douche, égout.', 'Si l’eau remonte ailleurs dans la maison.', 'Maison ou appartement.'],
+        faq: [
+          { q: 'Faut-il casser pour déboucher ?', a: 'Pas forcément : un furet ou un appareil à haute pression suffit souvent. Le plombier te dira dans son devis ce qu’il prévoit, d’après ce que tu décris.' },
+        ],
+      },
+      'porte-claquee': {
+        seoTitle: 'Porte claquée : que faire, et jusqu’à trois devis de serruriers — YouSeed',
+        seoDescription: 'Porte claquée ou clé perdue ? Ce qu’il faut vérifier, comment éviter les arnaques, puis une demande gratuite : jusqu’à trois serruriers de ta région te répondent.',
+        title: 'Porte claquée : que faire sans te faire avoir',
+        lead: 'Avant d’appeler le premier numéro trouvé, décris ta porte : jusqu’à trois serruriers de ta région te répondent, et tu vois leur prix avant que quelqu’un se déplace.',
+        wait: [
+          'Quelqu’un en danger à l’intérieur (un enfant, une casserole sur le feu) ? Appelle le 112.',
+          'Vérifie les autres accès : porte arrière, garage, fenêtre restée ouverte, sans prendre de risque.',
+          'Un proche, ton propriétaire ou le syndic a peut-être un double.',
+          'Méfie-toi d’un numéro qui ne donne aucun prix avant de venir.',
+        ],
+        describe: ['Porte claquée, ou fermée à clé.', 'La porte : entrée de maison, appartement, porte blindée.', 'Si tu veux aussi changer la serrure ensuite.'],
+        faq: [
+          { q: 'Faut-il changer la serrure après une ouverture ?', a: 'Pas forcément : une porte simplement claquée s’ouvre souvent sans dégât. Si la clé est perdue ou volée, changer le cylindre est plus sûr.' },
+          { q: 'Comment éviter les arnaques ?', a: 'Demande le prix avant le déplacement et un devis écrit. Sur YouSeed, le serrurier t’envoie son prix sur ta page privée, avec son numéro d’entreprise.' },
+        ],
+      },
+      'chaudiere-en-panne': {
+        seoTitle: 'Chaudière en panne : que vérifier, et jusqu’à trois devis — YouSeed',
+        seoDescription: 'Plus de chauffage ou d’eau chaude ? Les vérifications simples à faire, puis une demande gratuite : jusqu’à trois chauffagistes de ta région te répondent.',
+        title: 'Chaudière en panne : les vérifications à faire',
+        lead: 'Quelques contrôles simples d’abord, puis décris la panne : jusqu’à trois chauffagistes de ta région te répondent sur ta page privée.',
+        wait: [
+          'Une odeur de gaz ? Ne touche à aucun interrupteur, ouvre les fenêtres, sors et appelle le 112.',
+          'Regarde l’écran de la chaudière et note le code d’erreur s’il y en a un.',
+          'Vérifie la pression du circuit (le plus souvent entre 1 et 2 bars à froid) et le thermostat (piles, réglage).',
+          'Contrôle que le gaz ou le mazout arrive, et que le disjoncteur de la chaudière n’a pas sauté.',
+        ],
+        describe: ['La marque de la chaudière et le code d’erreur.', 'Gaz ou mazout, et son âge à peu près.', 'Plus de chauffage, plus d’eau chaude, ou les deux.'],
+        faq: [
+          { q: 'Réparer ou remplacer ?', a: 'Ça dépend de l’âge de la chaudière et de la panne. Choisis « Chaudière en panne » : les chauffagistes te diront dans leur devis si une réparation vaut la peine.' },
+        ],
+      },
+    },
+  },
   sectorContent: {
     'serrurerie': {
       why: 'Un serrurier appelé en urgence, sans comparer, peut coûter très cher. Quelques minutes pour décrire la porte et la situation, et tu vois les prix avant que quelqu’un se déplace.',

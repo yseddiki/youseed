@@ -1,0 +1,38 @@
+/* Urgent-problem pages (/urgences/:slug): the trade page's hero, then two short lists side by side. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(28px, 5vw, 64px);
+  align-items: start;
+}
+
+.columns h2 {
+  margin-bottom: 20px;
+}
+
+.steps,
+.points {
+  margin: 0 0 24px;
+  padding-left: 1.4em;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 38em;
+  font-size: var(--step-0, 1rem);
+  line-height: 1.5;
+}
+
+.steps li::marker {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.tradeLink {
+  margin-top: 24px;
+}
+
+@media (max-width: 860px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

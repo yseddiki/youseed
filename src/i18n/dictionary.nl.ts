@@ -518,6 +518,82 @@ const nl: Dictionary = {
     localInvited: (n: number) => `${n} ander${n > 1 ? 'e bedrijven' : ' bedrijf'} uit de regio ${n > 1 ? 'zijn' : 'is'} uitgenodigd om erbij te komen.`,
     localOnlyInvited: (n: number) => `${n} bedrij${n > 1 ? 'ven' : 'f'} uit de regio ${n > 1 ? 'zijn' : 'is'} uitgenodigd op YouSeed voor dit vak. Een aanvraag hier geeft hen een reden om te komen.`,
   },
+  urgent: {
+    waitTitle: 'In afwachting',
+    describeTitle: 'Wat je in je aanvraag schrijft',
+    faqTitle: 'Veelgestelde vragen',
+    regionsTitle: (pro: string) => `${pro} in je provincie`,
+    sectorLink: (pro: string) => `Alles over het beroep: ${pro.toLowerCase()}`,
+    seeAlso: 'Dringend?',
+    pages: {
+      'fuite-eau': {
+        seoTitle: 'Waterlek: wat nu, en tot drie offertes van loodgieters — YouSeed',
+        seoDescription: 'Een waterlek bij jou thuis? Wat je doet in afwachting van de loodgieter, daarna een gratis aanvraag: tot drie loodgieters uit je regio antwoorden je.',
+        title: 'Waterlek: wat je meteen doet',
+        lead: 'Sluit het water af, bescherm wat je kunt en beschrijf het lek: tot drie loodgieters uit je regio antwoorden je op je privépagina.',
+        wait: [
+          'Draai de dichtstbijzijnde afsluitkraan dicht, of de hoofdkraan bij de meter.',
+          'Komt het water bij een stopcontact of toestel? Schakel de elektriciteit uit aan de zekeringkast.',
+          'Dweil op, zet een emmer onder het lek en haal weg wat niet nat mag worden.',
+          'Neem twee of drie foto’s: ze helpen de loodgieter en je verzekering.',
+          'In een appartement: verwittig de onderburen en de syndicus.',
+        ],
+        describe: ['Waar het lekt: onder de gootsteen, aan het plafond, aan de meter, achter de wc…', 'Sinds wanneer, en of het water afgesloten is.', 'Huis of appartement, en de verdieping.'],
+        faq: [
+          { q: 'Wie betaalt een lek in een appartement?', a: 'Dat hangt af van waar het lek vandaan komt (privatief of gemeenschappelijk deel) en van je verzekering. Verwittig de syndicus en je verzekeraar, en bewaar de foto’s en de offerte.' },
+        ],
+      },
+      'wc-bouche': {
+        seoTitle: 'Verstopte wc: wat nu, en tot drie offertes van loodgieters — YouSeed',
+        seoDescription: 'Wc, gootsteen of douche verstopt? Wat je zelf kunt proberen, daarna een gratis aanvraag: tot drie loodgieters uit je regio antwoorden je.',
+        title: 'Verstopte wc: wat je doet voor je belt',
+        lead: 'Spoel niet meer door, probeer een ontstopper en lukt het niet, beschrijf het probleem: tot drie loodgieters uit je regio antwoorden je.',
+        wait: [
+          'Spoel niet meer door: het water kan overlopen.',
+          'Probeer een ontstopper (plopper) en dek de opening goed af.',
+          'Meng geen chemische producten: ze beschadigen de leidingen en zijn gevaarlijk als ze terugkomen.',
+          'Zijn meerdere afvoeren tegelijk verstopt (wc, douche, gootsteen)? Dan zit het probleem waarschijnlijk verder in de leiding: zeg het in je aanvraag.',
+        ],
+        describe: ['Wat verstopt is: wc, gootsteen, douche, riool.', 'Of het water elders in huis omhoogkomt.', 'Huis of appartement.'],
+        faq: [
+          { q: 'Moet er gebroken worden om te ontstoppen?', a: 'Niet altijd: een veer of een hogedrukapparaat volstaat vaak. De loodgieter zegt in zijn offerte wat hij voorziet, op basis van wat je beschrijft.' },
+        ],
+      },
+      'porte-claquee': {
+        seoTitle: 'Deur dichtgevallen: wat nu, en tot drie offertes van slotenmakers — YouSeed',
+        seoDescription: 'Deur dichtgevallen of sleutel kwijt? Wat je nakijkt, hoe je oplichting vermijdt, daarna een gratis aanvraag: tot drie slotenmakers uit je regio antwoorden je.',
+        title: 'Deur dichtgevallen: wat je doet zonder je te laten beetnemen',
+        lead: 'Bel niet het eerste nummer dat je vindt, beschrijf je deur: tot drie slotenmakers uit je regio antwoorden je, en je ziet hun prijs voor iemand langskomt.',
+        wait: [
+          'Iemand in gevaar binnen (een kind, een pan op het vuur)? Bel 112.',
+          'Kijk de andere toegangen na: achterdeur, garage, een open raam, zonder risico te nemen.',
+          'Een naaste, je verhuurder of de syndicus heeft misschien een reservesleutel.',
+          'Wees op je hoede voor een nummer dat geen prijs geeft voor het langskomt.',
+        ],
+        describe: ['Deur dichtgevallen, of op slot.', 'De deur: voordeur van een huis, appartement, veiligheidsdeur.', 'Of je daarna ook het slot wilt vervangen.'],
+        faq: [
+          { q: 'Moet het slot vervangen worden na een opening?', a: 'Niet altijd: een deur die gewoon dichtgevallen is, gaat vaak open zonder schade. Is de sleutel verloren of gestolen, dan is een nieuwe cilinder veiliger.' },
+          { q: 'Hoe vermijd ik oplichting?', a: 'Vraag de prijs voor de verplaatsing en een schriftelijke offerte. Op YouSeed stuurt de slotenmaker zijn prijs naar je privépagina, met zijn ondernemingsnummer.' },
+        ],
+      },
+      'chaudiere-en-panne': {
+        seoTitle: 'Ketel in panne: wat nakijken, en tot drie offertes — YouSeed',
+        seoDescription: 'Geen verwarming of warm water meer? De eenvoudige controles, daarna een gratis aanvraag: tot drie verwarmingsinstallateurs uit je regio antwoorden je.',
+        title: 'Ketel in panne: wat je nakijkt',
+        lead: 'Eerst een paar eenvoudige controles, daarna beschrijf je de panne: tot drie verwarmingsinstallateurs uit je regio antwoorden je op je privépagina.',
+        wait: [
+          'Ruik je gas? Raak geen schakelaar aan, open de ramen, ga naar buiten en bel 112.',
+          'Kijk op het scherm van de ketel en noteer de foutcode als er een is.',
+          'Controleer de druk van de installatie (meestal tussen 1 en 2 bar, koud) en de thermostaat (batterijen, instelling).',
+          'Kijk na of gas of stookolie toekomt en of de zekering van de ketel niet gesprongen is.',
+        ],
+        describe: ['Het merk van de ketel en de foutcode.', 'Gas of stookolie, en ongeveer hoe oud.', 'Geen verwarming, geen warm water, of beide.'],
+        faq: [
+          { q: 'Herstellen of vervangen?', a: 'Dat hangt af van de leeftijd van de ketel en van de panne. Kies „Ketel in panne”: de installateurs zeggen in hun offerte of een herstelling de moeite loont.' },
+        ],
+      },
+    },
+  },
   sectorContent: {
     'serrurerie': {
       why: 'Een slotenmaker die je in nood belt zonder te vergelijken, kan duur uitvallen. Beschrijf de deur en de situatie in een paar minuten, en je ziet de prijzen voor er iemand komt.',

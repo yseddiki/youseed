@@ -7,6 +7,7 @@ import { Steps } from '../components/common/Steps'
 import { LocalPros } from '../components/sectors/LocalPros'
 import { REGIONS, euros, findSector, guessCountry, leadPriceFor, type Sector } from '../data/sectors'
 import { TOWNS } from '../data/towns'
+import { URGENT_PAGES } from '../data/urgent'
 import { SITE_URL } from '../data/company'
 import { localizedPath } from '../i18n/types'
 import { useI18n } from '../i18n/useI18n'
@@ -47,6 +48,7 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
   const ask = askFor()
   // The trade's own questions, then the three every visitor asks before trusting a stranger with their project.
   const faq = content ? [...content.faq, ...GENERAL_FAQ.map((i) => t.faq.items[i])] : []
+  const urgent = URGENT_PAGES.filter((u) => u.sector === sector.slug)
   const towns = region ? (TOWNS[region.slug] ?? []).map((town) => tr(town)) : []
   const path = `/secteurs/${sector.slug}${region ? `/${region.slug}` : ''}`
   const url = (p: string) => `${SITE_URL}${localizedPath(p, locale)}`
@@ -127,6 +129,17 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
               <dd className={styles.example}>{locale === 'fr' ? `« ${tr(sector.example)} »` : `“${tr(sector.example)}”`}</dd>
             </div>
           </dl>
+          {urgent.length > 0 && (
+            <p className={styles.urgentLinks}>
+              <strong>{t.urgent.seeAlso}</strong>{' '}
+              {urgent.map((u, i) => (
+                <span key={u.slug}>
+                  {i > 0 && ' · '}
+                  <Link to={`/urgences/${u.slug}`}>{t.urgent.pages[u.slug].title}</Link>
+                </span>
+              ))}
+            </p>
+          )}
         </div>
       </section>
 
