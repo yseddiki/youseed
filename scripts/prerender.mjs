@@ -1,4 +1,5 @@
-// Writes one HTML file per public page (dist/<path>/index.html), rendered in French at build time, so that search
+// Writes one HTML file per public page (dist/<path>/index.html), rendered at build time (French at the bare address,
+// Dutch and English under /nl/ and /en/), so that search
 // engines and link previews read each page without running JavaScript. Pages come from public/sitemap.xml.
 // A French visitor's browser hydrates it (hydrateRoot); in another language the app renders the page itself.
 import fs from 'node:fs'
@@ -40,7 +41,9 @@ for (const p of paths) {
     failed.push(`${p}: ${err && err.message}`)
     continue
   }
-  let html = shell
+  const pageLocale = (/^\/(nl|en)(?=\/|$)/.exec(p) || [])[1] || 'fr'
+  let html = shell.replace('<html lang="fr">', `<html lang="${pageLocale}">`)
+  html = setMeta(html, 'property', 'og:locale', { fr: 'fr_BE', nl: 'nl_BE', en: 'en_GB' }[pageLocale])
   const seo = out.seo
   if (seo) {
     html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(seo.title)}</title>`)
@@ -59,7 +62,7 @@ for (const p of paths) {
   html = html.replace('</head>', `    ${guard}\n  </head>`)
   // The browser hydrates this markup when the visitor reads French (src/main.tsx): it is kept as is, so the page is
   // usable as soon as the HTML arrives. In another language, or at another address, the app draws the page itself.
-  html = html.replace('<div id="root"></div>', `<div id="root" data-prerendered>${out.html}</div>`)
+  html = html.replace('<div id="root"></div>', `<div id="root" data-prerendered${pageLocale === 'fr' ? '' : `="${pageLocale}"`}>${out.html}</div>`)
   const file = p === '/' ? path.join(dist, 'index.html') : path.join(dist, p, 'index.html')
   fs.mkdirSync(path.dirname(file), { recursive: true })
   fs.writeFileSync(file, html)

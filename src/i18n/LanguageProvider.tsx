@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { LOCALES, type Locale } from './types'
+import { LOCALES, localeOfPath, localizedPath, type Locale } from './types'
 import { getDictionary, loadDictionary, type Dictionary } from './dictionary'
 import { LanguageContext, type LanguageContextValue } from './context'
 import { EXTRA_LOADERS, isExtraLang, type ExtraLang, type ProPages } from './extra/types'
@@ -24,6 +24,7 @@ function remember(locale: Lang) {
 }
 
 /**
+ * 0. the address itself (/nl/…, /en/…): the page is written in that language;
  * 1. `?lang=nl` in the URL (links from e-mails, search results) — remembered;
  * 2. the language chosen on a previous visit;
  * 3. the browser's preferred language when we speak it;
@@ -36,6 +37,11 @@ function remember(locale: Lang) {
  * country may replace a guess with that country's language, never a decision.
  */
 export function detectLocale(): { lang: Lang; chosen: boolean } {
+  const fromPath = localeOfPath(window.location.pathname)
+  if (fromPath) {
+    remember(fromPath)
+    return { lang: fromPath, chosen: true }
+  }
   const fromUrl = new URLSearchParams(window.location.search).get(URL_PARAM)
   if (isLocale(fromUrl) || isExtraLang(fromUrl)) {
     remember(fromUrl)
@@ -108,10 +114,15 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     remember(next)
     // A stale ?lang= would win again on reload: drop it once the visitor chooses.
     const url = new URL(window.location.href)
-    if (url.searchParams.has(URL_PARAM)) {
-      url.searchParams.delete(URL_PARAM)
-      window.history.replaceState(window.history.state, '', url)
+    url.searchParams.delete(URL_PARAM)
+    // A public page has one address per language (/nl/…): the visitor goes to the one they chose.
+    const target = localizedPath(url.pathname, next)
+    if (target !== url.pathname) {
+      url.pathname = target
+      window.location.assign(url.toString())
+      return
     }
+    window.history.replaceState(window.history.state, '', url)
   }, [])
 
   const value = useMemo<LanguageContextValue>(() => {

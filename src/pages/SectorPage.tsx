@@ -6,6 +6,9 @@ import { FreePromise } from '../components/common/FreePromise'
 import { Steps } from '../components/common/Steps'
 import { LocalPros } from '../components/sectors/LocalPros'
 import { REGIONS, euros, findSector, guessCountry, leadPriceFor, type Sector } from '../data/sectors'
+import { TOWNS } from '../data/towns'
+import { SITE_URL } from '../data/company'
+import { localizedPath } from '../i18n/types'
 import { useI18n } from '../i18n/useI18n'
 import { faqJsonLd, useSeo } from '../lib/seo'
 import { NotFoundPage } from './NotFoundPage'
@@ -44,11 +47,38 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
   const ask = askFor()
   // The trade's own questions, then the three every visitor asks before trusting a stranger with their project.
   const faq = content ? [...content.faq, ...GENERAL_FAQ.map((i) => t.faq.items[i])] : []
+  const towns = region ? (TOWNS[region.slug] ?? []).map((town) => tr(town)) : []
+  const path = `/secteurs/${sector.slug}${region ? `/${region.slug}` : ''}`
+  const url = (p: string) => `${SITE_URL}${localizedPath(p, locale)}`
+  // What the page offers, where, and where it sits in the site: read by search engines (schema.org).
+  const service = {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: region ? `${tr(sector.name)} — ${zone}` : tr(sector.name),
+    serviceType: tr(sector.short),
+    description: tr(sector.pitch),
+    url: url(path),
+    provider: { '@type': 'Organization', name: 'YouSeed', url: SITE_URL },
+    areaServed: region
+      ? { '@type': 'AdministrativeArea', name: zone, containedInPlace: { '@type': 'Country', name: 'BE' } }
+      : { '@type': 'Country', name: 'BE' },
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR', description: t.hero.cta },
+  }
+  const crumbs = [
+    { name: t.sectorPage.breadcrumbHome, path: '/' },
+    { name: tr(sector.name), path: `/secteurs/${sector.slug}` },
+    ...(region ? [{ name: zone, path }] : []),
+  ]
+  const breadcrumb = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: url(c.path) })),
+  }
   useSeo({
     title: region ? t.seo.sectorIn(tr(sector.short), zone) : t.seo.sector(tr(sector.short)),
     description: region ? `${tr(sector.pitch)} ${t.sectorPage.regionLead(zone)}` : tr(sector.pitch),
-    path: `/secteurs/${sector.slug}${region ? `/${region.slug}` : ''}`,
-    jsonLd: content ? [faqJsonLd(faq)] : undefined,
+    path,
+    jsonLd: [service, breadcrumb, ...(content ? [faqJsonLd(faq)] : [])],
   })
 
   return (
@@ -123,6 +153,14 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
       <section className={styles.section} aria-labelledby="sector-provinces">
         <div className="wrap">
           {region && <LocalPros sector={sector.slug} region={region.slug} />}
+          {towns.length > 0 && (
+            <div className={styles.towns}>
+              <h2 id="sector-towns">{t.sectorPage.townsTitle(tr(sector.short), zone)}</h2>
+              <p>
+                {t.sectorPage.townsLead} {towns.join(', ')}.
+              </p>
+            </div>
+          )}
           <h2 id="sector-provinces">{t.sectorPage.regionsTitle}</h2>
           <ul className={styles.regions}>
             {PROVINCES.map((r) => (

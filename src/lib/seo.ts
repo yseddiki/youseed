@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { SITE_URL } from '../data/company'
 import { useI18n } from '../i18n/useI18n'
-import { LOCALES, type Locale } from '../i18n/types'
+import { LOCALES, localizedPath, stripLocalePrefix, type Locale } from '../i18n/types'
 
 const DEFAULT_TITLE = 'YouSeed'
 const OG_LOCALE: Record<Locale, string> = { fr: 'fr_BE', nl: 'nl_BE', en: 'en_GB' }
@@ -43,9 +43,9 @@ function setLink(rel: string, href: string, hreflang?: string) {
   el.href = href
 }
 
-/** French is the default language of a URL; the others are reachable with ?lang=. */
+/** French has the bare address; Dutch and English their own under /nl/ and /en/ (also drawn at build time). */
 function localizedUrl(path: string, locale: Locale): string {
-  return `${SITE_URL}${path}${locale === 'fr' ? '' : `?lang=${locale}`}`
+  return `${SITE_URL}${localizedPath(path, locale)}`
 }
 
 /**
@@ -76,7 +76,7 @@ export function useSeo({ title, description, path, noindex = false, translated =
 
   // Rendering at build time (no document): effects don't run, so the tags are kept for the HTML file instead.
   if (typeof document === 'undefined') {
-    const pagePath = path ?? window.location.pathname
+    const pagePath = path ?? stripLocalePrefix(window.location.pathname)
     const alternates = translated && !noindex
     snapshot = {
       title,
@@ -89,7 +89,7 @@ export function useSeo({ title, description, path, noindex = false, translated =
   }
 
   useEffect(() => {
-    const pagePath = path ?? window.location.pathname
+    const pagePath = path ?? stripLocalePrefix(window.location.pathname)
     const alternates = translated && !noindex
     const url = localizedUrl(pagePath, alternates ? locale : 'fr')
     document.title = title
