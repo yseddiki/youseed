@@ -518,6 +518,82 @@ const en: Dictionary = {
     localInvited: (n: number) => `${n} other compan${n > 1 ? 'ies' : 'y'} in the area ${n > 1 ? 'have' : 'has'} been invited to join them.`,
     localOnlyInvited: (n: number) => `${n} compan${n > 1 ? 'ies' : 'y'} in the area ${n > 1 ? 'have' : 'has'} been invited to join YouSeed for this trade. A request here gives them a reason to come.`,
   },
+  urgent: {
+    waitTitle: 'While you wait',
+    describeTitle: 'What to write in your request',
+    faqTitle: 'Frequently asked questions',
+    regionsTitle: (pro: string) => `${pro} in your province`,
+    sectorLink: (pro: string) => `All about this trade: ${pro.toLowerCase()}`,
+    seeAlso: 'Urgent?',
+    pages: {
+      'fuite-eau': {
+        seoTitle: 'Water leak: what to do, and up to three plumber quotes — YouSeed',
+        seoDescription: 'A water leak at home? What to do while you wait for the plumber, then a free request: up to three plumbers near you reply.',
+        title: 'Water leak: what to do right now',
+        lead: 'Turn off the water, protect what you can, then describe the leak: up to three plumbers near you reply on your private page.',
+        wait: [
+          'Close the nearest shut-off valve, or the main valve by the meter.',
+          'If water is near a socket or an appliance, switch off the power at the fuse box.',
+          'Mop up, put a bucket under the leak and move away anything that must stay dry.',
+          'Take two or three photos: they help the plumber and your insurer.',
+          'In a flat, warn the neighbours below and the building manager.',
+        ],
+        describe: ['Where it leaks: under the sink, the ceiling, the meter, behind the toilet…', 'Since when, and whether the water is off.', 'House or flat, and which floor.'],
+        faq: [
+          { q: 'Who pays for a leak in a flat?', a: 'It depends on where the leak comes from (your unit or a shared part) and on your insurance. Tell the building manager and your insurer, and keep the photos and the quote.' },
+        ],
+      },
+      'wc-bouche': {
+        seoTitle: 'Blocked toilet: what to do, and up to three plumber quotes — YouSeed',
+        seoDescription: 'Blocked toilet, sink or shower? What you can try yourself, then a free request: up to three plumbers near you reply.',
+        title: 'Blocked toilet: what to do before you call',
+        lead: 'Stop flushing, try a plunger, and if it does not clear, describe the problem: up to three plumbers near you reply.',
+        wait: [
+          'Stop flushing: the water may overflow.',
+          'Try a plunger, covering the opening well.',
+          'Do not mix chemical products: they damage pipes and are dangerous if they come back up.',
+          'If several drains are blocked at once (toilet, shower, sink), the problem is probably further down the pipe: say so in your request.',
+        ],
+        describe: ['What is blocked: toilet, sink, shower, sewer.', 'Whether water comes up elsewhere in the house.', 'House or flat.'],
+        faq: [
+          { q: 'Does unblocking mean breaking things?', a: 'Not necessarily: a drain snake or a high-pressure jet is often enough. The plumber tells you in the quote what they plan, based on what you describe.' },
+        ],
+      },
+      'porte-claquee': {
+        seoTitle: 'Locked out: what to do, and up to three locksmith quotes — YouSeed',
+        seoDescription: 'Locked out or lost your key? What to check, how to avoid scams, then a free request: up to three locksmiths near you reply.',
+        title: 'Locked out: what to do without getting ripped off',
+        lead: 'Before calling the first number you find, describe your door: up to three locksmiths near you reply, and you see their price before anyone comes out.',
+        wait: [
+          'Someone in danger inside (a child, a pan on the stove)? Call 112.',
+          'Check the other ways in: back door, garage, an open window, without taking risks.',
+          'A relative, your landlord or the building manager may have a spare key.',
+          'Be wary of a number that gives no price before coming out.',
+        ],
+        describe: ['Door slammed shut, or locked.', 'The door: house front door, flat, security door.', 'Whether you also want the lock changed afterwards.'],
+        faq: [
+          { q: 'Should the lock be changed after an opening?', a: 'Not necessarily: a door that just slammed shut often opens without damage. If the key is lost or stolen, a new cylinder is safer.' },
+          { q: 'How do I avoid scams?', a: 'Ask for the price before the call-out and a written quote. On YouSeed, the locksmith sends their price to your private page, with their company number.' },
+        ],
+      },
+      'chaudiere-en-panne': {
+        seoTitle: 'Boiler breakdown: what to check, and up to three quotes — YouSeed',
+        seoDescription: 'No heating or hot water? The simple checks to make, then a free request: up to three heating engineers near you reply.',
+        title: 'Boiler breakdown: the checks to make',
+        lead: 'A few simple checks first, then describe the breakdown: up to three heating engineers near you reply on your private page.',
+        wait: [
+          'Smell gas? Do not touch any switch, open the windows, go outside and call 112.',
+          'Look at the boiler display and note the error code if there is one.',
+          'Check the system pressure (usually between 1 and 2 bar when cold) and the thermostat (batteries, setting).',
+          'Check that gas or oil is coming through and that the boiler’s breaker has not tripped.',
+        ],
+        describe: ['The boiler brand and the error code.', 'Gas or oil, and roughly how old.', 'No heating, no hot water, or both.'],
+        faq: [
+          { q: 'Repair or replace?', a: 'It depends on the boiler’s age and the fault. Choose “Boiler breakdown”: the heating engineers will say in their quote whether a repair is worth it.' },
+        ],
+      },
+    },
+  },
   sectorContent: {
     'serrurerie': {
       why: 'A locksmith called in a hurry without comparing can be very expensive. Describe the door and what happened in a few minutes, and you see the prices before anyone comes out.',
