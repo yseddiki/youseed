@@ -4,19 +4,26 @@ import { StaticRouter } from 'react-router'
 import App from './App.tsx'
 import { LanguageProvider } from './i18n/LanguageProvider'
 import { takeSeo, type SeoSnapshot } from './lib/seo'
-import { routerBasename } from './i18n/path'
-export { loadDictionary } from './i18n/dictionary'
+import { registerDictionary } from './i18n/dictionary'
+import nl from './i18n/dictionary.nl'
+import en from './i18n/dictionary.en'
+import { LOCALE_PREFIX, localeOfPath } from './i18n/types'
+
+// At build time every language is at hand: /nl/… and /en/… pages are drawn in their own words.
+registerDictionary('nl', nl)
+registerDictionary('en', en)
 
 /**
- * Build-time rendering (scripts/prerender.mjs): the HTML of one public page, in French at its bare address and in
- * Dutch or English under /nl and /en (their words loaded first with loadDictionary), so that search engines and link
- * previews read the content without running JavaScript. The browser then attaches to it.
+ * Build-time rendering (scripts/prerender.mjs): the HTML of one public page (French, or Dutch / English under its
+ * prefix), so that search engines and
+ * link previews read the content without running JavaScript. The browser then renders the page itself.
  */
 export function render(url: string): { html: string; seo: SeoSnapshot | null } {
+  const pathLocale = localeOfPath(url)
   const html = renderToString(
     <StrictMode>
       <LanguageProvider>
-        <StaticRouter location={url} basename={routerBasename(url)}>
+        <StaticRouter location={url} basename={pathLocale ? LOCALE_PREFIX[pathLocale] : undefined}>
           <App />
         </StaticRouter>
       </LanguageProvider>

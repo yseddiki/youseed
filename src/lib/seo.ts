@@ -1,8 +1,7 @@
 import { useEffect } from 'react'
-import { CONTACT_EMAIL, SITE_URL } from '../data/company'
+import { SITE_URL } from '../data/company'
 import { useI18n } from '../i18n/useI18n'
-import { LOCALES, type Locale } from '../i18n/types'
-import { localePath, splitLocalePath } from '../i18n/path'
+import { LOCALES, localeOfPath, localizedPath, stripLocalePrefix, type Locale } from '../i18n/types'
 
 const DEFAULT_TITLE = 'YouSeed'
 const OG_LOCALE: Record<Locale, string> = { fr: 'fr_BE', nl: 'nl_BE', en: 'en_GB' }
@@ -44,21 +43,9 @@ function setLink(rel: string, href: string, hreflang?: string) {
   el.href = href
 }
 
-/**
- * The language an address stands for: its prefix (/nl, /en), else the one in ?lang=, otherwise French. The canonical follows the address, never
- * the language guessed from the browser, so that a French page always names itself (and an English reader's
- * browser does not tell search engines that /secteurs/… is the English page).
- */
-function addressLocale(): Locale {
-  const fromPath = splitLocalePath(window.location.pathname).locale
-  if (fromPath) return fromPath
-  const lang = new URLSearchParams(window.location.search).get('lang')
-  return (LOCALES as readonly string[]).includes(lang ?? '') ? (lang as Locale) : 'fr'
-}
-
-/** French keeps the bare address; Dutch and English have theirs under /nl and /en. */
+/** French has the bare address; Dutch and English their own under /nl/ and /en/ (also drawn at build time). */
 function localizedUrl(path: string, locale: Locale): string {
-  return `${SITE_URL}${localePath(locale, path)}`
+  return `${SITE_URL}${localizedPath(path, locale)}`
 }
 
 /**
@@ -83,13 +70,25 @@ export function takeSeo(): SeoSnapshot | null {
   return taken
 }
 
+/**
+ * The language an address stands for: its prefix (/nl, /en), else ?lang=, otherwise French. The canonical follows
+ * the address, never the language guessed from the browser: a French page always names itself, even when an
+ * English reader's browser draws it in English.
+ */
+function addressLocale(): Locale {
+  const fromPath = localeOfPath(window.location.pathname)
+  if (fromPath) return fromPath
+  const lang = new URLSearchParams(window.location.search).get('lang')
+  return (LOCALES as readonly string[]).includes(lang ?? '') ? (lang as Locale) : 'fr'
+}
+
 export function useSeo({ title, description, path, noindex = false, translated = true, jsonLd }: SeoOptions) {
   const { locale } = useI18n()
   const ld = jsonLd && jsonLd.length > 0 ? JSON.stringify(jsonLd) : ''
 
   // Rendering at build time (no document): effects don't run, so the tags are kept for the HTML file instead.
   if (typeof document === 'undefined') {
-    const pagePath = path ?? splitLocalePath(window.location.pathname).rest
+    const pagePath = path ?? stripLocalePrefix(window.location.pathname)
     const alternates = translated && !noindex
     snapshot = {
       title,
@@ -102,7 +101,7 @@ export function useSeo({ title, description, path, noindex = false, translated =
   }
 
   useEffect(() => {
-    const pagePath = path ?? splitLocalePath(window.location.pathname).rest
+    const pagePath = path ?? stripLocalePrefix(window.location.pathname)
     const alternates = translated && !noindex
     const url = localizedUrl(pagePath, alternates ? addressLocale() : 'fr')
     document.title = title
@@ -152,66 +151,5 @@ export function faqJsonLd(items: readonly { q: string; a: string }[]): object {
       name: item.q,
       acceptedAnswer: { '@type': 'Answer', text: item.a },
     })),
-  }
-}
-
-/** The company behind the site, as search engines know it (same address as the legal notice). */
-export function organizationJsonLd(description: string): object {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
-    '@id': `${SITE_URL}/#organization`,
-    name: 'YouSeed',
-    url: SITE_URL,
-    logo: `${SITE_URL}/logo-mark.svg`,
-    description,
-    email: CONTACT_EMAIL,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: 'Boulevard Louis Mettewie 42, boîte 14',
-      postalCode: '1080',
-      addressLocality: 'Molenbeek-Saint-Jean',
-      addressRegion: 'Bruxelles',
-      addressCountry: 'BE',
-    },
-    vatID: 'BE0798906846',
-    areaServed: { '@type': 'Country', name: 'Belgium' },
-  }
-}
-
-/** The site itself: its name in results and its language versions. */
-export function websiteJsonLd(): object {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    '@id': `${SITE_URL}/#website`,
-    name: 'YouSeed',
-    url: SITE_URL,
-    inLanguage: ['fr-BE', 'nl-BE', 'en'],
-    publisher: { '@id': `${SITE_URL}/#organization` },
-  }
-}
-
-/** One trade (and province) page: the free matching service YouSeed offers for it. */
-export function serviceJsonLd({ name, description, path, area }: { name: string; description: string; path: string; area: string }): object {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Service',
-    name,
-    serviceType: name,
-    description,
-    url: `${SITE_URL}${path}`,
-    provider: { '@id': `${SITE_URL}/#organization`, '@type': 'Organization', name: 'YouSeed', url: SITE_URL },
-    areaServed: { '@type': 'AdministrativeArea', name: area },
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR', description: 'Free for the person asking' },
-  }
-}
-
-/** The trail Home › trade › province shown in results instead of the bare address. */
-export function breadcrumbJsonLd(items: { name: string; path: string }[]): object {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: items.map((item, i) => ({ '@type': 'ListItem', position: i + 1, name: item.name, item: `${SITE_URL}${item.path}` })),
   }
 }

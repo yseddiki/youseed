@@ -2,7 +2,7 @@ import type { Locale } from './types'
 
 const fr = {
   meta: {
-    title: 'Devis gratuits en Belgique : jusqu’à trois pros près de chez toi — YouSeed',
+    title: 'YouSeed — Une demande, jusqu’à trois pros sérieux près de chez toi',
     description:
       'Pompe à chaleur, panneaux solaires, toiture, châssis, nettoyage de bureaux : décris ton besoin, YouSeed le transmet à trois professionnels au plus de ta région. Gratuit pour toi.',
   },
@@ -43,8 +43,8 @@ const fr = {
     booking: { title: 'Réserver un appel avec Youssef — YouSeed', description: 'Choisissez un créneau de 20 minutes entre 12 h et 14 h : Youssef, qui dirige YouSeed, vous appelle.' },
     unsubscribe: { title: 'Désinscription — YouSeed', description: 'Ne plus recevoir les e-mails de prospection de YouSeed.' },
     notFound: { title: 'Page introuvable — YouSeed', description: 'Cette page n’existe pas ou plus.' },
-    sector: (name: string) => `${name} : jusqu’à trois devis gratuits en Belgique — YouSeed`,
-    sectorIn: (name: string, region: string) => `${name} — ${region} : jusqu’à trois devis gratuits — YouSeed`,
+    sector: (name: string) => `${name} en Belgique : jusqu’à trois devis gratuits — YouSeed`,
+    sectorIn: (name: string, region: string) => `${name} ${region} : jusqu’à trois devis gratuits — YouSeed`,
   },
   common: {
     back: 'Retour',
@@ -505,6 +505,9 @@ const fr = {
     faqTitle: 'Questions fr\u00e9quentes',
     regionLead: (region: string) => `Ta demande part d’abord chez les pros de cette zone : ${region}. Ils la voient dès qu’elle est déposée et te répondent sur ta page privée.`,
     regionsTitle: 'Par province',
+    townsTitle: (sector: string, region: string) => `${sector} à ${region} et alentours`,
+    townsLead: 'Tu peux faire ta demande depuis toute la zone, par exemple\u00a0:',
+    breadcrumbHome: 'Accueil',
     localTitle: 'Les pros de cette zone',
     localVerified: 'N° d’entreprise vérifié',
     localSince: (date: string) => `Sur YouSeed depuis ${date}`,
@@ -1048,6 +1051,11 @@ const loaders: Record<Exclude<Locale, 'fr'>, () => Promise<{ default: Dictionary
 /** The dictionary of a language if it is already here (French always is). */
 export function getDictionary(locale: Locale): Dictionary | undefined {
   return loaded[locale]
+}
+
+/** Build-time rendering only (src/entry-server.tsx): every language is bundled there. */
+export function registerDictionary(locale: Exclude<Locale, 'fr'>, dict: Dictionary) {
+  loaded[locale] = dict
 }
 
 /** Downloads a language once; French resolves at once. */

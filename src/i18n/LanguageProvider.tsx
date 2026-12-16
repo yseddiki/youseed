@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { LOCALES, type Locale } from './types'
+import { LOCALES, localeOfPath, localizedPath, type Locale } from './types'
 import { getDictionary, loadDictionary, type Dictionary } from './dictionary'
 import { LanguageContext, type LanguageContextValue } from './context'
-import { localePath, splitLocalePath } from './path'
 import { EXTRA_LOADERS, isExtraLang, type ExtraLang, type ProPages } from './extra/types'
 
 const STORAGE_KEY = 'youseed-locale'
@@ -13,16 +12,6 @@ function isLocale(value: string | null | undefined): value is Locale {
 }
 
 const DEFAULT_LOCALE: Locale = 'fr'
-
-/**
- * Search engines and link previews. Googlebot renders pages with an American browser (en-US): left to the browser
- * guess, it read every French address in English and found an English canonical there. A crawler reads the language
- * of the address it asked for: French, or the one in ?lang=.
- */
-const CRAWLER = /bot\b|bot\/|crawler|spider|slurp|google-inspectiontool|googleother|lighthouse|facebookexternalhit|linkedinbot|embedly|preview/i
-export function isCrawler(): boolean {
-  return typeof navigator !== 'undefined' && CRAWLER.test(navigator.userAgent ?? '')
-}
 
 type Lang = Locale | ExtraLang
 
@@ -35,7 +24,8 @@ function remember(locale: Lang) {
 }
 
 /**
- * 1. the address: /nl/… or /en/… (search results), or `?lang=nl` (links from e-mails) — remembered;
+ * 0. the address itself (/nl/…, /en/…): the page is written in that language;
+ * 1. `?lang=nl` in the URL (links from e-mails, search results) — remembered;
  * 2. the language chosen on a previous visit;
  * 3. the browser's preferred language when we speak it;
  * 4. French.
@@ -46,8 +36,18 @@ function remember(locale: Lang) {
  * `chosen` tells a decision (1, 2) from a guess (3, 4): a page written for one
  * country may replace a guess with that country's language, never a decision.
  */
+/**
+ * Search engines and link previews. Googlebot renders pages with an American browser (en-US): left to the browser
+ * guess, it read every French address in English and found an English canonical there. A crawler reads the language
+ * of the address it asked for: French, or the one in its prefix or ?lang=.
+ */
+const CRAWLER = /bot\b|bot\/|crawler|spider|slurp|google-inspectiontool|googleother|lighthouse|facebookexternalhit|linkedinbot|embedly|preview/i
+export function isCrawler(): boolean {
+  return typeof navigator !== 'undefined' && CRAWLER.test(navigator.userAgent ?? '')
+}
+
 export function detectLocale(): { lang: Lang; chosen: boolean } {
-  const fromPath = splitLocalePath(window.location.pathname).locale
+  const fromPath = localeOfPath(window.location.pathname)
   if (fromPath) {
     remember(fromPath)
     return { lang: fromPath, chosen: true }
@@ -123,21 +123,17 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     setLang(next)
     setChosen(true)
     remember(next)
-    // On a language's own address (/nl/…), the choice opens the same page at the other language's address.
-    const { locale: shown, rest } = splitLocalePath(window.location.pathname)
-    if (shown && shown !== next) {
-      const url = new URL(window.location.href)
-      url.pathname = localePath(next, rest)
-      url.searchParams.delete(URL_PARAM)
+    // A stale ?lang= would win again on reload: drop it once the visitor chooses.
+    const url = new URL(window.location.href)
+    url.searchParams.delete(URL_PARAM)
+    // A public page has one address per language (/nl/…): the visitor goes to the one they chose.
+    const target = localizedPath(url.pathname, next)
+    if (target !== url.pathname) {
+      url.pathname = target
       window.location.assign(url.toString())
       return
     }
-    // A stale ?lang= would win again on reload: drop it once the visitor chooses.
-    const url = new URL(window.location.href)
-    if (url.searchParams.has(URL_PARAM)) {
-      url.searchParams.delete(URL_PARAM)
-      window.history.replaceState(window.history.state, '', url)
-    }
+    window.history.replaceState(window.history.state, '', url)
   }, [])
 
   const value = useMemo<LanguageContextValue>(() => {

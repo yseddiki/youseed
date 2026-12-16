@@ -211,13 +211,10 @@
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--ink-faint);
-  text-decoration: none;
-  line-height: normal;
   cursor: pointer;
 }
 
-.lang[aria-pressed='true'],
-.lang[aria-current='true'] {
+.lang[aria-pressed='true'] {
   background: var(--indigo);
   color: #fff;
 }

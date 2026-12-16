@@ -70,7 +70,7 @@ src/
   brand/Logo.tsx            logo (Y qui germe) — voir docs/brand/BRAND.md
   data/sectors.ts           secteurs, services, provinces, prix, packs  ⟷ functions/.../catalog.js
   data/company.ts           adresse de contact et URL du site (un seul endroit)
-  i18n/                     dictionnaire FR / NL / EN — langue : adresse /nl ou /en, ?lang=, puis choix mémorisé, puis navigateur, puis FR
+  i18n/                     dictionnaire FR / NL / EN — langue : ?lang=, puis choix mémorisé, puis navigateur, puis FR
   lib/seo.ts                titre, description, canonical, Open Graph, JSON-LD par page
   pages/                    accueil, /demande, /pros, /entreprises, /secteurs/:slug, /a-propos, /contact,
                             /espace-pro, légal

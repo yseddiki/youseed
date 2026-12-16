@@ -309,3 +309,14 @@
     align-items: flex-start;
   }
 }
+
+/* The province's main municipalities (trade-and-province pages). */
+.towns {
+  margin-bottom: 48px;
+  max-width: 68ch;
+}
+
+.towns p {
+  margin-top: 12px;
+  color: var(--ink-soft, inherit);
+}

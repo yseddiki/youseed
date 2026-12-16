@@ -1,15 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { Logo } from '../../brand/Logo'
 import { SECTORS, UNIVERSES } from '../../data/sectors'
 import { useI18n } from '../../i18n/useI18n'
 import { LOCALES, LOCALE_LABELS } from '../../i18n/types'
-import { localePath } from '../../i18n/path'
 import styles from './Header.module.css'
 
 export function Header() {
   const { t, tr, locale, lang, setLocale } = useI18n()
-  const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const [sectorsOpen, setSectorsOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -137,22 +135,15 @@ export function Header() {
           </NavLink>
           <div className={styles.langs} role="group" aria-label={t.nav.language}>
             {LOCALES.map((l) => (
-              // A real link to the page in that language (search engines follow it); a click switches in place.
-              <a
+              <button
                 key={l}
-                href={localePath(l, pathname)}
-                hrefLang={l}
-                lang={l}
+                type="button"
                 className={styles.lang}
-                aria-current={l === lang ? 'true' : undefined}
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
-                  e.preventDefault()
-                  setLocale(l)
-                }}
+                aria-pressed={l === lang}
+                onClick={() => setLocale(l)}
               >
                 {LOCALE_LABELS[l]}
-              </a>
+              </button>
             ))}
             {/* Arrived from an e-mail in another language: it shows as the current one, the three others stay one click away. */}
             {lang !== locale && (
