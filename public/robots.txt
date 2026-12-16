@@ -4,5 +4,13 @@ Disallow: /espace-pro
 Disallow: /ma-demande
 Disallow: /desinscription
 Disallow: /api/
+Disallow: /nl/admin
+Disallow: /nl/espace-pro
+Disallow: /nl/ma-demande
+Disallow: /nl/desinscription
+Disallow: /en/admin
+Disallow: /en/espace-pro
+Disallow: /en/ma-demande
+Disallow: /en/desinscription
 
 Sitemap: https://youseed.eu/sitemap.xml

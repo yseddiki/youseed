@@ -44,6 +44,7 @@ export function HomePage() {
         description: t.meta.description,
         areaServed: { '@type': 'Place', name: 'European Union' },
       },
+      { '@context': 'https://schema.org', '@type': 'WebSite', name: 'YouSeed', url: SITE_URL, inLanguage: ['fr-BE', 'nl-BE', 'en'] },
       faqJsonLd(t.faq.items),
     ],
   })

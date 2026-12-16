@@ -3,7 +3,7 @@ import type { Dictionary } from './dictionary'
 /** The English site, loaded only for a visitor who reads it (see `loadDictionary` in dictionary.ts). */
 const en: Dictionary = {
   meta: {
-    title: 'YouSeed — One request, three trusted pros near you',
+    title: 'YouSeed — One request, up to three trusted pros near you',
     description:
       'Heat pumps, solar panels, roofing, windows, office cleaning: describe your project and YouSeed sends it to at most three professionals in your area. Free for you.',
   },
@@ -44,8 +44,8 @@ const en: Dictionary = {
     booking: { title: 'Book a call with Youssef — YouSeed', description: 'Pick a 20-minute slot between 12:00 and 14:00: Youssef, who runs YouSeed, will call you.' },
     unsubscribe: { title: 'Unsubscribe — YouSeed', description: 'Stop receiving prospecting emails from YouSeed.' },
     notFound: { title: 'Page not found — YouSeed', description: 'This page doesn’t exist (anymore).' },
-    sector: (name: string) => `${name}: up to three quotes in Belgium — YouSeed`,
-    sectorIn: (name: string, region: string) => `${name} — ${region}: up to three quotes — YouSeed`,
+    sector: (name: string) => `${name} in Belgium: up to three free quotes — YouSeed`,
+    sectorIn: (name: string, region: string) => `${name} ${region}: up to three free quotes — YouSeed`,
   },
   common: {
     back: 'Back',
@@ -505,6 +505,9 @@ const en: Dictionary = {
     faqTitle: 'Frequently asked questions',
     regionLead: (region: string) => `Your request goes first to the pros in this area: ${region}. They see it as soon as it is posted and reply on your private page.`,
     regionsTitle: 'By province',
+    townsTitle: (sector: string, region: string) => `${sector} in ${region} and nearby`,
+    townsLead: 'You can make your request from anywhere in the area, for example:',
+    breadcrumbHome: 'Home',
     localTitle: 'Pros in this area',
     localVerified: 'Company number checked',
     localSince: (date: string) => `On YouSeed since ${date}`,
