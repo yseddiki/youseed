@@ -61,11 +61,18 @@
   padding: 2px 0;
 }
 
-.col a:hover,
 .col a:focus-visible {
   color: #fff;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .col a:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .sectors {

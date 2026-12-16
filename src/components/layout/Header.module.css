@@ -38,9 +38,14 @@
   font-weight: 500;
 }
 
-.link:hover,
 .link[aria-current='page'] {
   color: var(--indigo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--indigo);
+  }
 }
 
 /* Where you are: the current page is underlined, like a selected sheet. */
@@ -65,9 +70,14 @@
   cursor: pointer;
 }
 
-.menuButton:hover,
 .menuButton[aria-expanded='true'] {
   color: var(--indigo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menuButton:hover {
+    color: var(--indigo);
+  }
 }
 
 .caret {
@@ -171,9 +181,11 @@
   text-decoration: none;
 }
 
-.panelAside:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+@media (hover: hover) and (pointer: fine) {
+  .panelAside:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 .panelFoot {

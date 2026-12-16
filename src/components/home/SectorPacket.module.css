@@ -12,15 +12,22 @@
   transition: color 0.15s var(--ease-out), background-color 0.15s var(--ease-out);
 }
 
-.row:hover,
 .row:focus-visible {
   color: var(--indigo);
 }
 
-.row:hover .name {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 1.5px;
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    color: var(--indigo);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover .name {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1.5px;
+  }
 }
 
 .thumb {
