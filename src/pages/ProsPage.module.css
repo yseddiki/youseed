@@ -270,8 +270,10 @@
   font-size: 0.92rem;
 }
 
-.places a:hover {
-  border-color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .places a:hover {
+    border-color: var(--ink);
+  }
 }
 
 .places a[aria-current='page'] {
@@ -310,13 +312,17 @@
   font-weight: 500;
 }
 
-.countries a:hover {
-  color: var(--indigo);
+@media (hover: hover) and (pointer: fine) {
+  .countries a:hover {
+    color: var(--indigo);
+  }
 }
 
-.countries a:hover .code {
-  border-color: var(--indigo);
-  color: var(--indigo);
+@media (hover: hover) and (pointer: fine) {
+  .countries a:hover .code {
+    border-color: var(--indigo);
+    color: var(--indigo);
+  }
 }
 
 .code {

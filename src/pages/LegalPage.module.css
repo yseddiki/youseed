@@ -27,8 +27,10 @@
   text-decoration: none;
 }
 
-.tabs a:hover {
-  border-color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .tabs a:hover {
+    border-color: var(--ink);
+  }
 }
 
 .tabs a[aria-current='page'] {
@@ -87,10 +89,16 @@
   line-height: 1.35;
 }
 
-.toc a:hover,
 .toc a:focus-visible {
   color: var(--indigo);
   border-left-color: var(--indigo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toc a:hover {
+    color: var(--indigo);
+    border-left-color: var(--indigo);
+  }
 }
 
 .num {

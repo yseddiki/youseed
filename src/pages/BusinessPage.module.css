@@ -62,8 +62,10 @@
 
 /* Non-breaking space: the arrow never wraps alone onto the next line. */
 
-.cardLink:hover {
-  color: var(--indigo);
+@media (hover: hover) and (pointer: fine) {
+  .cardLink:hover {
+    color: var(--indigo);
+  }
 }
 
 /* ── Cost ──────────────────────────────────────────────────────────────── */
@@ -151,10 +153,12 @@
   color: var(--ink);
 }
 
-.sector:hover strong {
-  color: var(--indigo);
-  text-decoration: underline;
-  text-underline-offset: 4px;
+@media (hover: hover) and (pointer: fine) {
+  .sector:hover strong {
+    color: var(--indigo);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 }
 
 .sector[data-packet='leaf']::before {

@@ -71,8 +71,10 @@
   transition: transform 0.15s ease;
 }
 
-.need:hover {
-  border-color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .need:hover {
+    border-color: var(--ink);
+  }
 }
 
 @media (hover: hover) {
@@ -284,9 +286,11 @@
   transition: border-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
 }
 
-.regions a:hover {
-  border-color: var(--ink);
-  color: var(--indigo);
+@media (hover: hover) and (pointer: fine) {
+  .regions a:hover {
+    border-color: var(--ink);
+    color: var(--indigo);
+  }
 }
 
 .regions strong {

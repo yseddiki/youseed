@@ -190,8 +190,10 @@ textarea {
   border-color: var(--ink);
 }
 
-.btn-pollen:hover:not(:disabled) {
-  background: var(--pollen-deep);
+@media (hover: hover) and (pointer: fine) {
+  .btn-pollen:hover:not(:disabled) {
+    background: var(--pollen-deep);
+  }
 }
 
 .btn-ink {
@@ -199,8 +201,10 @@ textarea {
   color: #fff;
 }
 
-.btn-ink:hover:not(:disabled) {
-  background: var(--indigo-deep);
+@media (hover: hover) and (pointer: fine) {
+  .btn-ink:hover:not(:disabled) {
+    background: var(--indigo-deep);
+  }
 }
 
 .btn-light {
@@ -208,8 +212,10 @@ textarea {
   color: var(--ink);
 }
 
-.btn-light:hover:not(:disabled) {
-  background: var(--air);
+@media (hover: hover) and (pointer: fine) {
+  .btn-light:hover:not(:disabled) {
+    background: var(--air);
+  }
 }
 
 .btn-ghost {
@@ -218,8 +224,10 @@ textarea {
   border-color: var(--line-strong);
 }
 
-.btn-ghost:hover:not(:disabled) {
-  border-color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
 }
 
 .btn-small {

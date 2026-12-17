@@ -136,7 +136,7 @@ export const SECTORS: Sector[] = [
         ],
       },
     ],
-    ticket: '8 000 – 18 000 €',
+    ticket: { fr: '8\u00a0000 – 18\u00a0000\u00a0€', nl: '8.000 – 18.000\u00a0€', en: '€8,000 – 18,000' },
     leadPriceCents: 3500,
   },
   {
@@ -216,7 +216,7 @@ export const SECTORS: Sector[] = [
         ],
       },
     ],
-    ticket: '1 500 – 40 000 €',
+    ticket: { fr: '1\u00a0500 – 40\u00a0000\u00a0€', nl: '1.500 – 40.000\u00a0€', en: '€1,500 – 40,000' },
     leadPriceCents: 2500,
   },
   {
@@ -297,7 +297,7 @@ export const SECTORS: Sector[] = [
         ],
       },
     ],
-    ticket: '15 000 – 35 000 €',
+    ticket: { fr: '15\u00a0000 – 35\u00a0000\u00a0€', nl: '15.000 – 35.000\u00a0€', en: '€15,000 – 35,000' },
     leadPriceCents: 4000,
   },
   {
@@ -373,7 +373,7 @@ export const SECTORS: Sector[] = [
         ],
       },
     ],
-    ticket: '5 000 – 15 000 €',
+    ticket: { fr: '5\u00a0000 – 15\u00a0000\u00a0€', nl: '5.000 – 15.000\u00a0€', en: '€5,000 – 15,000' },
     leadPriceCents: 3000,
   },
   {
@@ -451,7 +451,7 @@ export const SECTORS: Sector[] = [
         ],
       },
     ],
-    ticket: '5 000 – 12 000 €',
+    ticket: { fr: '5\u00a0000 – 12\u00a0000\u00a0€', nl: '5.000 – 12.000\u00a0€', en: '€5,000 – 12,000' },
     leadPriceCents: 3000,
   },
   {
@@ -522,7 +522,7 @@ export const SECTORS: Sector[] = [
         ],
       },
     ],
-    ticket: '8 000 – 30 000 €',
+    ticket: { fr: '8\u00a0000 – 30\u00a0000\u00a0€', nl: '8.000 – 30.000\u00a0€', en: '€8,000 – 30,000' },
     leadPriceCents: 3500,
   },
   {
@@ -582,7 +582,7 @@ export const SECTORS: Sector[] = [
         ],
       },
     ],
-    ticket: { fr: '25 – 40 € / heure', nl: '25 – 40 € / uur', en: '€25 – 40 / hour' },
+    ticket: { fr: '25 – 40\u00a0€ / heure', nl: '25 – 40\u00a0€ / uur', en: '€25 – 40 / hour' },
     leadPriceCents: 1500,
   },
   {
@@ -645,7 +645,7 @@ export const SECTORS: Sector[] = [
         ],
       },
     ],
-    ticket: { fr: '600 – 4 000 € / an', nl: '600 – 4 000 € / jaar', en: '€600 – 4,000 / year' },
+    ticket: { fr: '600 – 4\u00a0000\u00a0€ / an', nl: '600 – 4.000\u00a0€ / jaar', en: '€600 – 4,000 / year' },
     leadPriceCents: 1500,
   },
   {
@@ -704,7 +704,7 @@ export const SECTORS: Sector[] = [
         ],
       },
     ],
-    ticket: { fr: '8 – 15 € / personne', nl: '8 – 15 € / persoon', en: '€8 – 15 / person' },
+    ticket: { fr: '8 – 15\u00a0€ / personne', nl: '8 – 15\u00a0€ / persoon', en: '€8 – 15 / person' },
     leadPriceCents: 1000,
   },
   {
@@ -763,7 +763,7 @@ export const SECTORS: Sector[] = [
         ],
       },
     ],
-    ticket: { fr: '1 500 – 12 000 €', nl: '1.500 – 12.000 €', en: '€1,500 – 12,000' },
+    ticket: { fr: '1\u00a0500 – 12\u00a0000\u00a0€', nl: '1.500 – 12.000\u00a0€', en: '€1,500 – 12,000' },
     leadPriceCents: 2500,
   },
   {
@@ -804,7 +804,7 @@ export const SECTORS: Sector[] = [
         ],
       },
     ],
-    ticket: { fr: '90 – 600 €', nl: '90 – 600 €', en: '€90 – 600' },
+    ticket: { fr: '90 – 600\u00a0€', nl: '90 – 600\u00a0€', en: '€90 – 600' },
     leadPriceCents: 1500,
   },
   {
@@ -845,7 +845,7 @@ export const SECTORS: Sector[] = [
         ],
       },
     ],
-    ticket: { fr: '100 – 2 500 €', nl: '100 – 2 500 €', en: '€100 – 2,500' },
+    ticket: { fr: '100 – 2\u00a0500\u00a0€', nl: '100 – 2.500\u00a0€', en: '€100 – 2,500' },
     leadPriceCents: 1500,
   },
   {
@@ -888,7 +888,7 @@ export const SECTORS: Sector[] = [
         ],
       },
     ],
-    ticket: { fr: '150 – 8 000 €', nl: '150 – 8 000 €', en: '€150 – 8,000' },
+    ticket: { fr: '150 – 8\u00a0000\u00a0€', nl: '150 – 8.000\u00a0€', en: '€150 – 8,000' },
     leadPriceCents: 1500,
   },
   {
@@ -927,7 +927,7 @@ export const SECTORS: Sector[] = [
         ],
       },
     ],
-    ticket: { fr: '120 – 6 000 €', nl: '120 – 6 000 €', en: '€120 – 6,000' },
+    ticket: { fr: '120 – 6\u00a0000\u00a0€', nl: '120 – 6.000\u00a0€', en: '€120 – 6,000' },
     leadPriceCents: 1500,
   },
   {
@@ -968,7 +968,7 @@ export const SECTORS: Sector[] = [
         ],
       },
     ],
-    ticket: { fr: '400 – 3 000 €', nl: '400 – 3 000 €', en: '€400 – 3,000' },
+    ticket: { fr: '400 – 3\u00a0000\u00a0€', nl: '400 – 3.000\u00a0€', en: '€400 – 3,000' },
     leadPriceCents: 2000,
   },
 ]
