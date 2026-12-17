@@ -2,9 +2,9 @@ import type { Locale } from './types'
 
 const fr = {
   meta: {
-    title: 'YouSeed — Une demande, jusqu’à trois pros sérieux près de chez toi',
+    title: 'YouSeed : jusqu’à trois devis gratuits de pros près de chez toi',
     description:
-      'Pompe à chaleur, panneaux solaires, toiture, châssis, nettoyage de bureaux : décris ton besoin, YouSeed le transmet à trois professionnels au plus de ta région. Gratuit pour toi.',
+      'Plombier, serrurier, chauffagiste, toiture, panneaux solaires… Décris ton besoin : jusqu’à trois pros de ta région te répondent. Gratuit et sans engagement.',
   },
   nav: {
     skip: 'Aller au contenu',
@@ -505,6 +505,7 @@ const fr = {
     faqTitle: 'Questions fr\u00e9quentes',
     regionLead: (region: string) => `Ta demande part d’abord chez les pros de cette zone : ${region}. Ils la voient dès qu’elle est déposée et te répondent sur ta page privée.`,
     regionsTitle: 'Par province',
+    regionDescription: (pro: string, region: string) => `${pro} à ${region}\u00a0: décris ton besoin, jusqu’à trois pros de ta région te répondent sur ta page privée. Gratuit et sans engagement.`,
     townsTitle: (sector: string, region: string) => `${sector} à ${region} et alentours`,
     townsLead: 'Tu peux faire ta demande depuis toute la zone, par exemple\u00a0:',
     breadcrumbHome: 'Accueil',
