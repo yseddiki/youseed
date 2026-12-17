@@ -36,6 +36,16 @@ function remember(locale: Lang) {
  * `chosen` tells a decision (1, 2) from a guess (3, 4): a page written for one
  * country may replace a guess with that country's language, never a decision.
  */
+/**
+ * Search engines and link previews. Googlebot renders pages with an American browser (en-US): left to the browser
+ * guess, it read every French address in English and found an English canonical there. A crawler reads the language
+ * of the address it asked for: French, or the one in its prefix or ?lang=.
+ */
+const CRAWLER = /bot\b|bot\/|crawler|spider|slurp|google-inspectiontool|googleother|lighthouse|facebookexternalhit|linkedinbot|embedly|preview/i
+export function isCrawler(): boolean {
+  return typeof navigator !== 'undefined' && CRAWLER.test(navigator.userAgent ?? '')
+}
+
 export function detectLocale(): { lang: Lang; chosen: boolean } {
   const fromPath = localeOfPath(window.location.pathname)
   if (fromPath) {
@@ -47,6 +57,7 @@ export function detectLocale(): { lang: Lang; chosen: boolean } {
     remember(fromUrl)
     return { lang: fromUrl, chosen: true }
   }
+  if (isCrawler()) return { lang: DEFAULT_LOCALE, chosen: false }
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (isLocale(stored) || isExtraLang(stored)) return { lang: stored, chosen: true }

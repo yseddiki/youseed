@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { SITE_URL } from '../data/company'
 import { useI18n } from '../i18n/useI18n'
-import { LOCALES, localizedPath, stripLocalePrefix, type Locale } from '../i18n/types'
+import { LOCALES, localeOfPath, localizedPath, stripLocalePrefix, type Locale } from '../i18n/types'
 
 const DEFAULT_TITLE = 'YouSeed'
 const OG_LOCALE: Record<Locale, string> = { fr: 'fr_BE', nl: 'nl_BE', en: 'en_GB' }
@@ -70,6 +70,18 @@ export function takeSeo(): SeoSnapshot | null {
   return taken
 }
 
+/**
+ * The language an address stands for: its prefix (/nl, /en), else ?lang=, otherwise French. The canonical follows
+ * the address, never the language guessed from the browser: a French page always names itself, even when an
+ * English reader's browser draws it in English.
+ */
+function addressLocale(): Locale {
+  const fromPath = localeOfPath(window.location.pathname)
+  if (fromPath) return fromPath
+  const lang = new URLSearchParams(window.location.search).get('lang')
+  return (LOCALES as readonly string[]).includes(lang ?? '') ? (lang as Locale) : 'fr'
+}
+
 export function useSeo({ title, description, path, noindex = false, translated = true, jsonLd }: SeoOptions) {
   const { locale } = useI18n()
   const ld = jsonLd && jsonLd.length > 0 ? JSON.stringify(jsonLd) : ''
@@ -91,7 +103,7 @@ export function useSeo({ title, description, path, noindex = false, translated =
   useEffect(() => {
     const pagePath = path ?? stripLocalePrefix(window.location.pathname)
     const alternates = translated && !noindex
-    const url = localizedUrl(pagePath, alternates ? locale : 'fr')
+    const url = localizedUrl(pagePath, alternates ? addressLocale() : 'fr')
     document.title = title
     setMeta('name', 'description', description)
     setMeta('property', 'og:title', title)
