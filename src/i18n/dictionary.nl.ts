@@ -3,9 +3,9 @@ import type { Dictionary } from './dictionary'
 /** The Dutch site, loaded only for a visitor who reads it (see `loadDictionary` in dictionary.ts). */
 const nl: Dictionary = {
   meta: {
-    title: 'YouSeed — Eén aanvraag, tot drie betrouwbare vakmensen in je buurt',
+    title: 'YouSeed: tot drie gratis offertes van vakmensen in je buurt',
     description:
-      'Warmtepomp, zonnepanelen, dakwerken, ramen, kantoorschoonmaak: beschrijf je project, YouSeed bezorgt het aan hoogstens drie vakmensen in je regio. Gratis voor jou.',
+      'Loodgieter, slotenmaker, verwarming, dakwerken, zonnepanelen… Beschrijf wat je nodig hebt: tot drie vakmensen uit je regio antwoorden je. Gratis en vrijblijvend.',
   },
   nav: {
     skip: 'Naar de inhoud',
@@ -505,6 +505,7 @@ const nl: Dictionary = {
     faqTitle: 'Veelgestelde vragen',
     regionLead: (region: string) => `Je aanvraag gaat eerst naar de vakmensen uit deze regio: ${region}. Ze zien ze zodra ze geplaatst is en antwoorden je op je privépagina.`,
     regionsTitle: 'Per provincie',
+    regionDescription: (pro: string, region: string) => `${pro} in ${region}: beschrijf wat je nodig hebt, tot drie vakmensen uit je regio antwoorden je op je privépagina. Gratis en vrijblijvend.`,
     townsTitle: (sector: string, region: string) => `${sector} in ${region} en omgeving`,
     townsLead: 'Je kunt je aanvraag doen vanuit de hele regio, bijvoorbeeld:',
     breadcrumbHome: 'Home',

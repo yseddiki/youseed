@@ -3,9 +3,9 @@ import type { Dictionary } from './dictionary'
 /** The English site, loaded only for a visitor who reads it (see `loadDictionary` in dictionary.ts). */
 const en: Dictionary = {
   meta: {
-    title: 'YouSeed — One request, up to three trusted pros near you',
+    title: 'YouSeed: up to three free quotes from pros near you',
     description:
-      'Heat pumps, solar panels, roofing, windows, office cleaning: describe your project and YouSeed sends it to at most three professionals in your area. Free for you.',
+      'Plumber, locksmith, heating, roofing, solar panels… Describe what you need: up to three pros near you reply. Free, with no commitment.',
   },
   nav: {
     skip: 'Skip to content',
@@ -505,6 +505,7 @@ const en: Dictionary = {
     faqTitle: 'Frequently asked questions',
     regionLead: (region: string) => `Your request goes first to the pros in this area: ${region}. They see it as soon as it is posted and reply on your private page.`,
     regionsTitle: 'By province',
+    regionDescription: (pro: string, region: string) => `${pro} in ${region}: describe what you need, up to three pros near you reply on your private page. Free, with no commitment.`,
     townsTitle: (sector: string, region: string) => `${sector} in ${region} and nearby`,
     townsLead: 'You can make your request from anywhere in the area, for example:',
     breadcrumbHome: 'Home',

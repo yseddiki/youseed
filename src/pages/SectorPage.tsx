@@ -78,7 +78,7 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
   }
   useSeo({
     title: region ? t.seo.sectorIn(tr(sector.short), zone) : t.seo.sector(tr(sector.short)),
-    description: region ? `${tr(sector.pitch)} ${t.sectorPage.regionLead(zone)}` : tr(sector.pitch),
+    description: region ? t.sectorPage.regionDescription(tr(sector.short), zone) : tr(sector.pitch),
     path,
     jsonLd: [service, breadcrumb, ...(content ? [faqJsonLd(faq)] : [])],
   })
@@ -88,7 +88,7 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
       <section className={styles.hero} data-packet={sector.packet}>
         <div className={`wrap ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
-            <h1 className={styles.title}>{region ? `${tr(sector.name)} — ${zone}` : tr(sector.name)}</h1>
+            <h1 className={styles.title}>{region ? `${tr(sector.short)} — ${zone}` : tr(sector.name)}</h1>
             <p className={styles.pitch}>{tr(sector.pitch)}</p>
             {region && <p className={styles.pitch}>{t.sectorPage.regionLead(zone)}</p>}
             <span className={styles.heroPhoto} style={{ backgroundImage: `url(/photos/metiers/${sector.slug}.webp)` }} aria-hidden="true" />

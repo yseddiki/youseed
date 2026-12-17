@@ -1098,7 +1098,27 @@ export const countryOfRegion = (slug: string | undefined): CountryCode => REGION
 
 /** The visitor's likely country, from the browser's language tags (fr-FR → France); Belgium otherwise. */
 // « en-US » is the default language of browsers everywhere: a far country is guessed only from its own time zone.
+// Fuseau principal de chaque pays : un navigateur réglé en en-GB à Bruxelles reste en Belgique.
+const ZONE: Record<string, string> = {
+  be: 'Europe/Brussels', fr: 'Europe/Paris', nl: 'Europe/Amsterdam', lu: 'Europe/Luxembourg', de: 'Europe/Berlin',
+  at: 'Europe/Vienna', it: 'Europe/Rome', es: 'Europe/Madrid', pt: 'Europe/Lisbon', ie: 'Europe/Dublin',
+  dk: 'Europe/Copenhagen', se: 'Europe/Stockholm', fi: 'Europe/Helsinki', pl: 'Europe/Warsaw', cz: 'Europe/Prague',
+  sk: 'Europe/Bratislava', hu: 'Europe/Budapest', ro: 'Europe/Bucharest', bg: 'Europe/Sofia', gr: 'Europe/Athens',
+  hr: 'Europe/Zagreb', si: 'Europe/Ljubljana', ee: 'Europe/Tallinn', lv: 'Europe/Riga', lt: 'Europe/Vilnius',
+  cy: 'Asia/Nicosia', mt: 'Europe/Malta', gb: 'Europe/London', ch: 'Europe/Zurich', no: 'Europe/Oslo',
+  is: 'Atlantic/Reykjavik', us: 'America/New_York', ca: 'America/Toronto', au: 'Australia/Sydney',
+}
 const FAR: Partial<Record<CountryCode, string>> = { us: 'America/', ca: 'America/', au: 'Australia/' }
+
+function offsetOf(zone: string, at: Date): number | null {
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(at)
+    const n = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0)
+    return Math.round((Date.UTC(n('year'), n('month') - 1, n('day'), n('hour'), n('minute')) - at.getTime()) / 60000)
+  } catch {
+    return null
+  }
+}
 
 export function guessCountry(): CountryCode {
   let zone = ''
@@ -1107,13 +1127,19 @@ export function guessCountry(): CountryCode {
   } catch {
     zone = ''
   }
+  const now = new Date()
+  const here = zone ? offsetOf(zone, now) : null
   const tags = typeof navigator === 'undefined' ? [] : navigator.languages?.length ? navigator.languages : [navigator.language]
   for (const tag of tags) {
     const region = (tag.split('-')[1] ?? '').toLowerCase()
     const found = COUNTRIES.find((c) => c.code === (region === 'el' ? 'gr' : region))
-    if (found && zone.startsWith(FAR[found.code] ?? '')) return found.code
+    if (!found || !zone.startsWith(FAR[found.code] ?? '')) continue
+    // La langue dit le pays seulement si l'heure du navigateur est celle de ce pays (fr-BE réglé sur Paris : Belgique ; en-GB à Bruxelles : non).
+    const there = ZONE[found.code] ? offsetOf(ZONE[found.code], now) : null
+    if (here === null || there === null || here === there) return found.code
   }
-  return DEFAULT_COUNTRY
+  const byZone = Object.keys(ZONE).find((code) => ZONE[code] === zone && COUNTRIES.some((c) => c.code === code))
+  return (byZone as CountryCode | undefined) ?? DEFAULT_COUNTRY
 }
 
 export const REQUESTER_TYPES = ['particulier', 'entreprise', 'public', 'association'] as const
