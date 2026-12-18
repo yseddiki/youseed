@@ -9,6 +9,8 @@ formulaire, déjà réglé sur ce métier : la personne coche ce qu'il lui faut 
   `https://youseed.eu/secteurs/plomberie?sv=fuite`
 - **Une province belge** : `https://youseed.eu/secteurs/toiture/liege?sv=reparation` (la province suit
   jusque dans la demande).
+- **Une région française** : `https://youseed.eu/secteurs/plomberie/fr-ile-de-france?sv=fuite` (treize régions
+  de métropole, slug `fr-<région>` de `src/data/sectors.ts`, par ex. `fr-auvergne-rhone-alpes`).
 - **Aller droit au formulaire complet** (pub très chaude, retargeting) :
   `https://youseed.eu/demande?s=plomberie&sv=fuite&q=Fuite%20sous%20l%E2%80%99%C3%A9vier`
   (`q` pré-remplit la description).

@@ -5,7 +5,7 @@ import { Faq } from '../components/common/Faq'
 import { FreePromise } from '../components/common/FreePromise'
 import { Steps } from '../components/common/Steps'
 import { LocalPros } from '../components/sectors/LocalPros'
-import { REGIONS, euros, findSector, guessCountry, leadPriceFor, type Sector } from '../data/sectors'
+import { REGIONS, euros, findSector, guessCountry, leadPriceFor, type CountryCode, type Sector } from '../data/sectors'
 import { TOWNS } from '../data/towns'
 import { URGENT_PAGES } from '../data/urgent'
 import { SITE_URL } from '../data/company'
@@ -17,6 +17,16 @@ import styles from './SectorPage.module.css'
 
 /** Belgian provinces get their own page per trade (/secteurs/:slug/:region): where the pros are today. */
 const PROVINCES = REGIONS.filter((r) => r.country === 'be')
+/** And the metropolitan French regions (overseas left out): the second market (Youssef, December 2026). */
+const FR_REGIONS = REGIONS.filter((r) => r.country === 'fr' && r.slug !== 'fr-outre-mer')
+const PAGE_REGIONS = [...PROVINCES, ...FR_REGIONS]
+
+/**
+ * Trade copy that states a Belgian rule (inspection before a sale, service vouchers, Belgian VAT, Walloon shortage
+ * lists…): kept off the French region pages. Same keys and order in the three dictionaries.
+ */
+const BELGIAN_WHY = new Set(['isolation-facade', 'pompe-a-chaleur', 'bornes-de-recharge', 'toiture'])
+const BELGIAN_FAQ: Record<string, number[]> = { electricite: [1], chauffagiste: [0], nettoyage: [1] }
 
 /** Home FAQ answers added under each trade's own: the cost, the hidden number, no obligation to accept. */
 const GENERAL_FAQ = [0, 2, 5] as const
@@ -24,7 +34,7 @@ const GENERAL_FAQ = [0, 2, 5] as const
 export function SectorPage() {
   const { slug, region: regionSlug } = useParams()
   const sector = findSector(slug)
-  const region = regionSlug ? PROVINCES.find((r) => r.slug === regionSlug) : undefined
+  const region = regionSlug ? PAGE_REGIONS.find((r) => r.slug === regionSlug) : undefined
   if (!sector || (regionSlug && !region)) return <NotFoundPage />
   return <SectorView key={`${sector.slug}/${region?.slug ?? ''}`} sector={sector} region={region} />
 }
@@ -47,7 +57,10 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
   }
   const ask = askFor()
   // The trade's own questions, then the three every visitor asks before trusting a stranger with their project.
-  const faq = content ? [...content.faq, ...GENERAL_FAQ.map((i) => t.faq.items[i])] : []
+  const abroad = region !== undefined && region.country !== 'be'
+  const ownFaq = content ? content.faq.filter((_, i) => !(abroad && BELGIAN_FAQ[sector.slug]?.includes(i))) : []
+  const why = content && !(abroad && BELGIAN_WHY.has(sector.slug)) ? content.why : ''
+  const faq = content ? [...ownFaq, ...GENERAL_FAQ.map((i) => t.faq.items[i])] : []
   const urgent = URGENT_PAGES.filter((u) => u.sector === sector.slug)
   const towns = region ? (TOWNS[region.slug] ?? []).map((town) => tr(town)) : []
   const path = `/secteurs/${sector.slug}${region ? `/${region.slug}` : ''}`
@@ -62,7 +75,7 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
     url: url(path),
     provider: { '@type': 'Organization', name: 'YouSeed', url: SITE_URL },
     areaServed: region
-      ? { '@type': 'AdministrativeArea', name: zone, containedInPlace: { '@type': 'Country', name: 'BE' } }
+      ? { '@type': 'AdministrativeArea', name: zone, containedInPlace: { '@type': 'Country', name: region.country.toUpperCase() } }
       : { '@type': 'Country', name: 'BE' },
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR', description: t.hero.cta },
   }
@@ -80,6 +93,7 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
     title: region ? t.seo.sectorIn(tr(sector.short), zone) : t.seo.sector(tr(sector.short)),
     description: region ? t.sectorPage.regionDescription(tr(sector.short), zone) : tr(sector.pitch),
     path,
+    market: region?.country === 'fr' ? 'fr' : 'be',
     jsonLd: [service, breadcrumb, ...(content ? [faqJsonLd(faq)] : [])],
   })
 
@@ -145,12 +159,14 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
 
       {content && (
         <>
-          <section className={styles.section} aria-labelledby="sector-why">
-            <div className={`wrap ${styles.why}`}>
-              <h2 id="sector-why">{t.sectorPage.why}</h2>
-              <p>{content.why}</p>
-            </div>
-          </section>
+          {why && (
+            <section className={styles.section} aria-labelledby="sector-why">
+              <div className={`wrap ${styles.why}`}>
+                <h2 id="sector-why">{t.sectorPage.why}</h2>
+                <p>{why}</p>
+              </div>
+            </section>
+          )}
 
           <section className={styles.section} aria-labelledby="sector-how">
             <div className="wrap">
@@ -174,14 +190,18 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
               </p>
             </div>
           )}
-          <h2 id="sector-provinces">{t.sectorPage.regionsTitle}</h2>
-          <ul className={styles.regions}>
-            {PROVINCES.map((r) => (
-              <li key={r.slug}>
-                {r.slug === region?.slug ? <strong>{tr(r.name)}</strong> : <Link to={`/secteurs/${sector.slug}/${r.slug}`}>{tr(r.name)}</Link>}
-              </li>
-            ))}
-          </ul>
+          {(abroad ? [FR_REGIONS, PROVINCES] : [PROVINCES, FR_REGIONS]).map((list, i) => (
+            <div key={list[0].country} className={styles.regionGroup}>
+              <h2 id={i === 0 ? 'sector-provinces' : undefined}>{list[0].country === 'fr' ? t.sectorPage.regionsTitleFr : t.sectorPage.regionsTitleBe}</h2>
+              <ul className={styles.regions}>
+                {list.map((r) => (
+                  <li key={r.slug}>
+                    {r.slug === region?.slug ? <strong>{tr(r.name)}</strong> : <Link to={`/secteurs/${sector.slug}/${r.slug}`}>{tr(r.name)}</Link>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -201,7 +221,7 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
           <p>
             <strong>{t.sectorPage.prosTitle(tr(sector.short))}</strong> {t.sectorPage.price}
             {locale === 'fr' ? ' : ' : ': '}
-            {euros(leadPriceFor(sector, guessCountry()), locale)}.
+            {euros(leadPriceFor(sector, region ? (region.country as CountryCode) : guessCountry()), locale)}.
           </p>
           <Link to={`/pros?s=${sector.slug}#signup`} className="btn btn-ink btn-small">
             {t.sectorPage.prosCta}

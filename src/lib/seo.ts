@@ -6,6 +6,9 @@ import { LOCALES, localeOfPath, localizedPath, stripLocalePrefix, type Locale } 
 const DEFAULT_TITLE = 'YouSeed'
 const OG_LOCALE: Record<Locale, string> = { fr: 'fr_BE', nl: 'nl_BE', en: 'en_GB' }
 const HREFLANG: Record<Locale, string> = { fr: 'fr-BE', nl: 'nl-BE', en: 'en' }
+/** A page about France (a French region): French for France, the other two without a country. */
+const HREFLANG_FR: Record<Locale, string> = { fr: 'fr-FR', nl: 'nl', en: 'en' }
+const OG_LOCALE_FR: Record<Locale, string> = { fr: 'fr_FR', nl: 'nl_NL', en: 'en_GB' }
 
 interface SeoOptions {
   /** Full document title (the page decides whether to append the brand). */
@@ -19,6 +22,8 @@ interface SeoOptions {
   translated?: boolean
   /** schema.org objects, rendered as JSON-LD while the page is mounted. */
   jsonLd?: object[]
+  /** The country the page is about: language tags of the alternates (fr-BE by default, fr-FR for a French region). */
+  market?: 'be' | 'fr'
 }
 
 function setMeta(attr: 'name' | 'property', key: string, content: string) {
@@ -82,8 +87,10 @@ function addressLocale(): Locale {
   return (LOCALES as readonly string[]).includes(lang ?? '') ? (lang as Locale) : 'fr'
 }
 
-export function useSeo({ title, description, path, noindex = false, translated = true, jsonLd }: SeoOptions) {
+export function useSeo({ title, description, path, noindex = false, translated = true, jsonLd, market = 'be' }: SeoOptions) {
   const { locale } = useI18n()
+  const tags = market === 'fr' ? HREFLANG_FR : HREFLANG
+  const ogLocale = market === 'fr' ? OG_LOCALE_FR : OG_LOCALE
   const ld = jsonLd && jsonLd.length > 0 ? JSON.stringify(jsonLd) : ''
 
   // Rendering at build time (no document): effects don't run, so the tags are kept for the HTML file instead.
@@ -94,7 +101,7 @@ export function useSeo({ title, description, path, noindex = false, translated =
       title,
       description,
       canonical: localizedUrl(pagePath, alternates ? locale : 'fr'),
-      alternates: alternates ? [...LOCALES.map((l) => ({ hreflang: HREFLANG[l], href: localizedUrl(pagePath, l) })), { hreflang: 'x-default', href: localizedUrl(pagePath, 'fr') }] : [],
+      alternates: alternates ? [...LOCALES.map((l) => ({ hreflang: tags[l], href: localizedUrl(pagePath, l) })), { hreflang: 'x-default', href: localizedUrl(pagePath, 'fr') }] : [],
       noindex,
       jsonLd: ld,
     }
@@ -109,18 +116,18 @@ export function useSeo({ title, description, path, noindex = false, translated =
     setMeta('property', 'og:title', title)
     setMeta('property', 'og:description', description)
     setMeta('property', 'og:url', url)
-    setMeta('property', 'og:locale', OG_LOCALE[locale])
+    setMeta('property', 'og:locale', ogLocale[locale])
     setLink('canonical', url)
     document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove())
     if (alternates) {
-      for (const l of LOCALES) setLink('alternate', localizedUrl(pagePath, l), HREFLANG[l])
+      for (const l of LOCALES) setLink('alternate', localizedUrl(pagePath, l), tags[l])
       setLink('alternate', localizedUrl(pagePath, 'fr'), 'x-default')
     }
     return () => {
       // Pages without their own tags (the admin) fall back to the bare brand.
       document.title = DEFAULT_TITLE
     }
-  }, [title, description, path, locale, translated, noindex])
+  }, [title, description, path, locale, translated, noindex, market])
 
   useEffect(() => {
     if (!noindex) return
