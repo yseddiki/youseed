@@ -7,7 +7,9 @@ const { ClientError, respond } = require('./shared')
  */
 const STEPS = ['open', 'step2', 'step3', 'submit', 'sent']
 // Error codes worth counting one by one; any other goes under error_other.
-const ERRORS = ['need_choice', 'invalid_phone', 'invalid_email', 'invalid_postal', 'missing_fields', 'description_short', 'too_long', 'rate_limited', 'server_error', 'consent_required']
+const ERRORS = ['need_choice', 'invalid_phone', 'invalid_email', 'invalid_postal', 'missing_fields', 'description_short', 'too_long', 'rate_limited', 'server_error', 'consent_required',
+  // A required field left empty when « Continuer » is pressed (RequestPage `next`).
+  'field_region', 'field_timing', 'field_name', 'field_email', 'field_phone', 'field_consent', 'field_other']
 
 /** POST /funnel — one step reached on /demande ({ step: 'open' | 'step2' | … | 'error:<code>' }). */
 async function hit(db, input) {

@@ -155,6 +155,16 @@ export function RequestPage() {
     setForm((f) => ({ ...f, [key]: value }))
   }
 
+  /** A trade picked from the list: the list folds to one line, so on a phone the needs show up right under it. */
+  function pickSector(slug: string) {
+    setForm((f) => ({ ...f, sector: slug, services: [], details: {} }))
+    setPickTrade(false)
+    requestAnimationFrame(() => {
+      const card = cardTop.current
+      if (card && card.getBoundingClientRect().top < 0) card.scrollIntoView({ block: 'start' })
+    })
+  }
+
   function toggleService(key: string) {
     setForm((f) => ({ ...f, services: f.services.includes(key) ? f.services.filter((s) => s !== key) : [...f.services, key] }))
   }
@@ -172,6 +182,15 @@ export function RequestPage() {
   function next(event: FormEvent) {
     event.preventDefault()
     setError('')
+    const element = event.currentTarget as HTMLFormElement
+    const missing = element.querySelector<HTMLInputElement>('input:invalid, select:invalid, textarea:invalid')
+    if (missing) {
+      // Counted like the other errors (GET /admin/funnel): which field stops people.
+      track(`error:field_${['region', 'timing', 'name', 'email', 'phone', 'consent'].includes(missing.name) ? missing.name : 'other'}`)
+      missing.scrollIntoView({ block: 'center' })
+      element.reportValidity()
+      return
+    }
     // Step 1 is guided: a ticked need or answer is enough, the sentence is a bonus.
     if (step === 1 && !chosen) {
       track('error:need_choice')
@@ -295,7 +314,7 @@ export function RequestPage() {
           <FreePromise compact />
         </div>
 
-        <form ref={cardTop} className={`${styles.card} ${styles.requestForm}`} onSubmit={next} noValidate={false}>
+        <form ref={cardTop} className={`${styles.card} ${styles.requestForm}`} onSubmit={next} noValidate>
           {params.get('unpaid') === '1' && <p className="notice notice-error">{t.request.pay.cancelled}</p>}
           {/* The three steps named on top of the card, the current one inked: the visitor always knows where they are. */}
           <ol className={styles.stepper} aria-label={t.request.stepOf(step, TOTAL)}>
@@ -332,7 +351,7 @@ export function RequestPage() {
                 <div className="chips">
                   {SECTORS.map((s) => (
                     <label key={s.slug} className={`chip ${styles.tradeChip}`}>
-                      <input type="radio" name="sector" checked={form.sector === s.slug} onChange={() => setForm((f) => ({ ...f, sector: s.slug, services: [], details: {} }))} />
+                      <input type="radio" name="sector" checked={form.sector === s.slug} onChange={() => pickSector(s.slug)} />
                       <span className={styles.tradeThumb} style={{ backgroundImage: `url(/photos/metiers/${s.slug}-s.webp)` }} aria-hidden="true" />
                       {tr(s.short)}
                     </label>
@@ -410,8 +429,14 @@ export function RequestPage() {
               />
               <div className={styles.row}>
                 <label className="field">
+                  <span>
+                    {t.request.postalCode} <small>({t.common.optional})</small>
+                  </span>
+                  <input className="input" maxLength={10} autoComplete="postal-code" inputMode={country === 'be' || country === 'fr' ? 'numeric' : undefined} value={form.postalCode} onChange={(e) => setPostal(e.target.value)} />
+                </label>
+                <label className="field">
                   <span>{t.request.region}</span>
-                  <select className="input" required value={form.region} onChange={(e) => set('region', e.target.value)}>
+                  <select className="input" name="region" required value={form.region} onChange={(e) => set('region', e.target.value)}>
                     <option value="" disabled>
                       {t.request.regionPlaceholder}
                     </option>
@@ -421,12 +446,6 @@ export function RequestPage() {
                       </option>
                     ))}
                   </select>
-                </label>
-                <label className="field">
-                  <span>
-                    {t.request.postalCode} <small>({t.common.optional})</small>
-                  </span>
-                  <input className="input" maxLength={10} autoComplete="postal-code" value={form.postalCode} onChange={(e) => setPostal(e.target.value)} />
                 </label>
               </div>
               {form.region && <LocalPros sector={sector.slug} region={form.region} heading={false} />}
@@ -474,7 +493,7 @@ export function RequestPage() {
               <div className={styles.row}>
                 <label className="field">
                   <span>{t.request.name}</span>
-                  <input className="input" required maxLength={120} autoComplete="name" value={form.name} onChange={(e) => set('name', e.target.value)} />
+                  <input className="input" name="name" required maxLength={120} autoComplete="name" value={form.name} onChange={(e) => set('name', e.target.value)} />
                 </label>
                 {form.requesterType !== 'particulier' && (
                   <label className="field">
@@ -486,16 +505,16 @@ export function RequestPage() {
               <div className={styles.row}>
                 <label className="field">
                   <span>{t.request.email}</span>
-                  <input className="input" type="email" spellCheck={false} required maxLength={254} autoComplete="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
+                  <input className="input" name="email" type="email" spellCheck={false} required maxLength={254} autoComplete="email" value={form.email} onChange={(e) => set('email', e.target.value)} />
                 </label>
                 <label className="field">
                   <span>{t.request.phone}</span>
-                  <input className="input" type="tel" required maxLength={25} autoComplete="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} />
+                  <input className="input" name="phone" type="tel" required maxLength={25} autoComplete="tel" value={form.phone} onChange={(e) => set('phone', e.target.value)} />
                   <small>{t.request.phoneHint}</small>
                 </label>
               </div>
               <label className="check">
-                <input type="checkbox" required checked={form.consent} onChange={(e) => set('consent', e.target.checked)} />
+                <input type="checkbox" name="consent" required checked={form.consent} onChange={(e) => set('consent', e.target.checked)} />
                 <span>{t.request.consent}</span>
               </label>
               <div className="honeypot" aria-hidden="true">

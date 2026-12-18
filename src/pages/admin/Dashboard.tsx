@@ -124,6 +124,7 @@ export function Dashboard(props: PanelProps) {
   const { data, error } = useAdmin<Overview>(props, '/admin/overview', country || sector ? { ...(country ? { country } : {}), ...(sector ? { sector } : {}) } : undefined)
   const crm = useAdmin<Summary>(props, '/admin/crm/summary')
   const insights = useAdmin<Insights>(props, '/admin/insights', { country: country || 'all' })
+  const funnel = useAdmin<{ total: Record<string, number> }>(props, '/admin/funnel', { days: '14' })
   if (error) return <p className="notice notice-error">{error}</p>
   if (!data) return <p className="muted">Chargement…</p>
   const s = data.stats
@@ -332,6 +333,8 @@ export function Dashboard(props: PanelProps) {
         </section>
       </div>
 
+      {funnel.data && <FunnelPanel total={funnel.data.total} />}
+
       <h2>Où prospecter en priorité{country ? ` — ${countryName(country)}` : ''}</h2>
       <table className={styles.table}>
         <thead>
@@ -381,5 +384,58 @@ export function Dashboard(props: PanelProps) {
         </button>
       )}
     </div>
+  )
+}
+
+/** The anonymous counters of /demande (POST /funnel): where visitors leave the form, over 14 days. */
+const FUNNEL_STEPS: [string, string][] = [
+  ['open', 'Formulaire ouvert'],
+  ['step2', 'Étape 2 : où et quand'],
+  ['step3', 'Étape 3 : coordonnées'],
+  ['submit', 'Bouton « Envoyer » pressé'],
+  ['sent', 'Demande reçue'],
+]
+const FUNNEL_ERRORS: Record<string, string> = {
+  error_need_choice: 'Aucun besoin choisi (étape 1)',
+  error_field_region: 'Région manquante',
+  error_field_timing: '« Quand ? » manquant',
+  error_field_name: 'Nom manquant',
+  error_field_email: 'E-mail manquant ou mal écrit',
+  error_field_phone: 'Téléphone manquant',
+  error_field_consent: 'Case d’accord non cochée',
+  error_invalid_phone: 'Téléphone refusé',
+  error_invalid_email: 'E-mail refusé',
+  error_invalid_postal: 'Code postal refusé',
+  error_rate_limited: 'Trop d’essais',
+  error_server_error: 'Erreur du serveur',
+}
+
+function FunnelPanel({ total }: { total: Record<string, number> }) {
+  const open = Math.max(1, total.open ?? 0)
+  const errors = Object.entries(total)
+    .filter(([key, value]) => key.startsWith('error_') && value > 0)
+    .sort((a, b) => b[1] - a[1])
+  return (
+    <section className={styles.panel} aria-labelledby="dash-funnel">
+      <h2 id="dash-funnel">Formulaire de demande — 14 jours</h2>
+      <ol className={styles.journey}>
+        {FUNNEL_STEPS.map(([key, label], i) => (
+          <li key={key}>
+            <span aria-hidden="true">{i + 1}</span>
+            <span>{label}</span>
+            <span className={styles.bar}>
+              <span style={{ width: `${((total[key] ?? 0) / open) * 100}%` }} />
+            </span>
+            <strong>{total[key] ?? 0}</strong>
+          </li>
+        ))}
+      </ol>
+      {errors.length > 0 && (
+        <p className="muted">
+          Ce qui a arrêté les visiteurs : {errors.map(([key, value]) => `${FUNNEL_ERRORS[key] ?? key.slice(6)} (${value})`).join(', ')}.
+        </p>
+      )}
+      <p className="muted">Compté sans cookie ni donnée personnelle, une fois par étape et par visite ; les robots qui n’exécutent pas le site ne sont pas comptés.</p>
+    </section>
   )
 }
