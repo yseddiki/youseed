@@ -37,6 +37,10 @@ L’API refuse le reste (`rejected:no_pro_contacted_yet`) : ne contourne pas, pa
 (`region: bruxelles`) passent avant les autres, à rang égal ci-dessous. Syndics et prescripteurs bruxellois en
 priorité.
 
+**La France ensuite (Youssef, 18 décembre 2026)** : juste après Bruxelles, les cellules françaises où un pro est
+actif passent avant toutes les autres, à rang égal ci-dessous. Syndics de copropriété, bailleurs sociaux, gestionnaires
+de biens et agences immobilières de la région du pro. Le modèle d’e-mail est en français : rien d’autre à changer.
+
 Ordre, sans exception :
 1. **Toutes les cellules avec au moins un pro actif** (`activePartners ≥ 1`), la plus grande `activePartners`
    d’abord. Jusqu’à 50 organisations par cellule : ces pros attendent des demandes, chaque client trouvé ici peut

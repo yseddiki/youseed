@@ -505,6 +505,8 @@ const en: Dictionary = {
     faqTitle: 'Frequently asked questions',
     regionLead: (region: string) => `Your request goes first to the pros in this area: ${region}. They see it as soon as it is posted and reply on your private page.`,
     regionsTitle: 'By province',
+    regionsTitleFr: 'In France, by region',
+    regionsTitleBe: 'In Belgium, by province',
     regionDescription: (pro: string, region: string) => `${pro} in ${region}: describe what you need, up to three pros near you reply on your private page. Free, with no commitment.`,
     townsTitle: (sector: string, region: string) => `${sector} in ${region} and nearby`,
     townsLead: 'You can make your request from anywhere in the area, for example:',
@@ -660,7 +662,7 @@ const en: Dictionary = {
       why: 'The price of a system depends on the roof, the inverter and the battery, and varies a lot from one installer to the next. Comparing three quotes is the simplest way to pay a fair price.',
       steps: [
         { title: 'You describe your roof and your usage', body: 'Roof type, orientation if you know it, yearly consumption, battery or not.' },
-        { title: 'Up to three installers take your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'Up to three installers take your request', body: 'Active in your area, registered with their company number.' },
         { title: 'They size the system and quote', body: 'Number of panels, inverter, battery, estimated output: compare equipment and warranties, not only the price.' },
       ],
       faq: [
@@ -673,7 +675,7 @@ const en: Dictionary = {
       why: 'Replacing windows is one of the most expensive jobs in a renovation, and the price per square metre can double depending on material and glazing. Three quotes on the same measurements let you really compare.',
       steps: [
         { title: 'You describe your windows', body: 'Number of windows, material wanted, glazing, front door or shutters to include.' },
-        { title: 'Up to three joiners take your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'Up to three joiners take your request', body: 'Active in your area, registered with their company number.' },
         { title: 'They measure, then quote', body: 'Window quotes are made to measure. Compare the profile, the glazing, the hardware and what fitting includes (finishing, removal of the old frames).' },
       ],
       faq: [
@@ -686,7 +688,7 @@ const en: Dictionary = {
       why: 'Energy performance rules for homes are tightening in all three Regions: in Flanders, a home bought with an E or F label already has to be renovated within five years. Insulation is the first step of an energy retrofit, and companies have waiting lists.',
       steps: [
         { title: 'You describe the building', body: 'Type of house, year built, what you want to insulate (walls, floor, loft) and the rough area.' },
-        { title: 'Up to three companies take your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'Up to three companies take your request', body: 'Active in your area, registered with their company number.' },
         { title: 'They visit and quote', body: 'The state of the walls decides the technique. Compare the insulation material, its thickness, the finish and what the quote includes (scaffolding, sills, junctions).' },
       ],
       faq: [
@@ -699,7 +701,7 @@ const en: Dictionary = {
       why: 'A cleaning contract runs for years: a few euros’ difference per hour adds up to thousands a year. Three offers on the same specification show at once who is priced right.',
       steps: [
         { title: 'You describe your premises', body: 'Area, type of premises, frequency wanted, time of day, windows or not.' },
-        { title: 'Up to three cleaning companies take your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'Up to three cleaning companies take your request', body: 'Active in your area, registered with their company number.' },
         { title: 'They visit and quote', body: 'Compare the hours planned, what is included (products, equipment, cover for absences) and the contract length.' },
       ],
       faq: [
@@ -712,7 +714,7 @@ const en: Dictionary = {
       why: 'Good gardeners fill their diaries as soon as winter ends. Sending your request before the season gives you a choice, especially for a yearly maintenance contract.',
       steps: [
         { title: 'You describe the grounds', body: 'Size, what needs doing (mowing, hedges, trees, landscaping) and how often.' },
-        { title: 'Up to three gardeners take your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'Up to three gardeners take your request', body: 'Active in your area, registered with their company number.' },
         { title: 'They visit and quote', body: 'Compare the number of visits, what is included (green waste removal, machinery) and the hourly or fixed price.' },
       ],
       faq: [
@@ -725,7 +727,7 @@ const en: Dictionary = {
       why: 'A breakfast or lunch delivered every week is a year-long contract. Three proposals for the same order show the gaps in price and quality before you commit.',
       steps: [
         { title: 'You describe the order', body: 'Number of people, delivery day and time, frequency, diets to cater for (vegetarian, gluten-free, halal).' },
-        { title: 'Up to three bakers or caterers take your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'Up to three bakers or caterers take your request', body: 'Active in your area, registered with their company number.' },
         { title: 'They propose a formula and a price', body: 'Compare the price per person, delivery fees, minimum order and the terms for stopping or changing.' },
       ],
       faq: [
@@ -751,7 +753,7 @@ const en: Dictionary = {
       why: 'Since 1 January 2026, VAT on heat pumps is 6% for private homes, and qualified installers are scarce: better to send your request early.',
       steps: [
         { title: 'You describe your home', body: 'Type of house, floor area, current heating, what you have in mind (air-to-water, air-to-air, geothermal).' },
-        { title: 'Up to three installers take your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'Up to three installers take your request', body: 'Active in your area, registered with their company number.' },
         { title: 'They visit and quote', body: 'A heat pump is sized on site: compare quotes, brands and warranties before you choose.' },
       ],
       faq: [
@@ -764,7 +766,7 @@ const en: Dictionary = {
       why: 'Since 2026, only zero-emission company cars remain fully tax-deductible: companies are equipping their car parks, and often their employees’ homes.',
       steps: [
         { title: 'You describe the location', body: 'Home, company car park, apartment building or shop; number of chargers and power if you know them.' },
-        { title: 'Up to three electricians take your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'Up to three electricians take your request', body: 'Active in your area, registered with their company number.' },
         { title: 'They quote the full installation', body: 'Charger, cabling, protection in the fuse box, commissioning; for a company car, reimbursement of charging costs.' },
       ],
       faq: [
@@ -777,7 +779,7 @@ const en: Dictionary = {
       why: 'Roofer is one of the trades in shortest supply in Wallonia (Forem 2026 list). Finding three available companies takes time: we do it for you.',
       steps: [
         { title: 'You describe your roof', body: 'Approximate area, type of covering (tiles, slates, flat roof), year the house was built, any leak.' },
-        { title: 'Up to three roofers take your request', body: 'Active in your province, registered with their company number.' },
+        { title: 'Up to three roofers take your request', body: 'Active in your area, registered with their company number.' },
         { title: 'They take a look, then quote', body: 'A roof is assessed on site. Compare what each quote includes: insulation, flashing, scaffolding, waste removal.' },
       ],
       faq: [
@@ -801,7 +803,7 @@ const en: Dictionary = {
     howTitle: 'How it works',
     how: [
       { title: 'You describe the job', body: 'Sector, address, timing, budget if you have one. Two minutes, no account to create.' },
-      { title: 'Up to three professionals take it', body: 'Active in that trade and in your province, registered with their company number.' },
+      { title: 'Up to three professionals take it', body: 'Active in that trade and in your area, registered with their company number.' },
       { title: 'You compare and decide', body: 'They write to you and post their quote on your private page. You choose freely, or nobody: there is no commitment.' },
     ],
     costTitle: 'What it costs you: nothing',

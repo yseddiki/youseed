@@ -505,8 +505,10 @@ const fr = {
     faqTitle: 'Questions fr\u00e9quentes',
     regionLead: (region: string) => `Ta demande part d’abord chez les pros de cette zone : ${region}. Ils la voient dès qu’elle est déposée et te répondent sur ta page privée.`,
     regionsTitle: 'Par province',
-    regionDescription: (pro: string, region: string) => `${pro} à ${region}\u00a0: décris ton besoin, jusqu’à trois pros de ta région te répondent sur ta page privée. Gratuit et sans engagement.`,
-    townsTitle: (sector: string, region: string) => `${sector} à ${region} et alentours`,
+    regionsTitleFr: 'En France, par région',
+    regionsTitleBe: 'En Belgique, par province',
+    regionDescription: (pro: string, region: string) => `${pro}, ${region}\u00a0: décris ton besoin, jusqu’à trois pros de ta région te répondent sur ta page privée. Gratuit et sans engagement.`,
+    townsTitle: (sector: string, region: string) => `${sector} — ${region} et alentours`,
     townsLead: 'Tu peux faire ta demande depuis toute la zone, par exemple\u00a0:',
     breadcrumbHome: 'Accueil',
     localTitle: 'Les pros de cette zone',
@@ -660,7 +662,7 @@ const fr = {
       why: 'Le prix d’une installation dépend du toit, de l’onduleur et de la batterie, et il varie beaucoup d’un installateur à l’autre. Comparer trois devis est le moyen le plus simple de payer le juste prix.',
       steps: [
         { title: 'Tu décris ton toit et ta consommation', body: 'Type de toit, orientation si tu la connais, consommation annuelle, batterie ou non.' },
-        { title: 'Jusqu’à trois installateurs prennent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Jusqu’à trois installateurs prennent ta demande', body: 'Actifs dans ta région, inscrits avec leur numéro d’entreprise.' },
         { title: 'Ils dimensionnent et chiffrent', body: 'Nombre de panneaux, onduleur, batterie, production estimée : compare le matériel et les garanties, pas seulement le prix.' },
       ],
       faq: [
@@ -673,7 +675,7 @@ const fr = {
       why: 'Remplacer des châssis est l’un des travaux les plus chers d’une rénovation, et les prix au mètre carré varient du simple au double selon le matériau et le vitrage. Trois devis sur les mêmes mesures permettent de comparer vraiment.',
       steps: [
         { title: 'Tu décris tes fenêtres', body: 'Nombre de châssis, matériau souhaité, vitrage, porte d’entrée ou volets à prévoir.' },
-        { title: 'Jusqu’à trois menuisiers prennent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Jusqu’à trois menuisiers prennent ta demande', body: 'Actifs dans ta région, inscrits avec leur numéro d’entreprise.' },
         { title: 'Ils mesurent, puis chiffrent', body: 'Un devis de châssis se fait sur mesures. Compare le profil, le vitrage, la quincaillerie et ce que la pose comprend (finitions, évacuation des anciens châssis).' },
       ],
       faq: [
@@ -686,7 +688,7 @@ const fr = {
       why: 'Les règles sur la performance énergétique des logements se durcissent dans les trois Régions : en Flandre, un logement acheté avec un label E ou F doit déjà être rénové dans les cinq ans. Isoler est le premier poste d’une rénovation énergétique, et les entreprises ont des délais.',
       steps: [
         { title: 'Tu décris le bâtiment', body: 'Type de maison, année de construction, ce que tu veux isoler (murs, sol, combles) et la surface approximative.' },
-        { title: 'Jusqu’à trois entreprises prennent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Jusqu’à trois entreprises prennent ta demande', body: 'Actifs dans ta région, inscrits avec leur numéro d’entreprise.' },
         { title: 'Elles viennent voir et chiffrent', body: 'L’état des murs décide de la technique. Compare l’isolant, son épaisseur, la finition et ce que le devis comprend (échafaudage, seuils, raccords).' },
       ],
       faq: [
@@ -699,7 +701,7 @@ const fr = {
       why: 'Un contrat de nettoyage se négocie sur la durée : quelques euros d’écart à l’heure font des milliers d’euros par an. Trois offres sur le même cahier des charges montrent tout de suite qui est au bon prix.',
       steps: [
         { title: 'Vous décrivez vos locaux', body: 'Surface, type de locaux, fréquence souhaitée, horaire, vitres ou non.' },
-        { title: 'Jusqu’à trois sociétés de nettoyage prennent votre demande', body: 'Actifs dans votre province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Jusqu’à trois sociétés de nettoyage prennent votre demande', body: 'Actifs dans votre région, inscrits avec leur numéro d’entreprise.' },
         { title: 'Elles visitent et chiffrent', body: 'Comparez le nombre d’heures prévu, ce qui est compris (produits, matériel, remplacement en cas d’absence) et la durée d’engagement.' },
       ],
       faq: [
@@ -712,7 +714,7 @@ const fr = {
       why: 'Les bons jardiniers remplissent leur agenda dès la fin de l’hiver. Lancer ta demande avant la saison te donne le choix, surtout pour un contrat d’entretien à l’année.',
       steps: [
         { title: 'Tu décris le terrain', body: 'Surface, ce qu’il y a à faire (tonte, haies, arbres, aménagement) et la fréquence souhaitée.' },
-        { title: 'Jusqu’à trois jardiniers prennent ta demande', body: 'Actifs dans ta province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Jusqu’à trois jardiniers prennent ta demande', body: 'Actifs dans ta région, inscrits avec leur numéro d’entreprise.' },
         { title: 'Ils passent voir et chiffrent', body: 'Compare le nombre de passages, ce qui est compris (évacuation des déchets verts, machines) et le prix à l’heure ou au forfait.' },
       ],
       faq: [
@@ -725,7 +727,7 @@ const fr = {
       why: 'Un petit-déjeuner ou un lunch livré chaque semaine, c’est un contrat sur l’année. Trois propositions sur la même commande montrent les écarts de prix et de qualité avant de s’engager.',
       steps: [
         { title: 'Vous décrivez la commande', body: 'Nombre de personnes, jour et heure de livraison, fréquence, régimes à prévoir (végétarien, sans gluten, halal).' },
-        { title: 'Jusqu’à trois boulangers ou traiteurs prennent votre demande', body: 'Actifs dans votre province, inscrits avec leur numéro d’entreprise.' },
+        { title: 'Jusqu’à trois boulangers ou traiteurs prennent votre demande', body: 'Actifs dans votre région, inscrits avec leur numéro d’entreprise.' },
         { title: 'Ils proposent une formule et un prix', body: 'Comparez le prix par personne, les frais de livraison, le minimum de commande et les conditions pour arrêter ou modifier.' },
       ],
       faq: [
@@ -751,7 +753,7 @@ const fr = {
       why: 'Depuis le 1er janvier 2026, la TVA sur les pompes \u00e0 chaleur est de 6 % pour les habitations priv\u00e9es, et les installateurs qualifi\u00e9s manquent : mieux vaut lancer ta demande t\u00f4t.',
       steps: [
         { title: 'Tu d\u00e9cris ton logement', body: 'Type de maison, surface, chauffage actuel, ce que tu envisages (air-eau, air-air, g\u00e9othermie).' },
-        { title: 'Jusqu’à trois installateurs prennent ta demande', body: 'Actifs dans ta province, inscrits avec leur num\u00e9ro d\u2019entreprise.' },
+        { title: 'Jusqu’à trois installateurs prennent ta demande', body: 'Actifs dans ta région, inscrits avec leur num\u00e9ro d\u2019entreprise.' },
         { title: 'Ils viennent voir et chiffrent', body: 'Une pompe \u00e0 chaleur se dimensionne sur place : compare les devis, les marques et les garanties avant de choisir.' },
       ],
       faq: [
@@ -764,7 +766,7 @@ const fr = {
       why: 'Depuis 2026, seules les voitures de soci\u00e9t\u00e9 z\u00e9ro \u00e9mission restent enti\u00e8rement d\u00e9ductibles : les entreprises \u00e9quipent leur parking, et souvent le domicile de leurs employ\u00e9s.',
       steps: [
         { title: 'Tu d\u00e9cris l\u2019endroit', body: 'Maison, parking d\u2019entreprise, copropri\u00e9t\u00e9 ou commerce ; nombre de bornes et puissance si tu les connais.' },
-        { title: 'Jusqu’à trois électriciens prennent ta demande', body: 'Actifs dans ta province, inscrits avec leur num\u00e9ro d\u2019entreprise.' },
+        { title: 'Jusqu’à trois électriciens prennent ta demande', body: 'Actifs dans ta région, inscrits avec leur num\u00e9ro d\u2019entreprise.' },
         { title: 'Ils chiffrent l\u2019installation compl\u00e8te', body: 'Borne, c\u00e2blage, protection au tableau, mise en service ; pour une voiture de soci\u00e9t\u00e9, la refacturation des recharges.' },
       ],
       faq: [
@@ -777,7 +779,7 @@ const fr = {
       why: 'Le couvreur est l\u2019un des m\u00e9tiers les plus en p\u00e9nurie en Wallonie (liste Forem 2026). Trouver trois entreprises disponibles prend du temps : on le fait pour toi.',
       steps: [
         { title: 'Tu d\u00e9cris ton toit', body: 'Surface approximative, type de couverture (tuiles, ardoises, toit plat), ann\u00e9e de la maison, fuite \u00e9ventuelle.' },
-        { title: 'Jusqu’à trois couvreurs prennent ta demande', body: 'Actifs dans ta province, inscrits avec leur num\u00e9ro d\u2019entreprise.' },
+        { title: 'Jusqu’à trois couvreurs prennent ta demande', body: 'Actifs dans ta région, inscrits avec leur num\u00e9ro d\u2019entreprise.' },
         { title: 'Ils montent voir, puis chiffrent', body: 'Un toit se juge sur place. Compare ce que chaque devis comprend : isolation, zinguerie, \u00e9chafaudage, \u00e9vacuation des d\u00e9chets.' },
       ],
       faq: [
@@ -789,7 +791,7 @@ const fr = {
   },
   business: {
     title: 'Jusqu’à trois devis pour vos chantiers, sans chercher.',
-    lead: 'Syndics, entreprises, communes : d\u00e9crivez le chantier une fois. YouSeed le transmet \u00e0 trois professionnels au plus de votre province, qui vous répondent sur votre page, sans voir votre téléphone ni votre e-mail.',
+    lead: 'Syndics, entreprises, communes : d\u00e9crivez le chantier une fois. YouSeed le transmet \u00e0 trois professionnels au plus de votre région, qui vous répondent sur votre page, sans voir votre téléphone ni votre e-mail.',
     cta: 'D\u00e9crire un chantier',
     note: 'Gratuit pour le demandeur. Sans engagement.',
     audiencesTitle: 'Votre situation',
@@ -801,7 +803,7 @@ const fr = {
     howTitle: 'Comment \u00e7a se passe',
     how: [
       { title: 'Vous d\u00e9crivez le chantier', body: 'Secteur, adresse, d\u00e9lai, budget si vous l\u2019avez. Deux minutes, pas de compte \u00e0 cr\u00e9er.' },
-      { title: 'Jusqu’à trois professionnels le prennent', body: 'Actifs dans ce m\u00e9tier et dans votre province, inscrits avec leur num\u00e9ro d\u2019entreprise.' },
+      { title: 'Jusqu’à trois professionnels le prennent', body: 'Actifs dans ce m\u00e9tier et dans votre région, inscrits avec leur num\u00e9ro d\u2019entreprise.' },
       { title: 'Vous comparez et d\u00e9cidez', body: 'Ils vous écrivent et déposent leur devis sur votre page privée. Vous choisissez librement, ou personne : rien ne vous engage.' },
     ],
     costTitle: 'Ce que \u00e7a vous co\u00fbte : rien',
