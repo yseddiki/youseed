@@ -314,7 +314,7 @@ const en: Dictionary = {
       freeFormal: 'Free for you',
       steps: ['Your seed is planted.', 'Your request goes to the pros of this trade in your area.', 'Up to three pros reply on your private page.'],
       stepsFormal: ['Your seed is planted.', 'Your request goes to the pros of this trade in your area.', 'Up to three pros reply on your private page.'],
-      label: 'A seed planted in your area, with three roots towards three pros',
+      label: 'A seed planted in your area: it alerts the pros of the trade around it, and a root links it to each pro who replies, up to three',
     },
     remembered: 'Details taken from the last request made on this device.',
     forget: 'Clear',

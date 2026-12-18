@@ -119,10 +119,44 @@
   }
 }
 
-.proFaint {
-  fill: var(--air);
+.faintBadge {
+  fill: var(--paper);
   stroke: var(--ink-faint);
-  stroke-width: 1.5;
+  stroke-width: 1.2;
+  stroke-dasharray: 2.4 2.4;
+}
+
+.faintBody {
+  fill: var(--ink-faint);
+  opacity: 0.45;
+}
+
+.faintHelmet {
+  fill: var(--air-deep);
+  stroke: var(--ink-faint);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+.wave {
+  fill: none;
+  stroke: var(--indigo);
+  stroke-width: 1.2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wave 1.4s var(--ease-out) calc(1.1s + var(--i) * 0.35s) both;
+}
+
+@keyframes wave {
+  from {
+    opacity: 0.5;
+    transform: scale(0.04);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
 }
 
 .seed {
@@ -210,6 +244,9 @@
 @media (prefers-reduced-motion: reduce) {
   .figure[data-searching] .pulse {
     animation: none;
+  }
+  .figure[data-animate] .wave {
+    display: none;
   }
   .figure[data-animate] * {
     animation: none !important;

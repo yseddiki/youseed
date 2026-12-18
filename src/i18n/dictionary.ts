@@ -314,7 +314,7 @@ const fr = {
       freeFormal: 'Gratuit pour vous',
       steps: ['Ta graine est plantée.', 'Ta demande part vers les pros de ce métier dans ta région.', 'Jusqu’à trois pros te répondent sur ta page privée.'],
       stepsFormal: ['Votre graine est plantée.', 'Votre demande part vers les pros de ce métier dans votre région.', 'Jusqu’à trois pros vous répondent sur votre page privée.'],
-      label: 'Une graine plantée dans ta région, avec trois racines vers trois pros',
+      label: 'Une graine plantée dans ta région : elle prévient les pros du métier autour, et une racine la relie à chacun des pros qui te répondent, jusqu’à trois',
     },
     remembered: 'Coordonnées reprises de la dernière demande faite sur cet appareil.',
     forget: 'Effacer',

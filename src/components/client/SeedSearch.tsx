@@ -53,7 +53,15 @@ export function SeedSearch({ notified, pros, zone, animate, searching, label }: 
           return (
             <g key={`o${i}`} style={{ ['--i' as string]: pros.length + i }}>
               <path d={`M${CX},${CY + 8} Q${(CX + d.x) / 2},${(CY + d.y) / 2 + 16} ${d.x},${d.y}`} className={styles.rootFaint} pathLength={1} />
-              <circle cx={d.x} cy={d.y} r={5} className={styles.proFaint} />
+              {/* A grower (« nourrisseur ») of the trade who saw the request: anonymous, drawn in dashes. */}
+              <g transform={`translate(${d.x} ${d.y})`}>
+                <g className={styles.proFaint}>
+                  <circle r="9" className={styles.faintBadge} />
+                  <path d="M-5 6 C-5 2 -2.7 0.4 0 0.4 C2.7 0.4 5 2 5 6 Z" className={styles.faintBody} />
+                  <circle cy="-2.8" r="2.2" className={styles.faintBody} />
+                  <path d="M-2.8 -3.7 C-2.8 -6.8 2.8 -6.8 2.8 -3.7 Z M-3.8 -4.1 H3.8" className={styles.faintHelmet} />
+                </g>
+              </g>
             </g>
           )
         })}
@@ -80,6 +88,8 @@ export function SeedSearch({ notified, pros, zone, animate, searching, label }: 
             </g>
           )
         })}
+        {/* Played once with the planting: the wave that tells the pros of the trade around. */}
+        {animate && [0, 1].map((i) => <circle key={`w${i}`} cx={CX} cy={CY + 8} r="170" className={styles.wave} style={{ ['--i' as string]: i }} />)}
         <circle cx={CX} cy={CY + 8} r="14" className={styles.pulse} />
         <g className={styles.seedGroup}>
           <path d={`M${CX},${CY + 2} C${CX - 2},${CY - 14} ${CX + 2},${CY - 22} ${CX},${CY - 30}`} className={styles.stem} />
