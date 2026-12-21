@@ -11,7 +11,7 @@ const mail = require('./mail')
  * 1. Signed up — or said yes by e-mail and got a prepared account — but did not
  *    click the link after 2 days: one reminder with a fresh link, once.
  * 2. Wallet empty while requests of their sectors and provinces are waiting:
- *    the real number of waiting requests, at most every 14 days.
+ *    the real number of waiting requests, at most every 30 days (14 until 21 December 2026).
  * 3. A commission on an accepted quote is overdue: one reminder per deal.
  *
  * The same daily run asks VIES again about the company numbers it could not
@@ -21,7 +21,7 @@ const ACTIVATION_AFTER_DAYS = 2
 /** A client whose request has reached no pro is told so after this many days. */
 const NO_PRO_AFTER_DAYS = 2
 const ACTIVATION_UNTIL_DAYS = 14
-const DEMAND_EVERY_DAYS = 14
+const DEMAND_EVERY_DAYS = 30
 const MAX_PER_RUN = 30
 const DAY = 24 * 3600 * 1000
 

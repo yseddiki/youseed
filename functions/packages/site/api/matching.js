@@ -4,6 +4,9 @@ const calls = require('./calls')
 const { notBlockedFilter } = require('./threads')
 const { maskContacts } = require('./shared')
 
+/** A pro gets at most one e-mail per this many hours about requests waiting in their list (express excepted). */
+const OPPORTUNITY_MAIL_EVERY_HOURS = 24
+
 /**
  * Shares a request with up to MAX_PROS_PER_REQUEST active pros of its sector and
  * region, fairly rotated (the pro who waited longest goes first). Each contact is
@@ -336,7 +339,16 @@ async function announce(db, request) {
   // name or details: the description goes through maskContacts.
   const recruits = await recruitsFor(db, request, pros).catch(() => [])
   await mail.ownerNotice(ownerLeadNotice(request, pros, { called, hours, price, recruits })).catch((err) => console.error('new request notice failed', err))
+  // At most one « new request in your list » e-mail per pro per OPPORTUNITY_MAIL_EVERY_HOURS (Youssef, 21 December
+  // 2026: fewer automatic e-mails); the others wait in their list. An express request is always told.
+  const quietSince = new Date(Date.now() - OPPORTUNITY_MAIL_EVERY_HOURS * 3600 * 1000)
   for (const partner of pros) {
+    if (!request.express) {
+      const claimed = await db
+        .collection('partners')
+        .findOneAndUpdate({ _id: partner._id, $or: [{ opportunityMailAt: null }, { opportunityMailAt: { $lte: quietSince } }] }, { $set: { opportunityMailAt: new Date() } })
+      if (!claimed) continue
+    }
     try {
       await mail.partnerOpportunity(partner, request, { priceCents: partner.freeLeads > 0 || commissionOf(partner) === COMMISSION_SUCCESS_BP ? 0 : price, success: commissionOf(partner) === COMMISSION_SUCCESS_BP, hours, express: request.express === true })
     } catch (err) {

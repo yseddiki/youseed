@@ -2,9 +2,9 @@ name: Daily automation
 
 # Runs without Claude and without anyone watching:
 # - every hour, gives the free places of requests nobody took from the pros' list in time (2 h urgent, 24 h otherwise);
-# - sends the prospection e-mails that are due (capped server-side);
+# - sends the prospection e-mails that are due (capped server-side: 200 a day, Monday to Friday);
 # - sends Youssef the morning call sheet: who to phone for the requests still waiting for a pro;
-# - reminds registered pros: account not activated, or requests waiting while the wallet is empty.
+# - reminds registered pros: account not activated, or requests waiting while the wallet is empty (every 30 days at most).
 # Secrets: YOUSEED_URL (https://youseed.eu) and YOUSEED_AGENT_KEY (created in /admin → Clés agents).
 
 on:
@@ -26,11 +26,18 @@ jobs:
           YOUSEED_URL: ${{ secrets.YOUSEED_URL }}
           YOUSEED_AGENT_KEY: ${{ secrets.YOUSEED_AGENT_KEY }}
 
+      # The server stops each call after about 20 s and answers "more": true while e-mails of the day remain
+      # (200 a day at most, none on Saturday and Sunday); a failure here no longer skips the steps below.
       - name: Send due prospection e-mails
         if: github.event.schedule != '43 * * * *'
+        continue-on-error: true
         run: |
-          curl -fsS -X POST "$YOUSEED_URL/api/site/api/admin/prospects/send-due" \
-            -H "Authorization: Bearer $YOUSEED_AGENT_KEY" -H "Content-Type: application/json" -d '{}'
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            body=$(curl -fsS -X POST "$YOUSEED_URL/api/site/api/admin/prospects/send-due" \
+              -H "Authorization: Bearer $YOUSEED_AGENT_KEY" -H "Content-Type: application/json" -d '{}')
+            echo "$body"
+            echo "$body" | grep -Eq '"more": *true' || break
+          done
         env:
           YOUSEED_URL: ${{ secrets.YOUSEED_URL }}
           YOUSEED_AGENT_KEY: ${{ secrets.YOUSEED_AGENT_KEY }}

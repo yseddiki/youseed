@@ -27,7 +27,7 @@ FR/NL/EN, fonctions DigitalOcean (Node 22, CommonJS), MongoDB managé, SendGrid,
 | Relance quotidienne des demandes + envoi des e-mails dus | `.github/workflows/daily.yml` | Non |
 | Surveillance : chaque heure, le site répond, la base répond, les e-mails partent (`GET /health`, public, rien de privé) ; sinon l’Action échoue et GitHub écrit au propriétaire du dépôt | `.github/workflows/monitor.yml` | Seulement quand il reçoit l’alerte |
 | Aucun pro après 2 jours : un e-mail franc au client, une seule fois | `nurture.js` + `daily.yml` | Non |
-| Suivi des pros : rappel d’activation (une fois), demandes en attente quand le solde est vide (tous les 14 jours au plus) | `nurture.js` + `daily.yml` | Non |
+| Suivi des pros : rappel d’activation (une fois), demandes en attente quand le solde est vide (tous les 30 jours au plus) | `nurture.js` + `daily.yml` | Non |
 | Message du formulaire de contact → contact, note et tâche dans le CRM, e-mail à Youssef | `crm.js` `contactForm` | Pour répondre |
 | Réponses reçues → classées dans le CRM, désinscriptions appliquées, réponse préparée | `docs/agents/reponses.md` + `crm.js` | Un clic pour envoyer (ou automatique, voir Réglages) |
 | Rapport de la semaine, envoyé à Youssef | `docs/agents/rapport-hebdo.md` | Non |
@@ -130,8 +130,8 @@ fait une demande sur `/demande` puis ouvre son lien `/ma-demande`. L'admin local
 1. **Domaine** `youseed.eu` (enregistré chez Infomaniak ; déposer la marque à l’OBPI/BOIP).
 2. **MongoDB** : DigitalOcean → Databases → créer un cluster MongoDB nommé `youseed-db`, avec la base `youseed` (DigitalOcean crée lui-même l’utilisateur de l’app). L’app spec (`databases`) le rattache : `MONGODB_URI` se remplit seul et l’app est ajoutée aux *trusted sources*. Ne pas passer le certificat (`${db.CA_CERT}`) aux fonctions : sa valeur multi-ligne fait échouer le build distant (« Unexpected end of JSON input ») et la connexion TLS fonctionne sans lui.
 3. **SendGrid** : authentifier `youseed.eu` (SPF, DKIM, DMARC). Un seul expéditeur : `youssef.seddiki@youseed.eu`
-   (la boîte doit exister : les réponses y arrivent). `prospects.dailyCap` vise 85 % du forfait SendGrid du mois (`EMAIL_MONTHLY_BUDGET`, 42 500 sur un forfait de
-   50 000), étalés sur les jours ouvrables restants ; `PROSPECT_DAILY_CAP` reste un plafond dur s’il est fixé ;
+   (la boîte doit exister : les réponses y arrivent). `prospects.dailyCap` : 200 par jour au plus, du lundi au vendredi, sans dépasser le reste du forfait SendGrid du mois (`EMAIL_MONTHLY_BUDGET`, 42 500 sur un forfait de
+   50 000) ; `PROSPECT_DAILY_CAP` remplace les 200 s’il est fixé ;
    surveiller rebonds et désinscriptions ; si les plaintes montent, passer la prospection seule sur un sous-domaine
    (`PROSPECT_FROM=youssef@contact.youseed.eu`). Activer l’Event Webhook vers
    `https://youseed.eu/api/site/api/sendgrid/events?token=SENDGRID_EVENTS_TOKEN` (delivered, bounce, dropped,
