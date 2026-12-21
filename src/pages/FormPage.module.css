@@ -227,6 +227,16 @@
     font-size: 2rem;
   }
 
+  /* On a phone the first screen goes to the choices: the promise keeps its figure and title (the three points are
+     said again under the button), the lead is left to wider screens. */
+  .requestLead {
+    display: none;
+  }
+
+  .introPromise ul {
+    display: none;
+  }
+
   .requestSteps {
     position: static;
   }

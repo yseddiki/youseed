@@ -230,6 +230,8 @@ export function RequestPage() {
       setStatus('idle')
     } catch (err) {
       track(`error:${err instanceof ApiError ? err.code : 'server_error'}`)
+      // A postal code of another country: back to « Où et quand », where it is typed.
+      if (err instanceof ApiError && err.code === 'invalid_postal') setStep(2)
       setStatus('error')
       setError(errorText(err, t.errors, t.common.genericError))
     }
@@ -310,8 +312,8 @@ export function RequestPage() {
       <div className={styles.requestLayout}>
         <div className={styles.requestIntro}>
           <h1>{t.request.title}</h1>
-          <p className="lead">{t.hero.lead}</p>
-          <FreePromise compact />
+          <p className={`lead ${styles.requestLead}`}>{t.hero.lead}</p>
+          <FreePromise compact className={styles.introPromise} />
         </div>
 
         <form ref={cardTop} className={`${styles.card} ${styles.requestForm}`} onSubmit={next} noValidate>

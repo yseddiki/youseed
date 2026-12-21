@@ -1130,16 +1130,20 @@ export function guessCountry(): CountryCode {
   const now = new Date()
   const here = zone ? offsetOf(zone, now) : null
   const tags = typeof navigator === 'undefined' ? [] : navigator.languages?.length ? navigator.languages : [navigator.language]
+  const byZone = Object.keys(ZONE).find((code) => ZONE[code] === zone && COUNTRIES.some((c) => c.code === code)) as CountryCode | undefined
   for (const tag of tags) {
-    const region = (tag.split('-')[1] ?? '').toLowerCase()
+    const [lang = '', part = ''] = tag.toLowerCase().split('-')
+    const region = part
     const found = COUNTRIES.find((c) => c.code === (region === 'el' ? 'gr' : region))
     if (!found || !zone.startsWith(FAR[found.code] ?? '')) continue
+    // A language's home country (fr-FR, nl-NL, de-DE, en-GB, en-US…) is what most phones say by default: the clock's
+    // country wins over it (fr-FR set on Brussels: Belgium). A chosen one (fr-BE, nl-BE, de-CH) still wins over the clock.
+    if (byZone && byZone !== found.code && (lang === region || lang === 'en')) return byZone
     // La langue dit le pays seulement si l'heure du navigateur est celle de ce pays (fr-BE réglé sur Paris : Belgique ; en-GB à Bruxelles : non).
     const there = ZONE[found.code] ? offsetOf(ZONE[found.code], now) : null
     if (here === null || there === null || here === there) return found.code
   }
-  const byZone = Object.keys(ZONE).find((code) => ZONE[code] === zone && COUNTRIES.some((c) => c.code === code))
-  return (byZone as CountryCode | undefined) ?? DEFAULT_COUNTRY
+  return byZone ?? DEFAULT_COUNTRY
 }
 
 export const REQUESTER_TYPES = ['particulier', 'entreprise', 'public', 'association'] as const
