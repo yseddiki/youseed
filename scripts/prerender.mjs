@@ -53,7 +53,7 @@ for (const p of paths) {
     html = setMeta(html, 'property', 'og:url', seo.canonical)
     const links = [`<link rel="canonical" href="${esc(seo.canonical)}" />`, ...seo.alternates.map((a) => `<link rel="alternate" hreflang="${a.hreflang}" href="${esc(a.href)}" />`)]
     if (seo.noindex) links.push('<meta name="robots" content="noindex" />')
-    if (seo.jsonLd) links.push(`<script type="application/ld+json">${seo.jsonLd.replace(/</g, '\\u003c')}</script>`)
+    if (seo.jsonLd) links.push(`<script type="application/ld+json" data-built>${seo.jsonLd.replace(/</g, '\\u003c')}</script>`)
     html = html.replace('</head>', `    ${links.join('\n    ')}\n  </head>`)
   }
   // The same file also answers unknown addresses (the host's catch-all): there, the pre-rendered page is hidden

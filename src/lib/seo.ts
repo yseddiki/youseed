@@ -132,6 +132,8 @@ export function useSeo({ title, description, path, noindex = false, translated =
   }, [noindex])
 
   useEffect(() => {
+    // The copy written at build time goes: twice the same FAQ on a page is an error for Google.
+    document.head.querySelectorAll('script[data-built]').forEach((el) => el.remove())
     if (!ld) return
     const script = document.createElement('script')
     script.type = 'application/ld+json'

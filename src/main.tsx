@@ -3,9 +3,10 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './styles/global.css'
 import App from './App.tsx'
+import { loadGuide } from './content/loadGuide'
 import { detectLocale, LanguageProvider } from './i18n/LanguageProvider'
 import { loadDictionary } from './i18n/dictionary'
-import { LOCALES, LOCALE_PREFIX, localeOfPath, type Locale } from './i18n/types'
+import { LOCALES, LOCALE_PREFIX, localeOfPath, stripLocalePrefix, type Locale } from './i18n/types'
 
 const root = document.getElementById('root')!
 // /nl/… and /en/…: the router works under the prefix, so every link of the page stays in that language.
@@ -32,11 +33,14 @@ const prerendered = root.hasAttribute('data-prerendered') && !document.documentE
 const lang = detectLocale().lang
 const locale: Locale = (LOCALES as readonly string[]).includes(lang) ? (lang as Locale) : 'en'
 const drawnIn = root.getAttribute('data-prerendered') || 'fr'
+// A guide's text is a file of its own: it must be there before React attaches to the page drawn with it.
+const guide = /^\/guides\/([a-z0-9-]+)\/?$/.exec(stripLocalePrefix(window.location.pathname))?.[1]
 if (prerendered && locale === 'fr' && drawnIn === 'fr') {
-  hydrateRoot(root, app)
+  if (guide) loadGuide(guide).then(() => hydrateRoot(root, app))
+  else hydrateRoot(root, app)
 } else if (prerendered && locale === drawnIn) {
   const hydrate = () => hydrateRoot(root, app)
-  loadDictionary(locale).then(hydrate, () => {
+  Promise.all([loadDictionary(locale), guide ? loadGuide(guide) : null]).then(hydrate, () => {
     root.removeAttribute('data-prerendered')
     root.textContent = ''
     createRoot(root).render(app)
@@ -47,5 +51,5 @@ if (prerendered && locale === 'fr' && drawnIn === 'fr') {
     root.textContent = ''
     createRoot(root).render(app)
   }
-  loadDictionary(locale).then(draw, draw)
+  Promise.all([loadDictionary(locale), guide ? loadGuide(guide) : null]).then(draw, draw)
 }
