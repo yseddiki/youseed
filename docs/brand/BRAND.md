@@ -89,4 +89,6 @@ Chaque secteur a une couleur de « sachet » tirée de la palette (voir `src/dat
 
 ## 9. E-mails
 
-Expéditeur « YouSeed », objet court et concret (« Nouvelle demande : pompe à chaleur air-eau — Namur »). Corps : un titre Unbounded, le détail utile, un seul bouton pollen. Pied : identité légale + lien de désinscription sur tout e-mail de prospection.
+Expéditeur « YouSeed », objet court et concret (« Nouvelle demande : pompe à chaleur air-eau — Namur »). Pied : identité légale + lien de désinscription sur tout e-mail de prospection.
+
+Gabarit unique (`compose` dans `functions/packages/site/api/mail.js`, monde « plan d'architecte » depuis le 11 décembre 2026) : logo en PNG sur papier à dessin, carte blanche à filet fin, une image en haut (`hero`), titre Archivo 800 vert feuille, légende de plan pour les détails (`rows`), étapes numérotées (`steps`), un seul bouton surligneur, petite ligne sous un filet. Images : les dessins de `public/email/*.png` (refaits par `node scripts/email-images.mjs`, sans IA payante, sans texte dans l'image) et la photo du métier (`/photos/metiers/<slug>.jpg`, le JPEG car les clients mail ne lisent pas tous le WebP). Chaque image a son texte alternatif ; la version texte dit la même chose. Pas d'image dans les e-mails de prospection (délivrabilité). Aperçu de tous les e-mails : `node scripts/email-preview.cjs`.
