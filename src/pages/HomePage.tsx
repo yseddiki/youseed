@@ -11,7 +11,7 @@ import { PopularProjects } from '../components/home/PopularProjects'
 import { Reviews } from '../components/home/Reviews'
 import { SectorPacket } from '../components/home/SectorPacket'
 import { StickyCta } from '../components/home/StickyCta'
-import { SITE_URL } from '../data/company'
+import { COMPANY_NAME, COMPANY_VAT, SITE_URL, SOCIAL_URLS } from '../data/company'
 import { SEASON_FREE_UNTIL, SECTORS, UNIVERSES, commissionLabel, euros, guessCountry, leadPriceFor } from '../data/sectors'
 import { useI18n } from '../i18n/useI18n'
 import { inSeason } from '../lib/season'
@@ -38,8 +38,12 @@ export function HomePage() {
       {
         '@context': 'https://schema.org',
         '@type': 'Organization',
+        '@id': `${SITE_URL}/#organization`,
         name: 'YouSeed',
+        legalName: COMPANY_NAME,
+        vatID: COMPANY_VAT,
         url: SITE_URL,
+        sameAs: SOCIAL_URLS,
         logo: `${SITE_URL}/logo-mark.svg`,
         description: t.meta.description,
         areaServed: { '@type': 'Place', name: 'European Union' },
