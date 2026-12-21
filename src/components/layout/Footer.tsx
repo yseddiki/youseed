@@ -26,6 +26,7 @@ export function Footer() {
           <nav aria-label="YouSeed" className={styles.col}>
             <h2 className={styles.heading}>YouSeed</h2>
             <Link to="/entreprises">{t.nav.business}</Link>
+            <Link to="/guides">{t.guides.nav}</Link>
             <Link to="/pros">{t.nav.pros}</Link>
             <Link to="/ma-demande">{t.nav.clientArea}</Link>
             <Link to="/espace-pro">{t.nav.proArea}</Link>

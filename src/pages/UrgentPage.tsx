@@ -1,9 +1,11 @@
 import { Link, useParams } from 'react-router-dom'
 import { ClosingCta } from '../components/common/ClosingCta'
 import { Faq } from '../components/common/Faq'
+import { GuideLinks } from '../components/guides/GuideLinks'
 import { FreePromise } from '../components/common/FreePromise'
 import { SITE_URL } from '../data/company'
 import { REGIONS, findSector } from '../data/sectors'
+import { guidesOf } from '../data/guides'
 import { URGENT_PAGES } from '../data/urgent'
 import { localizedPath } from '../i18n/types'
 import { useI18n } from '../i18n/useI18n'
@@ -91,6 +93,13 @@ export function UrgentPage() {
               {t.hero.cta}
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section className={sector.section} aria-labelledby="urgent-guides">
+        <div className="wrap">
+          <h2 id="urgent-guides">{t.guides.sectorTitle}</h2>
+          <GuideLinks guides={guidesOf(trade.slug)} />
         </div>
       </section>
 

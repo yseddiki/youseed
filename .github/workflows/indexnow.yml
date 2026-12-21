@@ -1,0 +1,42 @@
+name: IndexNow
+
+# Tells Bing (and the other engines of indexnow.org, not Google) which pages exist when the public pages change.
+# The key is public by design: engines read it at https://youseed.eu/45017712a63bf9e0b7be7fa10d1c027e.txt to check that the site is ours.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'public/sitemap.xml'
+      - 'src/content/**'
+      - 'src/data/guides.ts'
+      - 'src/data/regional.ts'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KEY: 45017712a63bf9e0b7be7fa10d1c027e
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wait until the new version is online
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS --max-time 20 "https://youseed.eu/sitemap.xml?$i" | cmp -s - public/sitemap.xml; then exit 0; fi
+            sleep 30
+          done
+          echo "The site still serves another sitemap after 20 minutes."; exit 1
+
+      # The pages for pros (/pros/<country>/<trade>) are left out: clients' pages first.
+      - name: Send the addresses
+        run: |
+          grep -oE '<loc>[^<]+' public/sitemap.xml | sed 's/<loc>//' | grep -vE '/pros/' \
+            | jq -Rn --arg key "$KEY" '{host: "youseed.eu", key: $key, urlList: [inputs]}' > body.json
+          jq '.urlList | length' body.json
+          curl -fsS --retry 3 -H 'Content-Type: application/json; charset=utf-8' -d @body.json https://api.indexnow.org/indexnow
