@@ -2,7 +2,7 @@ name: Daily automation
 
 # Runs without Claude and without anyone watching:
 # - every hour, gives the free places of requests nobody took from the pros' list in time (2 h urgent, 24 h otherwise);
-# - sends the prospection e-mails that are due (capped server-side: 85 % of the SendGrid plan, spread over the month);
+# - every hour too, sends the prospection e-mails that are due (capped per day server-side: 85 % of the SendGrid plan, spread over the month);
 # - sends Youssef the morning call sheet: who to phone for the requests still waiting for a pro;
 # - reminds registered pros: account not activated, or requests waiting while the wallet is empty (every 30 days at most).
 # Secrets: YOUSEED_URL (https://youseed.eu) and YOUSEED_AGENT_KEY (created in /admin → Clés agents).
@@ -28,8 +28,8 @@ jobs:
 
       # The server stops each call after about 20 s and answers "more": true while e-mails of the day remain
       # (the month's SendGrid budget spread over the days left); a failure here no longer skips the steps below.
+      # Every run, hourly ones included: the day's cap is spread over the day instead of leaving in one burst.
       - name: Send due prospection e-mails
-        if: github.event.schedule != '43 * * * *'
         continue-on-error: true
         run: |
           for i in $(seq 1 40); do
