@@ -240,27 +240,21 @@ async function ingestOne(db, item) {
 }
 
 /**
- * How many prospecting e-mails may leave today. Lowered on 21 December 2026 (Youssef: fewer automatic e-mails):
- * at most DAILY_CEILING_DEFAULT a day (200), Monday to Friday only, nothing on Saturday and Sunday.
- * Under that ceiling the old pace still applies: what is left of the month's SendGrid budget (EMAIL_MONTHLY_BUDGET,
- * 42 500 by default) spread over the days left. Every e-mail of the site counts (journal `emails`), twice when
- * Youssef gets a copy, because SendGrid counts each recipient. PROSPECT_DAILY_CAP, when set, replaces the ceiling.
+ * How many prospecting e-mails may leave today: what is left of the month's SendGrid budget (EMAIL_MONTHLY_BUDGET,
+ * 42 500 = 85 % of the 50 000 plan) spread over the days left, today included, weekends too (Youssef, 21 December
+ * 2026 evening: « use it, we have 50k mails », after a few hours at 200 a day). Every e-mail of the site counts
+ * (journal `emails`), twice when Youssef gets a copy, because SendGrid counts each recipient. PROSPECT_DAILY_CAP,
+ * when set, stays a hard ceiling.
  */
 const MONTHLY_BUDGET_DEFAULT = 42500
-const DAILY_CEILING_DEFAULT = 200
 /** One call stops sending after this long, well inside the function's 30 s limit; the GitHub Action calls again. */
 const RUN_BUDGET_MS = 20000
-function isWeekend(now = new Date()) {
-  const day = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Brussels' })).getDay()
-  return day === 0 || day === 6
-}
 function daysLeftInMonth(now = new Date()) {
   const day = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const end = new Date(now.getFullYear(), now.getMonth() + 1, 1)
   return Math.max(1, Math.round((end - day) / (24 * 3600 * 1000)))
 }
 async function dailyCap(db) {
-  if (isWeekend()) return 0
   const budget = Number(process.env.EMAIL_MONTHLY_BUDGET || MONTHLY_BUDGET_DEFAULT)
   const now = new Date()
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1)
@@ -270,8 +264,8 @@ async function dailyCap(db) {
   ])
   const perMail = copy ? 2 : 1
   const pace = Math.max(0, Math.floor((budget - before * perMail) / daysLeftInMonth(now) / perMail))
-  const ceiling = Number(process.env.PROSPECT_DAILY_CAP) > 0 ? Number(process.env.PROSPECT_DAILY_CAP) : DAILY_CEILING_DEFAULT
-  return Math.min(ceiling, pace)
+  const ceiling = Number(process.env.PROSPECT_DAILY_CAP)
+  return ceiling > 0 ? Math.min(ceiling, pace) : pace
 }
 
 /** POST /admin/prospects/send-due — sends the e-mails that are due, within the daily cap. Called every morning by
@@ -282,7 +276,7 @@ async function sendDue(db) {
   const cap = await dailyCap(db)
   const sentToday = await prospects.countDocuments({ lastSentAt: { $gte: startOfToday() } })
   const budget = Math.max(0, cap - sentToday)
-  if (!budget) return respond(200, { ok: true, sent: 0, more: false, skipped: isWeekend() ? 'weekend' : 'daily_cap' })
+  if (!budget) return respond(200, { ok: true, sent: 0, more: false, skipped: 'daily_cap' })
 
   // The day's budget is shared between countries, and inside a country between pros and clients, one e-mail each
   // in turn (oldest first inside a turn): otherwise the longest queue takes every send and the others never start.
@@ -561,4 +555,4 @@ async function prefill(db, input, headers) {
   })
 }
 
-module.exports = { correctedSector, ingest, sources, sendDue, dailyCap, daysLeftInMonth, isWeekend, unsubscribe, prefill, sendgridEvents, markReplied, suppress, list, insights, isGeneric, isSuppressed, isExcludedOrg }
+module.exports = { correctedSector, ingest, sources, sendDue, dailyCap, daysLeftInMonth, unsubscribe, prefill, sendgridEvents, markReplied, suppress, list, insights, isGeneric, isSuppressed, isExcludedOrg }

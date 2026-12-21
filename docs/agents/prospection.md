@@ -75,8 +75,8 @@ pros ne peut servir aucune demande.
    compte moins de 5 pros actifs (`activePartners`).
 
 Le nombre d’e-mails envoyés par jour ne dépend pas de toi : le plafond est côté serveur
-(200 e-mails par jour au plus, du lundi au vendredi, relance unique 10 jours après le premier ; inutile d’ajouter
-beaucoup plus de prospects que ce que la file peut envoyer) et il est commun à
+(85 % du forfait SendGrid de 50 000 e-mails par mois, étalés sur les jours qui restent, week-end compris ; souvent
+1 000 à 2 000 par jour : il faut donc beaucoup de prospects en file ; relance unique 10 jours après le premier) et il est commun à
 tous les pays. La file se vide à ce rythme, les
 prospects en trop attendent leur tour.
 
