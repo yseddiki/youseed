@@ -1,6 +1,7 @@
 // Writes one HTML file per public page (dist/<path>/index.html), rendered at build time (French at the bare address,
 // Dutch and English under /nl/ and /en/), so that search
-// engines and link previews read each page without running JavaScript. Pages come from public/sitemap.xml.
+// engines and link previews read each page without running JavaScript. Pages come from public/sitemap.xml,
+// plus the pages for pros that only point to their country's page (`unlisted`, src/entry-server.tsx).
 // A French visitor's browser hydrates it (hydrateRoot); in another language the app renders the page itself.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -18,10 +19,10 @@ globalThis.sessionStorage = storage
 const win = { location: new URL('https://youseed.eu/'), localStorage: storage, sessionStorage: storage, addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }), scrollTo() {} }
 globalThis.window = win
 
-const { render } = await import(pathToFileURL(ssr).href)
+const { render, unlisted } = await import(pathToFileURL(ssr).href)
 const shell = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
 const sitemap = fs.readFileSync(path.join(root, 'public', 'sitemap.xml'), 'utf8')
-const paths = [...new Set([...sitemap.matchAll(/<loc>https:\/\/youseed\.eu([^<?]*)<\/loc>/g)].map((m) => m[1] || '/'))]
+const paths = [...new Set([...sitemap.matchAll(/<loc>https:\/\/youseed\.eu([^<?]*)<\/loc>/g)].map((m) => m[1] || '/').concat(unlisted))]
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const setMeta = (html, attr, key, value) => {
@@ -41,9 +42,10 @@ for (const p of paths) {
     failed.push(`${p}: ${err && err.message}`)
     continue
   }
-  const pageLocale = (/^\/(nl|en)(?=\/|$)/.exec(p) || [])[1] || 'fr'
+  // A country's page for pros is drawn in that country's language (/pros/de in German).
+  const pageLocale = (/^\/(nl|en)(?=\/|$)/.exec(p) || [])[1] || out.seo?.lang || 'fr'
   let html = shell.replace('<html lang="fr">', `<html lang="${pageLocale}">`)
-  html = setMeta(html, 'property', 'og:locale', { fr: 'fr_BE', nl: 'nl_BE', en: 'en_GB' }[pageLocale])
+  html = setMeta(html, 'property', 'og:locale', out.seo?.ogLocale || 'fr_BE')
   const seo = out.seo
   if (seo) {
     html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(seo.title)}</title>`)

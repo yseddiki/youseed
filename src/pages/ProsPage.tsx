@@ -4,14 +4,32 @@ import { CountrySelect } from '../components/common/CountrySelect'
 import { COMMISSION_DUE_DAYS, COMMISSION_STEPS_BP, COMMISSION_SUCCESS_BP, COUNTRIES, PACKS, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, guessCountry, leadPriceFor, regionsOf, type CountryCode } from '../data/sectors'
 import { apiGet, apiPost, errorText, store } from '../lib/api'
 import { COUNTRY_LANG } from '../i18n/extra/types'
+import { localizedPath } from '../i18n/types'
 import { useI18n } from '../i18n/useI18n'
 import { Faq } from '../components/common/Faq'
-import { faqJsonLd, useSeo } from '../lib/seo'
+import { addressLocale, faqJsonLd, useSeo } from '../lib/seo'
 import form from './FormPage.module.css'
 import styles from './ProsPage.module.css'
 
 /** What we already know about a company that opens the link of a prospecting e-mail. */
 type Prefill = { company: string; email: string; city: string; site: string; sector: string; region: string }
+
+/** Countries whose pros read English although COUNTRY_LANG has nothing for them. */
+const ENGLISH = ['gb', 'us', 'ca', 'au']
+/**
+ * One page per country for search engines, where we write the country's language: the same page in the visitor's own
+ * market, announced as such (hreflang). Belgium's is /pros. The other countries read English, so theirs say what
+ * /en/pros says; a page per trade differs by one line. Both stay open for the links already sent, but they name the
+ * page to keep (canonical) and are not in the sitemap.
+ */
+const LISTED = COUNTRIES.map((c) => c.code).filter((code) => code !== 'be' && (code in COUNTRY_LANG || ENGLISH.includes(code)))
+const VERSIONS = [
+  { hreflang: 'fr-BE', path: '/pros' },
+  { hreflang: 'nl-BE', path: '/nl/pros' },
+  { hreflang: 'en', path: '/en/pros' },
+  { hreflang: 'x-default', path: '/en/pros' },
+  ...LISTED.map((code) => ({ hreflang: `${COUNTRY_LANG[code] ?? 'en'}-${code.toUpperCase()}`, path: `/pros/${code}` })),
+]
 
 export function ProsPage() {
   const { t, tr, locale, lang, sectorText, englishNote, suggestLang } = useI18n()
@@ -80,12 +98,14 @@ export function ProsPage() {
 
   const proFaq = t.prosPage.faq(commissionLabel(locale), COMMISSION_DUE_DAYS)
 
+  // Belgium: /pros in the language of the address.
+  const keep = !land || land.code === 'be' ? localizedPath('/pros', addressLocale()) : LISTED.includes(land.code) ? `/pros/${land.code}` : '/en/pros'
+
   useSeo({
     title: place ? `${place} — ${t.seo.pros.title}` : t.seo.pros.title,
-    description: t.seo.pros.description,
-    path: land ? `/pros/${land.code}${trade ? `/${trade.slug}` : ''}` : '/pros',
-    // A country's page has one language: no French/Dutch/English alternates to announce.
-    translated: !land,
+    description: land ? `${countryLabel(land)} · ${t.seo.pros.description}` : t.seo.pros.description,
+    canonical: keep,
+    alternates: land && (trade || keep !== `/pros/${land.code}`) ? undefined : VERSIONS,
     jsonLd: [faqJsonLd(proFaq)],
   })
 
@@ -358,23 +378,9 @@ export function ProsPage() {
           </div>
         </div>
       </section>
-      {/* One page per country, and per trade in a country: how a pro abroad finds YouSeed. */}
+      {/* One page per country: how a pro abroad finds YouSeed. */}
       <nav className={styles.section} aria-label={t.common.country}>
         <div className="wrap">
-          {land && (
-            <>
-              <h2 className={styles.placesTitle}>{t.prosPage.sectors}</h2>
-              <ul className={styles.places}>
-                {SECTORS.map((s) => (
-                  <li key={s.slug}>
-                    <Link to={`/pros/${land.code}/${s.slug}`} aria-current={trade?.slug === s.slug ? 'page' : undefined}>
-                      {sectorText(s, 'name')}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
           <h2 className={styles.placesTitle}>{t.common.country}</h2>
           {/* A legend, like the one on a plan: the country code in its box, then the name. */}
           <ul className={styles.countries}>
@@ -382,7 +388,7 @@ export function ProsPage() {
               .sort((a, b) => countryLabel(a).localeCompare(countryLabel(b), lang))
               .map((c) => (
                 <li key={c.code}>
-                  <Link to={`/pros/${c.code}${trade ? `/${trade.slug}` : ''}`} aria-current={land?.code === c.code ? 'page' : undefined}>
+                  <Link to={c.code === 'be' ? '/pros' : `/pros/${c.code}`} aria-current={land?.code === c.code ? 'page' : undefined}>
                     <span className={styles.code} aria-hidden="true">
                       {c.code.toUpperCase()}
                     </span>
