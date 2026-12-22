@@ -167,8 +167,11 @@ async function blocked(db, p) {
   return false
 }
 
-/** Every waiting request, grouped by trade × zone, with who to call for each zone. */
-async function build(db) {
+/**
+ * Every request a pro signing up today would find: the one list behind the call sheet, the dashboard and the
+ * « À pourvoir » filter of the requests screen, so that the three always show the same figures.
+ */
+async function openRequests(db) {
   // A pro who signs up only sees the requests of the last REMATCH_WINDOW_DAYS days: one day less, the time to sign up.
   const since = new Date(Date.now() - (REMATCH_WINDOW_DAYS - 1) * DAY_MS)
   const open = await db
@@ -184,6 +187,12 @@ async function build(db) {
     if (r.source === 'tender' && closingDay(r) && closingDay(r) <= today) continue
     if (!waiting.some((kept) => sameTender(kept, r))) waiting.unshift(r)
   }
+  return waiting
+}
+
+/** Every waiting request, grouped by trade × zone, with who to call for each zone. */
+async function build(db) {
+  const waiting = await openRequests(db)
   const zones = new Map()
   for (const r of waiting) {
     const key = `${r.sector}|${r.region}`
@@ -352,4 +361,4 @@ async function digest(db) {
   return respond(200, { ok: true, sent: true, zones: sheet.zones.length, first: sheet.first.length, spare: sheet.spare.length })
 }
 
-module.exports = { build, notice, digest, script, dialable, sameTender, whatsappText, whatsappLink, whatsappNumber }
+module.exports = { openRequests, build, notice, digest, script, dialable, sameTender, whatsappText, whatsappLink, whatsappNumber }

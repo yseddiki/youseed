@@ -286,9 +286,9 @@ const STATUSES = ['waiting', 'partial', 'matched', 'won']
 
 /**
  * GET /admin/requests — one page of requests, newest first, for the admin (phone included: it reads them by
- * pages of 50). Filters: status (or spam), source (client | tender), country, sector, q (name, organisation,
+ * pages of 50). Filters: status (or spam, or open = still to be taken, the same list as the call sheet), source (client | tender), country, sector, q (name, organisation,
  * e-mail, title, description, postcode). `counts` = how many per status under the other filters, `total` =
- * how many match them all.
+ * how many match them all, `tenders` = how many of these are public tenders, not clients.
  */
 async function list(db, input) {
   const base = {}
@@ -301,17 +301,19 @@ async function list(db, input) {
     const re = { $regex: q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' }
     base.$or = ['name', 'organisation', 'email', 'title', 'description', 'postalCode'].map((field) => ({ [field]: re }))
   }
-  const byStatus = (status) => (status === 'spam' ? { ...base, spam: true } : status ? { ...base, status, spam: { $ne: true } } : base)
-  const filter = byStatus(STATUSES.includes(input.status) || input.status === 'spam' ? input.status : '')
+  const openIds = (await require('./callsheet').openRequests(db)).map((r) => r._id)
+  const byStatus = (status) => (status === 'open' ? { ...base, _id: { $in: openIds } } : status === 'spam' ? { ...base, spam: true } : status ? { ...base, status, spam: { $ne: true } } : base)
+  const filter = byStatus([...STATUSES, 'open', 'spam'].includes(input.status) ? input.status : '')
   const page = Math.max(0, Math.min(1000, Number.parseInt(input.page, 10) || 0))
   const collection = db.collection('requests')
-  const [requests, total, ...perStatus] = await Promise.all([
+  const [requests, total, tenders, ...perStatus] = await Promise.all([
     collection.find(filter).sort({ createdAt: -1 }).skip(page * PAGE_SIZE).limit(PAGE_SIZE).toArray(),
     collection.countDocuments(filter),
+    collection.countDocuments({ $and: [filter, { source: 'tender' }] }),
     collection.countDocuments(base),
-    ...[...STATUSES, 'spam'].map((status) => collection.countDocuments(byStatus(status))),
+    ...[...STATUSES, 'open', 'spam'].map((status) => collection.countDocuments(byStatus(status))),
   ])
-  const counts = Object.fromEntries([['all', perStatus[0]], ...[...STATUSES, 'spam'].map((status, i) => [status, perStatus[i + 1]])])
+  const counts = Object.fromEntries([['all', perStatus[0]], ...[...STATUSES, 'open', 'spam'].map((status, i) => [status, perStatus[i + 1]])])
   const matches = await db
     .collection('matches')
     .aggregate([
@@ -324,6 +326,7 @@ async function list(db, input) {
   return respond(200, {
     ok: true,
     total,
+    tenders,
     counts,
     page,
     pageSize: PAGE_SIZE,
