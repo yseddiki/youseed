@@ -11,6 +11,7 @@ on:
       - 'src/content/**'
       - 'src/data/guides.ts'
       - 'src/data/regional.ts'
+      - '.github/workflows/indexnow.yml'
   workflow_dispatch:
 
 permissions:
@@ -28,15 +29,25 @@ jobs:
       - name: Wait until the new version is online
         run: |
           for i in $(seq 1 40); do
-            if curl -fsS --max-time 20 "https://youseed.eu/sitemap.xml?$i" | cmp -s - public/sitemap.xml; then exit 0; fi
+            if curl -fsS --max-time 20 -o online.xml "https://youseed.eu/sitemap.xml?$i" && cmp -s online.xml public/sitemap.xml; then exit 0; fi
             sleep 30
           done
           echo "The site still serves another sitemap after 20 minutes."; exit 1
 
+      - name: The key is online
+        run: test "$(curl -fsS --max-time 20 "https://youseed.eu/$KEY.txt")" = "$KEY"
+
+      # A new key is refused (403) until the engines have read it, which can take a few minutes: try again, slowly.
       # The pages for pros (/pros/<country>/<trade>) are left out: clients' pages first.
       - name: Send the addresses
         run: |
           grep -oE '<loc>[^<]+' public/sitemap.xml | sed 's/<loc>//' | grep -vE '/pros/' \
             | jq -Rn --arg key "$KEY" '{host: "youseed.eu", key: $key, urlList: [inputs]}' > body.json
           jq '.urlList | length' body.json
-          curl -fsS --retry 3 -H 'Content-Type: application/json; charset=utf-8' -d @body.json https://api.indexnow.org/indexnow
+          for i in 1 2 3 4 5; do
+            code=$(curl -sS --max-time 30 -o answer.txt -w '%{http_code}' -H 'Content-Type: application/json; charset=utf-8' -d @body.json https://api.indexnow.org/indexnow || true)
+            echo "answer $code: $(head -c 500 answer.txt 2>/dev/null)"
+            case "$code" in 200|202) exit 0;; esac
+            [ "$i" = 5 ] || sleep 120
+          done
+          exit 1
