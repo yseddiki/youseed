@@ -2,7 +2,7 @@ import { Suspense, lazy, useState } from 'react'
 import { COUNTRIES, REGIONS, SECTORS, euros } from '../../data/sectors'
 import styles from '../AdminPage.module.css'
 import { CLIENT_STAGES, NOTHING, PRO_STAGES, StageIcon, type Growth } from './growth'
-import { countryName, regionName, sectorName, useAdmin, type PanelProps, type View } from './lib'
+import { countryName, day, regionName, sectorName, useAdmin, type PanelProps, type View } from './lib'
 
 // The map's outlines are heavy: they load only when the dashboard opens.
 const EuropeMap = lazy(() => import('./EuropeMap'))
@@ -24,9 +24,23 @@ interface Figures {
   /** Prospects by status (queued, contacted, replied, converted…). */
   prospects: Record<string, number>
 }
+/** A request waiting for a pro now: from a client, or a public tender found by the watch. */
+interface OpenRequest {
+  id: string
+  tender: boolean
+  sector: string
+  region: string
+  title: string
+  buyer: string
+  deadline: string
+  sourceUrl: string
+  createdAt: string
+}
 interface Overview {
   country: string
   stats: Figures
+  /** Of the chosen country, every sector. The same list as the morning call sheet. */
+  open: OpenRequest[]
   /** Only the countries where something exists: requests, active pros or prospects. */
   countries: ({ code: string; prospects: number } & Growth)[]
   /** Per region of the selected country. */
@@ -36,7 +50,7 @@ interface Summary {
   summary: { tasksOpen: number; tasksDue: number; drafts: number; replied: number; problems7d: number; sentToday: number }
 }
 interface Insights {
-  cells: { sector: string; region: string; requests30d: number; waiting: number; activePartners: number; prospectsInPipe: number; gap: number }[]
+  cells: { sector: string; region: string; requests30d: number; tenders30d: number; waiting: number; activePartners: number; prospectsInPipe: number; gap: number }[]
   /** Countries where prospecting e-mails may leave. */
   open?: string[]
 }
@@ -112,6 +126,61 @@ function Balance({ country, rows, sector }: { country: string; rows: ({ slug: st
   )
 }
 
+const SHOWN = 5
+
+/** What waits for a pro now: clients on one side, public tenders on the other, never one total. */
+function Waiting({ open, stats, country, sector, go }: { open: OpenRequest[]; stats: Figures; country: string; sector: string; go: PanelProps['go'] }) {
+  const mine = open.filter((r) => !sector || r.sector === sector)
+  // Clients: the one who has waited longest first. Tenders: the first to close first, those without a date last.
+  const clients = mine.filter((r) => !r.tender).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+  const tenders = mine.filter((r) => r.tender).sort((a, b) => (a.deadline || '9').localeCompare(b.deadline || '9'))
+  const filters = { status: 'open', ...(country ? { country } : {}), ...(sector ? { sector } : {}) }
+  // The stats cover 30 days and every sector: the difference is what pros no longer find in their list.
+  const late = sector ? 0 : stats.waiting - clients.length
+  const groups = [
+    { source: 'client', title: 'Demandes de clients', rows: clients, none: 'Aucun client n’attend un pro en ce moment.' },
+    { source: 'tender', title: 'Marchés publics', rows: tenders, none: 'Aucun marché public ouvert en ce moment.' },
+  ]
+  return (
+    <section className={styles.panel} aria-labelledby="dash-waiting">
+      <h2 id="dash-waiting">En attente d’un pro{sector ? ` — ${sectorName(sector)}` : ''}</h2>
+      <div className={styles.waiting}>
+        {groups.map((group) => (
+          <div key={group.source}>
+            <h3>
+              {group.title} <strong>{group.rows.length}</strong>
+            </h3>
+            {group.rows.length === 0 && <p className="muted">{group.none}</p>}
+            <ul>
+              {group.rows.slice(0, SHOWN).map((r) => (
+                <li key={r.id}>
+                  {r.sourceUrl ? (
+                    <a href={r.sourceUrl} target="_blank" rel="noreferrer">
+                      {r.title}
+                    </a>
+                  ) : (
+                    <strong>{r.title}</strong>
+                  )}
+                  <span className="muted">{[r.buyer, sectorName(r.sector), regionName(r.region), r.deadline ? `date limite ${r.deadline}` : `${r.tender ? 'repéré' : 'reçue'} le ${day(r.createdAt)}`].filter(Boolean).join(' · ')}</span>
+                </li>
+              ))}
+            </ul>
+            {group.rows.length > 0 && (
+              <button className="btn btn-ghost btn-small" onClick={() => go('requests', { ...filters, source: group.source })}>
+                {group.rows.length > 1 ? `Voir les ${group.rows.length}` : 'Voir la demande'}
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+      <p className="muted">
+        Un marché public est un avis officiel repéré par la veille, pas un client venu sur YouSeed. Les marchés clos, les doublons et les demandes de plus de 9 jours ne sont pas comptés, comme dans l’e-mail d’appels.
+        {late > 0 && ` ${late} demande${late > 1 ? 's' : ''} de client plus ancienne${late > 1 ? 's' : ''} rest${late > 1 ? 'ent' : 'e'} sans assez de pros.`}
+      </p>
+    </section>
+  )
+}
+
 export function Dashboard(props: PanelProps) {
   // '' = every country together; a code narrows every figure of the screen to that market.
   const [country, setCountry] = useState('')
@@ -182,6 +251,8 @@ export function Dashboard(props: PanelProps) {
         <span className="muted">30 derniers jours{c ? ` · ${c.sentToday} e-mail${c.sentToday > 1 ? 's' : ''} parti${c.sentToday > 1 ? 's' : ''} aujourd’hui` : ''}</span>
       </div>
 
+      <Waiting open={data.open} stats={s} country={country} sector={sector} go={props.go} />
+
       <div className={styles.segmented} role="group" aria-label="Carte">
         <button
           aria-pressed={!worldView}
@@ -222,8 +293,8 @@ export function Dashboard(props: PanelProps) {
             <span>Demandes de clients</span>
             <strong>{s.requests30d}</strong>
             <small>
-              {s.waiting > 0 ? `${s.waiting} en attente de pros` : 'toutes servies'}
-              {s.tenders30d ? ` · ${s.tenders30d} marché${s.tenders30d > 1 ? 's' : ''} public${s.tenders30d > 1 ? 's' : ''} transmis à part` : ''}
+              {s.requests30d === 0 ? 'aucune reçue' : s.waiting > 0 ? `${s.waiting} en attente de pros` : 'toutes servies'}
+              {s.tenders30d ? ` · à part, ${s.tenders30d} marché${s.tenders30d > 1 ? 's' : ''} public${s.tenders30d > 1 ? 's' : ''} repéré${s.tenders30d > 1 ? 's' : ''}` : ''}
             </small>
           </div>
           <div className={styles.kpi}>
@@ -340,8 +411,9 @@ export function Dashboard(props: PanelProps) {
         <thead>
           <tr>
             <th>Secteur et zone</th>
-            <th>Demandes 30 j</th>
-            <th>En attente</th>
+            <th>Clients 30 j</th>
+            <th>Marchés publics 30 j</th>
+            <th>À pourvoir</th>
             <th>Pros actifs</th>
             <th>Prospects en cours</th>
             <th>Priorité</th>
@@ -354,15 +426,24 @@ export function Dashboard(props: PanelProps) {
                 <strong>{sectorName(cell.sector)}</strong> · {regionName(cell.region)}
               </td>
               <td>
-                {cell.requests30d > 0 ? (
+                {cell.requests30d > cell.tenders30d ? (
                   <button className={styles.linkButton} title="Voir ces plantes" onClick={() => props.go('plants', { sector: cell.sector, region: cell.region, days: '30' })}>
-                    {cell.requests30d}
+                    {cell.requests30d - cell.tenders30d}
                   </button>
                 ) : (
                   0
                 )}
               </td>
-              <td>{cell.waiting}</td>
+              <td>
+                {cell.tenders30d > 0 ? (
+                  <button className={styles.linkButton} title="Voir les marchés publics de ce secteur" onClick={() => props.go('requests', { source: 'tender', sector: cell.sector, ...(country ? { country } : {}) })}>
+                    {cell.tenders30d}
+                  </button>
+                ) : (
+                  0
+                )}
+              </td>
+              <td>{data.open.filter((r) => r.sector === cell.sector && r.region === cell.region).length}</td>
               <td>
                 {cell.activePartners > 0 ? (
                   <button className={styles.linkButton} title="Voir ces nourrisseurs" onClick={() => props.go('growers', { sector: cell.sector, region: cell.region })}>

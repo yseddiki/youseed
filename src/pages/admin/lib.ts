@@ -187,6 +187,15 @@ export const sectorName = (slug: string) => SECTORS.find((s) => s.slug === slug)
 export const regionName = (slug: string) => REGIONS.find((r) => r.slug === slug)?.name.fr ?? slug
 export const countryName = (code: string) => COUNTRIES.find((c) => c.code === code)?.name.fr ?? code.toUpperCase()
 
+/** « 1 demande de client et 12 marchés publics »: never one total, a public tender is not a client. null = that side is filtered out. */
+export function splitLabel(clients: number | null, tenders: number | null): string {
+  const n = (value: number) => value.toLocaleString('fr-BE')
+  const parts = []
+  if (clients !== null) parts.push(`${n(clients)} demande${clients > 1 ? 's' : ''} de client${clients > 1 ? 's' : ''}`)
+  if (tenders !== null) parts.push(`${n(tenders)} marché${tenders > 1 ? 's' : ''} public${tenders > 1 ? 's' : ''}`)
+  return parts.join(' et ')
+}
+
 /** A pro's zone in words: the whole country when every region of it is ticked. */
 export function zoneLabel(regions: string[]): string {
   const country = REGIONS.find((r) => r.slug === regions[0])?.country

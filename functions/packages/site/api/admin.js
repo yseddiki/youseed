@@ -1,6 +1,7 @@
 const { ObjectId } = require('mongodb')
 const { ClientError, respond, str, hash, randomToken, bearer, safeEqual } = require('./shared')
 const { COUNTRIES, DEFAULT_COUNTRY, SECTORS } = require('./catalog')
+const { openRequests } = require('./callsheet')
 
 const AGENT_PREFIX = 'ysk_'
 /** Ledger entries that are money received: wallet top-ups and commissions paid. */
@@ -149,7 +150,7 @@ async function growth(db, { key, proKey, scope = {}, sector, since }) {
 /**
  * GET /admin/overview?country=&sector= — the figures (all countries, or one)
  * and one line per country that has any activity. `sector` narrows the lines
- * of the map (not the money figures) to one market.
+ * of the map (not the money figures) to one market. `open` = the requests waiting for a pro now, every market.
  */
 async function overview(db, input = {}) {
   const country = COUNTRIES[input.country] ? input.country : ''
@@ -167,7 +168,11 @@ async function overview(db, input = {}) {
     const byRegion = await growth(db, { key: '$region', proKey: '$regions', scope: inCountry(country), sector, since })
     regions = [...byRegion].map(([slug, row]) => ({ slug, ...row }))
   }
-  return respond(200, { ok: true, country, sector, stats: await figures(db, country), countries, regions })
+  // What waits for a pro now, one line each: clients and public tenders are told apart, never added up.
+  const open = (await openRequests(db))
+    .filter((r) => !country || (r.country || DEFAULT_COUNTRY) === country)
+    .map((r) => ({ id: String(r._id), tender: r.source === 'tender', sector: r.sector, region: r.region, title: r.title || '', buyer: r.source === 'tender' ? r.organisation || '' : '', deadline: r.deadline || '', sourceUrl: r.sourceUrl || '', createdAt: r.createdAt }))
+  return respond(200, { ok: true, country, sector, stats: await figures(db, country), open, countries, regions })
 }
 
 /** A country with nothing yet: every stage at zero. */
