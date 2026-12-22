@@ -2,6 +2,7 @@ import { Suspense, lazy, useState } from 'react'
 import { COUNTRIES, REGIONS, SECTORS, euros } from '../../data/sectors'
 import styles from '../AdminPage.module.css'
 import { CLIENT_STAGES, NOTHING, PRO_STAGES, StageIcon, type Growth } from './growth'
+import { ToContact } from './ToContact'
 import { countryName, day, regionName, sectorName, useAdmin, type PanelProps, type View } from './lib'
 
 // The map's outlines are heavy: they load only when the dashboard opens.
@@ -252,6 +253,7 @@ export function Dashboard(props: PanelProps) {
       </div>
 
       <Waiting open={data.open} stats={s} country={country} sector={sector} go={props.go} />
+      {data.open.length > 0 && <ToContact {...props} />}
 
       <div className={styles.segmented} role="group" aria-label="Carte">
         <button
