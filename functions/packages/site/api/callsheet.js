@@ -48,6 +48,52 @@ function dialable(raw, country) {
   return ''
 }
 
+/** The number in the form wa.me wants, for a mobile only (Belgium, France, Luxembourg): a landline rarely has WhatsApp. */
+function whatsappNumber(phone, country) {
+  const typed = String(phone || '').trim()
+  const digits = typed.replace(/\(0\)/g, '').replace(/\D/g, '')
+  const prefix = { be: '32', fr: '33', lu: '352' }[country]
+  const full = /^\+/.test(typed) ? digits : digits.startsWith('00') ? digits.slice(2) : digits.startsWith('0') && prefix ? prefix + digits.slice(1) : country === 'lu' ? prefix + digits : ''
+  return /^(324[5-9]\d{7}|33[67]\d{8}|3526\d{8})$/.test(full) ? full : ''
+}
+
+/**
+ * The WhatsApp message of one company, already written, in the zone's language (Youssef, 22 December 2026: he would
+ * rather write than call). Nothing leaves by itself: the button opens WhatsApp and he presses send. A tender is called
+ * a tender, never a client; a private client is never described beyond the trade and the zone.
+ */
+function whatsappText({ kind, zone }) {
+  const nl = zone.lang === 'nl'
+  const trade = tradeName(zone.sector, zone.lang)
+  const where = zoneName(zone.region, zone.lang)
+  // The oldest one still open is the first a new pro is given.
+  const r = zone.requests[0]
+  const day = /^\d{4}-\d{2}-\d{2}/.test(r.deadline) ? new Date(`${r.deadline.slice(0, 10)}T12:00:00Z`).toLocaleDateString(nl ? 'nl-BE' : 'fr-BE', { day: 'numeric', month: 'long' }) : ''
+  const what = `« ${r.title} »${r.buyer ? `, ${r.buyer}` : ''}`
+  const site = kind === 'pro' ? siteUrl('/espace-pro') : siteUrl(nl ? '/nl/pros' : '/pros')
+  if (nl) {
+    return [
+      'Goedendag, ik ben Youssef van YouSeed.',
+      zone.tender
+        ? `Er staat een overheidsopdracht open voor ${trade} in uw regio (${where}): ${what}.${day ? ` Indienen kan tot ${day}.` : ''}`
+        : `Een klant zoekt een vakman voor ${trade} in uw regio (${where}).`,
+      kind === 'pro' ? `U vindt ze in uw pro-ruimte: ${site}` : `Interesse? Inschrijven is gratis, zonder abonnement, en uw eerste twee aanvragen zijn gratis: ${site}`,
+      zone.tender ? 'In uw pro-ruimte staat de link naar het officiële dossier. U dient uw offerte zelf in bij de overheid.' : 'In uw pro-ruimte leest u de aanvraag en stuurt u uw prijs.',
+      'Geen interesse? Laat het me weten, dan stuur ik u niets meer.',
+    ].join('\n\n')
+  }
+  return [
+    'Bonjour, je suis Youssef, de YouSeed.',
+    zone.tender
+      ? `Un marché public en ${trade} est ouvert dans votre région (${where}) : ${what}.${day ? ` Les offres se déposent jusqu’au ${day}.` : ''}`
+      : `Un client cherche un pro en ${trade} dans votre région (${where}).`,
+    kind === 'pro' ? `À voir dans votre espace pro : ${site}` : `Intéressé ? L’inscription est gratuite, sans abonnement, et vos deux premières demandes sont offertes : ${site}`,
+    zone.tender ? 'Le lien vers le dossier officiel est dans votre espace pro. Vous déposez vous-même votre offre auprès de l’acheteur public.' : 'Vous lisez la demande et envoyez votre prix depuis votre espace pro.',
+    'Pas intéressé ? Dites-le-moi et je ne vous écrirai plus.',
+  ].join('\n\n')
+}
+const whatsappLink = (c) => `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(whatsappText(c)).replace(/[()']/g, (x) => `%${x.charCodeAt(0).toString(16)}`)}`
+
 /** The day a tender closes, when the notice gives it as a date (« 2027-01-25 (aanvraag tot deelneming) »); '' otherwise. */
 const closingDay = (r) => (/^\d{4}-\d{2}-\d{2}/.exec(String(r.deadline || '').trim()) || [''])[0]
 
@@ -226,10 +272,14 @@ async function build(db) {
   out.sort((a, b) => Number(b.express) - Number(a.express) || b.waiting - a.waiting || Math.max(...b.requests.map((r) => r.days)) - Math.max(...a.requests.map((r) => r.days)))
   // The ten to call first, then the replacements: one per zone in turn, numbers before websites.
   const order = []
-  const queues = out.map((z) => [...z.callees.filter((c) => c.phone), ...z.callees.filter((c) => !c.phone)].map((c) => ({ ...c, zone: z })))
+  const mobile = (c, z) => Boolean(whatsappNumber(c.phone, countryOf(z.region)))
+  const queues = out.map((z) => [...z.callees.filter((c) => mobile(c, z)), ...z.callees.filter((c) => c.phone && !mobile(c, z)), ...z.callees.filter((c) => !c.phone)].map((c) => ({ ...c, zone: z })))
   while (order.length < FIRST + SPARE && queues.some((q) => q.length)) {
     for (const q of queues) if (q.length && order.length < FIRST + SPARE) order.push(q.shift())
   }
+  // Those Youssef can write to on WhatsApp come first, the landlines after, each group in the same order as before.
+  for (const c of order) c.whatsapp = whatsappNumber(c.phone, countryOf(c.zone.region))
+  order.sort((a, b) => Number(Boolean(b.whatsapp)) - Number(Boolean(a.whatsapp)))
   return { zones: out, first: order.slice(0, FIRST), spare: order.slice(FIRST) }
 }
 
@@ -238,6 +288,15 @@ function line(c, i) {
   const how = c.phone ? c.phone : c.website ? `pas de numéro valable en base : ${c.website}` : 'pas de numéro valable en base'
   const tag = c.kind === 'pro' ? ' [déjà inscrit]' : c.outOfZone ? ' [hors zone]' : ''
   return `${i + 1}. ${c.company}${c.city ? ` (${c.city})` : ''} — ${how} — ${zone} — ${c.zone.lang === 'nl' ? 'NL' : 'FR'}${tag}`
+}
+
+/** One company, one button: WhatsApp opens on its number with the message written, Youssef reads it and sends it. */
+function whatsappBlocks(list, from = 0) {
+  return list.flatMap((c, i) => (c.whatsapp ? [line(c, i + from), { button: ['Écrire sur WhatsApp', whatsappLink(c)] }] : []))
+}
+function callText(title, list, from = 0) {
+  const lines = list.map((c, i) => (c.whatsapp ? '' : line(c, i + from))).filter(Boolean)
+  return lines.length ? `${title} :\n${lines.join('\n')}` : ''
 }
 
 /** « 1 demande de client et 12 marchés publics »: the two are never added up, a tender is not a client waiting. */
@@ -257,11 +316,15 @@ function notice(sheet) {
   const total = sheet.zones.reduce((n, z) => n + z.waiting, 0)
   const what = waitingText(sheet)
   const n = sheet.first.length
-  const subject = n ? `URGENT — appelle ces ${n} pros — ${what} en attente` : `URGENT — ${what} en attente, personne à appeler en base`
+  const subject = n ? `URGENT — ${n} pros à contacter — ${what} en attente` : `URGENT — ${what} en attente, personne à contacter en base`
   const blocks = [
-    `${what} attend${total > 1 ? 'ent' : ''} un pro dans ${sheet.zones.length} zone${sheet.zones.length > 1 ? 's' : ''}. But de chaque appel : que l’entreprise s’inscrive sur youseed.eu/pros (ou prenne la demande si elle est déjà inscrite).`,
-    n ? `À appeler d’abord :\n${sheet.first.map(line).join('\n')}` : 'Personne à appeler dans la base de prospection pour ces zones : les agents de prospection passent ces zones en priorité.',
-    sheet.spare.length ? `Remplaçants (déjà inscrit, pas de réponse, refus) :\n${sheet.spare.map((c, i) => line(c, i + n)).join('\n')}` : '',
+    `${what} attend${total > 1 ? 'ent' : ''} un pro dans ${sheet.zones.length} zone${sheet.zones.length > 1 ? 's' : ''}. But de chaque message ou appel : que l’entreprise s’inscrive sur youseed.eu/pros (ou prenne la demande si elle est déjà inscrite).`,
+    sheet.first.some((c) => c.whatsapp) ? 'Sur WhatsApp : le bouton ouvre la conversation avec le message déjà écrit. Relis-le, puis envoie.' : '',
+    ...whatsappBlocks(sheet.first),
+    n ? callText('À appeler (fixe, sans WhatsApp)', sheet.first) : 'Personne à appeler dans la base de prospection pour ces zones : les agents de prospection passent ces zones en priorité.',
+    sheet.spare.length ? 'Remplaçants (déjà inscrit, pas de réponse, refus) :' : '',
+    ...whatsappBlocks(sheet.spare, n),
+    callText('Remplaçants à appeler', sheet.spare, n),
     ...sheet.zones.map((z) => {
       const head = `${z.express ? 'PLANTE EXPRESS — ' : ''}${z.tender ? 'MARCHÉS PUBLICS — ' : ''}${tradeName(z.sector)} · ${zoneName(z.region)} — ${z.waiting} en attente (${z.lang === 'nl' ? 'appel en néerlandais' : 'appel en français'})`
       const reqs = z.requests
@@ -273,7 +336,7 @@ function notice(sheet) {
     'À ne pas dire : « remboursé », un délai (ni pour le devis ni pour le chantier), le nom ou les coordonnées du client, une promesse que le client choisira ce pro. Une entreprise qui ne veut plus être contactée : la mettre sur la liste d’opposition dans l’admin.',
     { button: ['Ouvrir l’admin', siteUrl('/admin')] },
   ].filter(Boolean)
-  return { subject, title: n ? `Appelle ces ${n} pros aujourd’hui` : 'Demandes en attente', blocks }
+  return { subject, title: n ? `${n} pros à contacter aujourd’hui` : 'Demandes en attente', blocks }
 }
 
 /**
@@ -298,4 +361,4 @@ async function digest(db) {
   return respond(200, { ok: true, sent: true, zones: sheet.zones.length, first: sheet.first.length, spare: sheet.spare.length })
 }
 
-module.exports = { openRequests, build, notice, digest, script, dialable, sameTender }
+module.exports = { openRequests, build, notice, digest, script, dialable, sameTender, whatsappText, whatsappLink, whatsappNumber }
