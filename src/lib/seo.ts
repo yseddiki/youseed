@@ -13,6 +13,10 @@ interface SeoOptions {
   description: string
   /** Canonical path, e.g. "/pros". Defaults to the current pathname. */
   path?: string
+  /** The page search engines should keep instead of this one, when it says the same (full path, language prefix included). */
+  canonical?: string
+  /** The same page written for other countries, when they are not the site's three languages (full paths). */
+  alternates?: { hreflang: string; path: string }[]
   /** Private or utility pages: kept out of search engines. */
   noindex?: boolean
   /** False for pages that exist in French only (legal texts): no language alternates. */
@@ -43,6 +47,12 @@ function setLink(rel: string, href: string, hreflang?: string) {
   el.href = href
 }
 
+/** German, Polish…: the pages for pros of one country. */
+function ogLocaleOf(lang: string): string {
+  if (lang in OG_LOCALE) return OG_LOCALE[lang as Locale]
+  return `${lang}_${{ sv: 'SE', sl: 'SI' }[lang] ?? lang.toUpperCase()}`
+}
+
 /** French has the bare address; Dutch and English their own under /nl/ and /en/ (also drawn at build time). */
 function localizedUrl(path: string, locale: Locale): string {
   return `${SITE_URL}${localizedPath(path, locale)}`
@@ -60,6 +70,8 @@ export interface SeoSnapshot {
   alternates: { hreflang: string; href: string }[]
   noindex: boolean
   jsonLd: string
+  lang: string
+  ogLocale: string
 }
 
 let snapshot: SeoSnapshot | null = null
@@ -75,43 +87,47 @@ export function takeSeo(): SeoSnapshot | null {
  * the address, never the language guessed from the browser: a French page always names itself, even when an
  * English reader's browser draws it in English.
  */
-function addressLocale(): Locale {
+export function addressLocale(): Locale {
   const fromPath = localeOfPath(window.location.pathname)
   if (fromPath) return fromPath
   const lang = new URLSearchParams(window.location.search).get('lang')
   return (LOCALES as readonly string[]).includes(lang ?? '') ? (lang as Locale) : 'fr'
 }
 
-export function useSeo({ title, description, path, noindex = false, translated = true, jsonLd }: SeoOptions) {
-  const { locale } = useI18n()
+export function useSeo({ title, description, path, canonical, alternates: others, noindex = false, translated = true, jsonLd }: SeoOptions) {
+  const { locale, lang } = useI18n()
+  const versions = others ? JSON.stringify(others) : ''
   const ld = jsonLd && jsonLd.length > 0 ? JSON.stringify(jsonLd) : ''
 
   // Rendering at build time (no document): effects don't run, so the tags are kept for the HTML file instead.
   if (typeof document === 'undefined') {
     const pagePath = path ?? stripLocalePrefix(window.location.pathname)
-    const alternates = translated && !noindex
+    const alternates = translated && !noindex && !others && !canonical
     snapshot = {
       title,
       description,
-      canonical: localizedUrl(pagePath, alternates ? locale : 'fr'),
-      alternates: alternates ? [...LOCALES.map((l) => ({ hreflang: HREFLANG[l], href: localizedUrl(pagePath, l) })), { hreflang: 'x-default', href: localizedUrl(pagePath, 'fr') }] : [],
+      canonical: canonical ? `${SITE_URL}${canonical}` : localizedUrl(pagePath, alternates ? locale : 'fr'),
+      alternates: others ? others.map((o) => ({ hreflang: o.hreflang, href: `${SITE_URL}${o.path}` })) : alternates ? [...LOCALES.map((l) => ({ hreflang: HREFLANG[l], href: localizedUrl(pagePath, l) })), { hreflang: 'x-default', href: localizedUrl(pagePath, 'fr') }] : [],
       noindex,
       jsonLd: ld,
+      lang,
+      ogLocale: ogLocaleOf(lang),
     }
   }
 
   useEffect(() => {
     const pagePath = path ?? stripLocalePrefix(window.location.pathname)
-    const alternates = translated && !noindex
-    const url = localizedUrl(pagePath, alternates ? addressLocale() : 'fr')
+    const alternates = translated && !noindex && !versions && !canonical
+    const url = canonical ? `${SITE_URL}${canonical}` : localizedUrl(pagePath, alternates ? addressLocale() : 'fr')
     document.title = title
     setMeta('name', 'description', description)
     setMeta('property', 'og:title', title)
     setMeta('property', 'og:description', description)
     setMeta('property', 'og:url', url)
-    setMeta('property', 'og:locale', OG_LOCALE[locale])
+    setMeta('property', 'og:locale', ogLocaleOf(lang))
     setLink('canonical', url)
     document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove())
+    if (versions) for (const o of JSON.parse(versions) as { hreflang: string; path: string }[]) setLink('alternate', `${SITE_URL}${o.path}`, o.hreflang)
     if (alternates) {
       for (const l of LOCALES) setLink('alternate', localizedUrl(pagePath, l), HREFLANG[l])
       setLink('alternate', localizedUrl(pagePath, 'fr'), 'x-default')
@@ -120,7 +136,7 @@ export function useSeo({ title, description, path, noindex = false, translated =
       // Pages without their own tags (the admin) fall back to the bare brand.
       document.title = DEFAULT_TITLE
     }
-  }, [title, description, path, locale, translated, noindex])
+  }, [title, description, path, canonical, versions, lang, translated, noindex])
 
   useEffect(() => {
     if (!noindex) return

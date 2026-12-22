@@ -41,6 +41,15 @@ export interface ProPages {
   englishNote: string
 }
 
+/**
+ * The language of a country's page (/pros/de, /pros/de/toiture), from its address: the one it is drawn in at build
+ * time and read in unless the visitor chose another. Null everywhere else, and in Belgium.
+ */
+export function countryPageLang(pathname: string): string | null {
+  const country = /^\/pros\/([a-z]{2})(?=\/|$)/.exec(pathname)?.[1]
+  return country && country !== 'be' ? (COUNTRY_LANG[country] ?? 'en') : null
+}
+
 /** One file per language, loaded only when a visitor arrives with `?lang=` set to it. */
 export const EXTRA_LOADERS: Record<ExtraLang, () => Promise<{ default: ProPages }>> = {
   sv: () => import('./sv'),
@@ -55,4 +64,22 @@ export const EXTRA_LOADERS: Record<ExtraLang, () => Promise<{ default: ProPages 
   es: () => import('./es'),
   it: () => import('./it'),
   pl: () => import('./pl'),
+}
+
+const loaded = new Map<ExtraLang, ProPages>()
+
+/** At build time every language is at hand (src/entry-server.tsx). */
+export function registerExtra(lang: ExtraLang, pages: ProPages) {
+  loaded.set(lang, pages)
+}
+
+/** The words already there: a page drawn at build time is attached to with them. */
+export function getExtra(lang: ExtraLang): ProPages | null {
+  return loaded.get(lang) ?? null
+}
+
+export async function loadExtra(lang: ExtraLang): Promise<ProPages> {
+  const pages = loaded.get(lang) ?? (await EXTRA_LOADERS[lang]()).default
+  loaded.set(lang, pages)
+  return pages
 }

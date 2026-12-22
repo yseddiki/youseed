@@ -38,10 +38,9 @@ jobs:
         run: test "$(curl -fsS --max-time 20 "https://youseed.eu/$KEY.txt")" = "$KEY"
 
       # A new key is refused (403) until the engines have read it, which can take a few minutes: try again, slowly.
-      # The pages for pros (/pros/<country>/<trade>) are left out: clients' pages first.
       - name: Send the addresses
         run: |
-          grep -oE '<loc>[^<]+' public/sitemap.xml | sed 's/<loc>//' | grep -vE '/pros/' \
+          grep -oE '<loc>[^<]+' public/sitemap.xml | sed 's/<loc>//' \
             | jq -Rn --arg key "$KEY" '{host: "youseed.eu", key: $key, urlList: [inputs]}' > body.json
           jq '.urlList | length' body.json
           for i in 1 2 3 4 5; do

@@ -249,39 +249,7 @@
   opacity: 0.9;
 }
 
-/* Links to the page of each country and of each trade. */
-.places {
-  list-style: none;
-  margin: 0 0 28px;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 10px;
-}
-
-.places a {
-  display: inline-block;
-  padding: 6px 14px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-seed);
-  text-decoration: none;
-  color: var(--ink);
-  background: var(--paper);
-  font-size: 0.92rem;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .places a:hover {
-    border-color: var(--ink);
-  }
-}
-
-.places a[aria-current='page'] {
-  border-color: var(--ink);
-  font-weight: 700;
-}
-
-/* The country and trade index at the foot of the page: a quiet directory, not a section headline. */
+/* The country index at the foot of the page: a quiet directory, not a section headline. */
 .placesTitle {
   font-size: var(--step-1);
   margin: 24px 0 12px;

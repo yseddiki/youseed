@@ -4,8 +4,9 @@ import { BrowserRouter } from 'react-router-dom'
 import './styles/global.css'
 import App from './App.tsx'
 import { loadGuide } from './content/loadGuide'
-import { detectLocale, LanguageProvider } from './i18n/LanguageProvider'
+import { firstLang, LanguageProvider } from './i18n/LanguageProvider'
 import { loadDictionary } from './i18n/dictionary'
+import { isExtraLang, loadExtra } from './i18n/extra/types'
 import { LOCALES, LOCALE_PREFIX, localeOfPath, stripLocalePrefix, type Locale } from './i18n/types'
 
 const root = document.getElementById('root')!
@@ -22,7 +23,7 @@ const app = (
 )
 
 // Public pages arrive already drawn (scripts/prerender.mjs): in French at their bare address, in Dutch or English
-// under /nl/ or /en/. A visitor who reads the language of the markup keeps it (Dutch and English after their file):
+// under /nl/ or /en/, in the country's language on its page for pros (/pros/de). A visitor who reads the language of the markup keeps it (Dutch and English after their file):
 // React only attaches to it, so the page shows and answers without waiting for a second paint — what makes the
 // first screen fast on a phone. Another language, or an address served by the catch-all (data-spa), is drawn here.
 // Dutch and English come in their own file: the French markup stays on screen while it downloads.
@@ -30,7 +31,7 @@ const app = (
 // draws it; tracking parameters (ads) and ?lang= do not.
 const changesPage = [...new URLSearchParams(window.location.search).keys()].some((key) => !/^(utm_\w+|fbclid|gclid|msclkid|lang)$/.test(key))
 const prerendered = root.hasAttribute('data-prerendered') && !document.documentElement.hasAttribute('data-spa') && !changesPage
-const lang = detectLocale().lang
+const lang = firstLang()
 const locale: Locale = (LOCALES as readonly string[]).includes(lang) ? (lang as Locale) : 'en'
 const drawnIn = root.getAttribute('data-prerendered') || 'fr'
 // A guide's text is a file of its own: it must be there before React attaches to the page drawn with it.
@@ -38,9 +39,10 @@ const guide = /^\/guides\/([a-z0-9-]+)\/?$/.exec(stripLocalePrefix(window.locati
 if (prerendered && locale === 'fr' && drawnIn === 'fr') {
   if (guide) loadGuide(guide).then(() => hydrateRoot(root, app))
   else hydrateRoot(root, app)
-} else if (prerendered && locale === drawnIn) {
+} else if (prerendered && lang === drawnIn) {
   const hydrate = () => hydrateRoot(root, app)
-  Promise.all([loadDictionary(locale), guide ? loadGuide(guide) : null]).then(hydrate, () => {
+  // /pros/de, /pros/pl…: drawn in the country's language, whose words come in their own file too.
+  Promise.all([loadDictionary(locale), guide ? loadGuide(guide) : null, isExtraLang(lang) ? loadExtra(lang) : null]).then(hydrate, () => {
     root.removeAttribute('data-prerendered')
     root.textContent = ''
     createRoot(root).render(app)
