@@ -1,4 +1,4 @@
-const { SECTORS, REGIONS, countryOf, leadPrice } = require('./catalog')
+const { SECTORS, REGIONS, REMATCH_WINDOW_DAYS, countryOf, leadPrice } = require('./catalog')
 const { respond, maskContacts, siteUrl } = require('./shared')
 const mail = require('./mail')
 const { isExcludedOrg } = require('./prospects')
@@ -13,11 +13,68 @@ const { isExcludedOrg } = require('./prospects')
  * - Then companies from the prospection base: never one that opted out, bounced, is already a pro, is on the
  *   suppression list or is linked to CBRE. A public switchboard number found by the agent comes first; without one,
  *   the website, where the number is.
+ * - Only what a company signing up today would really find in its pro area (22 December 2026): no tender past its
+ *   deadline, no request older than the pros' list keeps them, the same tender once, and no unreadable number.
  * - The client is never named and their details are never in it: the description goes through maskContacts.
  */
 const FIRST = 10
 const SPARE = 20
 const PER_ZONE = 12
+/** The e-mail never leaves before this hour in Brussels, whichever run of the day asks for it first. */
+const FROM_HOUR = 5
+const DAY_MS = 24 * 3600 * 1000
+
+/** The calendar day in Brussels, `2026-12-22`. */
+const brusselsDay = (at = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels', year: 'numeric', month: '2-digit', day: '2-digit' }).format(at)
+const brusselsHour = (at = new Date()) => Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Brussels', hour: '2-digit', hourCycle: 'h23' }).format(at))
+
+/**
+ * A number Youssef can dial, or '' when what the source gave cannot be one (too many or too few digits). Belgian
+ * numbers are written the same way whatever the source typed (« 0472/9 7 39 87 » → « 0472 97 39 87 »); the others
+ * are left as typed when their length is possible.
+ */
+function dialable(raw, country) {
+  const typed = String(raw || '').trim()
+  let digits = typed.replace(/\(0\)/g, '').replace(/\D/g, '')
+  const international = /^\s*\(?\+|^\s*00/.test(typed)
+  if (international) digits = digits.replace(/^00/, '')
+  const belgian = international ? digits.startsWith('32') : country === 'be'
+  if (!belgian) return digits.length >= (international ? 8 : 6) && digits.length <= 15 ? typed : ''
+  const n = international ? `0${digits.slice(2).replace(/^0/, '')}` : digits
+  if (/^04[5-9]\d{7}$/.test(n)) return n.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)$/, '$1 $2 $3 $4')
+  if (/^0800\d{5}$/.test(n)) return n.replace(/^(\d{4})(\d\d)(\d{3})$/, '$1 $2 $3')
+  if (/^0[2349]\d{7}$/.test(n)) return n.replace(/^(\d\d)(\d{3})(\d\d)(\d\d)$/, '$1 $2 $3 $4')
+  if (/^0[1-9]\d{7}$/.test(n)) return n.replace(/^(\d{3})(\d\d)(\d\d)(\d\d)$/, '$1 $2 $3 $4')
+  return ''
+}
+
+/** The day a tender closes, when the notice gives it as a date (« 2027-01-25 (aanvraag tot deelneming) »); '' otherwise. */
+const closingDay = (r) => (/^\d{4}-\d{2}-\d{2}/.exec(String(r.deadline || '').trim()) || [''])[0]
+
+const words = (text) =>
+  String(text || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .split(/[^a-z]+/)
+    .filter((w) => w.length >= 4)
+const alike = (a, b) => a.includes(b) || b.includes(a) || a.slice(0, 4) === b.slice(0, 4)
+
+/**
+ * The same tender published or found twice under another address: same trade, zone, buyer and closing day, and
+ * three quarters of the shorter title's words in the other. Two lots of one buyer (« woonwijken », « pleinen ») differ.
+ */
+function sameTender(a, b) {
+  if (a.source !== 'tender' || b.source !== 'tender' || a.sector !== b.sector || a.region !== b.region) return false
+  if (!closingDay(a) || closingDay(a) !== closingDay(b)) return false
+  const buyers = [words(a.organisation), words(b.organisation)]
+  if (!buyers[0].some((w) => buyers[1].includes(w))) return false
+  const [short, long] = [a, b]
+    .map((r) => [...new Set(words(r.title))].filter((w) => !buyers.flat().includes(w)))
+    .sort((x, y) => x.length - y.length)
+  if (!short.length) return false
+  return short.filter((w) => long.some((v) => alike(w, v))).length >= short.length * 0.75
+}
 
 function zoneName(region, lang = 'fr') {
   return (REGIONS[region] && (REGIONS[region].name[lang] || REGIONS[region].name.fr)) || region
@@ -66,13 +123,21 @@ async function blocked(db, p) {
 
 /** Every waiting request, grouped by trade × zone, with who to call for each zone. */
 async function build(db) {
-  const since = new Date(Date.now() - 30 * 24 * 3600 * 1000)
-  const waiting = await db
+  // A pro who signs up only sees the requests of the last REMATCH_WINDOW_DAYS days: one day less, the time to sign up.
+  const since = new Date(Date.now() - (REMATCH_WINDOW_DAYS - 1) * DAY_MS)
+  const open = await db
     .collection('requests')
     .find({ status: { $in: ['waiting', 'partial'] }, spam: { $ne: true }, dealMatchId: null, createdAt: { $gte: since } })
     .sort({ createdAt: 1 })
     .limit(300)
     .toArray()
+  const today = brusselsDay()
+  const waiting = []
+  // The latest notice of a tender found twice is the one kept: it stays longest in the pros' list.
+  for (const r of open.reverse()) {
+    if (r.source === 'tender' && closingDay(r) && closingDay(r) <= today) continue
+    if (!waiting.some((kept) => sameTender(kept, r))) waiting.unshift(r)
+  }
   const zones = new Map()
   for (const r of waiting) {
     const key = `${r.sector}|${r.region}`
@@ -96,7 +161,7 @@ async function build(db) {
         .toArray()
     )
       .filter((p) => !holding.has(String(p._id)))
-      .map((p) => ({ kind: 'pro', company: p.company, phone: p.phone, city: p.city || '', website: p.site || '' }))
+      .map((p) => ({ kind: 'pro', company: p.company, phone: dialable(p.phone, p.country || country), city: p.city || '', website: p.site || '' }))
     // Not on YouSeed yet: the zone first, then (express, or nobody in the zone) the rest of the country.
     const found = await db
       .collection('prospects')
@@ -111,11 +176,12 @@ async function build(db) {
       .toArray()
     const knownDomains = new Set(found.map((p) => p.domain))
     found.push(...callees.filter((c) => !knownDomains.has(c.domain)))
+    for (const p of found) p.phone = dialable(p.phone, countryOf(p.region))
     const recruits = []
     for (const p of found.sort((a, b) => Number(Boolean(b.phone)) - Number(Boolean(a.phone)) || Number(b.region === region) - Number(a.region === region))) {
       if (recruits.length >= PER_ZONE * 2) break
       if (await blocked(db, p)) continue
-      recruits.push({ kind: 'prospect', company: p.company, phone: p.phone || '', city: p.city || '', website: p.website || '', outOfZone: p.region !== region })
+      recruits.push({ kind: 'prospect', company: p.company, phone: p.phone, city: p.city || '', website: p.website || '', outOfZone: p.region !== region })
     }
     const postalCodes = [...new Set(requests.map((r) => r.postalCode).filter(Boolean))].slice(0, 6)
     out.push({
@@ -160,17 +226,31 @@ async function build(db) {
 
 function line(c, i) {
   const zone = `${tradeName(c.zone.sector)}, ${zoneName(c.zone.region)}`
-  const how = c.phone ? c.phone : c.website ? `pas de numéro en base : ${c.website}` : 'pas de numéro en base'
+  const how = c.phone ? c.phone : c.website ? `pas de numéro valable en base : ${c.website}` : 'pas de numéro valable en base'
   const tag = c.kind === 'pro' ? ' [déjà inscrit]' : c.outOfZone ? ' [hors zone]' : ''
   return `${i + 1}. ${c.company}${c.city ? ` (${c.city})` : ''} — ${how} — ${zone} — ${c.zone.lang === 'nl' ? 'NL' : 'FR'}${tag}`
 }
 
+/** « 1 demande de client et 12 marchés publics »: the two are never added up, a tender is not a client waiting. */
+function waitingText(sheet) {
+  const all = sheet.zones.flatMap((z) => z.requests)
+  const tenders = all.filter((r) => r.tender).length
+  const clients = all.length - tenders
+  return [
+    clients || !tenders ? `${clients} demande${clients > 1 ? 's' : ''} de client${clients > 1 ? 's' : ''}` : '',
+    tenders ? `${tenders} marché${tenders > 1 ? 's' : ''} public${tenders > 1 ? 's' : ''}` : '',
+  ]
+    .filter(Boolean)
+    .join(' et ')
+}
+
 function notice(sheet) {
   const total = sheet.zones.reduce((n, z) => n + z.waiting, 0)
+  const what = waitingText(sheet)
   const n = sheet.first.length
-  const subject = n ? `URGENT — appelle ces ${n} pros — ${total} demande${total > 1 ? 's' : ''} en attente` : `URGENT — ${total} demande${total > 1 ? 's' : ''} en attente, personne à appeler en base`
+  const subject = n ? `URGENT — appelle ces ${n} pros — ${what} en attente` : `URGENT — ${what} en attente, personne à appeler en base`
   const blocks = [
-    `${total} demande${total > 1 ? 's' : ''} attend${total > 1 ? 'ent' : ''} un pro dans ${sheet.zones.length} zone${sheet.zones.length > 1 ? 's' : ''}. But de chaque appel : que l’entreprise s’inscrive sur youseed.eu/pros (ou prenne la demande si elle est déjà inscrite).`,
+    `${what} attend${total > 1 ? 'ent' : ''} un pro dans ${sheet.zones.length} zone${sheet.zones.length > 1 ? 's' : ''}. But de chaque appel : que l’entreprise s’inscrive sur youseed.eu/pros (ou prenne la demande si elle est déjà inscrite).`,
     n ? `À appeler d’abord :\n${sheet.first.map(line).join('\n')}` : 'Personne à appeler dans la base de prospection pour ces zones : les agents de prospection passent ces zones en priorité.',
     sheet.spare.length ? `Remplaçants (déjà inscrit, pas de réponse, refus) :\n${sheet.spare.map((c, i) => line(c, i + n)).join('\n')}` : '',
     ...sheet.zones.map((z) => {
@@ -184,17 +264,21 @@ function notice(sheet) {
     'À ne pas dire : « remboursé », un délai (ni pour le devis ni pour le chantier), le nom ou les coordonnées du client, une promesse que le client choisira ce pro. Une entreprise qui ne veut plus être contactée : la mettre sur la liste d’opposition dans l’admin.',
     { button: ['Ouvrir l’admin', siteUrl('/admin')] },
   ].filter(Boolean)
-  return { subject, title: n ? `Appelle ces ${n} pros ce matin` : 'Demandes en attente', blocks }
+  return { subject, title: n ? `Appelle ces ${n} pros aujourd’hui` : 'Demandes en attente', blocks }
 }
 
 /**
- * POST /admin/calls/digest — sends the call sheet to Youssef, at most once a day (the daily GitHub Action calls it).
+ * POST /admin/calls/digest — sends the call sheet to Youssef, at most once a day. Every run of the GitHub Action calls
+ * it, because GitHub starts them hours late: the first one after FROM_HOUR sends it.
  * Nothing waiting: nothing sent. Answers with the counts only.
  */
 async function digest(db) {
+  if (brusselsHour() < FROM_HOUR) return respond(200, { ok: true, sent: false, tooEarly: true })
+  // Already sent today: the hourly runs stop here, before the search for companies.
+  const day = brusselsDay()
+  if (await db.collection('jobs').findOne({ _id: `calls-digest:${day}` })) return respond(200, { ok: true, sent: false, already: true })
   const sheet = await build(db)
   if (!sheet.zones.length) return respond(200, { ok: true, sent: false, waiting: 0 })
-  const day = new Date().toISOString().slice(0, 10)
   try {
     await db.collection('jobs').insertOne({ _id: `calls-digest:${day}`, at: new Date() })
   } catch (err) {
@@ -205,4 +289,4 @@ async function digest(db) {
   return respond(200, { ok: true, sent: true, zones: sheet.zones.length, first: sheet.first.length, spare: sheet.spare.length })
 }
 
-module.exports = { build, notice, digest, script }
+module.exports = { build, notice, digest, script, dialable, sameTender }

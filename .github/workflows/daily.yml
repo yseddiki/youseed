@@ -42,8 +42,9 @@ jobs:
           YOUSEED_URL: ${{ secrets.YOUSEED_URL }}
           YOUSEED_AGENT_KEY: ${{ secrets.YOUSEED_AGENT_KEY }}
 
+      # Every run, hourly ones included: GitHub often starts the 07:17 one in the afternoon. The server sends it once a day,
+      # with the first run after 5:00 in Brussels.
       - name: Morning call sheet to Youssef (once a day)
-        if: github.event.schedule != '43 * * * *'
         run: |
           curl -fsS -X POST "$YOUSEED_URL/api/site/api/admin/calls/digest" \
             -H "Authorization: Bearer $YOUSEED_AGENT_KEY" -H "Content-Type: application/json" -d '{}'
