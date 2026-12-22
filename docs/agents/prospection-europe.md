@@ -41,7 +41,7 @@ utilisé). Ne t’arrête pas avant : pays suivant, cellule suivante, source sui
 
 - **Chaque pays ouvert** : autant de cellules que le temps le permet, jusqu’à 100 entreprises par cellule
   (choix de Youssef, décembre 2026).
-- Le plafond d’envoi du jour est partagé entre les pays, un e-mail chacun à tour de rôle : ce que tu ajoutes part
+- Après les métiers prioritaires en Belgique (`PRIORITY_TRADES`), le plafond d’envoi du jour est partagé entre les pays, un e-mail chacun à tour de rôle : ce que tu ajoutes part
   dans les jours qui suivent, pas forcément le jour même.
 
 Si le temps manque, fais les pays
