@@ -48,7 +48,9 @@ const EXPRESS_CENTS = 1000
 /** POST /requests — the public request form. The request goes into the pros' list (or waits for its 1 € first). */
 async function submit(db, input, headers) {
   if (typeof input.website === 'string' && input.website.trim()) return respond(200, { ok: true }) // honeypot
-  await throttle(db, `request:${clientIp(headers)}`, 5)
+  // Belgian mobile networks put many phones behind one address (CGNAT): room for a busy evening of ads, a retry
+  // after a typo included. Bots are stopped by the honeypot and the duplicate check, not by this.
+  await throttle(db, `request:${clientIp(headers)}`, 20)
 
   const sector = oneOf(input.sector, Object.keys(SECTORS))
   const services = listOf(input.services, SECTORS[sector].services)

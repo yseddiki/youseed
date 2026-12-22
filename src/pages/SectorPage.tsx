@@ -2,10 +2,13 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ClosingCta } from '../components/common/ClosingCta'
 import { Compare } from '../components/common/Compare'
 import { Faq } from '../components/common/Faq'
+import { GuideLinks } from '../components/guides/GuideLinks'
 import { FreePromise } from '../components/common/FreePromise'
 import { Steps } from '../components/common/Steps'
 import { LocalPros } from '../components/sectors/LocalPros'
 import { REGIONS, euros, findSector, guessCountry, leadPriceFor, type CountryCode, type Sector } from '../data/sectors'
+import { findGuide, guidesOf } from '../data/guides'
+import { regionalRule } from '../data/regional'
 import { TOWNS } from '../data/towns'
 import { URGENT_PAGES } from '../data/urgent'
 import { SITE_URL } from '../data/company'
@@ -62,6 +65,9 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
   const why = content && !(abroad && BELGIAN_WHY.has(sector.slug)) ? content.why : ''
   const faq = content ? [...ownFaq, ...GENERAL_FAQ.map((i) => t.faq.items[i])] : []
   const urgent = URGENT_PAGES.filter((u) => u.sector === sector.slug)
+  const guides = abroad ? [] : guidesOf(sector.slug)
+  const rule = regionalRule(sector.slug, region?.slug)
+  const ruleGuide = findGuide(rule?.guide)
   const towns = region ? (TOWNS[region.slug] ?? []).map((town) => tr(town)) : []
   const path = `/secteurs/${sector.slug}${region ? `/${region.slug}` : ''}`
   const url = (p: string) => `${SITE_URL}${localizedPath(p, locale)}`
@@ -157,6 +163,22 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
         </div>
       </section>
 
+      {rule && (
+        <section className={styles.section} aria-labelledby="sector-rule">
+          <div className={`wrap ${styles.why}`}>
+            <h2 id="sector-rule">{t.guides.regionTitle(tr(rule.where))}</h2>
+            <div className={styles.rule}>
+              <p>{tr(rule.text)}</p>
+              {ruleGuide && (
+                <p className={styles.ruleLink}>
+                  {t.guides.readMore} <Link to={`/guides/${ruleGuide.slug}`}>{tr(ruleGuide.title)}</Link>
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
       {content && (
         <>
           {why && (
@@ -178,6 +200,15 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
       )}
 
       <Compare to={ask} />
+
+      {guides.length > 0 && (
+        <section className={styles.section} aria-labelledby="sector-guides">
+          <div className="wrap">
+            <h2 id="sector-guides">{t.guides.sectorTitle}</h2>
+            <GuideLinks guides={guides} />
+          </div>
+        </section>
+      )}
 
       <section className={styles.section} aria-labelledby="sector-provinces">
         <div className="wrap">
