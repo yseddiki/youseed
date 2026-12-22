@@ -10,6 +10,7 @@ import { registerGuide } from './content/loadGuide'
 import nl from './i18n/dictionary.nl'
 import en from './i18n/dictionary.en'
 import { COUNTRIES, SECTORS } from './data/sectors'
+import { INTAKE } from './data/intake'
 import { isExtraLang, registerExtra, type ProPages } from './i18n/extra/types'
 import { LOCALE_PREFIX, localeOfPath } from './i18n/types'
 
@@ -30,6 +31,31 @@ for (const [file, mod] of Object.entries(import.meta.glob<{ default: GuideConten
  * (the page of the country, see ProsPage) is in the HTML.
  */
 export const unlisted = COUNTRIES.flatMap((c) => [`/pros/${c.code}`, ...SECTORS.map((s) => `/pros/${c.code}/${s.slug}`)])
+
+/**
+ * What the functions need of the request form (functions/packages/site/api/labels.js, written by scripts/prerender.mjs):
+ * the needs and the questions of each trade, by key, with their three names.
+ */
+export const requestLabels = Object.fromEntries(
+  SECTORS.map((s) => {
+    const intake = INTAKE[s.slug]
+    if (!intake) throw new Error(`src/data/intake.ts: nothing for ${s.slug}`)
+    const keys = s.services.map((x) => x.key)
+    for (const need of [...intake.questions.flatMap((q) => q.for), ...(intake.budget ?? []).flatMap((b) => b.for ?? []), ...(intake.urgent ?? [])]) {
+      if (!keys.includes(need)) throw new Error(`src/data/intake.ts: ${s.slug} has no need « ${need} »`)
+    }
+    if (new Set(intake.questions.map((q) => q.key)).size !== intake.questions.length) throw new Error(`src/data/intake.ts: two questions of ${s.slug} share a key`)
+    return [
+      s.slug,
+      {
+        services: Object.fromEntries(s.services.map((x) => [x.key, x.label])),
+        questions: Object.fromEntries(intake.questions.map((q) => [q.key, { label: q.label, options: Object.fromEntries(q.options.map((o) => [o.key, o.label])) }])),
+        timings: intake.timing?.labels ?? {},
+        photo: intake.photo ?? null,
+      },
+    ]
+  }),
+)
 
 /**
  * Build-time rendering (scripts/prerender.mjs): the HTML of one public page (French, or Dutch / English under its

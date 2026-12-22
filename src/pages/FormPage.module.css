@@ -157,8 +157,15 @@
 }
 
 /* The free sentence comes last and stays small: the choices above do the work. */
-.short {
+textarea.short:global(.input) {
   min-height: 76px;
+}
+
+/* On a phone the example runs over three lines. */
+@media (max-width: 860px) {
+  textarea.short:global(.input) {
+    min-height: 106px;
+  }
 }
 
 .details :global(.chips) {

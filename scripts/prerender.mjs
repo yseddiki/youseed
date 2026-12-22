@@ -4,6 +4,7 @@
 // plus the pages for pros that only point to their country's page (`unlisted`, src/entry-server.tsx).
 // A French visitor's browser hydrates it (hydrateRoot); in another language the app renders the page itself.
 import fs from 'node:fs'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -19,7 +20,19 @@ globalThis.sessionStorage = storage
 const win = { location: new URL('https://youseed.eu/'), localStorage: storage, sessionStorage: storage, addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }), scrollTo() {} }
 globalThis.window = win
 
-const { render, unlisted } = await import(pathToFileURL(ssr).href)
+const { render, unlisted, requestLabels } = await import(pathToFileURL(ssr).href)
+
+// The functions run as they are, without a build: the names of the needs and of the form's questions are written for
+// them from src/data/ (labels.js, committed). The needs themselves are also in catalog.js: both must agree.
+const api = path.join(root, 'functions', 'packages', 'site', 'api')
+const labels = `// Written by \`npm run build\` (scripts/prerender.mjs) from src/data/sectors.ts and src/data/intake.ts. Do not edit.\nmodule.exports = ${JSON.stringify(requestLabels, null, 1)}\n`
+fs.writeFileSync(path.join(api, 'labels.js'), labels)
+const { SECTORS: catalog } = createRequire(import.meta.url)(path.join(api, 'catalog.js'))
+for (const slug of new Set([...Object.keys(catalog), ...Object.keys(requestLabels)])) {
+  const [a, b] = [catalog[slug]?.services, requestLabels[slug] && Object.keys(requestLabels[slug].services)]
+  if (String(a) !== String(b)) throw new Error(`${slug}: the needs differ between src/data/sectors.ts and catalog.js`)
+}
+
 const shell = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
 const sitemap = fs.readFileSync(path.join(root, 'public', 'sitemap.xml'), 'utf8')
 const paths = [...new Set([...sitemap.matchAll(/<loc>https:\/\/youseed\.eu([^<?]*)<\/loc>/g)].map((m) => m[1] || '/').concat(unlisted))]

@@ -5,6 +5,7 @@ import { dateLocale, type Quote, type ThreadMessage } from '../components/thread
 import { Photos } from '../components/common/Photos'
 import { COMMISSION_BP, COMMISSION_STEPS_BP, COMMISSION_SUCCESS_BP, VISIT_CENTS, PACKS, TEST_PACK, REGIONS, SECTORS, commissionLabel, countryOfRegion, euros, findSector, regionsOf } from '../data/sectors'
 import { ApiError, apiGet, apiPost, errorText, store } from '../lib/api'
+import { INTAKE, timingLabel } from '../data/intake'
 import { useI18n } from '../i18n/useI18n'
 import { useSeo } from '../lib/seo'
 import form from './FormPage.module.css'
@@ -52,6 +53,8 @@ interface MarketRequest {
   sector: string
   title: string
   description: string
+  services?: string[]
+  details?: Record<string, string>
   region: string
   postalCode: string
   timing: string
@@ -439,11 +442,10 @@ function Dashboard({ session, onExpired, paid }: { session: string; onExpired: (
                   <span className="muted">
                     {tr(REGIONS.find((x) => x.slug === r.region)?.name ?? { fr: r.region, nl: r.region, en: r.region })}
                     {r.postalCode ? ` — ${r.postalCode}` : ''}
-                    {r.timing ? ` · ${t.request.timings[r.timing as keyof typeof t.request.timings] ?? ''}` : ''}
-                    {r.budget ? ` · ${r.budget}` : ''}
                   </span>
                 </div>
                 {r.description && r.description !== r.title && <p className={styles.marketText}>{r.description}</p>}
+                <Facts request={r} />
                 {(r.photoCount ?? 0) > 0 && <p className="muted">{t.proArea.photoCount(r.photoCount ?? 0)}</p>}
                 <div className={styles.marketFoot}>
                   <span className="muted">
@@ -622,6 +624,36 @@ interface LeadCardProps {
   onVisit: () => void
 }
 
+/** What a price depends on: the needs ticked, the answers to the trade's questions, when, the budget. Same before and after taking the request. */
+function Facts({ request: r }: { request: Pick<MarketRequest, 'sector' | 'services' | 'details' | 'timing' | 'budget'> }) {
+  const { t, tr } = useI18n()
+  const needs = findSector(r.sector)?.services.filter((s) => r.services?.includes(s.key)) ?? []
+  const answers = Object.entries(r.details ?? {}).flatMap(([key, value]) => {
+    const question = INTAKE[r.sector]?.questions.find((q) => q.key === key)
+    const option = question?.options.find((o) => o.key === value)
+    return question && option ? [{ key, label: tr(question.label), value: tr(option.label) }] : []
+  })
+  const own = timingLabel(r.sector, r.timing)
+  const when = own ? tr(own) : (t.request.timings[r.timing as keyof typeof t.request.timings] ?? '')
+  const facts = [
+    ...(needs.length ? [{ key: '_needs', label: t.proArea.needs, value: needs.map((s) => tr(s.label)).join(', ') }] : []),
+    ...answers,
+    ...(when ? [{ key: '_when', label: t.request.timing, value: when }] : []),
+    ...(r.budget ? [{ key: '_budget', label: t.request.budget, value: r.budget }] : []),
+  ]
+  if (!facts.length) return null
+  return (
+    <dl className={styles.details} aria-label={t.proArea.details}>
+      {facts.map((f) => (
+        <div key={f.key}>
+          <dt>{f.label}</dt>
+          <dd>{f.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onSmartQuote, onPayCommission, loadPhoto, onVisit }: LeadCardProps) {
   const { t, tr, locale } = useI18n()
   const p = t.proArea
@@ -633,11 +665,6 @@ function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onSmart
 
   const thread = lead.thread
   const open = thread?.state === 'open'
-  const details = Object.entries(r.details ?? {}).flatMap(([key, value]) => {
-    const question = sector?.questions.find((q) => q.key === key)
-    const option = question?.options.find((o) => o.key === value)
-    return question && option ? [{ key, label: tr(question.label), value: tr(option.label) }] : []
-  })
   const labels: ThreadLabels = { mine: p.you, theirs: r.firstName || p.client, quote: p.quoteLabel, exclVat: p.exclVat, system: p.system, maskedHint: p.maskedHint, empty: p.noMessages }
 
   return (
@@ -660,16 +687,7 @@ function LeadCard({ lead, busy, canQuote, onDispute, onMessage, onQuote, onSmart
       {r.description !== r.title && <p className={styles.leadText}>{r.description}</p>}
       <Photos ids={r.photos ?? []} load={loadPhoto} labels={{ title: p.photosTitle, photo: p.photoN }} />
 
-      {details.length > 0 && (
-        <dl className={styles.details} aria-label={p.details}>
-          {details.map((d) => (
-            <div key={d.key}>
-              <dt>{d.label}</dt>
-              <dd>{d.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      <Facts request={r} />
 
       {r.source === 'tender' ? (
         <div className={styles.contact}>

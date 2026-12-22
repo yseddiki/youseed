@@ -43,7 +43,7 @@ export function LocalPros({ sector, region, heading = true }: { sector: string; 
         <>
           <p className={styles.figure}>
             <span className={styles.dot} aria-hidden="true" />
-            {s.localActive(data.active)}
+            {findSector(sector)?.remote ? s.localRemote(data.active) : s.localActive(data.active)}
           </p>
           {data.cards && data.cards.length > 0 ? (
             <ul className={styles.cards}>

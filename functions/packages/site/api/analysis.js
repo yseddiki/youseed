@@ -1,5 +1,5 @@
 const { ClientError, respond, str, clientIp, throttle, maskContacts, siteUrl } = require('./shared')
-const { SECTORS, REGIONS, COUNTRIES, countryOf } = require('./catalog')
+const { SECTORS, REGIONS, COUNTRIES, countryOf, serviceNames, answerRows } = require('./catalog')
 
 /**
  * The paid « analyse IA du prix » (Youssef, 6 December 2026): for ANALYSIS_CENTS, the client gets a written
@@ -78,8 +78,8 @@ function brief(request, quotes) {
     `Client type: ${request.requesterType || 'particulier'}`,
     `Timing: ${request.timing || 'unknown'}`,
     request.budget ? `Budget the client mentioned: ${maskContacts(String(request.budget)).text}` : '',
-    request.services && request.services.length ? `Services ticked: ${request.services.join(', ')}` : '',
-    request.details && Object.keys(request.details).length ? `Answers: ${Object.entries(request.details).map(([k, v]) => `${k}=${v}`).join(', ')}` : '',
+    request.services && request.services.length ? `Services ticked: ${serviceNames(request.sector, request.services, 'en').join(', ')}` : '',
+    request.details && Object.keys(request.details).length ? `Answers: ${answerRows(request.sector, request.details, 'en').map(([q, a]) => `${q}: ${a}`).join('; ')}` : '',
     `Description: ${maskContacts(String(request.description || '')).text.slice(0, 1500)}`,
     quotes.length ? `Prices received so far, excl. VAT: ${quotes.map((q) => `${(q / 100).toFixed(0)} EUR`).join(', ')}` : 'No price received yet.',
   ]

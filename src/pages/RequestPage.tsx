@@ -22,7 +22,8 @@ interface Form {
   postalCode: string
   timing: Timing | ''
   budget: string
-  requesterType: RequesterType
+  /** Empty until chosen: the trade then says who usually asks (see `who`). */
+  requesterType: RequesterType | ''
   name: string
   organisation: string
   email: string
@@ -31,6 +32,21 @@ interface Form {
 }
 
 const TOTAL = 3
+
+type IntakeModule = typeof import('../data/intake')
+
+/** What to ask for the trade, downloaded once the form is on screen. If it never comes, the form works without. */
+function useIntake(): IntakeModule | null {
+  const [intake, setIntake] = useState<IntakeModule | null>(null)
+  useEffect(() => {
+    let alive = true
+    import('../data/intake').then((mod) => alive && setIntake(mod)).catch(() => undefined)
+    return () => {
+      alive = false
+    }
+  }, [])
+  return intake
+}
 
 /** Name, e-mail and phone kept on this device after a request went out, to fill the next one (« Effacer » forgets them). */
 const CONTACT_KEY = 'youseed-contact'
@@ -83,7 +99,7 @@ export function RequestPage() {
       postalCode: '',
       timing: '',
       budget: '',
-      requesterType: REQUESTER_TYPES.includes(type as RequesterType) ? (type as RequesterType) : 'particulier',
+      requesterType: REQUESTER_TYPES.includes(type as RequesterType) ? (type as RequesterType) : '',
       name: '',
       organisation: '',
       email: '',
@@ -126,6 +142,15 @@ export function RequestPage() {
   // the needs, and « Continuer », come up to the first screen. « Changer » opens the full list again.
   const [pickTrade, setPickTrade] = useState(() => !findSector(params.get('s') ?? undefined))
   const sector = findSector(form.sector) ?? SECTORS[0]
+  const intake = useIntake()
+  // Only what matters for the needs ticked: four questions at most, none while nothing is ticked.
+  const questions = chosen && intake ? intake.questionsFor(sector.slug, form.services) : []
+  const guide = chosen ? intake?.INTAKE[sector.slug] : undefined
+  const budgetExample = chosen && intake ? intake.budgetExample(sector.slug, form.services) : null
+  // Office cleaning, catering, websites: a company asks, most of the time. The choice stays on the last step.
+  const who: RequesterType = form.requesterType || (chosen && sector.universe === 'entreprises' ? 'entreprise' : 'particulier')
+  /** Answers to questions still on screen: a need unticked takes its answers away. */
+  const answers = Object.fromEntries(questions.filter((q) => form.details[q.key]).map((q) => [q.key, form.details[q.key]]))
 
   useSeo({ title: t.seo.request.title, description: t.seo.request.description, path: '/demande' })
 
@@ -196,10 +221,12 @@ export function RequestPage() {
       track('error:need_choice')
       return setError(t.errors.need_choice)
     }
-    if (step === 1 && form.description.trim().length < 15 && !form.services.length && !Object.keys(form.details).length) {
+    if (step === 1 && form.description.trim().length < 15 && !form.services.length) {
       track('error:need_choice')
       return setError(t.errors.need_choice)
     }
+    // A lockout or a leak doesn't wait: « Au plus vite » is ticked in advance, one tap changes it.
+    if (step === 1 && !form.timing && form.services.some((s) => guide?.urgent?.includes(s))) set('timing', 'urgent')
     if (step < TOTAL) return setStep(step + 1)
     void submit(event.currentTarget as HTMLFormElement)
   }
@@ -209,7 +236,9 @@ export function RequestPage() {
     const text = form.description.trim()
     if (text.length >= 15) return text
     const needs = sector.services.filter((s) => form.services.includes(s.key)).map((s) => tr(s.label))
-    return `${t.request.autoPrefix} — ${tr(sector.name)}${needs.length ? ` : ${needs.join(', ')}` : ''}${text ? `. ${text}` : ''}`
+    // Also the title of the request, in the pros' list and in the subject of their e-mails: the need comes first.
+    const auto = needs.length ? `${needs.join(', ')} — ${tr(sector.short)}` : `${t.request.autoPrefix} — ${tr(sector.name)}`
+    return text ? `${auto}. ${text}` : auto
   }
 
   async function submit(element: HTMLFormElement) {
@@ -217,8 +246,8 @@ export function RequestPage() {
     setStatus('sending')
     track('submit')
     try {
-      const res = await apiPost<{ matched: number; t?: string; pay?: { token: string; cents: number; expressCents?: number; formal: boolean } }>('/requests', { ...form, description: describe(), locale, website: honeypot })
-      store.set(CONTACT_KEY, JSON.stringify({ requesterType: form.requesterType, name: form.name, organisation: form.organisation, email: form.email, phone: form.phone } satisfies Contact))
+      const res = await apiPost<{ matched: number; t?: string; pay?: { token: string; cents: number; expressCents?: number; formal: boolean } }>('/requests', { ...form, requesterType: who, details: answers, budget: budgetExample === null ? '' : form.budget, description: describe(), locale, website: honeypot })
+      store.set(CONTACT_KEY, JSON.stringify({ requesterType: who, name: form.name, organisation: form.organisation, email: form.email, phone: form.phone } satisfies Contact))
       track('sent')
       if (res.pay) setPay(res.pay)
       else if (res.t) {
@@ -292,8 +321,8 @@ export function RequestPage() {
             <h2>{t.request.doneTitle}</h2>
             {/* Reaching this screen means nothing was paid: the request is free for this client. */}
             <Planting
-              steps={form.requesterType === 'particulier' ? t.request.plant.steps : t.request.plant.stepsFormal}
-              free={form.requesterType === 'particulier' ? t.request.plant.free : t.request.plant.freeFormal}
+              steps={who === 'particulier' ? t.request.plant.steps : t.request.plant.stepsFormal}
+              free={who === 'particulier' ? t.request.plant.free : t.request.plant.freeFormal}
               label={t.request.plant.label}
             />
             <p className="lead">{matched > 0 ? t.request.doneMatched(matched) : t.request.doneWaiting}</p>
@@ -376,13 +405,13 @@ export function RequestPage() {
                   ))}
                 </div>
               </fieldset>
-              {sector.questions.length > 0 && (
+              {questions.length > 0 && (
                 <div className={styles.details}>
                   <div>
                     <p className="legend">{t.request.details}</p>
                     <p className="hint">{t.request.detailsHint}</p>
                   </div>
-                  {sector.questions.map((question) => (
+                  {questions.map((question) => (
                     <fieldset key={question.key}>
                       <legend className={styles.question}>{tr(question.label)}</legend>
                       <div className="chips">
@@ -402,7 +431,7 @@ export function RequestPage() {
                   {t.request.description} <small>({t.common.optional})</small>
                 </span>
                 <textarea className={`input ${styles.short}`} maxLength={3000} value={form.description} placeholder={tr(sector.example)} onChange={(e) => set('description', e.target.value)} />
-                <small>{t.request.descriptionHint}</small>
+                <small>{guide ? tr(guide.tell) : t.request.descriptionHint}</small>
               </label>
               </>
               )}
@@ -411,6 +440,8 @@ export function RequestPage() {
 
           {step === 2 && (
             <>
+              {/* Remote work is matched in the client's country: no position, no postal code to give. */}
+              {!sector.remote && (
               <div>
                 <button type="button" className="btn btn-ghost" disabled={where === 'busy'} onClick={fillFromPosition}>
                   {where === 'busy' ? t.request.locating : t.request.locate}
@@ -421,6 +452,7 @@ export function RequestPage() {
                   </p>
                 )}
               </div>
+              )}
               <CountrySelect
                 value={country}
                 onChange={(next) => {
@@ -430,12 +462,14 @@ export function RequestPage() {
                 }}
               />
               <div className={styles.row}>
+                {!sector.remote && (
                 <label className="field">
                   <span>
                     {t.request.postalCode} <small>({t.common.optional})</small>
                   </span>
                   <input className="input" maxLength={10} autoComplete="postal-code" inputMode={country === 'be' || country === 'fr' ? 'numeric' : undefined} value={form.postalCode} onChange={(e) => setPostal(e.target.value)} />
                 </label>
+                )}
                 <label className="field">
                   <span>{t.request.region}</span>
                   <select className="input" name="region" required value={form.region} onChange={(e) => set('region', e.target.value)}>
@@ -452,22 +486,24 @@ export function RequestPage() {
               </div>
               {form.region && <LocalPros sector={sector.slug} region={form.region} heading={false} />}
               <fieldset>
-                <legend className="legend">{t.request.timing}</legend>
+                <legend className="legend">{guide?.timing?.legend ? tr(guide.timing.legend) : t.request.timing}</legend>
                 <div className="chips">
                   {TIMINGS.map((key) => (
                     <label key={key} className="chip">
                       <input type="radio" name="timing" required checked={form.timing === key} onChange={() => set('timing', key)} />
-                      {t.request.timings[key]}
+                      {guide?.timing?.labels[key] ? tr(guide.timing.labels[key]) : t.request.timings[key]}
                     </label>
                   ))}
                 </div>
               </fieldset>
+              {budgetExample !== null && (
               <label className="field">
                 <span>
                   {t.request.budget} <small>({t.common.optional})</small>
                 </span>
-                <input className="input" maxLength={60} value={form.budget} placeholder={t.request.budgetPlaceholder} onChange={(e) => set('budget', e.target.value)} />
+                <input className="input" maxLength={60} value={form.budget} placeholder={t.request.budgetPlaceholder(euros(budgetExample * 100, locale))} onChange={(e) => set('budget', e.target.value)} />
               </label>
+              )}
             </>
           )}
 
@@ -486,7 +522,7 @@ export function RequestPage() {
                 <div className="chips">
                   {REQUESTER_TYPES.map((key) => (
                     <label key={key} className="chip">
-                      <input type="radio" name="requesterType" checked={form.requesterType === key} onChange={() => set('requesterType', key)} />
+                      <input type="radio" name="requesterType" checked={who === key} onChange={() => set('requesterType', key)} />
                       {t.request.requesterTypes[key]}
                     </label>
                   ))}
@@ -497,7 +533,7 @@ export function RequestPage() {
                   <span>{t.request.name}</span>
                   <input className="input" name="name" required maxLength={120} autoComplete="name" value={form.name} onChange={(e) => set('name', e.target.value)} />
                 </label>
-                {form.requesterType !== 'particulier' && (
+                {who !== 'particulier' && (
                   <label className="field">
                     <span>{t.request.organisation}</span>
                     <input className="input" maxLength={160} autoComplete="organization" value={form.organisation} onChange={(e) => set('organisation', e.target.value)} />
