@@ -99,7 +99,9 @@ function SectorView({ sector, region }: { sector: Sector; region?: (typeof REGIO
     title: region ? t.seo.sectorIn(tr(sector.short), zone) : t.seo.sector(tr(sector.short)),
     description: region ? t.sectorPage.regionDescription(tr(sector.short), zone) : tr(sector.pitch),
     path,
-    market: region?.country === 'fr' ? 'fr' : 'be',
+    // A page about France: French for France, the other two without a country (fr-BE elsewhere by default).
+    canonical: region?.country === 'fr' ? localizedPath(path, locale) : undefined,
+    alternates: region?.country === 'fr' ? [{ hreflang: 'fr-FR', path }, { hreflang: 'nl', path: `/nl${path}` }, { hreflang: 'en', path: `/en${path}` }, { hreflang: 'x-default', path }] : undefined,
     jsonLd: [service, breadcrumb, ...(content ? [faqJsonLd(faq)] : [])],
   })
 

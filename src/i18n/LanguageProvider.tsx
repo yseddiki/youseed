@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { LOCALES, localeOfPath, localizedPath, type Locale } from './types'
 import { getDictionary, loadDictionary, type Dictionary } from './dictionary'
 import { LanguageContext, type LanguageContextValue } from './context'
-import { EXTRA_LOADERS, isExtraLang, type ExtraLang, type ProPages } from './extra/types'
+import { countryPageLang, getExtra, isExtraLang, loadExtra, type ExtraLang, type ProPages } from './extra/types'
 
 const STORAGE_KEY = 'youseed-locale'
 const URL_PARAM = 'lang'
@@ -71,17 +71,30 @@ export function detectLocale(): { lang: Lang; chosen: boolean } {
   return { lang: DEFAULT_LOCALE, chosen: false }
 }
 
+function asLang(value: string | null): Lang | null {
+  return isLocale(value) || isExtraLang(value) ? value : null
+}
+
+/** The language the first page is drawn in: a country's page (/pros/de) reads in that country's, unless the visitor chose. */
+export function firstLang(): Lang {
+  const { lang, chosen } = detectLocale()
+  return (!chosen && asLang(countryPageLang(window.location.pathname))) || lang
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [detected] = useState(detectLocale)
   const [own, setLang] = useState<Lang>(detected.lang)
   const [chosen, setChosen] = useState(detected.chosen)
   // The language of the country a page is written for (/pros/de/…), while that page is open.
-  const [pageLang, setPageLang] = useState<Lang | null>(null)
+  const [pageLang, setPageLang] = useState<Lang | null>(() => asLang(countryPageLang(window.location.pathname)))
   const lang: Lang = !chosen && pageLang ? pageLang : own
-  const suggestLang = useCallback((next: string | null) => setPageLang(next && (isLocale(next) || isExtraLang(next)) ? next : null), [])
+  const suggestLang = useCallback((next: string | null) => setPageLang(asLang(next)), [])
   // An extra language rides on the English site: its own pages replace the English ones once loaded.
   const locale: Locale = isLocale(lang) ? lang : 'en'
-  const [extra, setExtra] = useState<{ lang: ExtraLang; pages: ProPages } | null>(null)
+  const [extra, setExtra] = useState<{ lang: ExtraLang; pages: ProPages } | null>(() => {
+    const pages = isExtraLang(lang) ? getExtra(lang) : null
+    return pages && isExtraLang(lang) ? { lang, pages } : null
+  })
   // Dutch and English are downloaded on demand (src/main.tsx waits for the first one before drawing the page).
   const [, setLoaded] = useState<Dictionary | null>(null)
   const ready = getDictionary(locale)
@@ -104,8 +117,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isExtraLang(lang)) return
     let cancelled = false
-    EXTRA_LOADERS[lang]()
-      .then((mod) => !cancelled && setExtra({ lang, pages: mod.default }))
+    loadExtra(lang)
+      .then((pages) => !cancelled && setExtra((now) => (now?.pages === pages ? now : { lang, pages })))
       .catch(() => {
         // The page simply stays in English.
       })

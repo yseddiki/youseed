@@ -247,6 +247,14 @@ async function ingestOne(db, item) {
  * when set, stays a hard ceiling.
  */
 const MONTHLY_BUDGET_DEFAULT = 42500
+/**
+ * Who is written to first (Youssef, 22 December 2026): the trades clients look for and where pros are missing, in
+ * Brussels, then in the rest of Belgium. Pros only. It changes the order inside the day's cap, never the cap; what is
+ * left of the day goes to everyone else, country by country.
+ */
+const PRIORITY_TRADES = [['plomberie', 'chauffagiste'], ['electricite', 'demenagement']]
+const BELGIAN_REGIONS = Object.keys(REGIONS).filter((r) => REGIONS[r].country === 'be')
+const PRIORITY_CELLS = [['bruxelles'], BELGIAN_REGIONS.filter((r) => r !== 'bruxelles')].flatMap((regions) => PRIORITY_TRADES.map((sectors) => ({ sectors, regions })))
 /** One call stops sending after this long, well inside the function's 30 s limit; the GitHub Action calls again. */
 const RUN_BUDGET_MS = 20000
 function daysLeftInMonth(now = new Date()) {
@@ -278,20 +286,28 @@ async function sendDue(db) {
   const budget = Math.max(0, cap - sentToday)
   if (!budget) return respond(200, { ok: true, sent: 0, more: false, skipped: 'daily_cap' })
 
-  // The day's budget is shared between countries, and inside a country between pros and clients, one e-mail each
+  const dueNow = { status: { $in: ['queued', 'contacted'] }, nextSendAt: { $lte: new Date() } }
+  const due = []
+  for (const { sectors, regions } of PRIORITY_CELLS) {
+    if (due.length >= budget) break
+    due.push(...(await prospects.find({ ...dueNow, audience: { $ne: 'client' }, sector: { $in: sectors }, region: { $in: regions } }).sort({ nextSendAt: 1 }).limit(budget - due.length).toArray()))
+  }
+  const first = new Set(due.map((p) => String(p._id)))
+
+  // The rest of the day's budget is shared between countries, and inside a country between pros and clients, one e-mail each
   // in turn (oldest first inside a turn): otherwise the longest queue takes every send and the others never start.
   const waiting = await prospects
-    .find({ status: { $in: ['queued', 'contacted'] }, nextSendAt: { $lte: new Date() } })
+    .find(dueNow)
     .sort({ nextSendAt: 1 })
     .limit(5000)
     .toArray()
   const queues = new Map()
   for (const p of waiting) {
+    if (first.has(String(p._id))) continue
     const turn = `${p.country || countryOf(p.region) || DEFAULT_COUNTRY}|${p.audience === 'client' ? 'client' : 'pro'}`
     if (!queues.has(turn)) queues.set(turn, [])
     queues.get(turn).push(p)
   }
-  const due = []
   while (due.length < budget && queues.size) {
     for (const [turn, queue] of queues) {
       if (due.length >= budget) break
@@ -315,6 +331,7 @@ async function sendDue(db) {
   }
 
   let sent = 0
+  let sentFirst = 0
   let stopped = false
   const errors = []
   for (const p of due) {
@@ -351,13 +368,14 @@ async function sendDue(db) {
         await mail.prospectOutreach(p, { step: p.step, demand: found.month, waiting: found.waiting })
       }
       sent += 1
+      if (first.has(String(p._id))) sentFirst += 1
     } catch (err) {
       console.error('prospect e-mail failed', p.email, err && err.message)
       errors.push(p.email)
       await prospects.updateOne({ _id: p._id }, { $set: { status: 'error', lastError: String((err && err.message) || err).slice(0, 300) } })
     }
   }
-  return respond(200, { ok: true, sent, errors: errors.length, more: stopped })
+  return respond(200, { ok: true, sent, priority: sentFirst, errors: errors.length, more: stopped })
 }
 
 /** POST /unsubscribe { t } — public, one click, never fails visibly. */
