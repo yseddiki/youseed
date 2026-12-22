@@ -145,8 +145,8 @@ function script({ sector, region, registered, express, postalCodes, tender }) {
         : `« Goedendag, u spreekt met YouSeed. We sturen de overheidsopdrachten voor ${trade} door aan vakmensen in hun regio, en er staat er nu een open in ${where}. Schrijf u in op youseed.eu/pros: gratis, zonder abonnement, en uw eerste twee aanvragen zijn gratis. U krijgt dan deze opdracht met de link naar het officiële dossier, en de volgende in uw regio. We sturen ze naar maximaal drie vakmensen. »`
     }
     return registered
-      ? `« Bonjour, ici YouSeed. Un marché public en ${trade} à ${where} vous attend dans votre espace pro sur youseed.eu, avec le lien vers le dossier officiel. Regardez-le avant la date limite. »`
-      : `« Bonjour, ici YouSeed. Nous transmettons les marchés publics en ${trade} aux pros de leur région, et il y en a un ouvert en ce moment à ${where}. Inscrivez-vous sur youseed.eu/pros : c’est gratuit, sans abonnement, et vos deux premières demandes sont offertes. Vous recevez alors ce marché avec le lien vers le dossier officiel, puis les suivants dans votre zone. Nous l’envoyons à trois pros au plus. »`
+      ? `« Bonjour, ici YouSeed. Un marché public en ${trade} dans votre région, ${where}, vous attend dans votre espace pro sur youseed.eu, avec le lien vers le dossier officiel. Regardez-le avant la date limite. »`
+      : `« Bonjour, ici YouSeed. Nous transmettons les marchés publics en ${trade} aux pros de leur région, et il y en a un ouvert en ce moment dans votre région, ${where}. Inscrivez-vous sur youseed.eu/pros : c’est gratuit, sans abonnement, et vos deux premières demandes sont offertes. Vous recevez alors ce marché avec le lien vers le dossier officiel, puis les suivants dans votre zone. Nous l’envoyons à trois pros au plus. »`
   }
   if (nl) {
     return registered
@@ -154,8 +154,8 @@ function script({ sector, region, registered, express, postalCodes, tender }) {
       : `« Goedendag, u spreekt met YouSeed. We hebben een klant die een vakman zoekt voor ${trade} in ${where}. Schrijf u in op youseed.eu/pros: gratis, zonder abonnement, en uw eerste twee aanvragen zijn gratis. De aanvraag staat dan in uw pro-ruimte en u stuurt de klant uw prijs. De klant vergelijkt tot ${pool} vakmensen. » (Ses coordonnées, jamais au téléphone : elles ne s’affichent qu’après l’inscription, un devis accepté et la commission réglée.)`
   }
   return registered
-    ? `« Bonjour, ici YouSeed. Un client cherche un pro en ${trade} à ${where}. La demande vous attend dans votre espace pro sur youseed.eu et dans l’e-mail « nouvelle demande » qu’on vous a envoyé. Prenez-la, posez vos questions au client dans la conversation et envoyez votre devis sur YouSeed. Le client compare jusqu’à ${pool} pros. Ses coordonnées s’affichent quand il accepte votre devis et que la commission est réglée. »`
-    : `« Bonjour, ici YouSeed. Nous avons un client qui cherche un pro en ${trade} à ${where}. Inscrivez-vous sur youseed.eu/pros : c’est gratuit, sans abonnement, et vos deux premières demandes sont offertes. La demande vous attend alors dans votre espace pro et vous lui envoyez votre prix. Le client compare jusqu’à ${pool} pros. » Ses coordonnées, jamais au téléphone : elles ne s’affichent qu’après l’inscription, un devis accepté et la commission réglée.`
+    ? `« Bonjour, ici YouSeed. Un client cherche un pro en ${trade} dans votre région, ${where}. La demande vous attend dans votre espace pro sur youseed.eu et dans l’e-mail « nouvelle demande » qu’on vous a envoyé. Prenez-la, posez vos questions au client dans la conversation et envoyez votre devis sur YouSeed. Le client compare jusqu’à ${pool} pros. Ses coordonnées s’affichent quand il accepte votre devis et que la commission est réglée. »`
+    : `« Bonjour, ici YouSeed. Nous avons un client qui cherche un pro en ${trade} dans votre région, ${where}. Inscrivez-vous sur youseed.eu/pros : c’est gratuit, sans abonnement, et vos deux premières demandes sont offertes. La demande vous attend alors dans votre espace pro et vous lui envoyez votre prix. Le client compare jusqu’à ${pool} pros. » Ses coordonnées, jamais au téléphone : elles ne s’affichent qu’après l’inscription, un devis accepté et la commission réglée.`
 }
 
 async function blocked(db, p) {
@@ -362,8 +362,24 @@ async function digest(db) {
 }
 
 /**
+ * The number behind the « Appeler » button, with its country code when we are sure of it, so that it dials from
+ * anywhere. A Belgian mobile keeps the shape `dialable` gave it, even for a company of a neighbouring country.
+ */
+function telNumber(phone, country) {
+  const typed = String(phone || '').trim()
+  const digits = typed.replace(/\(0\)/g, '').replace(/\D/g, '')
+  if (!digits) return ''
+  if (/^\(?\+/.test(typed)) return `+${digits}`
+  if (digits.startsWith('00')) return `+${digits.slice(2)}`
+  if (digits.startsWith('0') && (country === 'be' || /^04\d\d \d\d \d\d \d\d$/.test(typed))) return `+32${digits.slice(1)}`
+  if (country === 'fr' && /^0\d{9}$/.test(digits)) return `+33${digits.slice(1)}`
+  if (country === 'lu' && !digits.startsWith('0')) return `+352${digits}`
+  return digits
+}
+
+/**
  * GET /admin/calls/sheet — the companies of the call sheet as they stand now, for the dashboard: the same order, the
- * same WhatsApp link as the e-mail. Reads only: nothing is sent.
+ * same WhatsApp link and the same words to say on the phone as the e-mail. Reads only: nothing is sent.
  */
 async function contacts(db) {
   const { first, spare } = await build(db)
@@ -379,8 +395,12 @@ async function contacts(db) {
     lang: c.zone.lang,
     whatsapp: c.whatsapp ? whatsappLink(c) : '',
     text: c.whatsapp ? whatsappText(c) : '',
+    tel: telNumber(c.phone, countryOf(c.zone.region)),
+    // What to say on the phone, and the oldest request of the zone: the first one a new pro is given.
+    script: c.zone.scripts[c.kind === 'pro' ? 'pro' : 'prospect'],
+    request: (({ title, buyer, deadline, tender }) => ({ title, buyer, deadline, tender }))(c.zone.requests[0]),
   })
   return respond(200, { ok: true, contacts: [...first, ...spare].map(row) })
 }
 
-module.exports = { openRequests, contacts, build, notice, digest, script, dialable, sameTender, whatsappText, whatsappLink, whatsappNumber }
+module.exports = { openRequests, contacts, build, notice, digest, script, dialable, sameTender, whatsappText, whatsappLink, whatsappNumber, telNumber }

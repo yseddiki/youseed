@@ -900,6 +900,64 @@ button.tile:hover {
   margin-top: 0;
 }
 
+/* Who to contact: one card per company, buttons sized for a thumb. */
+.contacts {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contacts > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 20px;
+  align-items: center;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.contacts p {
+  margin: 0;
+}
+
+.contacts > li > div:last-of-type {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  text-align: center;
+}
+
+.contacts :global(.btn) {
+  min-height: 48px;
+  white-space: nowrap;
+}
+
+.contacts details {
+  grid-column: 1 / -1;
+}
+
+.contacts summary {
+  padding: 10px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.contacts details p {
+  max-width: 68ch;
+  padding: 14px 16px;
+  background: var(--air);
+  border-radius: var(--radius-field);
+  white-space: pre-line;
+}
+
+@media (max-width: 700px) {
+  .contacts > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* What waits for a pro: clients and public tenders side by side, never one total. */
 .waiting {
   display: grid;
