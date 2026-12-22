@@ -1,5 +1,5 @@
 const sgMail = require('@sendgrid/mail')
-const { SECTORS, REGIONS, COMMISSION_BP, COMMISSION_SUCCESS_BP, OUTREACH_LANG, PROSPECTING } = require('./catalog')
+const { SECTORS, REGIONS, COMMISSION_BP, COMMISSION_SUCCESS_BP, OUTREACH_LANG, PROSPECTING, serviceNames, answerRows, timingName, photoTip } = require('./catalog')
 const { siteUrl, maskContacts } = require('./shared')
 const { getDb } = require('./db')
 
@@ -100,8 +100,10 @@ async function send({ to, subject, text, html, replyTo, headers, category, fromE
  * the unsubscribe page (src/i18n/extra); every other page falls back to English.
  */
 function pageUrl(path, locale) {
-  const url = siteUrl(path)
-  return ['fr', 'nl', 'en', ...Object.values(OUTREACH_LANG)].includes(locale) ? `${url}${url.includes('?') ? '&' : '?'}lang=${locale}` : url
+  // `?lang=` goes before the anchor, or the browser reads it as part of the anchor.
+  const [url, hash] = siteUrl(path).split('#')
+  const lang = ['fr', 'nl', 'en', ...Object.values(OUTREACH_LANG)].includes(locale) ? `${url.includes('?') ? '&' : '?'}lang=${locale}` : ''
+  return `${url}${lang}${hash ? `#${hash}` : ''}`
 }
 
 // ── Branded layout ──────────────────────────────────────────────────────────
@@ -324,9 +326,11 @@ function requestRows(r, locale) {
   const l = L[locale]
   const rows = [
     [l.sector, sectorName(r.sector, locale)],
-    [l.services, (r.services || []).join(', ')],
+    [l.services, serviceNames(r.sector, r.services, locale).join(', ')],
+    // The client's answers to the trade's questions: what the price depends on.
+    ...answerRows(r.sector, r.details, locale),
     [l.region, `${regionName(r.region, locale)}${r.postalCode ? ` — ${r.postalCode}` : ''}`],
-    [l.timing, r.timing ? l.timings[r.timing] : ''],
+    [l.timing, r.timing ? timingName(r.sector, r.timing, locale) || l.timings[r.timing] : ''],
     [l.budget, r.budget],
     [l.type, r.requesterType ? l.types[r.requesterType] : ''],
   ]
@@ -378,6 +382,7 @@ function requesterUpdate(request, partners, { first }) {
       keep: 'Garde cet e-mail : ce lien est ta clé pour suivre ta demande.',
       recap: 'Ta demande',
       free: 'Gratuit pour toi',
+      photo: (what) => `Quelques photos aident un pro à donner son prix sans se déplacer. À montrer : ${what} Tu les ajoutes sur ta page.`,
       steps: (n) => ['Ta graine est plantée.', 'Ta demande part vers les pros de ce métier dans ta région.', `Jusqu’à ${n} pros te répondent sur ta page privée.`],
     },
     nl: {
@@ -391,6 +396,7 @@ function requesterUpdate(request, partners, { first }) {
       keep: 'Bewaar deze e-mail: deze link is je sleutel om je aanvraag te volgen.',
       recap: 'Je aanvraag',
       free: 'Gratis voor jou',
+      photo: (what) => `Met enkele foto’s kan een vakman een prijs geven zonder langs te komen. Wat je best toont: ${what} Je voegt ze toe op je pagina.`,
       steps: (n) => ['Je zaadje is geplant.', 'Je aanvraag gaat naar de vakmensen van dit vak in je regio.', `Tot ${n} vakmensen antwoorden je op je privépagina.`],
     },
     frPro: {
@@ -404,6 +410,7 @@ function requesterUpdate(request, partners, { first }) {
       keep: 'Gardez cet e-mail : ce lien est votre clé pour suivre votre demande.',
       recap: 'Votre demande',
       free: 'Gratuit pour vous',
+      photo: (what) => `Quelques photos aident un pro à donner son prix sans se déplacer. À montrer : ${what} Vous les ajoutez sur votre page.`,
       steps: (n) => ['Votre graine est plantée.', 'Votre demande part vers les pros de ce métier dans votre région.', `Jusqu’à ${n} pros vous répondent sur votre page privée.`],
     },
     nlPro: {
@@ -417,6 +424,7 @@ function requesterUpdate(request, partners, { first }) {
       keep: 'Bewaar deze e-mail: deze link is uw sleutel om uw aanvraag te volgen.',
       recap: 'Uw aanvraag',
       free: 'Gratis voor u',
+      photo: (what) => `Met enkele foto’s kan een vakman een prijs geven zonder langs te komen. Wat u best toont: ${what} U voegt ze toe op uw pagina.`,
       steps: (n) => ['Uw zaadje is geplant.', 'Uw aanvraag gaat naar de vakmensen van dit vak in uw regio.', `Tot ${n} vakmensen antwoorden u op uw privépagina.`],
     },
     en: {
@@ -430,6 +438,7 @@ function requesterUpdate(request, partners, { first }) {
       keep: 'Keep this email: the link is your key to follow your request.',
       recap: 'Your request',
       free: 'Free for you',
+      photo: (what) => `A few photos help a pro give a price without coming over. What to show: ${what} You add them on your page.`,
       steps: (n) => ['Your seed is planted.', 'Your request goes to the pros of this trade in your area.', `Up to ${n} pros reply on your private page.`],
     },
   }[voice(request)]
@@ -448,7 +457,9 @@ function requesterUpdate(request, partners, { first }) {
     : ''
   // « Jusqu'à » three pros, ten with the plante express (matching.poolOf).
   const pool = { fr: request.express ? 'dix' : 'trois', nl: request.express ? 'tien' : 'drie', en: request.express ? 'ten' : 'three' }[['nl', 'en'].includes(locale) ? locale : 'fr']
-  const blocks = partners.length ? [T.found, list, tip] : [T.none, { steps: T.steps(pool) }]
+  // The one thing that brings a price sooner than a longer form: the right photos for this trade.
+  const photos = first ? photoTip(request.sector, ['nl', 'en'].includes(locale) ? locale : 'fr') : null
+  const blocks = partners.length ? [T.found, list, tip] : [T.none, { steps: T.steps(pool) }, ...(photos ? [T.photo(photos)] : [])]
   blocks.push({ button: [T.cta, clientPage(request)] }, { small: `${confirm ? `${confirm}\n` : ''}${T.keep}\n${T.recap} : ${request.description}` })
   const free = !request.feeCents && !request.feePaidAt
   const { html, text } = compose({ title: T.title, blocks, hero: art('seme', locale), tag: first && free ? T.free : '' })

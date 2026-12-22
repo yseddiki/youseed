@@ -4,6 +4,7 @@ import { Composer, Messages, QuoteCard, type ThreadLabels } from '../components/
 import { formatWhen, type Quote, type ThreadMessage } from '../components/thread/types'
 import { SeedSearch } from '../components/client/SeedSearch'
 import { Photos } from '../components/common/Photos'
+import { INTAKE } from '../data/intake'
 import { REGIONS, euros, findSector } from '../data/sectors'
 import { ApiError, apiGet, apiPost, errorText } from '../lib/api'
 import { forgetClient, recallClient, rememberClient } from '../lib/clientKey'
@@ -176,6 +177,7 @@ export function ClientPage() {
   // Prices still on the table (not declined, conversation not closed), cheapest first.
   const priced = pros.filter((p) => p.thread.quote && p.thread.quote.status !== 'declined' && p.thread.state !== 'closed').sort((x, y) => x.thread.quote!.amountCents - y.thread.quote!.amountCents)
   const sector = findSector(request.sector)
+  const tip = INTAKE[request.sector]?.photo
   const region = REGIONS.find((r) => r.slug === request.region)
 
   return (
@@ -200,7 +202,7 @@ export function ClientPage() {
             load={async (id) => (await apiGet<{ data: string }>('/client/photo', { t: token, id })).data}
             onAdd={request.decided ? undefined : async (data) => void (await post('/client/photo', { data }))}
             onRemove={request.decided ? undefined : async (id) => void (await post('/client/photo/remove', { id }))}
-            labels={{ title: c.photosTitle, hint: request.decided ? undefined : c.photosHint, add: c.photosAdd, remove: c.photosRemove, photo: c.photoN, failed: c.photosFailed }}
+            labels={{ title: c.photosTitle, hint: request.decided ? undefined : [c.photosHint, tip ? `${c.photosShow} ${tr(tip)}` : ''].filter(Boolean).join(' '), add: c.photosAdd, remove: c.photosRemove, photo: c.photoN, failed: c.photosFailed }}
           />
         )}
       </section>

@@ -1,4 +1,4 @@
-const { SECTORS, REGIONS, MAX_PROS_PER_REQUEST, REMATCH_WINDOW_DAYS, DEFAULT_COUNTRY, leadPrice, countryOf, commissionOf, COMMISSION_SUCCESS_BP, SUCCESS_IDLE_MAX } = require('./catalog')
+const { SECTORS, REGIONS, MAX_PROS_PER_REQUEST, REMATCH_WINDOW_DAYS, DEFAULT_COUNTRY, leadPrice, countryOf, commissionOf, COMMISSION_SUCCESS_BP, SUCCESS_IDLE_MAX, serviceNames, answerRows } = require('./catalog')
 const mail = require('./mail')
 const calls = require('./calls')
 const { notBlockedFilter } = require('./threads')
@@ -257,7 +257,11 @@ function ownerLeadNotice(request, pros, { called = [], hours, price, recruits = 
     .filter((p) => p.phone && !called.includes(p.company))
     .sort((a, b) => Number((b.regions || []).includes(request.region)) - Number((a.regions || []).includes(request.region)))
     .slice(0, 10)
-  const need = maskContacts(String(request.description || '')).text.replace(/\s+/g, ' ').trim()
+  const typed = maskContacts(String(request.description || '')).text.replace(/\s+/g, ' ').trim()
+  // Nothing typed: the form wrote the needs as the description already.
+  const named = typed.startsWith(serviceNames(request.sector, request.services, request.locale || 'fr').join(', '))
+  const answers = answerRows(request.sector, request.details, 'fr').map(([q, a]) => `${q} : ${a}`)
+  const need = [typed, [...(named ? [] : [serviceNames(request.sector, request.services, 'fr').join(', ')]), ...answers].join(' ; ')].filter(Boolean).join(' — ')
   const short = need.length > 400 ? `${need.slice(0, 399)}…` : need
   const euros = (price / 100).toFixed(2).replace('.', ',')
   const n = toCall.length + recruits.length
@@ -377,6 +381,9 @@ async function market(db, partner) {
     sector: r.sector,
     title: r.title,
     description: maskContacts(r.description || '').text,
+    // The needs ticked and the answers to the trade's questions: what a pro prices on, read before paying.
+    services: r.services || [],
+    details: r.details || {},
     // How many photos the client added: the pictures themselves come once the pro holds the request.
     photoCount: Array.isArray(r.photoIds) ? r.photoIds.length : 0,
     region: r.region,

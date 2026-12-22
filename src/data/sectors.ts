@@ -16,12 +16,6 @@ export interface Sector {
   services: { key: string; label: Localized }[]
   example: Localized
   pitch: Localized
-  /**
-   * Optional qualifying questions. The pro never gets the client's phone or
-   * e-mail before a quote is accepted, so the form asks what a first call would.
-   * Keys are canonical: keep in sync with `questions` in catalog.js.
-   */
-  questions: Question[]
   /** Typical project value, shown to reassure pros (euros). Localized when it carries a unit (« / heure »). */
   ticket: Translatable
   /** Price of one qualified contact for the pro, in cents (HTVA). */
@@ -52,6 +46,7 @@ export const YEAR_END_DRINK = { sector: 'traiteur', service: 'evenement' } as co
 export type Universe = 'maison' | 'quotidien' | 'entreprises'
 export const UNIVERSES: Universe[] = ['maison', 'quotidien', 'entreprises']
 
+/** One qualifying question of the request form; each trade's list is in src/data/intake.ts. */
 export interface Question {
   key: string
   label: Localized
@@ -85,57 +80,6 @@ export const SECTORS: Sector[] = [
       nl: 'Lucht-water, lucht-lucht, geothermie: gecertificeerde installateurs in je buurt die de premies van je regio kennen.',
       en: 'Air-to-water, air-to-air, geothermal: certified installers near you who know your region’s grants.',
     },
-    questions: [
-      {
-        key: 'batiment',
-        label: { fr: 'Type de bâtiment', nl: 'Type gebouw', en: 'Building type' },
-        options: [
-          { key: 'maison-4f', label: { fr: 'Maison 4 façades', nl: 'Open bebouwing', en: 'Detached house' } },
-          { key: 'maison-23f', label: { fr: 'Maison 2 ou 3 façades', nl: 'Rijwoning of halfopen bebouwing', en: 'Terraced or semi-detached house' } },
-          { key: 'appartement', label: { fr: 'Appartement', nl: 'Appartement', en: 'Flat' } },
-          { key: 'pro', label: { fr: 'Bâtiment professionnel', nl: 'Bedrijfsgebouw', en: 'Commercial building' } },
-        ],
-      },
-      {
-        key: 'surface',
-        label: { fr: 'Surface à chauffer', nl: 'Te verwarmen oppervlakte', en: 'Area to heat' },
-        options: [
-          { key: 'lt100', label: { fr: 'Moins de 100 m²', nl: 'Minder dan 100 m²', en: 'Under 100 m²' } },
-          { key: '100-150', label: { fr: '100 à 150 m²', nl: '100 tot 150 m²', en: '100 to 150 m²' } },
-          { key: '150-250', label: { fr: '150 à 250 m²', nl: '150 tot 250 m²', en: '150 to 250 m²' } },
-          { key: 'gt250', label: { fr: 'Plus de 250 m²', nl: 'Meer dan 250 m²', en: 'Over 250 m²' } },
-        ],
-      },
-      {
-        key: 'chauffage',
-        label: { fr: 'Chauffage actuel', nl: 'Huidige verwarming', en: 'Current heating' },
-        options: [
-          { key: 'mazout', label: { fr: 'Mazout', nl: 'Stookolie', en: 'Oil' } },
-          { key: 'gaz', label: { fr: 'Gaz', nl: 'Gas', en: 'Gas' } },
-          { key: 'electrique', label: { fr: 'Électrique', nl: 'Elektrisch', en: 'Electric' } },
-          { key: 'autre', label: { fr: 'Autre ou aucun', nl: 'Andere of geen', en: 'Other or none' } },
-        ],
-      },
-      {
-        key: 'emetteurs',
-        label: { fr: 'Diffusion de la chaleur', nl: 'Warmteafgifte', en: 'Heat distribution' },
-        options: [
-          { key: 'radiateurs', label: { fr: 'Radiateurs', nl: 'Radiatoren', en: 'Radiators' } },
-          { key: 'sol', label: { fr: 'Chauffage par le sol', nl: 'Vloerverwarming', en: 'Underfloor heating' } },
-          { key: 'mixte', label: { fr: 'Les deux', nl: 'Beide', en: 'Both' } },
-          { key: 'inconnu', label: { fr: 'Je ne sais pas', nl: 'Weet ik niet', en: 'Not sure' } },
-        ],
-      },
-      {
-        key: 'statut',
-        label: { fr: 'Le bien', nl: 'Het pand', en: 'The property' },
-        options: [
-          { key: 'proprietaire', label: { fr: 'J’en suis propriétaire', nl: 'Ik ben eigenaar', en: 'I own it' } },
-          { key: 'locataire', label: { fr: 'J’en suis locataire', nl: 'Ik ben huurder', en: 'I rent it' } },
-          { key: 'gestionnaire', label: { fr: 'Je le gère (syndic, gestionnaire)', nl: 'Ik beheer het (syndicus, beheerder)', en: 'I manage it (property manager)' } },
-        ],
-      },
-    ],
     ticket: { fr: '8\u00a0000 – 18\u00a0000\u00a0€', nl: '8.000 – 18.000\u00a0€', en: '€8,000 – 18,000' },
     leadPriceCents: 3500,
   },
@@ -164,58 +108,6 @@ export const SECTORS: Sector[] = [
       nl: 'Voor je woning, bedrijfsparking of mede-eigendom: erkende elektriciens die plaatsen, aansluiten en de terugbetaling regelen.',
       en: 'For your home, company car park or building: certified electricians who install, connect and handle reimbursement.',
     },
-    questions: [
-      {
-        key: 'nombre',
-        label: { fr: 'Nombre de bornes', nl: 'Aantal laadpalen', en: 'Number of chargers' },
-        options: [
-          { key: '1', label: { fr: 'Une seule', nl: 'Eén', en: 'One' } },
-          { key: '2-5', label: { fr: '2 à 5', nl: '2 tot 5', en: '2 to 5' } },
-          { key: '6-20', label: { fr: '6 à 20', nl: '6 tot 20', en: '6 to 20' } },
-          { key: 'gt20', label: { fr: 'Plus de 20', nl: 'Meer dan 20', en: 'Over 20' } },
-        ],
-      },
-      {
-        key: 'puissance',
-        label: { fr: 'Puissance souhaitée', nl: 'Gewenst vermogen', en: 'Power wanted' },
-        options: [
-          { key: '7kw', label: { fr: '7,4 kW (monophasé)', nl: '7,4 kW (eenfasig)', en: '7.4 kW (single-phase)' } },
-          { key: '11kw', label: { fr: '11 kW', nl: '11 kW', en: '11 kW' } },
-          { key: '22kw', label: { fr: '22 kW', nl: '22 kW', en: '22 kW' } },
-          { key: 'dc', label: { fr: 'Charge rapide (DC)', nl: 'Snelladen (DC)', en: 'Fast charging (DC)' } },
-          { key: 'inconnu', label: { fr: 'Je ne sais pas', nl: 'Weet ik niet', en: 'Not sure' } },
-        ],
-      },
-      {
-        key: 'emplacement',
-        label: { fr: 'Emplacement', nl: 'Plaats', en: 'Location' },
-        options: [
-          { key: 'garage', label: { fr: 'Garage', nl: 'Garage', en: 'Garage' } },
-          { key: 'allee', label: { fr: 'Allée ou carport', nl: 'Oprit of carport', en: 'Driveway or carport' } },
-          { key: 'souterrain', label: { fr: 'Parking souterrain', nl: 'Ondergrondse parking', en: 'Underground car park' } },
-          { key: 'exterieur', label: { fr: 'Parking extérieur', nl: 'Buitenparking', en: 'Outdoor car park' } },
-        ],
-      },
-      {
-        key: 'raccordement',
-        label: { fr: 'Raccordement électrique', nl: 'Elektrische aansluiting', en: 'Electrical connection' },
-        options: [
-          { key: 'mono', label: { fr: 'Monophasé', nl: 'Eenfasig', en: 'Single-phase' } },
-          { key: 'tri230', label: { fr: 'Triphasé 3 × 230 V', nl: 'Driefasig 3 × 230 V', en: 'Three-phase 3 × 230 V' } },
-          { key: 'tri400', label: { fr: 'Triphasé 3 × 400 V + N', nl: 'Driefasig 3 × 400 V + N', en: 'Three-phase 3 × 400 V + N' } },
-          { key: 'inconnu', label: { fr: 'Je ne sais pas', nl: 'Weet ik niet', en: 'Not sure' } },
-        ],
-      },
-      {
-        key: 'statut',
-        label: { fr: 'Le bien', nl: 'Het pand', en: 'The property' },
-        options: [
-          { key: 'proprietaire', label: { fr: 'J’en suis propriétaire', nl: 'Ik ben eigenaar', en: 'I own it' } },
-          { key: 'locataire', label: { fr: 'J’en suis locataire', nl: 'Ik ben huurder', en: 'I rent it' } },
-          { key: 'gestionnaire', label: { fr: 'Je le gère (syndic, gestionnaire)', nl: 'Ik beheer het (syndicus, beheerder)', en: 'I manage it (property manager)' } },
-        ],
-      },
-    ],
     ticket: { fr: '1\u00a0500 – 40\u00a0000\u00a0€', nl: '1.500 – 40.000\u00a0€', en: '€1,500 – 40,000' },
     leadPriceCents: 2500,
   },
@@ -246,57 +138,6 @@ export const SECTORS: Sector[] = [
       nl: 'Renovatie, lekherstelling, isolatie, plat dak, zinkwerk: beschikbare dakdekkers in je buurt, terwijl ze tot de moeilijkst te vinden vakmensen horen.',
       en: 'Renovation, leak repair, insulation, flat roofs, gutters: available roofers near you, among the hardest trades to find.',
     },
-    questions: [
-      {
-        key: 'forme',
-        label: { fr: 'Type de toit', nl: 'Type dak', en: 'Roof type' },
-        options: [
-          { key: 'pente', label: { fr: 'Toit en pente', nl: 'Hellend dak', en: 'Pitched roof' } },
-          { key: 'plat', label: { fr: 'Toit plat', nl: 'Plat dak', en: 'Flat roof' } },
-          { key: 'mixte', label: { fr: 'Les deux', nl: 'Beide', en: 'Both' } },
-        ],
-      },
-      {
-        key: 'surface',
-        label: { fr: 'Surface du toit', nl: 'Dakoppervlakte', en: 'Roof area' },
-        options: [
-          { key: 'lt50', label: { fr: 'Moins de 50 m²', nl: 'Minder dan 50 m²', en: 'Under 50 m²' } },
-          { key: '50-100', label: { fr: '50 à 100 m²', nl: '50 tot 100 m²', en: '50 to 100 m²' } },
-          { key: '100-200', label: { fr: '100 à 200 m²', nl: '100 tot 200 m²', en: '100 to 200 m²' } },
-          { key: 'gt200', label: { fr: 'Plus de 200 m²', nl: 'Meer dan 200 m²', en: 'Over 200 m²' } },
-          { key: 'inconnu', label: { fr: 'Je ne sais pas', nl: 'Weet ik niet', en: 'Not sure' } },
-        ],
-      },
-      {
-        key: 'couverture',
-        label: { fr: 'Couverture actuelle', nl: 'Huidige dakbedekking', en: 'Current covering' },
-        options: [
-          { key: 'tuiles', label: { fr: 'Tuiles', nl: 'Dakpannen', en: 'Tiles' } },
-          { key: 'ardoises', label: { fr: 'Ardoises', nl: 'Leien', en: 'Slates' } },
-          { key: 'membrane', label: { fr: 'Roofing ou EPDM', nl: 'Roofing of EPDM', en: 'Felt or EPDM' } },
-          { key: 'autre', label: { fr: 'Zinc ou autre', nl: 'Zink of andere', en: 'Zinc or other' } },
-          { key: 'inconnu', label: { fr: 'Je ne sais pas', nl: 'Weet ik niet', en: 'Not sure' } },
-        ],
-      },
-      {
-        key: 'isolation',
-        label: { fr: 'Toit déjà isolé ?', nl: 'Dak al geïsoleerd?', en: 'Roof already insulated?' },
-        options: [
-          { key: 'oui', label: { fr: 'Oui', nl: 'Ja', en: 'Yes' } },
-          { key: 'non', label: { fr: 'Non', nl: 'Nee', en: 'No' } },
-          { key: 'inconnu', label: { fr: 'Je ne sais pas', nl: 'Weet ik niet', en: 'Not sure' } },
-        ],
-      },
-      {
-        key: 'statut',
-        label: { fr: 'Le bien', nl: 'Het pand', en: 'The property' },
-        options: [
-          { key: 'proprietaire', label: { fr: 'J’en suis propriétaire', nl: 'Ik ben eigenaar', en: 'I own it' } },
-          { key: 'locataire', label: { fr: 'J’en suis locataire', nl: 'Ik ben huurder', en: 'I rent it' } },
-          { key: 'gestionnaire', label: { fr: 'Je le gère (syndic, gestionnaire)', nl: 'Ik beheer het (syndicus, beheerder)', en: 'I manage it (property manager)' } },
-        ],
-      },
-    ],
     ticket: { fr: '15\u00a0000 – 35\u00a0000\u00a0€', nl: '15.000 – 35.000\u00a0€', en: '€15,000 – 35,000' },
     leadPriceCents: 4000,
   },
@@ -325,54 +166,6 @@ export const SECTORS: Sector[] = [
       nl: 'Panelen, batterij, uitbreiding of herstelling: installateurs van zonnepanelen uit je provincie, om prijzen en materiaal te vergelijken.',
       en: 'Panels, battery, extension or repair: solar installers in your province, so you can compare prices and equipment.',
     },
-    questions: [
-      {
-        key: 'batiment',
-        label: { fr: 'Type de bâtiment', nl: 'Type gebouw', en: 'Building type' },
-        options: [
-          { key: 'maison', label: { fr: 'Maison', nl: 'Woning', en: 'House' } },
-          { key: 'immeuble', label: { fr: 'Immeuble à appartements', nl: 'Appartementsgebouw', en: 'Apartment building' } },
-          { key: 'pro', label: { fr: 'Bâtiment professionnel', nl: 'Bedrijfsgebouw', en: 'Commercial building' } },
-        ],
-      },
-      {
-        key: 'toit',
-        label: { fr: 'Type de toit', nl: 'Type dak', en: 'Roof type' },
-        options: [
-          { key: 'pente', label: { fr: 'Toit en pente', nl: 'Hellend dak', en: 'Pitched roof' } },
-          { key: 'plat', label: { fr: 'Toit plat', nl: 'Plat dak', en: 'Flat roof' } },
-          { key: 'inconnu', label: { fr: 'Je ne sais pas', nl: 'Weet ik niet', en: 'Not sure' } },
-        ],
-      },
-      {
-        key: 'conso',
-        label: { fr: 'Consommation d’électricité par an', nl: 'Elektriciteitsverbruik per jaar', en: 'Electricity use per year' },
-        options: [
-          { key: 'lt3500', label: { fr: 'Moins de 3 500 kWh', nl: 'Minder dan 3 500 kWh', en: 'Under 3,500 kWh' } },
-          { key: '3500-7000', label: { fr: '3 500 à 7 000 kWh', nl: '3 500 tot 7 000 kWh', en: '3,500 to 7,000 kWh' } },
-          { key: 'gt7000', label: { fr: 'Plus de 7 000 kWh', nl: 'Meer dan 7 000 kWh', en: 'Over 7,000 kWh' } },
-          { key: 'inconnu', label: { fr: 'Je ne sais pas', nl: 'Weet ik niet', en: 'Not sure' } },
-        ],
-      },
-      {
-        key: 'batterie',
-        label: { fr: 'Avec une batterie ?', nl: 'Met een batterij?', en: 'With a battery?' },
-        options: [
-          { key: 'oui', label: { fr: 'Oui', nl: 'Ja', en: 'Yes' } },
-          { key: 'non', label: { fr: 'Non', nl: 'Nee', en: 'No' } },
-          { key: 'inconnu', label: { fr: 'Je ne sais pas', nl: 'Weet ik niet', en: 'Not sure' } },
-        ],
-      },
-      {
-        key: 'statut',
-        label: { fr: 'Le bien', nl: 'Het pand', en: 'The property' },
-        options: [
-          { key: 'proprietaire', label: { fr: 'J’en suis propriétaire', nl: 'Ik ben eigenaar', en: 'I own it' } },
-          { key: 'locataire', label: { fr: 'J’en suis locataire', nl: 'Ik ben huurder', en: 'I rent it' } },
-          { key: 'gestionnaire', label: { fr: 'Je le gère (syndic, gestionnaire)', nl: 'Ik beheer het (syndicus, beheerder)', en: 'I manage it (property manager)' } },
-        ],
-      },
-    ],
     ticket: { fr: '5\u00a0000 – 15\u00a0000\u00a0€', nl: '5.000 – 15.000\u00a0€', en: '€5,000 – 15,000' },
     leadPriceCents: 3000,
   },
@@ -402,55 +195,6 @@ export const SECTORS: Sector[] = [
       nl: 'Pvc, aluminium of hout, dubbel of driedubbel glas, voordeur, rolluiken: schrijnwerkers uit je provincie die opmeten, maken en plaatsen.',
       en: 'PVC, aluminium or timber, double or triple glazing, front door, shutters: joiners in your province who measure, build and fit.',
     },
-    questions: [
-      {
-        key: 'nombre',
-        label: { fr: 'Nombre de châssis', nl: 'Aantal ramen', en: 'Number of windows' },
-        options: [
-          { key: '1-3', label: { fr: '1 à 3', nl: '1 tot 3', en: '1 to 3' } },
-          { key: '4-8', label: { fr: '4 à 8', nl: '4 tot 8', en: '4 to 8' } },
-          { key: '9-15', label: { fr: '9 à 15', nl: '9 tot 15', en: '9 to 15' } },
-          { key: 'gt15', label: { fr: 'Plus de 15', nl: 'Meer dan 15', en: 'Over 15' } },
-        ],
-      },
-      {
-        key: 'materiau',
-        label: { fr: 'Matériau souhaité', nl: 'Gewenst materiaal', en: 'Material wanted' },
-        options: [
-          { key: 'pvc', label: { fr: 'PVC', nl: 'Pvc', en: 'PVC' } },
-          { key: 'alu', label: { fr: 'Aluminium', nl: 'Aluminium', en: 'Aluminium' } },
-          { key: 'bois', label: { fr: 'Bois', nl: 'Hout', en: 'Timber' } },
-          { key: 'inconnu', label: { fr: 'Je ne sais pas', nl: 'Weet ik niet', en: 'Not sure' } },
-        ],
-      },
-      {
-        key: 'vitrage',
-        label: { fr: 'Vitrage', nl: 'Beglazing', en: 'Glazing' },
-        options: [
-          { key: 'double', label: { fr: 'Double vitrage', nl: 'Dubbel glas', en: 'Double glazing' } },
-          { key: 'triple', label: { fr: 'Triple vitrage', nl: 'Driedubbel glas', en: 'Triple glazing' } },
-          { key: 'inconnu', label: { fr: 'Je ne sais pas', nl: 'Weet ik niet', en: 'Not sure' } },
-        ],
-      },
-      {
-        key: 'batiment',
-        label: { fr: 'Type de bâtiment', nl: 'Type gebouw', en: 'Building type' },
-        options: [
-          { key: 'maison', label: { fr: 'Maison', nl: 'Woning', en: 'House' } },
-          { key: 'appartement', label: { fr: 'Appartement', nl: 'Appartement', en: 'Flat' } },
-          { key: 'pro', label: { fr: 'Bâtiment professionnel', nl: 'Bedrijfsgebouw', en: 'Commercial building' } },
-        ],
-      },
-      {
-        key: 'statut',
-        label: { fr: 'Le bien', nl: 'Het pand', en: 'The property' },
-        options: [
-          { key: 'proprietaire', label: { fr: 'J’en suis propriétaire', nl: 'Ik ben eigenaar', en: 'I own it' } },
-          { key: 'locataire', label: { fr: 'J’en suis locataire', nl: 'Ik ben huurder', en: 'I rent it' } },
-          { key: 'gestionnaire', label: { fr: 'Je le gère (syndic, gestionnaire)', nl: 'Ik beheer het (syndicus, beheerder)', en: 'I manage it (property manager)' } },
-        ],
-      },
-    ],
     ticket: { fr: '5\u00a0000 – 12\u00a0000\u00a0€', nl: '5.000 – 12.000\u00a0€', en: '€5,000 – 12,000' },
     leadPriceCents: 3000,
   },
@@ -480,48 +224,6 @@ export const SECTORS: Sector[] = [
       nl: 'Buitengevel, spouwmuur, vloer, zolder, crepi: isolatie- en gevelbedrijven uit je provincie, voor een woning die minder verbruikt.',
       en: 'External walls, cavity walls, floors, lofts, render: insulation and façade companies in your province, for a home that uses less energy.',
     },
-    questions: [
-      {
-        key: 'batiment',
-        label: { fr: 'Type de bâtiment', nl: 'Type gebouw', en: 'Building type' },
-        options: [
-          { key: 'maison-4f', label: { fr: 'Maison 4 façades', nl: 'Open bebouwing', en: 'Detached house' } },
-          { key: 'maison-23f', label: { fr: 'Maison 2 ou 3 façades', nl: 'Rijwoning of halfopen bebouwing', en: 'Terraced or semi-detached house' } },
-          { key: 'immeuble', label: { fr: 'Immeuble à appartements', nl: 'Appartementsgebouw', en: 'Apartment building' } },
-          { key: 'pro', label: { fr: 'Bâtiment professionnel', nl: 'Bedrijfsgebouw', en: 'Commercial building' } },
-        ],
-      },
-      {
-        key: 'surface',
-        label: { fr: 'Surface à isoler', nl: 'Te isoleren oppervlakte', en: 'Area to insulate' },
-        options: [
-          { key: 'lt50', label: { fr: 'Moins de 50 m²', nl: 'Minder dan 50 m²', en: 'Under 50 m²' } },
-          { key: '50-100', label: { fr: '50 à 100 m²', nl: '50 tot 100 m²', en: '50 to 100 m²' } },
-          { key: '100-200', label: { fr: '100 à 200 m²', nl: '100 tot 200 m²', en: '100 to 200 m²' } },
-          { key: 'gt200', label: { fr: 'Plus de 200 m²', nl: 'Meer dan 200 m²', en: 'Over 200 m²' } },
-          { key: 'inconnu', label: { fr: 'Je ne sais pas', nl: 'Weet ik niet', en: 'Not sure' } },
-        ],
-      },
-      {
-        key: 'annee',
-        label: { fr: 'Année de construction', nl: 'Bouwjaar', en: 'Year built' },
-        options: [
-          { key: 'avant-1945', label: { fr: 'Avant 1945', nl: 'Voor 1945', en: 'Before 1945' } },
-          { key: '1945-1985', label: { fr: '1945 à 1985', nl: '1945 tot 1985', en: '1945 to 1985' } },
-          { key: 'apres-1985', label: { fr: 'Après 1985', nl: 'Na 1985', en: 'After 1985' } },
-          { key: 'inconnu', label: { fr: 'Je ne sais pas', nl: 'Weet ik niet', en: 'Not sure' } },
-        ],
-      },
-      {
-        key: 'statut',
-        label: { fr: 'Le bien', nl: 'Het pand', en: 'The property' },
-        options: [
-          { key: 'proprietaire', label: { fr: 'J’en suis propriétaire', nl: 'Ik ben eigenaar', en: 'I own it' } },
-          { key: 'locataire', label: { fr: 'J’en suis locataire', nl: 'Ik ben huurder', en: 'I rent it' } },
-          { key: 'gestionnaire', label: { fr: 'Je le gère (syndic, gestionnaire)', nl: 'Ik beheer het (syndicus, beheerder)', en: 'I manage it (property manager)' } },
-        ],
-      },
-    ],
     ticket: { fr: '8\u00a0000 – 30\u00a0000\u00a0€', nl: '8.000 – 30.000\u00a0€', en: '€8,000 – 30,000' },
     leadPriceCents: 3500,
   },
@@ -551,37 +253,6 @@ export const SECTORS: Sector[] = [
       nl: 'Kantoren, gemene delen, ramen, na de werken: schoonmaakbedrijven uit uw provincie, voor een vast contract of een eenmalige opdracht.',
       en: 'Offices, common areas, windows, after works: cleaning companies in your province, for a regular contract or a one-off job.',
     },
-    questions: [
-      {
-        key: 'frequence',
-        label: { fr: 'Fréquence', nl: 'Frequentie', en: 'Frequency' },
-        options: [
-          { key: 'ponctuel', label: { fr: 'Une seule fois', nl: 'Eenmalig', en: 'One-off' } },
-          { key: 'hebdo', label: { fr: 'Une fois par semaine', nl: 'Eén keer per week', en: 'Once a week' } },
-          { key: '2-3-semaine', label: { fr: '2 à 3 fois par semaine', nl: '2 tot 3 keer per week', en: '2 to 3 times a week' } },
-          { key: 'quotidien', label: { fr: 'Tous les jours ouvrables', nl: 'Elke werkdag', en: 'Every working day' } },
-        ],
-      },
-      {
-        key: 'surface',
-        label: { fr: 'Surface à nettoyer', nl: 'Schoon te maken oppervlakte', en: 'Area to clean' },
-        options: [
-          { key: 'lt100', label: { fr: 'Moins de 100 m²', nl: 'Minder dan 100 m²', en: 'Under 100 m²' } },
-          { key: '100-300', label: { fr: '100 à 300 m²', nl: '100 tot 300 m²', en: '100 to 300 m²' } },
-          { key: '300-1000', label: { fr: '300 à 1 000 m²', nl: '300 tot 1 000 m²', en: '300 to 1,000 m²' } },
-          { key: 'gt1000', label: { fr: 'Plus de 1 000 m²', nl: 'Meer dan 1 000 m²', en: 'Over 1,000 m²' } },
-        ],
-      },
-      {
-        key: 'horaire',
-        label: { fr: 'Horaire', nl: 'Tijdstip', en: 'Time of day' },
-        options: [
-          { key: 'journee', label: { fr: 'En journée', nl: 'Overdag', en: 'During the day' } },
-          { key: 'hors-heures', label: { fr: 'Tôt le matin ou le soir', nl: 'Vroeg in de ochtend of ’s avonds', en: 'Early morning or evening' } },
-          { key: 'indifferent', label: { fr: 'Peu importe', nl: 'Maakt niet uit', en: 'No preference' } },
-        ],
-      },
-    ],
     ticket: { fr: '25 – 40\u00a0€ / heure', nl: '25 – 40\u00a0€ / uur', en: '€25 – 40 / hour' },
     leadPriceCents: 1500,
   },
@@ -613,38 +284,6 @@ export const SECTORS: Sector[] = [
       nl: 'Onderhoud het hele jaar, hagen, snoeien, aanleg, terras: tuiniers en tuinaannemers uit je provincie, voor een woning, een mede-eigendom of een bedrijf.',
       en: 'Year-round maintenance, hedges, tree work, landscaping, patios: gardeners and landscapers in your province, for a house, an apartment building or a company.',
     },
-    questions: [
-      {
-        key: 'lieu',
-        label: { fr: 'Le terrain', nl: 'Het terrein', en: 'The grounds' },
-        options: [
-          { key: 'maison', label: { fr: 'Jardin d’une maison', nl: 'Tuin van een woning', en: 'Garden of a house' } },
-          { key: 'copropriete', label: { fr: 'Copropriété', nl: 'Mede-eigendom', en: 'Apartment building' } },
-          { key: 'entreprise', label: { fr: 'Entreprise ou commerce', nl: 'Bedrijf of handelszaak', en: 'Company or shop' } },
-          { key: 'public', label: { fr: 'Commune, école, association', nl: 'Gemeente, school, vereniging', en: 'Municipality, school, non-profit' } },
-        ],
-      },
-      {
-        key: 'surface',
-        label: { fr: 'Surface du terrain', nl: 'Oppervlakte van het terrein', en: 'Size of the grounds' },
-        options: [
-          { key: 'lt100', label: { fr: 'Moins de 100 m²', nl: 'Minder dan 100 m²', en: 'Under 100 m²' } },
-          { key: '100-500', label: { fr: '100 à 500 m²', nl: '100 tot 500 m²', en: '100 to 500 m²' } },
-          { key: '500-2000', label: { fr: '500 à 2 000 m²', nl: '500 tot 2 000 m²', en: '500 to 2,000 m²' } },
-          { key: 'gt2000', label: { fr: 'Plus de 2 000 m²', nl: 'Meer dan 2 000 m²', en: 'Over 2,000 m²' } },
-        ],
-      },
-      {
-        key: 'frequence',
-        label: { fr: 'Fréquence', nl: 'Frequentie', en: 'Frequency' },
-        options: [
-          { key: 'ponctuel', label: { fr: 'Une seule fois', nl: 'Eenmalig', en: 'One-off' } },
-          { key: 'saison', label: { fr: 'Quelques passages par an', nl: 'Enkele beurten per jaar', en: 'A few visits a year' } },
-          { key: 'mensuel', label: { fr: 'Chaque mois', nl: 'Elke maand', en: 'Every month' } },
-          { key: 'contrat', label: { fr: 'Contrat à l’année', nl: 'Jaarcontract', en: 'Yearly contract' } },
-        ],
-      },
-    ],
     ticket: { fr: '600 – 4\u00a0000\u00a0€ / an', nl: '600 – 4.000\u00a0€ / jaar', en: '€600 – 4,000 / year' },
     leadPriceCents: 1500,
   },
@@ -673,37 +312,6 @@ export const SECTORS: Sector[] = [
       nl: 'Ontbijt op maandag, teamlunch, fruit op kantoor, receptie: bakkers en cateraars uit uw provincie die leveren, één keer of elke week.',
       en: 'Monday breakfast, team lunch, office fruit, reception: bakers and caterers in your province who deliver, once or every week.',
     },
-    questions: [
-      {
-        key: 'personnes',
-        label: { fr: 'Nombre de personnes', nl: 'Aantal personen', en: 'Number of people' },
-        options: [
-          { key: 'lt10', label: { fr: 'Moins de 10', nl: 'Minder dan 10', en: 'Under 10' } },
-          { key: '10-30', label: { fr: '10 à 30', nl: '10 tot 30', en: '10 to 30' } },
-          { key: '30-100', label: { fr: '30 à 100', nl: '30 tot 100', en: '30 to 100' } },
-          { key: 'gt100', label: { fr: 'Plus de 100', nl: 'Meer dan 100', en: 'Over 100' } },
-        ],
-      },
-      {
-        key: 'frequence',
-        label: { fr: 'Fréquence', nl: 'Frequentie', en: 'Frequency' },
-        options: [
-          { key: 'ponctuel', label: { fr: 'Une seule fois', nl: 'Eenmalig', en: 'One-off' } },
-          { key: 'mensuel', label: { fr: 'Chaque mois', nl: 'Elke maand', en: 'Every month' } },
-          { key: 'hebdo', label: { fr: 'Chaque semaine', nl: 'Elke week', en: 'Every week' } },
-          { key: 'quotidien', label: { fr: 'Tous les jours ouvrables', nl: 'Elke werkdag', en: 'Every working day' } },
-        ],
-      },
-      {
-        key: 'service',
-        label: { fr: 'Livraison', nl: 'Levering', en: 'Delivery' },
-        options: [
-          { key: 'livraison', label: { fr: 'Livraison seule', nl: 'Enkel levering', en: 'Delivery only' } },
-          { key: 'installation', label: { fr: 'Livraison et mise en place', nl: 'Levering en opstelling', en: 'Delivery and set-up' } },
-          { key: 'sur-place', label: { fr: 'Avec service sur place', nl: 'Met bediening ter plaatse', en: 'With staff on site' } },
-        ],
-      },
-    ],
     ticket: { fr: '8 – 15\u00a0€ / personne', nl: '8 – 15\u00a0€ / persoon', en: '€8 – 15 / person' },
     leadPriceCents: 1000,
   },
@@ -734,35 +342,6 @@ export const SECTORS: Sector[] = [
       nl: 'Bedrijfswebsite, webshop, applicatie op maat, vernieuwing: ontwikkelaars en webbureaus die u een duidelijke offerte bezorgen. Het werk gebeurt op afstand: is er niemand in uw land, dan gaat de aanvraag elders in Europa.',
       en: 'Company website, online shop, custom application, redesign: developers and web agencies who send you a clear quote. The work is done remotely: if nobody is available in your country, the request goes elsewhere in Europe.',
     },
-    questions: [
-      {
-        key: 'taille',
-        label: { fr: 'Taille du projet', nl: 'Omvang van het project', en: 'Size of the project' },
-        options: [
-          { key: 'petit', label: { fr: 'Quelques pages', nl: 'Enkele pagina’s', en: 'A few pages' } },
-          { key: 'moyen', label: { fr: '10 à 30 pages ou une boutique', nl: '10 tot 30 pagina’s of een webshop', en: '10 to 30 pages or a shop' } },
-          { key: 'grand', label: { fr: 'Plateforme ou application', nl: 'Platform of applicatie', en: 'Platform or application' } },
-        ],
-      },
-      {
-        key: 'contenu',
-        label: { fr: 'Textes et images', nl: 'Teksten en beelden', en: 'Copy and images' },
-        options: [
-          { key: 'prets', label: { fr: 'Déjà prêts', nl: 'Al klaar', en: 'Ready' } },
-          { key: 'mixte', label: { fr: 'En partie', nl: 'Gedeeltelijk', en: 'Partly' } },
-          { key: 'a-faire', label: { fr: 'À créer', nl: 'Nog te maken', en: 'To be created' } },
-        ],
-      },
-      {
-        key: 'existant',
-        label: { fr: 'Site actuel', nl: 'Huidige site', en: 'Current site' },
-        options: [
-          { key: 'aucun', label: { fr: 'Pas encore de site', nl: 'Nog geen site', en: 'No site yet' } },
-          { key: 'a-refaire', label: { fr: 'Un site à refaire', nl: 'Een site om te vernieuwen', en: 'A site to rebuild' } },
-          { key: 'a-ameliorer', label: { fr: 'Un site à améliorer', nl: 'Een site om te verbeteren', en: 'A site to improve' } },
-        ],
-      },
-    ],
     ticket: { fr: '1\u00a0500 – 12\u00a0000\u00a0€', nl: '1.500 – 12.000\u00a0€', en: '€1,500 – 12,000' },
     leadPriceCents: 2500,
   },
@@ -782,28 +361,6 @@ export const SECTORS: Sector[] = [
     ],
     example: { fr: 'Porte d’entrée claquée, clés à l’intérieur, maison 2 façades', nl: 'Voordeur dichtgevallen, sleutels binnen, rijwoning', en: 'Front door slammed shut with the keys inside, terraced house' },
     pitch: { fr: 'Porte claquée, clé perdue, serrure à changer après une effraction : des serruriers de ta région, avec leur prix avant de venir.', nl: 'Deur dichtgevallen, sleutel kwijt, slot vervangen na een inbraak: slotenmakers uit je regio, met hun prijs vooraf.', en: 'Door slammed shut, lost key, a lock to replace after a break-in: locksmiths near you, with their price before they come.' },
-    questions: [
-      {
-        key: 'porte',
-        label: { fr: 'La porte', nl: 'De deur', en: 'The door' },
-        options: [
-          { key: 'entree', label: { fr: 'Porte d’entrée de maison', nl: 'Voordeur van een woning', en: 'Front door of a house' } },
-          { key: 'appartement', label: { fr: 'Porte d’appartement', nl: 'Appartementsdeur', en: 'Apartment door' } },
-          { key: 'garage', label: { fr: 'Garage ou cave', nl: 'Garage of kelder', en: 'Garage or cellar' } },
-          { key: 'commerce', label: { fr: 'Commerce ou bureau', nl: 'Winkel of kantoor', en: 'Shop or office' } },
-        ],
-      },
-      {
-        key: 'situation',
-        label: { fr: 'La situation', nl: 'De situatie', en: 'The situation' },
-        options: [
-          { key: 'dehors', label: { fr: 'Je suis enfermé dehors', nl: 'Ik sta buitengesloten', en: 'Locked out' } },
-          { key: 'cle', label: { fr: 'Clé cassée ou perdue', nl: 'Sleutel gebroken of kwijt', en: 'Key broken or lost' } },
-          { key: 'effraction', label: { fr: 'Après une effraction', nl: 'Na een inbraak', en: 'After a break-in' } },
-          { key: 'projet', label: { fr: 'Projet, pas urgent', nl: 'Project, niet dringend', en: 'Planned, not urgent' } },
-        ],
-      },
-    ],
     ticket: { fr: '90 – 600\u00a0€', nl: '90 – 600\u00a0€', en: '€90 – 600' },
     leadPriceCents: 1500,
   },
@@ -824,27 +381,6 @@ export const SECTORS: Sector[] = [
     ],
     example: { fr: 'Fuite sous l’évier de la cuisine, l’eau coule dans le meuble', nl: 'Lek onder de gootsteen, het water loopt in de kast', en: 'Leak under the kitchen sink, water running into the cupboard' },
     pitch: { fr: 'Fuite, WC bouché, boiler en panne ou salle de bain à refaire : jusqu’à trois plombiers de ta région te répondent. Une urgence ? Coche-la dans ta demande.', nl: 'Lek, verstopte wc, boiler stuk of badkamer te vernieuwen: tot drie loodgieters uit je regio antwoorden je. Dringend? Vink het aan in je aanvraag.', en: 'A leak, a blocked toilet, a broken water heater or a bathroom to redo: up to three plumbers near you reply. Urgent? Tick it in your request.' },
-    questions: [
-      {
-        key: 'lieu',
-        label: { fr: 'Où ?', nl: 'Waar?', en: 'Where?' },
-        options: [
-          { key: 'maison', label: { fr: 'Maison', nl: 'Woning', en: 'House' } },
-          { key: 'appartement', label: { fr: 'Appartement', nl: 'Appartement', en: 'Apartment' } },
-          { key: 'commerce', label: { fr: 'Commerce, bureau ou immeuble', nl: 'Winkel, kantoor of gebouw', en: 'Shop, office or building' } },
-        ],
-      },
-      {
-        key: 'probleme',
-        label: { fr: 'Le problème', nl: 'Het probleem', en: 'The problem' },
-        options: [
-          { key: 'fuite', label: { fr: 'Ça fuit', nl: 'Er is een lek', en: 'Something is leaking' } },
-          { key: 'bouche', label: { fr: 'C’est bouché', nl: 'Het is verstopt', en: 'Something is blocked' } },
-          { key: 'eau-chaude', label: { fr: 'Plus d’eau chaude', nl: 'Geen warm water meer', en: 'No hot water' } },
-          { key: 'installation', label: { fr: 'Installation ou rénovation', nl: 'Plaatsing of renovatie', en: 'New fitting or renovation' } },
-        ],
-      },
-    ],
     ticket: { fr: '100 – 2\u00a0500\u00a0€', nl: '100 – 2.500\u00a0€', en: '€100 – 2,500' },
     leadPriceCents: 1500,
   },
@@ -867,27 +403,6 @@ export const SECTORS: Sector[] = [
     servicePriceCents: { illuminations: 1000 },
     example: { fr: 'Le différentiel saute dès qu’on allume le four, maison de 1970', nl: 'De verliesstroomschakelaar springt zodra de oven aangaat, woning uit 1970', en: 'The RCD trips as soon as the oven is switched on, house from 1970' },
     pitch: { fr: 'Une panne, des prises à ajouter, un tableau à remplacer ou une installation à mettre en ordre avant une vente : des électriciens de ta région.', nl: 'Een storing, stopcontacten bij te plaatsen, een zekeringkast te vervangen of een installatie in orde te brengen voor een verkoop: elektriciens uit je regio.', en: 'A fault, sockets to add, a fuse box to replace or wiring to bring up to standard before a sale: electricians near you.' },
-    questions: [
-      {
-        key: 'besoin',
-        label: { fr: 'Le besoin', nl: 'De vraag', en: 'What you need' },
-        options: [
-          { key: 'panne', label: { fr: 'Une panne', nl: 'Een storing', en: 'A fault' } },
-          { key: 'ajout', label: { fr: 'Ajouter ou déplacer', nl: 'Bijplaatsen of verplaatsen', en: 'Add or move something' } },
-          { key: 'conformite', label: { fr: 'Conformité, vente du bien', nl: 'Keuring, verkoop van de woning', en: 'Inspection or sale of the property' } },
-          { key: 'renovation', label: { fr: 'Rénovation', nl: 'Renovatie', en: 'Renovation' } },
-        ],
-      },
-      {
-        key: 'batiment',
-        label: { fr: 'Le bâtiment', nl: 'Het gebouw', en: 'The building' },
-        options: [
-          { key: 'maison', label: { fr: 'Maison', nl: 'Woning', en: 'House' } },
-          { key: 'appartement', label: { fr: 'Appartement', nl: 'Appartement', en: 'Apartment' } },
-          { key: 'pro', label: { fr: 'Commerce ou bureau', nl: 'Winkel of kantoor', en: 'Shop or office' } },
-        ],
-      },
-    ],
     ticket: { fr: '150 – 8\u00a0000\u00a0€', nl: '150 – 8.000\u00a0€', en: '€150 – 8,000' },
     leadPriceCents: 1500,
   },
@@ -907,26 +422,6 @@ export const SECTORS: Sector[] = [
     ],
     example: { fr: 'Chaudière au gaz en sécurité depuis ce matin, plus d’eau chaude', nl: 'Gasketel staat sinds vanochtend in storing, geen warm water meer', en: 'Gas boiler locked out since this morning, no hot water' },
     pitch: { fr: 'Plus de chauffage, entretien à faire ou chaudière à remplacer : des chauffagistes de ta région, pour une maison, un appartement ou un immeuble.', nl: 'Geen verwarming, onderhoud nodig of een ketel te vervangen: verwarmingstechnici uit je regio, voor een woning, een appartement of een gebouw.', en: 'No heating, a service due or a boiler to replace: heating engineers near you, for a house, a flat or a building.' },
-    questions: [
-      {
-        key: 'energie',
-        label: { fr: 'La chaudière', nl: 'De ketel', en: 'The boiler' },
-        options: [
-          { key: 'gaz', label: { fr: 'Gaz', nl: 'Gas', en: 'Gas' } },
-          { key: 'mazout', label: { fr: 'Mazout', nl: 'Stookolie', en: 'Heating oil' } },
-          { key: 'autre', label: { fr: 'Autre ou je ne sais pas', nl: 'Andere of weet ik niet', en: 'Other or not sure' } },
-        ],
-      },
-      {
-        key: 'besoin',
-        label: { fr: 'Le besoin', nl: 'De vraag', en: 'What you need' },
-        options: [
-          { key: 'panne', label: { fr: 'Plus de chauffage', nl: 'Geen verwarming meer', en: 'No heating' } },
-          { key: 'entretien', label: { fr: 'Entretien', nl: 'Onderhoud', en: 'Servicing' } },
-          { key: 'remplacement', label: { fr: 'Remplacement', nl: 'Vervanging', en: 'Replacement' } },
-        ],
-      },
-    ],
     ticket: { fr: '120 – 6\u00a0000\u00a0€', nl: '120 – 6.000\u00a0€', en: '€120 – 6,000' },
     leadPriceCents: 1500,
   },
@@ -946,28 +441,6 @@ export const SECTORS: Sector[] = [
     ],
     example: { fr: 'Déménagement d’un appartement 2 chambres au 3e étage sans ascenseur, fin du mois', nl: 'Verhuis van een appartement met 2 slaapkamers op de 3e verdieping zonder lift, eind van de maand', en: 'Moving a 2-bedroom flat on the 3rd floor with no lift, end of the month' },
     pitch: { fr: 'Un appartement, une maison ou des bureaux : des déménageurs de ta région chiffrent ton déménagement, lift compris si besoin.', nl: 'Een appartement, een woning of een kantoor: verhuizers uit je regio maken een prijs voor je verhuis, verhuislift inbegrepen als het nodig is.', en: 'A flat, a house or an office: movers near you price your move, furniture lift included if needed.' },
-    questions: [
-      {
-        key: 'volume',
-        label: { fr: 'Ce qu’il y a à déménager', nl: 'Wat er verhuisd moet worden', en: 'What needs moving' },
-        options: [
-          { key: 'studio', label: { fr: 'Studio ou 1 chambre', nl: 'Studio of 1 slaapkamer', en: 'Studio or 1 bedroom' } },
-          { key: '2-3-ch', label: { fr: '2 ou 3 chambres', nl: '2 of 3 slaapkamers', en: '2 or 3 bedrooms' } },
-          { key: 'maison', label: { fr: 'Maison complète', nl: 'Volledige woning', en: 'Whole house' } },
-          { key: 'bureaux', label: { fr: 'Bureaux', nl: 'Kantoor', en: 'Offices' } },
-        ],
-      },
-      {
-        key: 'distance',
-        label: { fr: 'La distance', nl: 'De afstand', en: 'The distance' },
-        options: [
-          { key: 'ville', label: { fr: 'Même ville', nl: 'Zelfde stad', en: 'Same town' } },
-          { key: 'region', label: { fr: 'Même région', nl: 'Zelfde regio', en: 'Same region' } },
-          { key: 'pays', label: { fr: 'Ailleurs dans le pays', nl: 'Elders in het land', en: 'Elsewhere in the country' } },
-          { key: 'etranger', label: { fr: 'À l’étranger', nl: 'Naar het buitenland', en: 'Abroad' } },
-        ],
-      },
-    ],
     ticket: { fr: '400 – 3\u00a0000\u00a0€', nl: '400 – 3.000\u00a0€', en: '€400 – 3,000' },
     leadPriceCents: 2000,
   },

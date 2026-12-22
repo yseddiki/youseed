@@ -1,13 +1,15 @@
 // Canonical vocabulary — mirrors src/data/sectors.ts (DigitalOcean builds each
 // function in isolation, so the front-end file cannot be imported here).
 
+// Written by `npm run build` from src/data/sectors.ts and src/data/intake.ts: names of the needs, questions of the
+// request form and their answers, in three languages.
+const LABELS = require('./labels')
+
 const SECTORS = {
   'pompe-a-chaleur': {
     universe: 'maison',
     leadPriceCents: 3500,
     services: ['pac-air-eau', 'pac-air-air', 'geothermie', 'chauffe-eau', 'hybride', 'chaudiere', 'ventilation', 'entretien'],
-    /** Optional qualifying questions: canonical keys only, labels live in src/data/sectors.ts. */
-    questions: { batiment: ['maison-4f', 'maison-23f', 'appartement', 'pro'], surface: ['lt100', '100-150', '150-250', 'gt250'], chauffage: ['mazout', 'gaz', 'electrique', 'autre'], emetteurs: ['radiateurs', 'sol', 'mixte', 'inconnu'], statut: ['proprietaire', 'locataire', 'gestionnaire'] },
     name: { fr: 'Pompe à chaleur & rénovation énergétique', nl: 'Warmtepomp & energierenovatie', en: 'Heat pumps & energy retrofits' },
     /** Lower-case form used inside sentences of prospection e-mails. */
     trade: { fr: 'pompes à chaleur et rénovation énergétique', nl: 'warmtepompen en energierenovatie', en: 'heat pumps and energy retrofits' },
@@ -18,8 +20,6 @@ const SECTORS = {
     universe: 'maison',
     leadPriceCents: 2500,
     services: ['maison', 'entreprise', 'copropriete', 'public', 'charge-rapide', 'gestion-charge', 'depannage'],
-    /** Optional qualifying questions: canonical keys only, labels live in src/data/sectors.ts. */
-    questions: { nombre: ['1', '2-5', '6-20', 'gt20'], puissance: ['7kw', '11kw', '22kw', 'dc', 'inconnu'], emplacement: ['garage', 'allee', 'souterrain', 'exterieur'], raccordement: ['mono', 'tri230', 'tri400', 'inconnu'], statut: ['proprietaire', 'locataire', 'gestionnaire'] },
     name: { fr: 'Bornes de recharge', nl: 'Laadpalen', en: 'EV charging points' },
     trade: { fr: 'bornes de recharge', nl: 'laadpalen', en: 'EV charging points' },
     short: { fr: 'bornes de recharge', nl: 'laadpalen', en: 'EV charger' },
@@ -28,8 +28,6 @@ const SECTORS = {
     universe: 'maison',
     leadPriceCents: 4000,
     services: ['renovation', 'reparation', 'isolation', 'toit-plat', 'zinguerie', 'charpente', 'fenetre-toit', 'demoussage', 'toiture-verte'],
-    /** Optional qualifying questions: canonical keys only, labels live in src/data/sectors.ts. */
-    questions: { forme: ['pente', 'plat', 'mixte'], surface: ['lt50', '50-100', '100-200', 'gt200', 'inconnu'], couverture: ['tuiles', 'ardoises', 'membrane', 'autre', 'inconnu'], isolation: ['oui', 'non', 'inconnu'], statut: ['proprietaire', 'locataire', 'gestionnaire'] },
     name: { fr: 'Toiture & isolation du toit', nl: 'Dakwerken & dakisolatie', en: 'Roofing & roof insulation' },
     trade: { fr: 'toiture', nl: 'dakwerken', en: 'roofing' },
     short: { fr: 'toiture', nl: 'dakwerken', en: 'Roofing' },
@@ -38,7 +36,6 @@ const SECTORS = {
     universe: 'maison',
     leadPriceCents: 3000,
     services: ['panneaux', 'batterie', 'extension', 'entretien', 'toit-pro', 'carport', 'nettoyage'],
-    questions: { batiment: ['maison', 'immeuble', 'pro'], toit: ['pente', 'plat', 'inconnu'], conso: ['lt3500', '3500-7000', 'gt7000', 'inconnu'], batterie: ['oui', 'non', 'inconnu'], statut: ['proprietaire', 'locataire', 'gestionnaire'] },
     name: { fr: 'Panneaux solaires & batteries', nl: 'Zonnepanelen & thuisbatterijen', en: 'Solar panels & batteries' },
     trade: { fr: 'panneaux solaires et batteries', nl: 'zonnepanelen en thuisbatterijen', en: 'solar panels and batteries' },
     short: { fr: 'panneaux solaires', nl: 'zonnepanelen', en: 'Solar panels' },
@@ -47,7 +44,6 @@ const SECTORS = {
     universe: 'maison',
     leadPriceCents: 3000,
     services: ['fenetres', 'porte', 'baie', 'vitrage', 'volets', 'porte-garage', 'veranda', 'reparation'],
-    questions: { nombre: ['1-3', '4-8', '9-15', 'gt15'], materiau: ['pvc', 'alu', 'bois', 'inconnu'], vitrage: ['double', 'triple', 'inconnu'], batiment: ['maison', 'appartement', 'pro'], statut: ['proprietaire', 'locataire', 'gestionnaire'] },
     name: { fr: 'Châssis, portes & fenêtres', nl: 'Ramen & deuren', en: 'Windows & doors' },
     trade: { fr: 'châssis, portes et fenêtres', nl: 'ramen en deuren', en: 'windows and doors' },
     short: { fr: 'châssis', nl: 'ramen en deuren', en: 'Windows' },
@@ -56,7 +52,6 @@ const SECTORS = {
     universe: 'maison',
     leadPriceCents: 3500,
     services: ['murs-ext', 'murs-creux', 'sol', 'combles', 'facade', 'bardage', 'humidite', 'audit'],
-    questions: { batiment: ['maison-4f', 'maison-23f', 'immeuble', 'pro'], surface: ['lt50', '50-100', '100-200', 'gt200', 'inconnu'], annee: ['avant-1945', '1945-1985', 'apres-1985', 'inconnu'], statut: ['proprietaire', 'locataire', 'gestionnaire'] },
     name: { fr: 'Isolation & façade', nl: 'Isolatie & gevel', en: 'Insulation & façades' },
     trade: { fr: 'isolation et façade', nl: 'isolatie en gevelwerken', en: 'insulation and façade works' },
     short: { fr: 'isolation et façade', nl: 'isolatie en gevel', en: 'Insulation' },
@@ -65,7 +60,6 @@ const SECTORS = {
     universe: 'entreprises',
     leadPriceCents: 1500,
     services: ['bureaux', 'communs', 'vitres', 'apres-travaux', 'commerce', 'industriel', 'sols', 'desinfection'],
-    questions: { frequence: ['ponctuel', 'hebdo', '2-3-semaine', 'quotidien'], surface: ['lt100', '100-300', '300-1000', 'gt1000'], horaire: ['journee', 'hors-heures', 'indifferent'] },
     name: { fr: 'Nettoyage de bureaux & d’immeubles', nl: 'Schoonmaak van kantoren & gebouwen', en: 'Office & building cleaning' },
     trade: { fr: 'nettoyage de bureaux et d’immeubles', nl: 'schoonmaak van kantoren en gebouwen', en: 'office and building cleaning' },
     short: { fr: 'nettoyage', nl: 'schoonmaak', en: 'Cleaning' },
@@ -80,7 +74,6 @@ const SECTORS = {
      * Same value in src/data/sectors.ts.
      */
     servicePriceCents: { sapin: 500 },
-    questions: { lieu: ['maison', 'copropriete', 'entreprise', 'public'], surface: ['lt100', '100-500', '500-2000', 'gt2000'], frequence: ['ponctuel', 'saison', 'mensuel', 'contrat'] },
     name: { fr: 'Jardins & espaces verts', nl: 'Tuinen & groenonderhoud', en: 'Gardens & grounds' },
     trade: { fr: 'jardins et espaces verts', nl: 'tuinaanleg en groenonderhoud', en: 'gardening and grounds maintenance' },
     short: { fr: 'jardins et espaces verts', nl: 'tuin en groen', en: 'Gardening' },
@@ -89,7 +82,6 @@ const SECTORS = {
     universe: 'entreprises',
     leadPriceCents: 1000,
     services: ['petit-dejeuner', 'lunch', 'fruits', 'evenement', 'patisserie', 'repas-chauds', 'boissons'],
-    questions: { personnes: ['lt10', '10-30', '30-100', 'gt100'], frequence: ['ponctuel', 'mensuel', 'hebdo', 'quotidien'], service: ['livraison', 'installation', 'sur-place'] },
     name: { fr: 'Traiteur & petits-déjeuners d’entreprise', nl: 'Catering & bedrijfsontbijt', en: 'Catering & office breakfasts' },
     trade: { fr: 'traiteur et petits-déjeuners d’entreprise', nl: 'catering en bedrijfsontbijt', en: 'catering and office breakfasts' },
     short: { fr: 'traiteur d’entreprise', nl: 'bedrijfscatering', en: 'Catering' },
@@ -104,7 +96,6 @@ const SECTORS = {
      */
     remote: true,
     services: ['site-vitrine', 'e-commerce', 'application', 'refonte', 'maintenance', 'seo', 'app-mobile'],
-    questions: { taille: ['petit', 'moyen', 'grand'], contenu: ['prets', 'mixte', 'a-faire'], existant: ['aucun', 'a-refaire', 'a-ameliorer'] },
     name: { fr: 'Sites web & développement', nl: 'Websites & webontwikkeling', en: 'Websites & web development' },
     trade: { fr: 'création de sites web et développement', nl: 'websites en webontwikkeling', en: 'websites and web development' },
     short: { fr: 'sites web', nl: 'websites', en: 'Websites' },
@@ -116,7 +107,6 @@ const SECTORS = {
     /** An everyday repair: 2 hours in the pros' list instead of 24 (matching.listHours). */
     quick: true,
     services: ['ouverture', 'cylindre', 'multipoint', 'porte-blindee', 'apres-effraction'],
-    questions: { porte: ['entree', 'appartement', 'garage', 'commerce'], situation: ['dehors', 'cle', 'effraction', 'projet'] },
     name: { fr: 'Serrurerie & ouverture de porte', nl: 'Slotenmaker & deuropening', en: 'Locksmith & door opening' },
     trade: { fr: 'serrurerie', nl: 'slotenmakerij', en: 'locksmith work' },
     short: { fr: 'serrurerie', nl: 'slotenmaker', en: 'Locksmith' },
@@ -128,7 +118,6 @@ const SECTORS = {
     /** An everyday repair: 2 hours in the pros' list instead of 24 (matching.listHours). */
     quick: true,
     services: ['fuite', 'debouchage', 'chauffe-eau', 'sanitaire', 'salle-de-bain', 'canalisation'],
-    questions: { lieu: ['maison', 'appartement', 'commerce'], probleme: ['fuite', 'bouche', 'eau-chaude', 'installation'] },
     name: { fr: 'Plomberie & débouchage', nl: 'Loodgieter & ontstopping', en: 'Plumbing & drain unblocking' },
     trade: { fr: 'plomberie et débouchage', nl: 'loodgieterswerk en ontstopping', en: 'plumbing and drain unblocking' },
     short: { fr: 'plomberie', nl: 'loodgieter', en: 'Plumbing' },
@@ -142,7 +131,6 @@ const SECTORS = {
     services: ['panne', 'tableau', 'prises', 'conformite', 'renovation', 'domotique', 'illuminations'],
     /** Christmas lights put up and taken down (house, shop front): 10 €. Same value in src/data/sectors.ts. */
     servicePriceCents: { illuminations: 1000 },
-    questions: { besoin: ['panne', 'ajout', 'conformite', 'renovation'], batiment: ['maison', 'appartement', 'pro'] },
     name: { fr: 'Électricité & dépannage', nl: 'Elektriciteit & herstellingen', en: 'Electrical work & repairs' },
     trade: { fr: 'électricité et dépannage électrique', nl: 'elektriciteitswerken en herstellingen', en: 'electrical work and repairs' },
     short: { fr: 'électricité', nl: 'elektricien', en: 'Electrician' },
@@ -154,7 +142,6 @@ const SECTORS = {
     /** An everyday repair: 2 hours in the pros' list instead of 24 (matching.listHours). */
     quick: true,
     services: ['panne', 'entretien', 'remplacement', 'radiateurs', 'conversion'],
-    questions: { energie: ['gaz', 'mazout', 'autre'], besoin: ['panne', 'entretien', 'remplacement'] },
     name: { fr: 'Chauffagiste : panne & entretien de chaudière', nl: 'Verwarmingstechnicus: panne & onderhoud van de ketel', en: 'Heating engineer: boiler repair & servicing' },
     trade: { fr: 'chauffage, dépannage et entretien de chaudières', nl: 'verwarming, herstelling en onderhoud van ketels', en: 'heating, boiler repair and servicing' },
     short: { fr: 'chauffagiste', nl: 'verwarming', en: 'Heating' },
@@ -164,12 +151,40 @@ const SECTORS = {
     /** The « Le quotidien » universe: repairs and moves. */
     universe: 'quotidien',
     services: ['complet', 'transport', 'monte-meubles', 'emballage', 'garde-meubles', 'bureaux'],
-    questions: { volume: ['studio', '2-3-ch', 'maison', 'bureaux'], distance: ['ville', 'region', 'pays', 'etranger'] },
     name: { fr: 'Déménagement', nl: 'Verhuizen', en: 'Moving' },
     trade: { fr: 'déménagement', nl: 'verhuizingen', en: 'removals' },
     short: { fr: 'déménagement', nl: 'verhuizen', en: 'Moving' },
   },
 }
+
+/** Accepted answers to the form's optional questions: question key → option keys. */
+for (const [slug, sector] of Object.entries(SECTORS)) {
+  sector.questions = Object.fromEntries(Object.entries(LABELS[slug].questions).map(([key, q]) => [key, Object.keys(q.options)]))
+}
+
+/** « Fuite d’eau, Chauffe-eau »: the needs ticked, in the reader's language. */
+function serviceNames(slug, services, locale) {
+  const names = (LABELS[slug] && LABELS[slug].services) || {}
+  return (services || []).map((key) => (names[key] ? names[key][locale] : key))
+}
+
+/** The client's answers as [question, answer] pairs, in the reader's language. */
+function answerRows(slug, details, locale) {
+  const questions = (LABELS[slug] && LABELS[slug].questions) || {}
+  return Object.entries(details || {}).flatMap(([key, value]) => {
+    const question = questions[key]
+    return question && question.options[value] ? [[question.label[locale], question.options[value][locale]]] : []
+  })
+}
+
+/** « Quand ? » in the words of the trade, or null where the general ones do. */
+const timingName = (slug, timing, locale) => {
+  const own = LABELS[slug] && LABELS[slug].timings[timing]
+  return own ? own[locale] : null
+}
+
+/** What to photograph for this trade, or null. */
+const photoTip = (slug, locale) => (LABELS[slug] && LABELS[slug].photo ? LABELS[slug].photo[locale] : null)
 
 /**
  * Countries YouSeed is open in: the 27 of the European Union. Belgium came
@@ -477,6 +492,10 @@ const DISPUTE_WINDOW_DAYS = 7
 
 module.exports = {
   SECTORS,
+  serviceNames,
+  answerRows,
+  timingName,
+  photoTip,
   COUNTRIES,
   DEFAULT_COUNTRY,
   PROSPECTING,

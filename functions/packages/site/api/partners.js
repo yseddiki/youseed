@@ -484,8 +484,11 @@ async function coverage(db, input, headers) {
   const sector = String(input.sector || '')
   const region = String(input.region || '')
   if (!SECTORS[sector] || !REGIONS[region]) throw new ClientError(400, 'invalid_choice')
+  // Remote work goes to the whole country (matching.js): the client is told how many pros can really answer.
+  const country = countryOf(region)
+  const zone = SECTORS[sector].remote ? { $or: [{ country }, ...(country === DEFAULT_COUNTRY ? [{ country: { $exists: false } }] : [])] } : { regions: region }
   const [pros, invited] = await Promise.all([
-    db.collection('partners').find({ status: 'active', paused: { $ne: true }, sectors: sector, regions: region }).project({ city: 1, vatCheck: 1, createdAt: 1 }).sort({ createdAt: 1 }).limit(200).toArray(),
+    db.collection('partners').find({ status: 'active', paused: { $ne: true }, sectors: sector, ...zone }).project({ city: 1, vatCheck: 1, createdAt: 1 }).sort({ createdAt: 1 }).limit(200).toArray(),
     db.collection('prospects').countDocuments({ sector, region, audience: { $ne: 'client' }, step: { $gte: 1 }, status: { $in: ['contacted', 'done'] } }),
   ])
   const cities = [...new Set(pros.map((p) => String(p.city || '').trim()).filter((c) => c && c.length <= 40 && !/[\d@]/.test(c)))].slice(0, 5)
