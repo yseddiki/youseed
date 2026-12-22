@@ -143,6 +143,8 @@ const ADMIN_ROUTES = {
   'POST /admin/partners/update': (db, input) => partners.adminUpdate(db, input),
   'POST /admin/requests/spam': (db, input) => requests.markSpam(db, input),
   'GET /admin/disputes': (db) => admin.listDisputes(db),
+  // Who to write to or call for the waiting requests: phone numbers, so not for the agents.
+  'GET /admin/calls/sheet': (db) => callsheet.contacts(db),
   'POST /admin/disputes/decide': (db, input) => admin.decideDispute(db, input),
   // Calls: cancelling one writes to the contact, and opening or closing a day is a setting.
   'POST /admin/bookings/cancel': (db, input) => bookings.adminCancel(db, input),

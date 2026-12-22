@@ -361,4 +361,26 @@ async function digest(db) {
   return respond(200, { ok: true, sent: true, zones: sheet.zones.length, first: sheet.first.length, spare: sheet.spare.length })
 }
 
-module.exports = { openRequests, build, notice, digest, script, dialable, sameTender, whatsappText, whatsappLink, whatsappNumber }
+/**
+ * GET /admin/calls/sheet — the companies of the call sheet as they stand now, for the dashboard: the same order, the
+ * same WhatsApp link as the e-mail. Reads only: nothing is sent.
+ */
+async function contacts(db) {
+  const { first, spare } = await build(db)
+  const row = (c) => ({
+    company: c.company,
+    city: c.city,
+    phone: c.phone,
+    website: c.website,
+    registered: c.kind === 'pro',
+    outOfZone: c.outOfZone === true,
+    sector: c.zone.sector,
+    region: c.zone.region,
+    lang: c.zone.lang,
+    whatsapp: c.whatsapp ? whatsappLink(c) : '',
+    text: c.whatsapp ? whatsappText(c) : '',
+  })
+  return respond(200, { ok: true, contacts: [...first, ...spare].map(row) })
+}
+
+module.exports = { openRequests, contacts, build, notice, digest, script, dialable, sameTender, whatsappText, whatsappLink, whatsappNumber }
