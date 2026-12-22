@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { apiGet } from '../../lib/api'
 import { COUNTRIES, SECTORS, euros } from '../../data/sectors'
 import styles from '../AdminPage.module.css'
-import { PARTNER_STATUS, PROSPECT_STATUS, date, regionName, sectorName, useAdmin, zoneLabel, type PanelProps } from './lib'
+import { PARTNER_STATUS, PROSPECT_STATUS, date, regionName, sectorName, splitLabel, useAdmin, zoneLabel, type PanelProps } from './lib'
 
 // The day-to-day screens: requests, pros (the only place a balance is touched by hand), prospection queue, disputes.
 
 const REQUEST_STATUSES: [string, string][] = [
   ['', 'Toutes'],
+  ['open', 'À pourvoir'],
   ['waiting', 'En attente de pros'],
   ['partial', 'Partielles'],
   ['matched', 'Complètes'],
@@ -16,8 +17,8 @@ const REQUEST_STATUSES: [string, string][] = [
 ]
 
 export function Requests(props: PanelProps) {
-  type Req = { id: string; source: string; sector: string; title: string; description: string; region: string; postalCode: string; name: string; organisation: string; email: string; phone: string; status: string; matchedCount: number; matches: { company: string }[]; createdAt: string; sourceUrl: string }
-  type Page = { requests: Req[]; total: number; counts: Record<string, number>; page: number; pageSize: number }
+  type Req = { id: string; source: string; sector: string; title: string; description: string; region: string; postalCode: string; name: string; organisation: string; email: string; phone: string; status: string; matchedCount: number; matches: { company: string }[]; createdAt: string; sourceUrl: string; deadline: string }
+  type Page = { requests: Req[]; total: number; tenders: number; counts: Record<string, number>; page: number; pageSize: number }
   const [status, setStatus] = useState(props.preset.status ?? '')
   const [source, setSource] = useState(props.preset.source ?? '')
   const [country, setCountry] = useState(props.preset.country ?? '')
@@ -103,7 +104,8 @@ export function Requests(props: PanelProps) {
       </div>
       {error && <p className="notice notice-error">{error}</p>}
       <p className="muted" aria-live="polite">
-        {data ? `${total.toLocaleString('fr-BE')} demande${total > 1 ? 's' : ''}${list.length < total ? ` · ${list.length} affichées` : ''}` : 'Chargement…'}
+        {data ? `${splitLabel(source === 'tender' ? null : total - data.tenders, source === 'client' ? null : data.tenders)}${list.length < total ? ` · ${list.length} affichées` : ''}` : 'Chargement…'}
+        {status === 'open' && ' — ce qu’un pro inscrit aujourd’hui trouverait : sans les marchés clos, les doublons ni les demandes de plus de 9 jours. Les mêmes chiffres que l’e-mail d’appels.'}
       </p>
       <table className={styles.table}>
         <thead>
@@ -129,6 +131,7 @@ export function Requests(props: PanelProps) {
                     </a>
                   </>
                 )}
+                {r.source === 'tender' && r.deadline && <span className="muted"> · date limite {r.deadline}</span>}
                 {r.description && <span className={styles.clamp}>{r.description}</span>}
               </td>
               <td>{date(r.createdAt)}</td>

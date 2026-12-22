@@ -500,7 +500,7 @@ async function list(db, input) {
 /**
  * GET /admin/insights — where to prospect next. For every sector × region:
  * demand of the last 30 days, requests still waiting for pros, active pros,
- * prospects in the pipe. `gap` ranks the cells the agent should work on first.
+ * prospects in the pipe. `tenders30d` = the public tenders inside `requests30d` (not clients). `gap` ranks the cells the agent should work on first.
  */
 /**
  * GET /admin/insights?country= — demand, supply and pipeline per sector and region.
@@ -511,8 +511,9 @@ async function list(db, input) {
 async function insights(db, input = {}) {
   const wanted = input.country === 'all' ? Object.keys(COUNTRIES) : COUNTRIES[input.country] ? [input.country] : [DEFAULT_COUNTRY]
   const since = new Date(Date.now() - 30 * 24 * 3600 * 1000)
-  const [demand, waiting, partners, pipe, contacted] = await Promise.all([
+  const [demand, tenders, waiting, partners, pipe, contacted] = await Promise.all([
     db.collection('requests').aggregate([{ $match: { createdAt: { $gte: since }, spam: { $ne: true } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),
+    db.collection('requests').aggregate([{ $match: { createdAt: { $gte: since }, spam: { $ne: true }, source: 'tender' } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),
     db.collection('requests').aggregate([{ $match: { status: { $in: ['waiting', 'partial'] }, spam: { $ne: true }, createdAt: { $gte: since } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),
     db.collection('partners').aggregate([{ $match: { status: 'active', paused: { $ne: true } } }, { $unwind: '$sectors' }, { $unwind: '$regions' }, { $group: { _id: { s: '$sectors', r: '$regions' }, n: { $sum: 1 } } }]).toArray(),
     db.collection('prospects').aggregate([{ $match: { status: { $in: ['queued', 'contacted'] }, audience: { $ne: 'client' } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),    db.collection('prospects').aggregate([{ $match: { step: { $gte: 1 }, audience: { $ne: 'client' } } }, { $group: { _id: { s: '$sector', r: '$region' }, n: { $sum: 1 } } }]).toArray(),
@@ -523,7 +524,7 @@ async function insights(db, input = {}) {
   const cells = []
   for (const s of Object.keys(SECTORS)) {
     for (const r of Object.keys(REGIONS).filter((slug) => wanted.includes(REGIONS[slug].country))) {
-      const cell = { sector: s, region: r, requests30d: get(demand, s, r), waiting: get(waiting, s, r), activePartners: get(partners, s, r), prospectsInPipe: get(pipe, s, r) }
+      const cell = { sector: s, region: r, requests30d: get(demand, s, r), tenders30d: get(tenders, s, r), waiting: get(waiting, s, r), activePartners: get(partners, s, r), prospectsInPipe: get(pipe, s, r) }
       // Supply gap: at least 5 active pros per cell; waiting requests weigh most.
       const expressRow = expressRows.find((x) => x._id.s === s && x._id.r === r)
       cell.express = expressRow ? expressRow.n : 0
