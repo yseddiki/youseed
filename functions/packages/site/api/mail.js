@@ -965,8 +965,7 @@ const CLIENT_NEEDS = {
 
 /**
  * Invitation to an organisation that may need our pros (a syndic, a company) or whose own clients do (a
- * « prescripteur »). YouSeed does the search for them — and says what it can promise today: an answer within
- * 48 hours, even when it is « nobody yet ». Same safeguards as the pros' outreach.
+ * « prescripteur »). YouSeed does the search for them, and promises no delay. Same safeguards as the pros' outreach.
  */
 function clientOutreach(prospect, { step }) {
   const locale = prospect.locale
@@ -984,16 +983,15 @@ function clientOutreach(prospect, { step }) {
   const T = {
     fr: (() => {
       const where = remote ? 'qui travaillent à distance' : `de la région de ${region}`
-      const promise = (who) => `${who} une réponse de notre part sous 48 heures, même si c’est pour dire que nous n’avons encore personne dans la zone.`
       const hidden = 'Votre téléphone et votre e-mail restent masqués jusqu’à ce que vous choisissiez un devis.'
       return {
         subject: step > 0 ? `Relance : devis ${short}` : { syndic: `Devis ${short} pour vos copropriétés`, entreprise: `Devis ${short} — ${prospect.company}`, prescripteur: `Pour vos clients : des devis ${short} sans chercher` }[segment],
         title: { syndic: 'Des devis pour vos immeubles, sans chercher', entreprise: 'Des devis sérieux, sans chercher', prescripteur: 'Vos clients cherchent une entreprise ? Nous cherchons pour eux' }[segment],
         hello: `Bonjour l’équipe ${prospect.company},`,
         body0: {
-          syndic: `Quand une assemblée générale demande des devis, trouver trois entreprises disponibles prend des semaines. YouSeed fait cette recherche pour vous : vous décrivez le chantier une fois (${short}, mais aussi les autres travaux de vos immeubles), nous cherchons jusqu’à trois professionnels ${where} et leurs devis arrivent sur une page privée. ${promise('Vous avez')} ${hidden}`,
-          entreprise: `${need} YouSeed fait la recherche à votre place : vous décrivez le projet en deux minutes, nous cherchons jusqu’à trois professionnels ${where} et leurs devis arrivent sur une page privée. ${promise('Vous avez')} ${hidden}`,
-          prescripteur: `Vos clients vous demandent sans doute si vous connaissez une bonne entreprise. YouSeed fait cette recherche pour eux : ils décrivent leur projet en deux minutes (${short}, ou un autre des métiers du site), nous cherchons jusqu’à trois professionnels de leur région et les devis arrivent sur une page privée. ${promise('Ils ont')}`,
+          syndic: `Quand une assemblée générale demande des devis, trouver trois entreprises disponibles prend des semaines. YouSeed fait cette recherche pour vous : vous décrivez le chantier une fois (${short}, mais aussi les autres travaux de vos immeubles), nous cherchons jusqu’à trois professionnels ${where} et leurs devis arrivent sur une page privée. ${hidden}`,
+          entreprise: `${need} YouSeed fait la recherche à votre place : vous décrivez le projet en deux minutes, nous cherchons jusqu’à trois professionnels ${where} et leurs devis arrivent sur une page privée. ${hidden}`,
+          prescripteur: `Vos clients vous demandent sans doute si vous connaissez une bonne entreprise. YouSeed fait cette recherche pour eux : ils décrivent leur projet en deux minutes (${short}, ou un autre des métiers du site), nous cherchons jusqu’à trois professionnels de leur région et les devis arrivent sur une page privée.`,
         }[segment],
         body1: segment === 'prescripteur' ? 'C’est gratuit pour eux comme pour vous, sans engagement de votre part : ce sont les professionnels qui paient le service. Il suffit de transmettre le lien ci-dessous à vos clients. Une question ? Répondez simplement à cet e-mail.' : 'C’est gratuit pour vous, sans engagement : ce sont les professionnels qui paient le service. Une question ? Répondez simplement à cet e-mail.',
         bodyF: { syndic: 'Je me permets de revenir vers vous : le prochain chantier de l’une de vos copropriétés peut être décrit en deux minutes, et nous cherchons les entreprises pour vous.', entreprise: 'Je me permets de revenir vers vous : décrire votre projet prend deux minutes, et nous cherchons les entreprises pour vous.', prescripteur: 'Je me permets de revenir vers vous : si l’un de vos clients cherche une entreprise, ce lien lui évite la recherche.' }[segment],
@@ -1004,16 +1002,15 @@ function clientOutreach(prospect, { step }) {
     })(),
     nl: (() => {
       const where = remote ? 'die op afstand werken' : `uit de regio ${region}`
-      const promise = (who) => `${who} binnen 48 uur een antwoord van ons, ook als dat is om te zeggen dat we in de zone nog niemand hebben.`
       const hidden = 'Uw telefoonnummer en e-mailadres blijven verborgen tot u een offerte kiest.'
       return {
         subject: step > 0 ? `Opvolging: offertes ${short}` : { syndic: `Offertes ${short} voor uw VME’s`, entreprise: `Offertes ${short} — ${prospect.company}`, prescripteur: `Voor uw klanten: offertes ${short} zonder zoeken` }[segment],
         title: { syndic: 'Offertes voor uw gebouwen, zonder zoeken', entreprise: 'Degelijke offertes, zonder zoeken', prescripteur: 'Zoeken uw klanten een bedrijf? Wij zoeken voor hen' }[segment],
         hello: `Beste team van ${prospect.company},`,
         body0: {
-          syndic: `Als een algemene vergadering offertes vraagt, duurt het weken om drie beschikbare bedrijven te vinden. YouSeed zoekt ze voor u: u beschrijft de werf één keer (${short}, maar ook de andere werken aan uw gebouwen), wij zoeken tot drie vakmensen ${where} en hun offertes komen op een privépagina. ${promise('U krijgt')} ${hidden}`,
-          entreprise: `${need} YouSeed zoekt in uw plaats: u beschrijft het project in twee minuten, wij zoeken tot drie vakmensen ${where} en hun offertes komen op een privépagina. ${promise('U krijgt')} ${hidden}`,
-          prescripteur: `Uw klanten vragen u wellicht of u een goed bedrijf kent. YouSeed zoekt het voor hen: ze beschrijven hun project in twee minuten (${short}, of een van de andere vakgebieden op de site), wij zoeken tot drie vakmensen uit hun regio en de offertes komen op een privépagina. ${promise('Ze krijgen')}`,
+          syndic: `Als een algemene vergadering offertes vraagt, duurt het weken om drie beschikbare bedrijven te vinden. YouSeed zoekt ze voor u: u beschrijft de werf één keer (${short}, maar ook de andere werken aan uw gebouwen), wij zoeken tot drie vakmensen ${where} en hun offertes komen op een privépagina. ${hidden}`,
+          entreprise: `${need} YouSeed zoekt in uw plaats: u beschrijft het project in twee minuten, wij zoeken tot drie vakmensen ${where} en hun offertes komen op een privépagina. ${hidden}`,
+          prescripteur: `Uw klanten vragen u wellicht of u een goed bedrijf kent. YouSeed zoekt het voor hen: ze beschrijven hun project in twee minuten (${short}, of een van de andere vakgebieden op de site), wij zoeken tot drie vakmensen uit hun regio en de offertes komen op een privépagina.`,
         }[segment],
         body1: segment === 'prescripteur' ? 'Gratis voor hen en voor u, zonder enige verplichting van uw kant: de vakmensen betalen de dienst. U hoeft alleen de onderstaande link aan uw klanten te bezorgen. Een vraag? Antwoord gewoon op deze e-mail.' : 'Gratis en vrijblijvend voor u: de vakmensen betalen de dienst. Een vraag? Antwoord gewoon op deze e-mail.',
         bodyF: { syndic: 'Ik kom even terug: de volgende werf van een van uw gebouwen beschrijft u in twee minuten, en wij zoeken de bedrijven voor u.', entreprise: 'Ik kom even terug: uw project beschrijven duurt twee minuten, en wij zoeken de bedrijven voor u.', prescripteur: 'Ik kom even terug: als een van uw klanten een bedrijf zoekt, bespaart deze link hem het zoekwerk.' }[segment],
@@ -1024,16 +1021,15 @@ function clientOutreach(prospect, { step }) {
     })(),
     en: (() => {
       const where = remote ? 'who work remotely' : `from the ${region} area`
-      const promise = (who) => `${who} an answer from us within 48 hours, even if it is to say we have nobody in the area yet.`
       const hidden = 'Your phone number and email stay hidden until you choose a quote.'
       return {
         subject: step > 0 ? `Follow-up: ${short} quotes` : { syndic: `${short} quotes for your buildings`, entreprise: `${short} quotes — ${prospect.company}`, prescripteur: `For your clients: ${short} quotes without the search` }[segment],
         title: { syndic: 'Quotes for your buildings, no searching', entreprise: 'Solid quotes, no searching', prescripteur: 'Your clients need a contractor? We search for them' }[segment],
         hello: `Hello ${prospect.company} team,`,
         body0: {
-          syndic: `When a general meeting asks for quotes, finding three available companies takes weeks. YouSeed does that search for you: describe the job once (${short}, or any other work on your buildings), we look for up to three professionals ${where} and their quotes arrive on a private page. ${promise('You get')} ${hidden}`,
-          entreprise: `${need} YouSeed does the search for you: describe the project in two minutes, we look for up to three professionals ${where} and their quotes arrive on a private page. ${promise('You get')} ${hidden}`,
-          prescripteur: `Your clients probably ask whether you know a good contractor. YouSeed does that search for them: they describe their project in two minutes (${short}, or any other trade on the site), we look for up to three professionals in their area and the quotes arrive on a private page. ${promise('They get')}`,
+          syndic: `When a general meeting asks for quotes, finding three available companies takes weeks. YouSeed does that search for you: describe the job once (${short}, or any other work on your buildings), we look for up to three professionals ${where} and their quotes arrive on a private page. ${hidden}`,
+          entreprise: `${need} YouSeed does the search for you: describe the project in two minutes, we look for up to three professionals ${where} and their quotes arrive on a private page. ${hidden}`,
+          prescripteur: `Your clients probably ask whether you know a good contractor. YouSeed does that search for them: they describe their project in two minutes (${short}, or any other trade on the site), we look for up to three professionals in their area and the quotes arrive on a private page.`,
         }[segment],
         body1: segment === 'prescripteur' ? 'Free for them and for you, with no commitment on your side: the professionals pay for the service. Simply pass the link below on to your clients. A question? Just reply to this email.' : 'Free for you, no commitment: the professionals pay for the service. A question? Just reply to this email.',
         bodyF: { syndic: 'Following up: the next job in one of your buildings takes two minutes to describe, and we look for the companies for you.', entreprise: 'Following up: describing your project takes two minutes, and we look for the companies for you.', prescripteur: 'Following up: if one of your clients needs a contractor, this link saves them the search.' }[segment],
