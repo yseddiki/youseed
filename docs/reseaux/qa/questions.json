@@ -1,0 +1,211 @@
+[
+ {
+  "n": 1,
+  "date": "2026-12-10",
+  "who": "client",
+  "tag": "Pour toi",
+  "q": "Quel pro as-tu le plus de mal à trouver ?",
+  "nl": "Welke vakman vind je het moeilijkst?",
+  "opts": [
+   "Plombier",
+   "Électricien",
+   "Couvreur",
+   "Autre : dis-le-nous"
+  ]
+ },
+ {
+  "n": 2,
+  "date": "2026-12-11",
+  "who": "client",
+  "tag": "Pour toi",
+  "q": "En hiver, qu’est-ce qui lâche le plus souvent chez toi ?",
+  "nl": "Wat gaat er in de winter het vaakst stuk?",
+  "opts": [
+   "Le chauffage",
+   "Une fuite",
+   "L’électricité",
+   "La toiture"
+  ]
+ },
+ {
+  "n": 3,
+  "date": "2026-12-12",
+  "who": "all",
+  "tag": "Pour tout le monde",
+  "q": "Quel métier veux-tu voir arriver sur YouSeed ?",
+  "nl": "Welk beroep wil je op YouSeed zien?",
+  "opts": [],
+  "free": "Écris-le en commentaire",
+  "hint": [
+   "Déjà là : plomberie",
+   "toiture",
+   "chauffage",
+   "jardin",
+   "nettoyage",
+   "traiteur",
+   "+ 9 autres"
+  ]
+ },
+ {
+  "n": 4,
+  "date": "2026-12-13",
+  "who": "client",
+  "tag": "Pour toi",
+  "q": "Le pire, quand tu cherches un pro ?",
+  "nl": "Het ergste als je een vakman zoekt?",
+  "opts": [
+   "Il ne rappelle pas",
+   "Le prix reste flou",
+   "Trop d’appels",
+   "Il ne vient pas"
+  ]
+ },
+ {
+  "n": 5,
+  "date": "2026-12-14",
+  "who": "pro",
+  "tag": "Pour les pros",
+  "q": "Qu’est-ce qui vous prend le plus de temps ?",
+  "nl": "Wat kost u de meeste tijd?",
+  "opts": [
+   "Faire les devis",
+   "Trouver des clients",
+   "Les déplacements pour rien",
+   "Relancer les paiements"
+  ]
+ },
+ {
+  "n": 6,
+  "date": "2026-12-15",
+  "who": "client",
+  "tag": "Pour toi",
+  "q": "Pour un devis, tu préfères…",
+  "nl": "Voor een offerte heb je liever…",
+  "opts": [
+   "Par écrit, pour comparer",
+   "Un coup de fil",
+   "Une visite d’abord",
+   "Peu importe, du moment que c’est clair"
+  ]
+ },
+ {
+  "n": 7,
+  "date": "2026-12-16",
+  "who": "pro",
+  "tag": "Pour les pros",
+  "q": "Quels chantiers voulez-vous plus souvent ?",
+  "nl": "Welke opdrachten wilt u vaker?",
+  "opts": [
+   "Petits dépannages",
+   "Gros travaux",
+   "Entreprises et syndics",
+   "Marchés publics"
+  ]
+ },
+ {
+  "n": 8,
+  "date": "2026-12-17",
+  "who": "b2b",
+  "tag": "Syndics et copropriétés",
+  "q": "Dans un immeuble, quel problème traîne le plus ?",
+  "nl": "Welk probleem sleept het langst aan in een gebouw?",
+  "opts": [
+   "Les infiltrations",
+   "Le chauffage collectif",
+   "Le nettoyage des communs",
+   "La toiture"
+  ]
+ },
+ {
+  "n": 9,
+  "date": "2026-12-18",
+  "who": "client",
+  "tag": "Pour toi",
+  "q": "Le chantier que tu repousses depuis des mois ?",
+  "nl": "Welke klus stel je al maanden uit?",
+  "opts": [],
+  "free": "Avoue-le en commentaire",
+  "hint": [
+   "La salle de bain",
+   "Les châssis",
+   "Le grenier",
+   "La haie",
+   "Le toit"
+  ]
+ },
+ {
+  "n": 10,
+  "date": "2026-12-19",
+  "who": "client",
+  "tag": "Pour toi",
+  "q": "Avant d’engager un pro, tu regardes d’abord…",
+  "nl": "Waar kijk je eerst naar voor je een vakman kiest?",
+  "opts": [
+   "Le prix",
+   "Les avis",
+   "Son assurance",
+   "Quand il peut venir"
+  ]
+ },
+ {
+  "n": 11,
+  "date": "2026-12-20",
+  "who": "all",
+  "tag": "Pour tout le monde",
+  "q": "Tu cherches un pro dans quelle région ?",
+  "nl": "In welke regio zoek je een vakman?",
+  "opts": [
+   "Bruxelles",
+   "Wallonie",
+   "Flandre",
+   "Ailleurs en Europe"
+  ]
+ },
+ {
+  "n": 12,
+  "date": "2026-12-21",
+  "who": "pro",
+  "tag": "Pour les pros",
+  "q": "Votre métier en un seul emoji ?",
+  "nl": "Uw beroep in één emoji?",
+  "opts": [],
+  "free": "Un emoji en commentaire",
+  "hint": [
+   "🔧",
+   "⚡",
+   "🔑",
+   "🌳",
+   "🧹",
+   "🏠",
+   "☀️"
+  ]
+ },
+ {
+  "n": 13,
+  "date": "2026-12-22",
+  "who": "client",
+  "tag": "Pour toi",
+  "q": "Pendant les fêtes, qu’est-ce qui lâche en premier ?",
+  "nl": "Wat geeft het eerst de geest tijdens de feestdagen?",
+  "opts": [
+   "Le four",
+   "Le chauffage",
+   "La serrure",
+   "Les guirlandes"
+  ]
+ },
+ {
+  "n": 14,
+  "date": "2026-12-23",
+  "who": "client",
+  "tag": "Pour toi",
+  "q": "Ton projet maison pour 2027 ?",
+  "nl": "Jouw woonproject voor 2027?",
+  "opts": [
+   "Isolation",
+   "Pompe à chaleur",
+   "Panneaux solaires",
+   "Salle de bain"
+  ]
+ }
+]

@@ -1,0 +1,10 @@
+v01|/|2200||0|Nouveau site|Jusqu’à trois devis, sans chercher.
+v02|/secteurs/plomberie|1800||0|Plomberie|Une fuite ? Décris-la une seule fois.
+v03|/secteurs/chauffagiste|1800||0|Chauffage|Radiateurs froids ? Jusqu’à trois chauffagistes.
+v04|/secteurs/toiture|1800||0|Toiture|Le toit fuit ? Une seule demande.
+v05|/secteurs/serrurerie|1800||0|Serrurerie|Porte claquée ? Deux minutes pour demander.
+v06|/pros|2200||1|Pour les pros|Des clients qui vous cherchent déjà.
+v07|/entreprises|2200||1|Entreprises et syndics|Un cahier des charges, jusqu’à trois offres.
+v08|/demande|600|Plombier|0|En trois étapes|Ta demande en deux minutes.
+v09|/secteurs/demenagement|1800||0|Déménagement|Un déménagement, jusqu’à trois devis.
+v10|/secteurs/panneaux-solaires|1800||0|Panneaux solaires|Comparer avant de signer.
