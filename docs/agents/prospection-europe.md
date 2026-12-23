@@ -33,6 +33,16 @@ Base : `https://youseed.eu/api/site/api` — en-têtes `Authorization: Bearer $Y
 **Plante express d’abord** : dans un pays ouvert, une cellule où `express > 0` passe avant tout ; ajoute jusqu’à 30 pros
 au plus près de `expressPostalCodes`.
 
+**La France d’abord (Youssef, 18 décembre 2026).** Environ 3 000 entreprises françaises contactées pour 5 pros
+actifs : la France est le deuxième marché, juste après la Belgique. **Au moins la moitié des ajouts de chaque passage
+vont en France**, dans cet ordre : (1) les cellules où un pro est déjà actif (`activePartners ≥ 1`), pour lui donner
+des collègues et ouvrir la cellule aux clients ; (2) les cellules avec des demandes (`waiting`, `requests30d`) ;
+(3) les régions les plus peuplées (Île-de-France, Auvergne-Rhône-Alpes, Hauts-de-France, Provence-Alpes-Côte d’Azur,
+Occitanie, Nouvelle-Aquitaine) dans les métiers à gros ticket (toiture, pompe à chaleur, isolation, châssis,
+panneaux solaires, plomberie, chauffage). Source en premier : l’annuaire RGE de l’ADEME (données ouvertes, colonnes
+nom, SIRET, site, domaine de travaux, commune), puis les Pages Jaunes et Google Maps. Le reste du passage va aux
+autres pays ouverts, comme avant. Le rapport donne à part le nombre d’ajouts en France.
+
 **Au moins 100 prospects acceptés (`added`) par passage** (décembre 2026 : la file d’envoi se vide, 5 % du forfait
 utilisé). Ne t’arrête pas avant : pays suivant, cellule suivante, source suivante. Arrête-toi à 100 ajouts, après
 45 minutes, ou quand tous les pays ouverts ont leurs cellules pleines, et dis lequel dans le rapport. Envoie les lots

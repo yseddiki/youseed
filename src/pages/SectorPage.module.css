@@ -265,6 +265,10 @@
 
 /* ── Coverage ──────────────────────────────────────────────────────────── */
 
+.regionGroup + .regionGroup {
+  margin-top: 48px;
+}
+
 .regions {
   list-style: none;
   padding: 0;
@@ -321,6 +325,7 @@
 }
 
 .towns p {
+  max-width: 62ch;
   margin-top: 12px;
   color: var(--ink-soft, inherit);
 }

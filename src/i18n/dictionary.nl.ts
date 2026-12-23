@@ -506,6 +506,8 @@ const nl: Dictionary = {
     faqTitle: 'Veelgestelde vragen',
     regionLead: (region: string) => `Je aanvraag gaat eerst naar de vakmensen uit deze regio: ${region}. Ze zien ze zodra ze geplaatst is en antwoorden je op je privépagina.`,
     regionsTitle: 'Per provincie',
+    regionsTitleFr: 'In Frankrijk, per regio',
+    regionsTitleBe: 'In België, per provincie',
     regionDescription: (pro: string, region: string) => `${pro} in ${region}: beschrijf wat je nodig hebt, tot drie vakmensen uit je regio antwoorden je op je privépagina. Gratis en vrijblijvend.`,
     townsTitle: (sector: string, region: string) => `${sector} in ${region} en omgeving`,
     townsLead: 'Je kunt je aanvraag doen vanuit de hele regio, bijvoorbeeld:',
@@ -684,7 +686,7 @@ const nl: Dictionary = {
       why: 'De prijs van een installatie hangt af van het dak, de omvormer en de batterij, en verschilt sterk van installateur tot installateur. Drie offertes vergelijken is de eenvoudigste manier om de juiste prijs te betalen.',
       steps: [
         { title: 'Je beschrijft je dak en je verbruik', body: 'Type dak, oriëntatie als je die kent, jaarverbruik, met of zonder batterij.' },
-        { title: 'Tot drie installateurs nemen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Tot drie installateurs nemen je aanvraag', body: 'Actief in je regio, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze dimensioneren en maken een offerte', body: 'Aantal panelen, omvormer, batterij, geschatte opbrengst: vergelijk materiaal en garanties, niet alleen de prijs.' },
       ],
       faq: [
@@ -697,7 +699,7 @@ const nl: Dictionary = {
       why: 'Ramen vervangen is een van de duurste posten van een renovatie, en de prijs per vierkante meter kan verdubbelen naargelang het materiaal en het glas. Drie offertes op dezelfde afmetingen laten je echt vergelijken.',
       steps: [
         { title: 'Je beschrijft je ramen', body: 'Aantal ramen, gewenst materiaal, beglazing, voordeur of rolluiken erbij.' },
-        { title: 'Tot drie schrijnwerkers nemen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Tot drie schrijnwerkers nemen je aanvraag', body: 'Actief in je regio, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze meten op en maken een offerte', body: 'Een offerte voor ramen wordt op maat gemaakt. Vergelijk het profiel, het glas, het beslag en wat de plaatsing omvat (afwerking, afvoer van de oude ramen).' },
       ],
       faq: [
@@ -710,7 +712,7 @@ const nl: Dictionary = {
       why: 'De regels rond de energieprestatie van woningen worden in de drie gewesten strenger: in Vlaanderen moet een woning die met label E of F gekocht is al binnen vijf jaar gerenoveerd worden. Isoleren is de eerste stap van een energierenovatie, en bedrijven hebben wachttijden.',
       steps: [
         { title: 'Je beschrijft het gebouw', body: 'Type woning, bouwjaar, wat je wilt isoleren (muren, vloer, zolder) en de geschatte oppervlakte.' },
-        { title: 'Tot drie bedrijven nemen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Tot drie bedrijven nemen je aanvraag', body: 'Actief in je regio, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze komen kijken en maken een offerte', body: 'De staat van de muren bepaalt de techniek. Vergelijk het isolatiemateriaal, de dikte, de afwerking en wat de offerte omvat (stelling, dorpels, aansluitingen).' },
       ],
       faq: [
@@ -723,7 +725,7 @@ const nl: Dictionary = {
       why: 'Over een schoonmaakcontract onderhandelt u voor lange tijd: enkele euro’s verschil per uur zijn duizenden euro’s per jaar. Drie offertes op hetzelfde lastenboek tonen meteen wie de juiste prijs geeft.',
       steps: [
         { title: 'U beschrijft uw lokalen', body: 'Oppervlakte, type lokalen, gewenste frequentie, tijdstip, ramen of niet.' },
-        { title: 'Tot drie schoonmaakbedrijven nemen uw aanvraag', body: 'Actief in uw provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Tot drie schoonmaakbedrijven nemen uw aanvraag', body: 'Actief in uw regio, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze komen langs en maken een offerte', body: 'Vergelijk het aantal voorziene uren, wat inbegrepen is (producten, materiaal, vervanging bij afwezigheid) en de looptijd.' },
       ],
       faq: [
@@ -736,7 +738,7 @@ const nl: Dictionary = {
       why: 'Goede tuiniers hebben hun agenda vol zodra de winter voorbij is. Wie zijn aanvraag vóór het seizoen doet, kan kiezen, zeker voor een jaarcontract.',
       steps: [
         { title: 'Je beschrijft het terrein', body: 'Oppervlakte, wat er moet gebeuren (maaien, hagen, bomen, aanleg) en de gewenste frequentie.' },
-        { title: 'Tot drie tuiniers nemen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Tot drie tuiniers nemen je aanvraag', body: 'Actief in je regio, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze komen kijken en maken een offerte', body: 'Vergelijk het aantal beurten, wat inbegrepen is (afvoer van groenafval, machines) en de prijs per uur of forfaitair.' },
       ],
       faq: [
@@ -749,7 +751,7 @@ const nl: Dictionary = {
       why: 'Een ontbijt of lunch die elke week geleverd wordt, is een contract voor een jaar. Drie voorstellen voor dezelfde bestelling tonen de verschillen in prijs en kwaliteit voor u zich engageert.',
       steps: [
         { title: 'U beschrijft de bestelling', body: 'Aantal personen, dag en uur van levering, frequentie, dieetwensen (vegetarisch, glutenvrij, halal).' },
-        { title: 'Tot drie bakkers of cateraars nemen uw aanvraag', body: 'Actief in uw provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Tot drie bakkers of cateraars nemen uw aanvraag', body: 'Actief in uw regio, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze stellen een formule en een prijs voor', body: 'Vergelijk de prijs per persoon, de leveringskosten, de minimumbestelling en de voorwaarden om te stoppen of te wijzigen.' },
       ],
       faq: [
@@ -775,7 +777,7 @@ const nl: Dictionary = {
       why: 'Sinds 1 januari 2026 geldt 6 % btw op warmtepompen voor privéwoningen, en gekwalificeerde installateurs zijn schaars: je doet je aanvraag best vroeg.',
       steps: [
         { title: 'Je beschrijft je woning', body: 'Type woning, oppervlakte, huidige verwarming, wat je overweegt (lucht-water, lucht-lucht, geothermie).' },
-        { title: 'Tot drie installateurs nemen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Tot drie installateurs nemen je aanvraag', body: 'Actief in je regio, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze komen kijken en maken een offerte', body: 'Een warmtepomp wordt ter plaatse gedimensioneerd: vergelijk offertes, merken en garanties voor je kiest.' },
       ],
       faq: [
@@ -788,7 +790,7 @@ const nl: Dictionary = {
       why: 'Sinds 2026 zijn alleen emissievrije bedrijfswagens nog volledig aftrekbaar: bedrijven rusten hun parking uit, en vaak ook de woning van hun werknemers.',
       steps: [
         { title: 'Je beschrijft de plek', body: 'Woning, bedrijfsparking, mede-eigendom of handelszaak; aantal laadpalen en vermogen als je die kent.' },
-        { title: 'Tot drie elektriciens nemen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Tot drie elektriciens nemen je aanvraag', body: 'Actief in je regio, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze begroten de volledige installatie', body: 'Laadpaal, bekabeling, beveiliging in de zekeringkast, indienststelling; voor een bedrijfswagen ook de terugbetaling van het laden.' },
       ],
       faq: [
@@ -801,7 +803,7 @@ const nl: Dictionary = {
       why: 'Dakdekkers horen tot de moeilijkst te vinden vakmensen; in Wallonië staat het beroep bij de grootste knelpuntberoepen (Forem-lijst 2026). Drie beschikbare bedrijven zoeken kost tijd: wij doen het voor jou.',
       steps: [
         { title: 'Je beschrijft je dak', body: 'Geschatte oppervlakte, type dakbedekking (pannen, leien, plat dak), bouwjaar, eventueel lek.' },
-        { title: 'Tot drie dakdekkers nemen je aanvraag', body: 'Actief in je provincie, ingeschreven met hun ondernemingsnummer.' },
+        { title: 'Tot drie dakdekkers nemen je aanvraag', body: 'Actief in je regio, ingeschreven met hun ondernemingsnummer.' },
         { title: 'Ze komen kijken, dan volgt de offerte', body: 'Een dak beoordeel je ter plaatse. Vergelijk wat elke offerte omvat: isolatie, zinkwerk, stelling, afvoer van afval.' },
       ],
       faq: [
@@ -825,7 +827,7 @@ const nl: Dictionary = {
     howTitle: 'Hoe het verloopt',
     how: [
       { title: 'U beschrijft de werf', body: 'Sector, adres, termijn, budget als u dat hebt. Twee minuten, geen account nodig.' },
-      { title: 'Tot drie vakmensen nemen ze', body: 'Actief in dat vak en in uw provincie, ingeschreven met hun ondernemingsnummer.' },
+      { title: 'Tot drie vakmensen nemen ze', body: 'Actief in dat vak en in uw regio, ingeschreven met hun ondernemingsnummer.' },
       { title: 'U vergelijkt en beslist', body: 'Ze schrijven u en bezorgen hun offerte op uw privépagina. U kiest vrij, of niemand: u zit nergens aan vast.' },
     ],
     costTitle: 'Wat het u kost: niets',
