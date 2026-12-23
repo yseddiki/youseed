@@ -25,8 +25,9 @@ Clés agents. Les réponses des prospects sont traitées par un autre agent (`do
 > partout (adresses génériques, pays ouverts, refus de l’API respectés).
 >
 > **Priorités de ce mois, dans l’ordre** : (1) les cellules avec une demande en attente (`waiting > 0`) ;
-> (2) les cinq métiers du « quotidien » (serrurerie, plomberie, electricite, chauffagiste, demenagement), qui n’ont
-> encore aucun prospect, dans les grandes villes d’abord (Bruxelles, Anvers, Gand, Liège, Charleroi, Namur, Louvain,
+> (2) les métiers de l’accueil (serrurerie, plomberie, electricite, chauffagiste, demenagement, toiture : relance
+> du 9 décembre 2026, choix de Youssef ; l’e-mail leur décrit les besoins types du métier), jusqu’à ce que chacun ait
+> au moins 5 pros actifs par grande ville, dans les grandes villes d’abord (Bruxelles, Anvers, Gand, Liège, Charleroi, Namur, Louvain,
 > Bruges, Mons, Hasselt) ; (3) les provinces où un pro est déjà actif (`activePartners ≥ 1`), pour les autres métiers.
 >
 > **Bruxelles d’abord (Youssef, 7 décembre 2026).** Une place de marché démarre là où pros et demandes se
