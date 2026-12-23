@@ -4,6 +4,8 @@ import styles from '../AdminPage.module.css'
 import { day, regionName, sectorName, useAdmin, type PanelProps } from './lib'
 
 interface Company {
+  /** Names the company for « Déjà contacté ». */
+  key: string
   company: string
   city: string
   phone: string
@@ -21,6 +23,12 @@ interface Company {
   /** What to say on the phone, in the zone's language. */
   script: string
   request: { title: string; buyer: string; deadline: string; tender: boolean }
+}
+interface Contacted {
+  key: string
+  company: string
+  city: string
+  at: string
 }
 type Way = 'call' | 'whatsapp'
 
@@ -62,14 +70,27 @@ export function ToContact(props: PanelProps) {
 }
 
 function Companies({ way, setWay, ...props }: PanelProps & { way: Way; setWay: (way: Way) => void }) {
-  const { data, error } = useAdmin<{ contacts: Company[] }>(props, '/admin/calls/sheet')
+  const { data, error, post } = useAdmin<{ contacts: Company[]; contacted: Contacted[] }>(props, '/admin/calls/sheet')
+  const [busy, setBusy] = useState('')
   const [all, setAll] = useState(false)
   const [opened, setOpened] = useState(readOpened)
   // The company just called: its text stays open, Youssef is reading it on the phone.
   const [current, setCurrent] = useState('')
-  if (error) return <p className="notice notice-error">{error}</p>
+  async function mark(key: string, undo = false) {
+    setBusy(key)
+    await post('/admin/calls/contacted', { key, undo })
+    setBusy('')
+  }
+  if (error && !data) return <p className="notice notice-error">{error}</p>
   if (!data) return <p className="muted">Recherche des entreprises…</p>
-  if (data.contacts.length === 0) return <p className="muted">Personne à contacter en base pour ces zones.</p>
+  const undoList = <Done list={data.contacted} busy={busy} undo={(key) => void mark(key, true)} />
+  if (data.contacts.length === 0)
+    return (
+      <>
+        <p className="muted">Personne d’autre à contacter en base pour ces zones.</p>
+        {undoList}
+      </>
+    )
 
   const writable = data.contacts.filter((c) => c.whatsapp)
   // Landlines first: a mobile can be written to instead. Without a number, only the website can give one.
@@ -89,6 +110,7 @@ function Companies({ way, setWay, ...props }: PanelProps & { way: Way; setWay: (
 
   return (
     <>
+      {error && <p className="notice notice-error">{error}</p>}
       <div className={styles.chips} role="group" aria-label="Façon de contacter">
         <button aria-pressed={way === 'call'} onClick={() => setWay('call')}>
           Appeler <span>{callable.length}</span>
@@ -100,7 +122,8 @@ function Companies({ way, setWay, ...props }: PanelProps & { way: Way; setWay: (
       <p className="muted">
         {way === 'call'
           ? 'Les fixes d’abord, puis les mobiles. Lis le texte avant d’appeler : le bouton ouvre le téléphone sur le bon numéro.'
-          : 'Le bouton ouvre WhatsApp avec le message déjà écrit : relis-le, puis envoie. Un seul message par entreprise.'}
+          : 'Le bouton ouvre WhatsApp avec le message déjà écrit : relis-le, puis envoie. Un seul message par entreprise.'}{' '}
+        Ensuite, « Déjà contacté » la retire d’ici et de l’e-mail du matin.
       </p>
       {list.length === 0 && <p className="muted">Aucun mobile en base pour ces zones : passe par les appels.</p>}
       <ul className={styles.contacts}>
@@ -150,6 +173,9 @@ function Companies({ way, setWay, ...props }: PanelProps & { way: Way; setWay: (
                     {way === 'call' ? 'appelé' : 'ouvert'} le {day(at)}
                   </span>
                 )}
+                <button className="btn btn-ghost" disabled={busy !== ''} aria-label={`Déjà contacté : ${c.company}`} onClick={() => void mark(c.key)}>
+                  Déjà contacté
+                </button>
               </div>
               <details open={c === next || (Boolean(usable) && idOf(c) === current)}>
                 <summary>{way === 'call' ? 'Texte à dire' : 'Texte du message'}</summary>
@@ -164,6 +190,35 @@ function Companies({ way, setWay, ...props }: PanelProps & { way: Way; setWay: (
           {all ? `Voir seulement les ${SHOWN} premiers` : `Voir les ${list.length - SHOWN} autres`}
         </button>
       )}
+      {undoList}
     </>
+  )
+}
+
+/** The companies already dealt with, the latest first: one press puts back the one marked by mistake. */
+function Done({ list, busy, undo }: { list: Contacted[]; busy: string; undo: (key: string) => void }) {
+  if (list.length === 0) return null
+  return (
+    <details>
+      <summary>Déjà contactés ({list.length})</summary>
+      <ul className={styles.contacts}>
+        {list.map((c) => (
+          <li key={c.key}>
+            <div>
+              <p>
+                <strong>{c.company}</strong>
+                {c.city && ` (${c.city})`}
+              </p>
+              <p className="muted">marqué le {day(c.at)}</p>
+            </div>
+            <div>
+              <button className="btn btn-ghost" disabled={busy !== ''} aria-label={`Remettre ${c.company} dans la liste`} onClick={() => undo(c.key)}>
+                Annuler
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </details>
   )
 }
