@@ -101,7 +101,7 @@ Youssef. Ce que la plateforme ne fait pas encore : générer le contrat lui-mêm
 **Ordre de marche** : YouSeed est l’intermédiaire, il fait la recherche et le premier contact des deux côtés.
 D’abord les pros d’une zone (agent de prospection), puis les clients de cette zone dès que 5 pros du métier y ont
 reçu notre e-mail ou qu’un pro y est actif (`clientsOpen`, vérifié par l’API). La demande du client devient la
-raison pour laquelle ces pros s’inscrivent ; le client, lui, est prévenu qu’on lui répond sous 48 heures.
+raison pour laquelle ces pros s’inscrivent ; l’e-mail d’invitation au client ne promet aucun délai.
 Trois sortes de clients sont invités : les syndics, les organisations qui ont un besoin visible, et les
 **prescripteurs** (certificateurs PEB, agences immobilières, architectes, fiduciaires), qui transmettent notre lien
 à leurs propres clients — c’est la seule voie par laquelle un particulier nous arrive sans être démarché. Un pro ne

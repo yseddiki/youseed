@@ -17,8 +17,8 @@ les attire, ou ils nous arrivent par un prescripteur. Toi, tu trouves des **orga
 l’un de nos dix marchés, ou dont les clients en ont un, et tu les ajoutes à la file d’envoi.
 **Tu n’envoies jamais d’e-mail toi-même** : l’API envoie un modèle validé depuis `youssef.seddiki@youseed.eu`,
 signé par Youssef, avec désinscription, 2 e-mails maximum et le plafond quotidien commun. Le modèle pose une
-question (« Une toiture à réparer ou à refaire ? »), il n’affirme rien sur l’organisation, et il promet une réponse
-sous 48 heures, pas trois devis. Dès qu’une organisation contactée fait une demande sur le site, le CRM la marque
+question (« Une toiture à réparer ou à refaire ? »), il n’affirme rien sur l’organisation, et il ne promet
+aucun délai ni trois devis (« jusqu’à trois »). Dès qu’une organisation contactée fait une demande sur le site, le CRM la marque
 comme gagnée et annule sa relance. Les réponses sont traitées par `docs/agents/reponses.md`.
 
 ## 0. Contexte
