@@ -1,5 +1,6 @@
-const { SECTORS, REGIONS, REMATCH_WINDOW_DAYS, countryOf, leadPrice } = require('./catalog')
-const { respond, maskContacts, siteUrl } = require('./shared')
+const { SECTORS, REGIONS, REMATCH_WINDOW_DAYS, DEFAULT_COUNTRY, countryOf, leadPrice } = require('./catalog')
+const { ObjectId } = require('mongodb')
+const { respond, ClientError, maskContacts, siteUrl } = require('./shared')
 const mail = require('./mail')
 const { isExcludedOrg } = require('./prospects')
 
@@ -190,6 +191,34 @@ async function openRequests(db) {
   return waiting
 }
 
+/**
+ * Has Youssef already written to or called this company (« Déjà contacté », collection `contacted`)? The same number
+ * under another name counts too. For a registered pro, only until a newer request comes in (`requests`).
+ */
+function marked(marks, { key, phone }, requests) {
+  return marks.some((m) => (m._id === key || (phone && m.phone === phone)) && !(requests && requests.some((r) => new Date(r.createdAt) > new Date(m.at))))
+}
+
+/**
+ * POST /admin/calls/contacted { key, undo? } — « Déjà contacté »: the company leaves the morning e-mail and the
+ * dashboard; `undo` brings it back. Only a company of our own base can be marked. The prospection rules do not change.
+ */
+async function markContacted(db, input) {
+  const key = String(input.key || '')
+  if (input.undo === true) {
+    await db.collection('contacted').deleteOne({ _id: key })
+    return respond(200, { ok: true })
+  }
+  const [kind, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)]
+  let who = null
+  if (kind === 'pro' && ObjectId.isValid(id)) who = await db.collection('partners').findOne({ _id: new ObjectId(id) })
+  if (kind === 'site' && id) who = (await db.collection('prospects').findOne({ domain: id })) || (await db.collection('callees').findOne({ domain: id }))
+  if (!who) throw new ClientError(404, 'not_found')
+  const country = kind === 'pro' ? who.country || DEFAULT_COUNTRY : countryOf(who.region)
+  await db.collection('contacted').updateOne({ _id: key }, { $set: { company: who.company || '', city: who.city || '', phone: dialable(who.phone, country), at: new Date() } }, { upsert: true })
+  return respond(200, { ok: true })
+}
+
 /** Every waiting request, grouped by trade × zone, with who to call for each zone. */
 async function build(db) {
   const waiting = await openRequests(db)
@@ -199,6 +228,7 @@ async function build(db) {
     if (!zones.has(key)) zones.set(key, { sector: r.sector, region: r.region, requests: [] })
     zones.get(key).requests.push(r)
   }
+  const marks = await db.collection('contacted').find({}).toArray()
   const out = []
   for (const zone of zones.values()) {
     const { sector, region, requests } = zone
@@ -216,7 +246,9 @@ async function build(db) {
         .toArray()
     )
       .filter((p) => !holding.has(String(p._id)))
-      .map((p) => ({ kind: 'pro', company: p.company, phone: dialable(p.phone, p.country || country), city: p.city || '', website: p.site || '' }))
+      .map((p) => ({ kind: 'pro', key: `pro:${p._id}`, company: p.company, phone: dialable(p.phone, p.country || country), city: p.city || '', website: p.site || '' }))
+      // A registered pro is worth telling again when a request came in after the last time.
+      .filter((p) => !marked(marks, p, requests))
     // Not on YouSeed yet: the zone first, then (express, or nobody in the zone) the rest of the country.
     const found = await db
       .collection('prospects')
@@ -235,8 +267,9 @@ async function build(db) {
     const recruits = []
     for (const p of found.sort((a, b) => Number(Boolean(b.phone)) - Number(Boolean(a.phone)) || Number(b.region === region) - Number(a.region === region))) {
       if (recruits.length >= PER_ZONE * 2) break
+      if (marked(marks, { key: `site:${p.domain}`, phone: p.phone })) continue
       if (await blocked(db, p)) continue
-      recruits.push({ kind: 'prospect', company: p.company, phone: p.phone, city: p.city || '', website: p.website || '', outOfZone: p.region !== region })
+      recruits.push({ kind: 'prospect', key: `site:${p.domain}`, company: p.company, phone: p.phone, city: p.city || '', website: p.website || '', outOfZone: p.region !== region })
     }
     const postalCodes = [...new Set(requests.map((r) => r.postalCode).filter(Boolean))].slice(0, 6)
     out.push({
@@ -333,6 +366,7 @@ function notice(sheet) {
       const who = z.callees.length ? '' : '\nPersonne en base pour cette zone.'
       return `${head}\n${reqs}${who}\n\nAux pros pas encore inscrits :\n${z.scripts.prospect}${z.callees.some((c) => c.kind === 'pro') ? `\n\nAux pros déjà inscrits :\n${z.scripts.pro}` : ''}`
     }),
+    n ? 'Après un message ou un appel, touche « Déjà contacté » dans le tableau de bord : l’entreprise ne revient plus dans cet e-mail.' : '',
     'À ne pas dire : « remboursé », un délai (ni pour le devis ni pour le chantier), le nom ou les coordonnées du client, une promesse que le client choisira ce pro. Une entreprise qui ne veut plus être contactée : la mettre sur la liste d’opposition dans l’admin.',
     { button: ['Ouvrir l’admin', siteUrl('/admin')] },
   ].filter(Boolean)
@@ -383,7 +417,9 @@ function telNumber(phone, country) {
  */
 async function contacts(db) {
   const { first, spare } = await build(db)
+  const done = await db.collection('contacted').find({}).sort({ at: -1 }).limit(50).toArray()
   const row = (c) => ({
+    key: c.key,
     company: c.company,
     city: c.city,
     phone: c.phone,
@@ -400,7 +436,7 @@ async function contacts(db) {
     script: c.zone.scripts[c.kind === 'pro' ? 'pro' : 'prospect'],
     request: (({ title, buyer, deadline, tender }) => ({ title, buyer, deadline, tender }))(c.zone.requests[0]),
   })
-  return respond(200, { ok: true, contacts: [...first, ...spare].map(row) })
+  return respond(200, { ok: true, contacts: [...first, ...spare].map(row), contacted: done.map((m) => ({ key: m._id, company: m.company, city: m.city, at: m.at })) })
 }
 
-module.exports = { openRequests, contacts, build, notice, digest, script, dialable, sameTender, whatsappText, whatsappLink, whatsappNumber, telNumber }
+module.exports = { openRequests, contacts, markContacted, build, notice, digest, script, dialable, sameTender, whatsappText, whatsappLink, whatsappNumber, telNumber }

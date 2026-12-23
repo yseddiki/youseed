@@ -145,6 +145,7 @@ const ADMIN_ROUTES = {
   'GET /admin/disputes': (db) => admin.listDisputes(db),
   // Who to write to or call for the waiting requests: phone numbers, so not for the agents.
   'GET /admin/calls/sheet': (db) => callsheet.contacts(db),
+  'POST /admin/calls/contacted': (db, input) => callsheet.markContacted(db, input),
   'POST /admin/disputes/decide': (db, input) => admin.decideDispute(db, input),
   // Calls: cancelling one writes to the contact, and opening or closing a day is a setting.
   'POST /admin/bookings/cancel': (db, input) => bookings.adminCancel(db, input),
